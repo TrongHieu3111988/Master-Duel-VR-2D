@@ -1,0 +1,171 @@
+{
+  "image": "yukira-accept.png",
+  "cell": [
+    512,
+    640
+  ],
+  "frames": [
+    {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 512,
+        "h": 640
+      },
+      "pivot": [
+        256.0,
+        624
+      ],
+      "sourceCell": [
+        0,
+        0,
+        418,
+        627
+      ],
+      "bounds": [
+        105,
+        4,
+        307,
+        603
+      ],
+      "duration": 0.12,
+      "approval": "UNAPPROVED new keyframe; motion QA required"
+    },
+    {
+      "frame": {
+        "x": 512,
+        "y": 0,
+        "w": 512,
+        "h": 640
+      },
+      "pivot": [
+        256.0,
+        624
+      ],
+      "sourceCell": [
+        418,
+        0,
+        836,
+        627
+      ],
+      "bounds": [
+        78,
+        3,
+        301,
+        603
+      ],
+      "duration": 0.12,
+      "approval": "UNAPPROVED new keyframe; motion QA required"
+    },
+    {
+      "frame": {
+        "x": 1024,
+        "y": 0,
+        "w": 512,
+        "h": 640
+      },
+      "pivot": [
+        256.0,
+        624
+      ],
+      "sourceCell": [
+        836,
+        0,
+        1254,
+        627
+      ],
+      "bounds": [
+        52,
+        3,
+        349,
+        603
+      ],
+      "duration": 0.12,
+      "approval": "UNAPPROVED new keyframe; motion QA required"
+    },
+    {
+      "frame": {
+        "x": 0,
+        "y": 640,
+        "w": 512,
+        "h": 640
+      },
+      "pivot": [
+        256.0,
+        624
+      ],
+      "sourceCell": [
+        0,
+        627,
+        418,
+        1254
+      ],
+      "bounds": [
+        104,
+        4,
+        418,
+        603
+      ],
+      "duration": 0.12,
+      "approval": "UNAPPROVED new keyframe; motion QA required",
+      "contact": [
+        412,
+        174.1875
+      ]
+    },
+    {
+      "frame": {
+        "x": 512,
+        "y": 640,
+        "w": 512,
+        "h": 640
+      },
+      "pivot": [
+        256.0,
+        624
+      ],
+      "sourceCell": [
+        418,
+        627,
+        836,
+        1254
+      ],
+      "bounds": [
+        0,
+        4,
+        356,
+        603
+      ],
+      "duration": 0.12,
+      "approval": "UNAPPROVED new keyframe; motion QA required"
+    },
+    {
+      "frame": {
+        "x": 1024,
+        "y": 640,
+        "w": 512,
+        "h": 640
+      },
+      "pivot": [
+        256.0,
+        624
+      ],
+      "sourceCell": [
+        836,
+        627,
+        1254,
+        1254
+      ],
+      "bounds": [
+        52,
+        4,
+        255,
+        603
+      ],
+      "duration": 0.12,
+      "approval": "UNAPPROVED new keyframe; motion QA required"
+    }
+  ],
+  "source": "/private-source",
+  "status": "provisional authored key poses; incomplete direction/motion coverage"
+}

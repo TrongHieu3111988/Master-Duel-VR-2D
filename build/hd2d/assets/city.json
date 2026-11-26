@@ -1,0 +1,219 @@
+{
+  "image": "city.png",
+  "cell": [
+    512,
+    512
+  ],
+  "frames": [
+    {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 512,
+        "h": 512
+      },
+      "pivot": [
+        256.0,
+        496
+      ],
+      "sourceCell": [
+        0,
+        0,
+        384,
+        512
+      ],
+      "bounds": [
+        59,
+        6,
+        324,
+        484
+      ],
+      "duration": 0.12,
+      "approval": "UNAPPROVED new keyframe; motion QA required"
+    },
+    {
+      "frame": {
+        "x": 512,
+        "y": 0,
+        "w": 512,
+        "h": 512
+      },
+      "pivot": [
+        256.0,
+        496
+      ],
+      "sourceCell": [
+        384,
+        0,
+        768,
+        512
+      ],
+      "bounds": [
+        12,
+        7,
+        362,
+        486
+      ],
+      "duration": 0.12,
+      "approval": "UNAPPROVED new keyframe; motion QA required"
+    },
+    {
+      "frame": {
+        "x": 1024,
+        "y": 0,
+        "w": 512,
+        "h": 512
+      },
+      "pivot": [
+        256.0,
+        496
+      ],
+      "sourceCell": [
+        768,
+        0,
+        1152,
+        512
+      ],
+      "bounds": [
+        26,
+        19,
+        367,
+        484
+      ],
+      "duration": 0.12,
+      "approval": "UNAPPROVED new keyframe; motion QA required"
+    },
+    {
+      "frame": {
+        "x": 1536,
+        "y": 0,
+        "w": 512,
+        "h": 512
+      },
+      "pivot": [
+        256.0,
+        496
+      ],
+      "sourceCell": [
+        1152,
+        0,
+        1536,
+        512
+      ],
+      "bounds": [
+        60,
+        8,
+        334,
+        489
+      ],
+      "duration": 0.12,
+      "approval": "UNAPPROVED new keyframe; motion QA required"
+    },
+    {
+      "frame": {
+        "x": 0,
+        "y": 512,
+        "w": 512,
+        "h": 512
+      },
+      "pivot": [
+        256.0,
+        496
+      ],
+      "sourceCell": [
+        0,
+        512,
+        384,
+        1024
+      ],
+      "bounds": [
+        30,
+        3,
+        384,
+        480
+      ],
+      "duration": 0.12,
+      "approval": "UNAPPROVED new keyframe; motion QA required"
+    },
+    {
+      "frame": {
+        "x": 512,
+        "y": 512,
+        "w": 512,
+        "h": 512
+      },
+      "pivot": [
+        256.0,
+        496
+      ],
+      "sourceCell": [
+        384,
+        512,
+        768,
+        1024
+      ],
+      "bounds": [
+        0,
+        4,
+        380,
+        477
+      ],
+      "duration": 0.12,
+      "approval": "UNAPPROVED new keyframe; motion QA required"
+    },
+    {
+      "frame": {
+        "x": 1024,
+        "y": 512,
+        "w": 512,
+        "h": 512
+      },
+      "pivot": [
+        256.0,
+        496
+      ],
+      "sourceCell": [
+        768,
+        512,
+        1152,
+        1024
+      ],
+      "bounds": [
+        7,
+        7,
+        384,
+        479
+      ],
+      "duration": 0.12,
+      "approval": "UNAPPROVED new keyframe; motion QA required"
+    },
+    {
+      "frame": {
+        "x": 1536,
+        "y": 512,
+        "w": 512,
+        "h": 512
+      },
+      "pivot": [
+        256.0,
+        496
+      ],
+      "sourceCell": [
+        1152,
+        512,
+        1536,
+        1024
+      ],
+      "bounds": [
+        0,
+        9,
+        368,
+        478
+      ],
+      "duration": 0.12,
+      "approval": "UNAPPROVED new keyframe; motion QA required"
+    }
+  ],
+  "source": "/private-source",
+  "status": "provisional authored key poses; incomplete direction/motion coverage"
+}

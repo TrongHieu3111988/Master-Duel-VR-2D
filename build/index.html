@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Master Duel VR V8.1 visual review for Episode 01">
+<title>Master Duel VR V8.1 · Visual Review</title>
+<link rel="stylesheet" href="review.css">
+</head>
+<body>
+<header><p>MASTER DUEL VR · EPISODE 01</p><h1>V8.1 Visual Review</h1>
+<p>The Three-Draw Curse · Pure HD-2D</p>
+<a class="launch" href="hd2d/">Mở Web Previz</a>
+</header>
+<main>
+<section><h2>Golden Vertical Slice</h2><p>Montage các đoạn chọn từ Episode 01, theo timestamp gốc. Clip dùng để duyệt hình và chuyển động.</p>
+<video controls preload="metadata" playsinline poster="goldens/G04-cornering-V8.1.webp" src="golden-slice.mp4" aria-label="Golden Vertical Slice"></video>
+</section>
+<section><h2>Tám Golden Frames</h2><p>Dùng liên kết trên mỗi ảnh để kiểm tra cùng khung hình trong renderer.</p><div class="grid" id="golden-grid"></div></section>
+</main>
+<script type="module">
+const shots=[
+ ['G01-city','Neo-Tokyo',4.25],['G02-login','Login Room',47.55],
+ ['G03-grid-ready','Starting Grid',84.85],['G04-cornering','Cornering',117.2],
+ ['G05-activation','Yukira kích hoạt bài',143.05],['G06-formation','Monster formation',793.4],
+ ['G07-synchro-boss','Baronne de Fleur',296.4],['G08-deck-out','Deck Out',837.1]
+];
+const host=document.getElementById('golden-grid');
+for(const [id,title,time] of shots){
+ const card=document.createElement('article');
+ const link=document.createElement('a');
+ link.href='hd2d/?t='+time;
+ const label=document.createElement('h3');
+ label.textContent=title;
+ link.append(label);
+ const comparison=document.createElement('div');
+ comparison.className='comparison';
+ for(const version of ['V8','V8.1']){
+  const figure=document.createElement('figure');
+  const image=new Image();
+  image.src='goldens/'+id+'-'+version+'.webp';
+  image.loading='lazy';
+  image.alt=title+' '+version;
+  const caption=document.createElement('figcaption');
+  caption.textContent=version;
+  figure.append(image,caption);
+  comparison.append(figure);
+ }
+ card.append(link,comparison);
+ host.append(card);
+}
+</script>
+</body>
+</html>

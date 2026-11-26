@@ -1,0 +1,1690 @@
+{
+  "version": 1,
+  "priorityOrder": [
+    "Owner approved",
+    "Verified project",
+    "Owner normalized",
+    "Authorized external",
+    "New original",
+    "Explicit provisional"
+  ],
+  "cards": [
+    {
+      "id": 8770,
+      "name": "Junk Armor",
+      "type": "Monster",
+      "front": "../cards/8770.png",
+      "frontApproval": "RECOVERED FILE; official-print verification pending",
+      "frontHash": "c90781896f9536c950656a4e394e1ad2b303d1dbe50f006661cb209415b0b483",
+      "originalFront": "/private-source",
+      "stats": {
+        "level": 2,
+        "atk": "600",
+        "def": "1200"
+      },
+      "choices": [],
+      "hologram": null,
+      "source": "cards/8770.png",
+      "approval": "MISSING CUTOUT; CARD ART PROVISIONAL",
+      "priority": 6,
+      "rights": "Inherited card source; rights not established",
+      "alphaBounds": null,
+      "scaleH": 0.9529411764705883,
+      "scaleStatus": "PROVISIONAL NORMALIZED",
+      "pivot": [
+        0.5,
+        1
+      ],
+      "artworkAnchor": [
+        0.5,
+        0.4
+      ],
+      "animationProfile": "float",
+      "animationStatus": "Subtle projected deformation / authored part layers pending",
+      "field": {
+        "lateral": 1.9,
+        "longitudinal": 4.0,
+        "elevation": 0.1
+      }
+    },
+    {
+      "id": 20206,
+      "name": "Mulcharmy Purulia",
+      "type": "Monster",
+      "front": "../cards/20206.png",
+      "frontApproval": "RECOVERED FILE; official-print verification pending",
+      "frontHash": "9a3a8bb4ae18e01cb76228dae2b6d1617f93b9c09f4943c6c8e0b97155bf0498",
+      "originalFront": "/private-source",
+      "stats": {
+        "level": 4,
+        "atk": "100",
+        "def": "600"
+      },
+      "choices": [],
+      "hologram": null,
+      "source": "cards/20206.png",
+      "approval": "MISSING CUTOUT; CARD ART PROVISIONAL",
+      "priority": 6,
+      "rights": "Inherited card source; rights not established",
+      "alphaBounds": null,
+      "scaleH": 0.9529411764705883,
+      "scaleStatus": "PROVISIONAL NORMALIZED",
+      "pivot": [
+        0.5,
+        1
+      ],
+      "artworkAnchor": [
+        0.5,
+        0.4
+      ],
+      "animationProfile": "float",
+      "animationStatus": "Subtle projected deformation / authored part layers pending",
+      "field": {
+        "lateral": -1.9,
+        "longitudinal": 5.5,
+        "elevation": 0.1
+      }
+    },
+    {
+      "id": 22523,
+      "name": "Elfnote Regina",
+      "type": "Monster",
+      "front": "../cards/22523.png",
+      "frontApproval": "RECOVERED FILE; official-print verification pending",
+      "frontHash": "f99b48395d99b8f76521d86b292dee64a73876f8c6372eb5d671f4f65e9dbe1e",
+      "originalFront": "/private-source",
+      "stats": {
+        "level": 6,
+        "atk": "2000",
+        "def": "1800"
+      },
+      "choices": [
+        {
+          "priority": 3,
+          "path": "assets/recovery25/CID_22523_Regina_r1.png",
+          "approval": "OWNER REVIEW PENDING",
+          "rights": "Unknown; private QA only",
+          "resolution": [
+            1011,
+            978
+          ],
+          "alphaBounds": [
+            0,
+            0,
+            1011,
+            978
+          ],
+          "sha256": "8029122fd7e78cf9386e90dabc7be78ebacd6f22c4ec2582341e916f90356002"
+        }
+      ],
+      "hologram": "../assets/recovery25/CID_22523_Regina_r1.png",
+      "source": "assets/recovery25/CID_22523_Regina_r1.png",
+      "approval": "OWNER REVIEW PENDING",
+      "priority": 3,
+      "rights": "Unknown; private QA only",
+      "alphaBounds": [
+        0,
+        0,
+        1011,
+        978
+      ],
+      "scaleH": 0.9529411764705883,
+      "scaleStatus": "PROVISIONAL NORMALIZED",
+      "pivot": [
+        0.5,
+        1
+      ],
+      "artworkAnchor": [
+        0.5,
+        0.4
+      ],
+      "animationProfile": "float",
+      "animationStatus": "Subtle projected deformation / authored part layers pending",
+      "field": {
+        "lateral": 1.9,
+        "longitudinal": 7.0,
+        "elevation": 0.1
+      }
+    },
+    {
+      "id": 13622,
+      "name": "Red Reboot",
+      "type": "Trap",
+      "front": "../cards/13622.png",
+      "frontApproval": "RECOVERED FILE; official-print verification pending",
+      "frontHash": "92ec126f40676648cc5a480736c9e3840e3a80a1044925843d0d077976334d42",
+      "originalFront": "/private-source",
+      "stats": {},
+      "choices": [],
+      "hologram": null,
+      "source": "cards/13622.png",
+      "approval": "RECOVERED CARD FRONT; EFFECT PRESENTATION",
+      "priority": 6,
+      "rights": "Inherited card source; rights not established",
+      "alphaBounds": null,
+      "scaleH": 0.9529411764705883,
+      "scaleStatus": "PROVISIONAL NORMALIZED",
+      "pivot": [
+        0.5,
+        1
+      ],
+      "artworkAnchor": [
+        0.5,
+        0.4
+      ],
+      "animationProfile": "float",
+      "animationStatus": "Subtle projected deformation / authored part layers pending",
+      "field": {
+        "lateral": -1.9,
+        "longitudinal": 8.5,
+        "elevation": 0.1
+      }
+    },
+    {
+      "id": 22159,
+      "name": "Elfnotes: Welcome Home",
+      "type": "Spell",
+      "front": "../cards/22159.png",
+      "frontApproval": "RECOVERED FILE; official-print verification pending",
+      "frontHash": "92fa702d32b016d7cb96bff1fd30333515825b8c9f31814f0d0edc1bc34f0b10",
+      "originalFront": "/private-source",
+      "stats": {},
+      "choices": [],
+      "hologram": null,
+      "source": "cards/22159.png",
+      "approval": "RECOVERED CARD FRONT; EFFECT PRESENTATION",
+      "priority": 6,
+      "rights": "Inherited card source; rights not established",
+      "alphaBounds": null,
+      "scaleH": 0.9529411764705883,
+      "scaleStatus": "PROVISIONAL NORMALIZED",
+      "pivot": [
+        0.5,
+        1
+      ],
+      "artworkAnchor": [
+        0.5,
+        0.4
+      ],
+      "animationProfile": "float",
+      "animationStatus": "Subtle projected deformation / authored part layers pending",
+      "field": {
+        "lateral": 1.9,
+        "longitudinal": 4.0,
+        "elevation": 0.1
+      }
+    },
+    {
+      "id": 20500,
+      "name": "Mulcharmy Fuwalos",
+      "type": "Monster",
+      "front": "../cards/20500.png",
+      "frontApproval": "RECOVERED FILE; official-print verification pending",
+      "frontHash": "b6ea629c64bacf20017b68697225195af234e3f720e65de4ace108cc6ccc2f89",
+      "originalFront": "/private-source",
+      "stats": {
+        "level": 4,
+        "atk": "100",
+        "def": "600"
+      },
+      "choices": [
+        {
+          "priority": 1,
+          "path": "assets/CID_20500_READY_UNCHANGED.png",
+          "approval": "OWNER ACCEPTED — READY PRESERVED",
+          "rights": "UNCHANGED — Unknown; owner visual acceptance does not establish publication or redistribution rights.",
+          "resolution": [
+            1078,
+            741
+          ],
+          "alphaBounds": [
+            0,
+            0,
+            1078,
+            741
+          ],
+          "sha256": "2b68ed1ed959f178e02aebd5a57dd1b00aee1597b3e0614762539d4c02272345"
+        }
+      ],
+      "hologram": "../assets/CID_20500_READY_UNCHANGED.png",
+      "source": "assets/CID_20500_READY_UNCHANGED.png",
+      "approval": "OWNER ACCEPTED — READY PRESERVED",
+      "priority": 1,
+      "rights": "UNCHANGED — Unknown; owner visual acceptance does not establish publication or redistribution rights.",
+      "alphaBounds": [
+        0,
+        0,
+        1078,
+        741
+      ],
+      "scaleH": 0.4411764705882353,
+      "scaleStatus": "RECOVERED PROVISIONAL LEGACY PROFILE",
+      "pivot": [
+        0.5,
+        1
+      ],
+      "artworkAnchor": [
+        0.5,
+        0.4
+      ],
+      "animationProfile": "float",
+      "animationStatus": "Subtle projected deformation / authored part layers pending",
+      "field": {
+        "lateral": -1.9,
+        "longitudinal": 5.5,
+        "elevation": 0.1
+      }
+    },
+    {
+      "id": 22119,
+      "name": "Elfnote Power Patron",
+      "type": "Monster",
+      "front": "../cards/22119.png",
+      "frontApproval": "RECOVERED FILE; official-print verification pending",
+      "frontHash": "d1fdb6c2f30ee6a2d7fc5626685d2f2e502cc66421c7c65603c15cb8d19d44e0",
+      "originalFront": "/private-source",
+      "stats": {
+        "level": 1,
+        "atk": "300",
+        "def": "200"
+      },
+      "choices": [
+        {
+          "priority": 3,
+          "path": "assets/recovery25/CID_22119_Patron_r1.png",
+          "approval": "OWNER REVIEW PENDING",
+          "rights": "Unknown; private QA only",
+          "resolution": [
+            800,
+            730
+          ],
+          "alphaBounds": [
+            1,
+            14,
+            798,
+            718
+          ],
+          "sha256": "c5d04dd544394fc5c20c9fc0b9aa335f45fc8ea03fdf119579ab1807ef224bda"
+        }
+      ],
+      "hologram": "../assets/recovery25/CID_22119_Patron_r1.png",
+      "source": "assets/recovery25/CID_22119_Patron_r1.png",
+      "approval": "OWNER REVIEW PENDING",
+      "priority": 3,
+      "rights": "Unknown; private QA only",
+      "alphaBounds": [
+        1,
+        14,
+        798,
+        718
+      ],
+      "scaleH": 0.9529411764705883,
+      "scaleStatus": "PROVISIONAL NORMALIZED",
+      "pivot": [
+        0.5,
+        1
+      ],
+      "artworkAnchor": [
+        0.5,
+        0.4
+      ],
+      "animationProfile": "float",
+      "animationStatus": "Subtle projected deformation / authored part layers pending",
+      "field": {
+        "lateral": 1.9,
+        "longitudinal": 7.0,
+        "elevation": 0.1
+      }
+    },
+    {
+      "id": 9455,
+      "name": "Maxx \"C\"",
+      "type": "Monster",
+      "front": "../cards/9455.png",
+      "frontApproval": "RECOVERED FILE; official-print verification pending",
+      "frontHash": "876e1085ed8e39eaec084d980d6c37fc6d5c07606e7fb1c85b820b4041eec0ab",
+      "originalFront": "/private-source",
+      "stats": {
+        "level": 2,
+        "atk": "500",
+        "def": "200"
+      },
+      "choices": [],
+      "hologram": null,
+      "source": "cards/9455.png",
+      "approval": "MISSING CUTOUT; CARD ART PROVISIONAL",
+      "priority": 6,
+      "rights": "Inherited card source; rights not established",
+      "alphaBounds": null,
+      "scaleH": 0.9529411764705883,
+      "scaleStatus": "PROVISIONAL NORMALIZED",
+      "pivot": [
+        0.5,
+        1
+      ],
+      "artworkAnchor": [
+        0.5,
+        0.4
+      ],
+      "animationProfile": "float",
+      "animationStatus": "Subtle projected deformation / authored part layers pending",
+      "field": {
+        "lateral": -1.9,
+        "longitudinal": 8.5,
+        "elevation": 0.1
+      }
+    },
+    {
+      "id": 11708,
+      "name": "Ghost Ogre & Snow Rabbit",
+      "type": "Monster",
+      "front": "../cards/11708.png",
+      "frontApproval": "RECOVERED FILE; official-print verification pending",
+      "frontHash": "cd787b0a8961f652f4a884bafb5988d6e12d92d885a29794d728894542dc5c09",
+      "originalFront": "/private-source",
+      "stats": {
+        "level": 3,
+        "atk": "0",
+        "def": "1800"
+      },
+      "choices": [
+        {
+          "priority": 1,
+          "path": "assets/CID_11708_Ghost_Ogre_OWNER_RGBA.png",
+          "approval": "OWNER SUPPLIED — 175.png",
+          "rights": "Unknown; private QA only",
+          "resolution": [
+            600,
+            600
+          ],
+          "alphaBounds": [
+            0,
+            0,
+            600,
+            600
+          ],
+          "sha256": "e6efe682cbf0f3560fc3487264241b38ca321d1e3ea120813925e0559fe7db66"
+        }
+      ],
+      "hologram": "../assets/CID_11708_Ghost_Ogre_OWNER_RGBA.png",
+      "source": "assets/CID_11708_Ghost_Ogre_OWNER_RGBA.png",
+      "approval": "OWNER SUPPLIED — 175.png",
+      "priority": 1,
+      "rights": "Unknown; private QA only",
+      "alphaBounds": [
+        0,
+        0,
+        600,
+        600
+      ],
+      "scaleH": 0.9529411764705883,
+      "scaleStatus": "PROVISIONAL NORMALIZED",
+      "pivot": [
+        0.5,
+        1
+      ],
+      "artworkAnchor": [
+        0.5,
+        0.4
+      ],
+      "animationProfile": "float",
+      "animationStatus": "Subtle projected deformation / authored part layers pending",
+      "field": {
+        "lateral": 1.9,
+        "longitudinal": 4.0,
+        "elevation": 0.1
+      }
+    },
+    {
+      "id": 22116,
+      "name": "Elfnote Lucina",
+      "type": "Monster",
+      "front": "../cards/22116.png",
+      "frontApproval": "RECOVERED FILE; official-print verification pending",
+      "frontHash": "260efb956cbafd81dc819ed4d4885bc8cd0d1938a150914b31f294b58db106f3",
+      "originalFront": "/private-source",
+      "stats": {
+        "level": 6,
+        "atk": "2500",
+        "def": "1800"
+      },
+      "choices": [
+        {
+          "priority": 3,
+          "path": "assets/recovery25/CID_22116_Lucina_r1.png",
+          "approval": "OWNER REVIEW PENDING",
+          "rights": "Unknown; private QA only",
+          "resolution": [
+            478,
+            554
+          ],
+          "alphaBounds": [
+            0,
+            0,
+            477,
+            554
+          ],
+          "sha256": "9a78abf509a666f605e826f00305d6ed03c6381597727b11f44660cf4c205256"
+        }
+      ],
+      "hologram": "../assets/recovery25/CID_22116_Lucina_r1.png",
+      "source": "assets/recovery25/CID_22116_Lucina_r1.png",
+      "approval": "OWNER REVIEW PENDING",
+      "priority": 3,
+      "rights": "Unknown; private QA only",
+      "alphaBounds": [
+        0,
+        0,
+        477,
+        554
+      ],
+      "scaleH": 0.9529411764705883,
+      "scaleStatus": "PROVISIONAL NORMALIZED",
+      "pivot": [
+        0.5,
+        1
+      ],
+      "artworkAnchor": [
+        0.5,
+        0.4
+      ],
+      "animationProfile": "float",
+      "animationStatus": "Subtle projected deformation / authored part layers pending",
+      "field": {
+        "lateral": -1.9,
+        "longitudinal": 5.5,
+        "elevation": 0.1
+      }
+    },
+    {
+      "id": 22118,
+      "name": "Elfnote Fortuna",
+      "type": "Monster",
+      "front": "../cards/22118.png",
+      "frontApproval": "RECOVERED FILE; official-print verification pending",
+      "frontHash": "7176b935ce491e7829141a323642516fe00865c8e60c73f2b3bc503e9ad0aeb4",
+      "originalFront": "/private-source",
+      "stats": {
+        "level": 6,
+        "atk": "2200",
+        "def": "1800"
+      },
+      "choices": [
+        {
+          "priority": 3,
+          "path": "assets/recovery25/CID_22118_Fortuna_r1.png",
+          "approval": "OWNER REVIEW PENDING",
+          "rights": "Unknown; private QA only",
+          "resolution": [
+            996,
+            982
+          ],
+          "alphaBounds": [
+            0,
+            0,
+            996,
+            981
+          ],
+          "sha256": "68f4bae2db87a7ba3c0b6ecc19b23ad78ace3933bf5ae700a86b029da64657bc"
+        }
+      ],
+      "hologram": "../assets/recovery25/CID_22118_Fortuna_r1.png",
+      "source": "assets/recovery25/CID_22118_Fortuna_r1.png",
+      "approval": "OWNER REVIEW PENDING",
+      "priority": 3,
+      "rights": "Unknown; private QA only",
+      "alphaBounds": [
+        0,
+        0,
+        996,
+        981
+      ],
+      "scaleH": 0.9529411764705883,
+      "scaleStatus": "PROVISIONAL NORMALIZED",
+      "pivot": [
+        0.5,
+        1
+      ],
+      "artworkAnchor": [
+        0.5,
+        0.4
+      ],
+      "animationProfile": "float",
+      "animationStatus": "Subtle projected deformation / authored part layers pending",
+      "field": {
+        "lateral": 1.9,
+        "longitudinal": 7.0,
+        "elevation": 0.1
+      }
+    },
+    {
+      "id": 16386,
+      "name": "Baronne de Fleur",
+      "type": "Monster",
+      "front": "../cards/16386.png",
+      "frontApproval": "RECOVERED FILE; official-print verification pending",
+      "frontHash": "be5a747cb88b95c0c45d37140b2692e1dfc15f59e9ed48a568382148794d1785",
+      "originalFront": "/private-source",
+      "stats": {
+        "level": 10,
+        "atk": "3000",
+        "def": "2400"
+      },
+      "choices": [
+        {
+          "priority": 1,
+          "path": "assets/CID_16386_READY_UNCHANGED.png",
+          "approval": "OWNER ACCEPTED — READY PRESERVED",
+          "rights": "UNCHANGED — Unknown; owner visual acceptance does not establish publication or redistribution rights.",
+          "resolution": [
+            870,
+            918
+          ],
+          "alphaBounds": [
+            0,
+            1,
+            869,
+            918
+          ],
+          "sha256": "915071e7b3bd7fec088888c4067a6c2983799101fdf7234ae8b0e6db8d3c8cdb"
+        }
+      ],
+      "hologram": "../assets/CID_16386_READY_UNCHANGED.png",
+      "source": "assets/CID_16386_READY_UNCHANGED.png",
+      "approval": "OWNER ACCEPTED — READY PRESERVED",
+      "priority": 1,
+      "rights": "UNCHANGED — Unknown; owner visual acceptance does not establish publication or redistribution rights.",
+      "alphaBounds": [
+        0,
+        1,
+        869,
+        918
+      ],
+      "scaleH": 1.7647058823529411,
+      "scaleStatus": "RECOVERED PROVISIONAL LEGACY PROFILE",
+      "pivot": [
+        0.5,
+        1
+      ],
+      "artworkAnchor": [
+        0.5,
+        0.4
+      ],
+      "animationProfile": "regal",
+      "animationStatus": "Subtle projected deformation / authored part layers pending",
+      "field": {
+        "lateral": -1.9,
+        "longitudinal": 8.5,
+        "elevation": 0.1
+      }
+    },
+    {
+      "id": 12950,
+      "name": "Ash Blossom & Joyous Spring",
+      "type": "Monster",
+      "front": "../cards/12950.png",
+      "frontApproval": "RECOVERED FILE; official-print verification pending",
+      "frontHash": "cc59480d71297c95206f93f28bd1cf5d15858b4fe77c6bb40a694b4d9a142f15",
+      "originalFront": "/private-source",
+      "stats": {
+        "level": 3,
+        "atk": "0",
+        "def": "1800"
+      },
+      "choices": [
+        {
+          "priority": 1,
+          "path": "assets/CID_12950_Ash_OWNER_ORIGINAL.png",
+          "approval": "OWNER ACCEPTED",
+          "rights": "UNCHANGED — Unknown; owner visual acceptance does not establish publication or redistribution rights.",
+          "resolution": [
+            894,
+            894
+          ],
+          "alphaBounds": [
+            147,
+            12,
+            754,
+            894
+          ],
+          "sha256": "1a065f8dd562571c9af493e308d976d0ad4a7ac9b8f1931afd571e5bed766e24"
+        }
+      ],
+      "hologram": "../assets/CID_12950_Ash_OWNER_ORIGINAL.png",
+      "source": "assets/CID_12950_Ash_OWNER_ORIGINAL.png",
+      "approval": "OWNER ACCEPTED",
+      "priority": 1,
+      "rights": "UNCHANGED — Unknown; owner visual acceptance does not establish publication or redistribution rights.",
+      "alphaBounds": [
+        147,
+        12,
+        754,
+        894
+      ],
+      "scaleH": 0.7941176470588236,
+      "scaleStatus": "RECOVERED PROVISIONAL LEGACY PROFILE",
+      "pivot": [
+        0.5,
+        1
+      ],
+      "artworkAnchor": [
+        0.5,
+        0.4
+      ],
+      "animationProfile": "float",
+      "animationStatus": "Subtle projected deformation / authored part layers pending",
+      "field": {
+        "lateral": 1.9,
+        "longitudinal": 4.0,
+        "elevation": 0.1
+      }
+    },
+    {
+      "id": 16191,
+      "name": "Stardust Synchron",
+      "type": "Monster",
+      "front": "../cards/16191.png",
+      "frontApproval": "RECOVERED FILE; official-print verification pending",
+      "frontHash": "b6219e6d7709f5b32fad3c52aa02d9510e8ca837561f9e9268b87d8ff0250ff1",
+      "originalFront": "/private-source",
+      "stats": {
+        "level": 4,
+        "atk": "1500",
+        "def": "1000"
+      },
+      "choices": [],
+      "hologram": null,
+      "source": "cards/16191.png",
+      "approval": "MISSING CUTOUT; CARD ART PROVISIONAL",
+      "priority": 6,
+      "rights": "Inherited card source; rights not established",
+      "alphaBounds": null,
+      "scaleH": 0.9529411764705883,
+      "scaleStatus": "PROVISIONAL NORMALIZED",
+      "pivot": [
+        0.5,
+        1
+      ],
+      "artworkAnchor": [
+        0.5,
+        0.4
+      ],
+      "animationProfile": "float",
+      "animationStatus": "Subtle projected deformation / authored part layers pending",
+      "field": {
+        "lateral": -1.9,
+        "longitudinal": 5.5,
+        "elevation": 0.1
+      }
+    },
+    {
+      "id": 21905,
+      "name": "Synchro Fellowship",
+      "type": "Spell",
+      "front": "../cards/21905.png",
+      "frontApproval": "RECOVERED FILE; official-print verification pending",
+      "frontHash": "e9fa1ee5bda4c2d1ae1555b887e5db1ca7add175f918796e8ff578930216b3cb",
+      "originalFront": "/private-source",
+      "stats": {},
+      "choices": [],
+      "hologram": null,
+      "source": "cards/21905.png",
+      "approval": "RECOVERED CARD FRONT; EFFECT PRESENTATION",
+      "priority": 6,
+      "rights": "Inherited card source; rights not established",
+      "alphaBounds": null,
+      "scaleH": 0.9529411764705883,
+      "scaleStatus": "PROVISIONAL NORMALIZED",
+      "pivot": [
+        0.5,
+        1
+      ],
+      "artworkAnchor": [
+        0.5,
+        0.4
+      ],
+      "animationProfile": "float",
+      "animationStatus": "Subtle projected deformation / authored part layers pending",
+      "field": {
+        "lateral": 1.9,
+        "longitudinal": 7.0,
+        "elevation": 0.1
+      }
+    },
+    {
+      "id": 22173,
+      "name": "Elfnotes: Rhapsodia of Madness",
+      "type": "Trap",
+      "front": "../cards/22173.png",
+      "frontApproval": "RECOVERED FILE; official-print verification pending",
+      "frontHash": "86c1a1e10cfcd47635e6ffead61c6d42c36d4f3ff9ae679038f8ba31aeb5a9b4",
+      "originalFront": "/private-source",
+      "stats": {},
+      "choices": [],
+      "hologram": null,
+      "source": "cards/22173.png",
+      "approval": "RECOVERED CARD FRONT; EFFECT PRESENTATION",
+      "priority": 6,
+      "rights": "Inherited card source; rights not established",
+      "alphaBounds": null,
+      "scaleH": 0.9529411764705883,
+      "scaleStatus": "PROVISIONAL NORMALIZED",
+      "pivot": [
+        0.5,
+        1
+      ],
+      "artworkAnchor": [
+        0.5,
+        0.4
+      ],
+      "animationProfile": "float",
+      "animationStatus": "Subtle projected deformation / authored part layers pending",
+      "field": {
+        "lateral": -1.9,
+        "longitudinal": 8.5,
+        "elevation": 0.1
+      }
+    },
+    {
+      "id": 22143,
+      "name": "Elfnote Seraphim Strelitzia",
+      "type": "Monster",
+      "front": "../cards/22143.png",
+      "frontApproval": "RECOVERED FILE; official-print verification pending",
+      "frontHash": "63cd83d0cdfd901461ff4c822013b347891014115d28b580130e0cd23f0d1d4d",
+      "originalFront": "/private-source",
+      "stats": {
+        "level": 7,
+        "atk": "?",
+        "def": "3000"
+      },
+      "choices": [
+        {
+          "priority": 1,
+          "path": "assets/CID_22143_Strelitzia_V4_3_2_LOCKED.png",
+          "approval": "OWNER ACCEPTED",
+          "rights": "UNCHANGED — Unknown; owner visual acceptance does not establish publication or redistribution rights.",
+          "resolution": [
+            2000,
+            2400
+          ],
+          "alphaBounds": [
+            39,
+            30,
+            1931,
+            2348
+          ],
+          "sha256": "064113ee0e7b51c0f2f81ac452dcae7776d391081cceac3c0c6bd27716675183"
+        }
+      ],
+      "hologram": "../assets/CID_22143_Strelitzia_V4_3_2_LOCKED.png",
+      "source": "assets/CID_22143_Strelitzia_V4_3_2_LOCKED.png",
+      "approval": "OWNER ACCEPTED",
+      "priority": 1,
+      "rights": "UNCHANGED — Unknown; owner visual acceptance does not establish publication or redistribution rights.",
+      "alphaBounds": [
+        39,
+        30,
+        1931,
+        2348
+      ],
+      "scaleH": 2.0,
+      "scaleStatus": "RECOVERED PROVISIONAL LEGACY PROFILE",
+      "pivot": [
+        0.5,
+        1
+      ],
+      "artworkAnchor": [
+        0.5,
+        0.4
+      ],
+      "animationProfile": "celestial",
+      "animationStatus": "Subtle projected deformation / authored part layers pending",
+      "field": {
+        "lateral": 1.9,
+        "longitudinal": 4.0,
+        "elevation": 1.1
+      }
+    },
+    {
+      "id": 17762,
+      "name": "Bystial Magnamhut",
+      "type": "Monster",
+      "front": "../cards/17762.png",
+      "frontApproval": "RECOVERED FILE; official-print verification pending",
+      "frontHash": "08d05acdf1cccc44be7b5f6f71856935cb1cbe0e7418172851ae916cf34f0807",
+      "originalFront": "/private-source",
+      "stats": {
+        "level": 6,
+        "atk": "2500",
+        "def": "2000"
+      },
+      "choices": [
+        {
+          "priority": 3,
+          "path": "assets/../hd2d/assets/recovered/CID_17762_V42_REVIEW.png",
+          "approval": "V4.2 TECHNICAL REVIEW ONLY; cropped/edge defects pending",
+          "rights": "Owner source recovered from V4.2 private archive; underlying rights Unknown",
+          "resolution": [
+            800,
+            596
+          ],
+          "alphaBounds": [
+            0,
+            0,
+            800,
+            596
+          ],
+          "sha256": "00ea63d6829d759398ee58fb62f95fc4a338cb0c1be17cd2bc3a773d62c5f4b1"
+        }
+      ],
+      "hologram": "../assets/../hd2d/assets/recovered/CID_17762_V42_REVIEW.png",
+      "source": "assets/../hd2d/assets/recovered/CID_17762_V42_REVIEW.png",
+      "approval": "V4.2 TECHNICAL REVIEW ONLY; cropped/edge defects pending",
+      "priority": 3,
+      "rights": "Owner source recovered from V4.2 private archive; underlying rights Unknown",
+      "alphaBounds": [
+        0,
+        0,
+        800,
+        596
+      ],
+      "scaleH": 0.9529411764705883,
+      "scaleStatus": "PROVISIONAL NORMALIZED",
+      "pivot": [
+        0.5,
+        1
+      ],
+      "artworkAnchor": [
+        0.5,
+        0.4
+      ],
+      "animationProfile": "float",
+      "animationStatus": "Subtle projected deformation / authored part layers pending",
+      "field": {
+        "lateral": -1.9,
+        "longitudinal": 5.5,
+        "elevation": 0.1
+      }
+    },
+    {
+      "id": 13587,
+      "name": "Ghost Belle & Haunted Mansion",
+      "type": "Monster",
+      "front": "../cards/13587.png",
+      "frontApproval": "RECOVERED FILE; official-print verification pending",
+      "frontHash": "a6093b2382500ed6247a11b39e364682acb3cd53e54f9301f996e5d1aa890624",
+      "originalFront": "/private-source",
+      "stats": {
+        "level": 3,
+        "atk": "0",
+        "def": "1800"
+      },
+      "choices": [],
+      "hologram": null,
+      "source": "cards/13587.png",
+      "approval": "MISSING CUTOUT; CARD ART PROVISIONAL",
+      "priority": 6,
+      "rights": "Inherited card source; rights not established",
+      "alphaBounds": null,
+      "scaleH": 0.9529411764705883,
+      "scaleStatus": "PROVISIONAL NORMALIZED",
+      "pivot": [
+        0.5,
+        1
+      ],
+      "artworkAnchor": [
+        0.5,
+        0.4
+      ],
+      "animationProfile": "float",
+      "animationStatus": "Subtle projected deformation / authored part layers pending",
+      "field": {
+        "lateral": 1.9,
+        "longitudinal": 7.0,
+        "elevation": 0.1
+      }
+    },
+    {
+      "id": 7687,
+      "name": "Junk Synchron",
+      "type": "Monster",
+      "front": "../cards/7687.png",
+      "frontApproval": "RECOVERED FILE; official-print verification pending",
+      "frontHash": "6c6ad6a1d324194f275297c25abd6ef1666acde2b5912daf0b17882feb63a998",
+      "originalFront": "/private-source",
+      "stats": {
+        "level": 3,
+        "atk": "1300",
+        "def": "500"
+      },
+      "choices": [],
+      "hologram": null,
+      "source": "cards/7687.png",
+      "approval": "MISSING CUTOUT; CARD ART PROVISIONAL",
+      "priority": 6,
+      "rights": "Inherited card source; rights not established",
+      "alphaBounds": null,
+      "scaleH": 0.9529411764705883,
+      "scaleStatus": "PROVISIONAL NORMALIZED",
+      "pivot": [
+        0.5,
+        1
+      ],
+      "artworkAnchor": [
+        0.5,
+        0.4
+      ],
+      "animationProfile": "float",
+      "animationStatus": "Subtle projected deformation / authored part layers pending",
+      "field": {
+        "lateral": -1.9,
+        "longitudinal": 8.5,
+        "elevation": 0.1
+      }
+    },
+    {
+      "id": 13868,
+      "name": "Junk Speeder",
+      "type": "Monster",
+      "front": "../cards/13868.png",
+      "frontApproval": "RECOVERED FILE; official-print verification pending",
+      "frontHash": "40f4868455458a5f8ba26c7ac5fefc8e580e969b53a979dd474893b83f0ccb35",
+      "originalFront": "/private-source",
+      "stats": {
+        "level": 5,
+        "atk": "1800",
+        "def": "1000"
+      },
+      "choices": [
+        {
+          "priority": 1,
+          "path": "assets/CID_13868_JunkSpeeder_OWNER_RGBA.png",
+          "approval": "OWNER ACCEPTED — REPLACEMENT",
+          "rights": "UNCHANGED — Unknown; owner visual acceptance does not establish publication or redistribution rights.",
+          "resolution": [
+            651,
+            651
+          ],
+          "alphaBounds": [
+            0,
+            0,
+            651,
+            651
+          ],
+          "sha256": "b20acd4ba234778d68f5a718bb65b39822fd48a9308556321ccbfbed799ebc06"
+        }
+      ],
+      "hologram": "../assets/CID_13868_JunkSpeeder_OWNER_RGBA.png",
+      "source": "assets/CID_13868_JunkSpeeder_OWNER_RGBA.png",
+      "approval": "OWNER ACCEPTED — REPLACEMENT",
+      "priority": 1,
+      "rights": "UNCHANGED — Unknown; owner visual acceptance does not establish publication or redistribution rights.",
+      "alphaBounds": [
+        0,
+        0,
+        651,
+        651
+      ],
+      "scaleH": 1.5,
+      "scaleStatus": "RECOVERED PROVISIONAL LEGACY PROFILE",
+      "pivot": [
+        0.5,
+        1
+      ],
+      "artworkAnchor": [
+        0.5,
+        0.4
+      ],
+      "animationProfile": "machine",
+      "animationStatus": "Subtle projected deformation / authored part layers pending",
+      "field": {
+        "lateral": 1.9,
+        "longitudinal": 4.0,
+        "elevation": 0.1
+      }
+    },
+    {
+      "id": 21903,
+      "name": "Crossroad Sonic Chick",
+      "type": "Monster",
+      "front": "../cards/21903.png",
+      "frontApproval": "RECOVERED FILE; official-print verification pending",
+      "frontHash": "20a1b8ddd04773d5b86e28fc4fa1be3aeb21e2c402572fc731d404841ac7cab5",
+      "originalFront": "/private-source",
+      "stats": {
+        "level": 1,
+        "atk": "300",
+        "def": "300"
+      },
+      "choices": [
+        {
+          "priority": 1,
+          "path": "assets/CID_21903_Chick_V4_3_3_ACCEPTED.png",
+          "approval": "OWNER ACCEPTED — DEFERRED REFINEMENT",
+          "rights": "UNCHANGED — Unknown; owner visual acceptance does not establish publication or redistribution rights.",
+          "resolution": [
+            1024,
+            1024
+          ],
+          "alphaBounds": [
+            6,
+            54,
+            1002,
+            1020
+          ],
+          "sha256": "3f1a3d69fd1f3e6e8c0b1751979eb5c54eb9313379366404a4b08f4859a50331"
+        }
+      ],
+      "hologram": "../assets/CID_21903_Chick_V4_3_3_ACCEPTED.png",
+      "source": "assets/CID_21903_Chick_V4_3_3_ACCEPTED.png",
+      "approval": "OWNER ACCEPTED — DEFERRED REFINEMENT",
+      "priority": 1,
+      "rights": "UNCHANGED — Unknown; owner visual acceptance does not establish publication or redistribution rights.",
+      "alphaBounds": [
+        6,
+        54,
+        1002,
+        1020
+      ],
+      "scaleH": 0.42058823529411765,
+      "scaleStatus": "RECOVERED PROVISIONAL LEGACY PROFILE",
+      "pivot": [
+        0.5,
+        1
+      ],
+      "artworkAnchor": [
+        0.5,
+        0.4
+      ],
+      "animationProfile": "creature",
+      "animationStatus": "Subtle projected deformation / authored part layers pending",
+      "field": {
+        "lateral": -1.9,
+        "longitudinal": 5.5,
+        "elevation": 0.1
+      }
+    },
+    {
+      "id": 11620,
+      "name": "Jet Synchron",
+      "type": "Monster",
+      "front": "../cards/11620.png",
+      "frontApproval": "RECOVERED FILE; official-print verification pending",
+      "frontHash": "1ab31b2133d2bc4b9898b0532f61758a9e2b8b0f3142ea2ff0d058ab1fef5a74",
+      "originalFront": "/private-source",
+      "stats": {
+        "level": 1,
+        "atk": "500",
+        "def": "0"
+      },
+      "choices": [],
+      "hologram": null,
+      "source": "cards/11620.png",
+      "approval": "MISSING CUTOUT; CARD ART PROVISIONAL",
+      "priority": 6,
+      "rights": "Inherited card source; rights not established",
+      "alphaBounds": null,
+      "scaleH": 0.9529411764705883,
+      "scaleStatus": "PROVISIONAL NORMALIZED",
+      "pivot": [
+        0.5,
+        1
+      ],
+      "artworkAnchor": [
+        0.5,
+        0.4
+      ],
+      "animationProfile": "float",
+      "animationStatus": "Subtle projected deformation / authored part layers pending",
+      "field": {
+        "lateral": 1.9,
+        "longitudinal": 7.0,
+        "elevation": 0.1
+      }
+    },
+    {
+      "id": 18788,
+      "name": "Wheel Synchron",
+      "type": "Monster",
+      "front": "../cards/18788.png",
+      "frontApproval": "RECOVERED FILE; official-print verification pending",
+      "frontHash": "dc0efd3260d54f0d0cc5655bfef5b26cc8aba902fda8aa8714e76f8aad4bf6d5",
+      "originalFront": "/private-source",
+      "stats": {
+        "level": 5,
+        "atk": "800",
+        "def": "1000"
+      },
+      "choices": [],
+      "hologram": null,
+      "source": "cards/18788.png",
+      "approval": "MISSING CUTOUT; CARD ART PROVISIONAL",
+      "priority": 6,
+      "rights": "Inherited card source; rights not established",
+      "alphaBounds": null,
+      "scaleH": 0.9529411764705883,
+      "scaleStatus": "PROVISIONAL NORMALIZED",
+      "pivot": [
+        0.5,
+        1
+      ],
+      "artworkAnchor": [
+        0.5,
+        0.4
+      ],
+      "animationProfile": "float",
+      "animationStatus": "Subtle projected deformation / authored part layers pending",
+      "field": {
+        "lateral": -1.9,
+        "longitudinal": 8.5,
+        "elevation": 0.1
+      }
+    },
+    {
+      "id": 18825,
+      "name": "Crimson Dragon",
+      "type": "Monster",
+      "front": "../cards/18825.png",
+      "frontApproval": "RECOVERED FILE; official-print verification pending",
+      "frontHash": "5067a7e82958963bdbfef66a894e27e0026d72521063e856461dd8cf1b86a3c4",
+      "originalFront": "/private-source",
+      "stats": {
+        "level": 12,
+        "atk": "0",
+        "def": "0"
+      },
+      "choices": [
+        {
+          "priority": 1,
+          "path": "assets/CID_18825_READY_UNCHANGED.png",
+          "approval": "OWNER ACCEPTED — READY PRESERVED",
+          "rights": "UNCHANGED — Unknown; owner visual acceptance does not establish publication or redistribution rights.",
+          "resolution": [
+            1280,
+            805
+          ],
+          "alphaBounds": [
+            78,
+            8,
+            1216,
+            801
+          ],
+          "sha256": "4622d2139fff2dbae0a302b5b41ebd56526644d8f1849e790a4df350b0c12337"
+        }
+      ],
+      "hologram": "../assets/CID_18825_READY_UNCHANGED.png",
+      "source": "assets/CID_18825_READY_UNCHANGED.png",
+      "approval": "OWNER ACCEPTED — READY PRESERVED",
+      "priority": 1,
+      "rights": "UNCHANGED — Unknown; owner visual acceptance does not establish publication or redistribution rights.",
+      "alphaBounds": [
+        78,
+        8,
+        1216,
+        801
+      ],
+      "scaleH": 2.4705882352941178,
+      "scaleStatus": "RECOVERED PROVISIONAL LEGACY PROFILE",
+      "pivot": [
+        0.5,
+        1
+      ],
+      "artworkAnchor": [
+        0.5,
+        0.4
+      ],
+      "animationProfile": "dragon",
+      "animationStatus": "Subtle projected deformation / authored part layers pending",
+      "field": {
+        "lateral": 3.4,
+        "longitudinal": 4.0,
+        "elevation": 1.1
+      }
+    },
+    {
+      "id": 11384,
+      "name": "Herald of the Arc Light",
+      "type": "Monster",
+      "front": "../cards/11384.png",
+      "frontApproval": "RECOVERED FILE; official-print verification pending",
+      "frontHash": "ead9c508c0a1a198c0d2975131731654bc6491511890b3657f60ae7ec0882a1e",
+      "originalFront": "/private-source",
+      "stats": {
+        "level": 4,
+        "atk": "600",
+        "def": "1000"
+      },
+      "choices": [
+        {
+          "priority": 1,
+          "path": "assets/CID_11384_Herald_V4_3_3_ACCEPTED.png",
+          "approval": "OWNER ACCEPTED — DEFERRED REFINEMENT",
+          "rights": "UNCHANGED — Unknown; owner visual acceptance does not establish publication or redistribution rights.",
+          "resolution": [
+            1536,
+            1536
+          ],
+          "alphaBounds": [
+            0,
+            10,
+            1396,
+            1407
+          ],
+          "sha256": "0bdccb76056adc703f9cf8fa0ed4a68e2aff530e583e50d28b9d3b433d9781ed"
+        }
+      ],
+      "hologram": "../assets/CID_11384_Herald_V4_3_3_ACCEPTED.png",
+      "source": "assets/CID_11384_Herald_V4_3_3_ACCEPTED.png",
+      "approval": "OWNER ACCEPTED — DEFERRED REFINEMENT",
+      "priority": 1,
+      "rights": "UNCHANGED — Unknown; owner visual acceptance does not establish publication or redistribution rights.",
+      "alphaBounds": [
+        0,
+        10,
+        1396,
+        1407
+      ],
+      "scaleH": 1.2941176470588236,
+      "scaleStatus": "RECOVERED PROVISIONAL LEGACY PROFILE",
+      "pivot": [
+        0.5,
+        1
+      ],
+      "artworkAnchor": [
+        0.5,
+        0.4
+      ],
+      "animationProfile": "halo",
+      "animationStatus": "Subtle projected deformation / authored part layers pending",
+      "field": {
+        "lateral": -1.9,
+        "longitudinal": 5.5,
+        "elevation": 1.1
+      }
+    },
+    {
+      "id": 8732,
+      "name": "Trishula, Dragon of the Ice Barrier",
+      "type": "Monster",
+      "front": "../cards/8732.png",
+      "frontApproval": "RECOVERED FILE; official-print verification pending",
+      "frontHash": "ad80598f337976d0dc7214a84e67e467cb67c1e2559533ec98d18add1f7a49d3",
+      "originalFront": "/private-source",
+      "stats": {
+        "level": 9,
+        "atk": "2700",
+        "def": "2000"
+      },
+      "choices": [
+        {
+          "priority": 3,
+          "path": "assets/../hd2d/assets/recovered/CID_8732_V42_REVIEW.png",
+          "approval": "V4.2 TECHNICAL REVIEW ONLY; cropped/edge defects pending",
+          "rights": "Owner source recovered from V4.2 private archive; underlying rights Unknown",
+          "resolution": [
+            1536,
+            1066
+          ],
+          "alphaBounds": [
+            0,
+            0,
+            1536,
+            1066
+          ],
+          "sha256": "b67ad8475bdfa9d889454234e265d7493b27a32a2c609887485535261006bc2b"
+        }
+      ],
+      "hologram": "../assets/../hd2d/assets/recovered/CID_8732_V42_REVIEW.png",
+      "source": "assets/../hd2d/assets/recovered/CID_8732_V42_REVIEW.png",
+      "approval": "V4.2 TECHNICAL REVIEW ONLY; cropped/edge defects pending",
+      "priority": 3,
+      "rights": "Owner source recovered from V4.2 private archive; underlying rights Unknown",
+      "alphaBounds": [
+        0,
+        0,
+        1536,
+        1066
+      ],
+      "scaleH": 2.823529411764706,
+      "scaleStatus": "PROVISIONAL NORMALIZED",
+      "pivot": [
+        0.5,
+        1
+      ],
+      "artworkAnchor": [
+        0.5,
+        0.4
+      ],
+      "animationProfile": "ice",
+      "animationStatus": "Subtle projected deformation / authored part layers pending",
+      "field": {
+        "lateral": 3.4,
+        "longitudinal": 7.0,
+        "elevation": 1.1
+      }
+    },
+    {
+      "id": 21355,
+      "name": "Dracotail Faimena",
+      "type": "Monster",
+      "front": "../cards/21355.png",
+      "frontApproval": "RECOVERED FILE; official-print verification pending",
+      "frontHash": "0966fefeaccbee1d08ed4f8cf945320971cf9843a04e83f58c49f8bd5b12bad8",
+      "originalFront": "/private-source",
+      "stats": {
+        "level": 5,
+        "atk": "1300",
+        "def": "2500"
+      },
+      "choices": [
+        {
+          "priority": 3,
+          "path": "assets/../hd2d/assets/recovered/CID_21355_V42_REVIEW.png",
+          "approval": "V4.2 TECHNICAL REVIEW ONLY; cropped/edge defects pending",
+          "rights": "Owner source recovered from V4.2 private archive; underlying rights Unknown",
+          "resolution": [
+            894,
+            894
+          ],
+          "alphaBounds": [
+            0,
+            0,
+            894,
+            894
+          ],
+          "sha256": "cba016b1761dd750bcc8830c6332aba9a86db6ba5963371c7955bc5394bd34fa"
+        }
+      ],
+      "hologram": "../assets/../hd2d/assets/recovered/CID_21355_V42_REVIEW.png",
+      "source": "assets/../hd2d/assets/recovered/CID_21355_V42_REVIEW.png",
+      "approval": "V4.2 TECHNICAL REVIEW ONLY; cropped/edge defects pending",
+      "priority": 3,
+      "rights": "Owner source recovered from V4.2 private archive; underlying rights Unknown",
+      "alphaBounds": [
+        0,
+        0,
+        894,
+        894
+      ],
+      "scaleH": 0.9529411764705883,
+      "scaleStatus": "PROVISIONAL NORMALIZED",
+      "pivot": [
+        0.5,
+        1
+      ],
+      "artworkAnchor": [
+        0.5,
+        0.4
+      ],
+      "animationProfile": "float",
+      "animationStatus": "Subtle projected deformation / authored part layers pending",
+      "field": {
+        "lateral": -1.9,
+        "longitudinal": 8.5,
+        "elevation": 0.1
+      }
+    },
+    {
+      "id": 22310,
+      "name": "Junk Meister",
+      "type": "Monster",
+      "front": "../cards/22310.png",
+      "frontApproval": "RECOVERED FILE; official-print verification pending",
+      "frontHash": "d7c0ec8badfed08131f301afc537c22d0a9b98b9ea5e8c0ba65f663c4ba3f5bf",
+      "originalFront": "/private-source",
+      "stats": {
+        "level": 4,
+        "atk": "100",
+        "def": "2300"
+      },
+      "choices": [],
+      "hologram": null,
+      "source": "cards/22310.png",
+      "approval": "MISSING CUTOUT; CARD ART PROVISIONAL",
+      "priority": 6,
+      "rights": "Inherited card source; rights not established",
+      "alphaBounds": null,
+      "scaleH": 0.9529411764705883,
+      "scaleStatus": "PROVISIONAL NORMALIZED",
+      "pivot": [
+        0.5,
+        1
+      ],
+      "artworkAnchor": [
+        0.5,
+        0.4
+      ],
+      "animationProfile": "float",
+      "animationStatus": "Subtle projected deformation / authored part layers pending",
+      "field": {
+        "lateral": 1.9,
+        "longitudinal": 4.0,
+        "elevation": 0.1
+      }
+    },
+    {
+      "id": 22562,
+      "name": "Junk Signal",
+      "type": "Spell",
+      "front": "../cards/22562.png",
+      "frontApproval": "RECOVERED FILE; official-print verification pending",
+      "frontHash": "fafa241f408cfa88d0ea7e1b7a5703a6f9ad2a7c5b32d5489f21fc68eb1c493a",
+      "originalFront": "/private-source",
+      "stats": {},
+      "choices": [],
+      "hologram": null,
+      "source": "cards/22562.png",
+      "approval": "RECOVERED CARD FRONT; EFFECT PRESENTATION",
+      "priority": 6,
+      "rights": "Inherited card source; rights not established",
+      "alphaBounds": null,
+      "scaleH": 0.9529411764705883,
+      "scaleStatus": "PROVISIONAL NORMALIZED",
+      "pivot": [
+        0.5,
+        1
+      ],
+      "artworkAnchor": [
+        0.5,
+        0.4
+      ],
+      "animationProfile": "float",
+      "animationStatus": "Subtle projected deformation / authored part layers pending",
+      "field": {
+        "lateral": -1.9,
+        "longitudinal": 5.5,
+        "elevation": 0.1
+      }
+    },
+    {
+      "id": 21904,
+      "name": "Scrap Synchron",
+      "type": "Monster",
+      "front": "../cards/21904.png",
+      "frontApproval": "RECOVERED FILE; official-print verification pending",
+      "frontHash": "ecf654085e21e3684c264a99894c7c8a278dca52d062135d77f84c219ee8f038",
+      "originalFront": "/private-source",
+      "stats": {
+        "level": 1,
+        "atk": "700",
+        "def": "100"
+      },
+      "choices": [],
+      "hologram": null,
+      "source": "cards/21904.png",
+      "approval": "MISSING CUTOUT; CARD ART PROVISIONAL",
+      "priority": 6,
+      "rights": "Inherited card source; rights not established",
+      "alphaBounds": null,
+      "scaleH": 0.9529411764705883,
+      "scaleStatus": "PROVISIONAL NORMALIZED",
+      "pivot": [
+        0.5,
+        1
+      ],
+      "artworkAnchor": [
+        0.5,
+        0.4
+      ],
+      "animationProfile": "float",
+      "animationStatus": "Subtle projected deformation / authored part layers pending",
+      "field": {
+        "lateral": 1.9,
+        "longitudinal": 7.0,
+        "elevation": 0.1
+      }
+    },
+    {
+      "id": 7734,
+      "name": "Stardust Dragon",
+      "type": "Monster",
+      "front": "../cards/7734.png",
+      "frontApproval": "RECOVERED FILE; official-print verification pending",
+      "frontHash": "2c6341f8a78a47a18c10964a8cd7b951023813ef12478de36ddccfd8327b1484",
+      "originalFront": "/private-source",
+      "stats": {
+        "level": 8,
+        "atk": "2500",
+        "def": "2000"
+      },
+      "choices": [],
+      "hologram": null,
+      "source": "cards/7734.png",
+      "approval": "MISSING CUTOUT; CARD ART PROVISIONAL",
+      "priority": 6,
+      "rights": "Inherited card source; rights not established",
+      "alphaBounds": null,
+      "scaleH": 0.9529411764705883,
+      "scaleStatus": "PROVISIONAL NORMALIZED",
+      "pivot": [
+        0.5,
+        1
+      ],
+      "artworkAnchor": [
+        0.5,
+        0.4
+      ],
+      "animationProfile": "float",
+      "animationStatus": "Subtle projected deformation / authored part layers pending",
+      "field": {
+        "lateral": -1.9,
+        "longitudinal": 8.5,
+        "elevation": 0.1
+      }
+    },
+    {
+      "id": 9279,
+      "name": "Droll & Lock Bird",
+      "type": "Monster",
+      "front": "../cards/9279.png",
+      "frontApproval": "RECOVERED FILE; official-print verification pending",
+      "frontHash": "b6afbf703e41b9a820a506fde500bdd590285467198b21f2908bbca48c1fa87c",
+      "originalFront": "/private-source",
+      "stats": {
+        "level": 1,
+        "atk": "0",
+        "def": "0"
+      },
+      "choices": [],
+      "hologram": null,
+      "source": "cards/9279.png",
+      "approval": "MISSING CUTOUT; CARD ART PROVISIONAL",
+      "priority": 6,
+      "rights": "Inherited card source; rights not established",
+      "alphaBounds": null,
+      "scaleH": 0.9529411764705883,
+      "scaleStatus": "PROVISIONAL NORMALIZED",
+      "pivot": [
+        0.5,
+        1
+      ],
+      "artworkAnchor": [
+        0.5,
+        0.4
+      ],
+      "animationProfile": "float",
+      "animationStatus": "Subtle projected deformation / authored part layers pending",
+      "field": {
+        "lateral": 1.9,
+        "longitudinal": 4.0,
+        "elevation": 0.1
+      }
+    }
+  ],
+  "assets": [
+    {
+      "key": "card-back",
+      "path": "../cards/back.png",
+      "kind": "image"
+    },
+    {
+      "key": "yukira-riding",
+      "path": "assets/yukira-riding.png",
+      "kind": "atlas",
+      "metadata": "assets/yukira-riding.json",
+      "approval": "NEW / UNAPPROVED"
+    },
+    {
+      "key": "agoni-riding",
+      "path": "assets/agoni-riding.png",
+      "kind": "atlas",
+      "metadata": "assets/agoni-riding.json",
+      "approval": "NEW / UNAPPROVED"
+    },
+    {
+      "key": "yukira-accept",
+      "path": "assets/yukira-accept.png",
+      "kind": "atlas",
+      "metadata": "assets/yukira-accept.json",
+      "approval": "NEW / UNAPPROVED"
+    },
+    {
+      "key": "city",
+      "path": "assets/city.png",
+      "kind": "atlas",
+      "metadata": "assets/city.json",
+      "approval": "NEW / UNAPPROVED"
+    },
+    {
+      "key": "observation-room",
+      "path": "assets/observation-room.webp",
+      "kind": "image",
+      "source": "Original V8.1 production background, generated for MDVR",
+      "approval": "V8.1 candidate"
+    }
+  ],
+  "characters": {
+    "yukira": {
+      "references": [
+        "468.webp",
+        "133.webp",
+        "134.webp",
+        "132.webp",
+        "130.webp"
+      ],
+      "approval": "Owner supplied reference lock"
+    },
+    "agoni": {
+      "references": [
+        "agoni-front.png",
+        "agoni-back.png"
+      ],
+      "approval": "Recovered owner source; full side/3-quarter views not located"
+    }
+  },
+  "missingCutouts": [
+    8770,
+    20206,
+    9455,
+    16191,
+    13587,
+    7687,
+    11620,
+    18788,
+    22310,
+    21904,
+    7734,
+    9279
+  ]
+}
