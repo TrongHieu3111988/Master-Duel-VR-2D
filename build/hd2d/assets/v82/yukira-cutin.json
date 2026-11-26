@@ -1,0 +1,166 @@
+{
+  "image": "yukira-cutin.webp",
+  "cell": [
+    512,
+    512
+  ],
+  "sourceSha256": "66da4a6433354c35774017246a76c94e976df97cdd18ca8bd956f61ff110ccb2",
+  "frames": [
+    {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 512,
+        "h": 512
+      },
+      "index": 0,
+      "bounds": [
+        8,
+        13,
+        498,
+        496
+      ],
+      "pivot": [
+        256,
+        496
+      ],
+      "approval": "V8.2 render candidate",
+      "character": "yukira",
+      "profile": "front three-quarter",
+      "animation": "avatar cut-in",
+      "pose": "neutral",
+      "lighting": "night rim",
+      "identityReference": "468.webp and 133.webp"
+    },
+    {
+      "frame": {
+        "x": 512,
+        "y": 0,
+        "w": 512,
+        "h": 512
+      },
+      "index": 1,
+      "bounds": [
+        8,
+        13,
+        499,
+        496
+      ],
+      "pivot": [
+        256,
+        496
+      ],
+      "approval": "V8.2 render candidate",
+      "character": "yukira",
+      "profile": "front three-quarter",
+      "animation": "avatar cut-in",
+      "pose": "narrow",
+      "lighting": "night rim",
+      "identityReference": "468.webp and 133.webp"
+    },
+    {
+      "frame": {
+        "x": 1024,
+        "y": 0,
+        "w": 512,
+        "h": 512
+      },
+      "index": 2,
+      "bounds": [
+        8,
+        13,
+        498,
+        496
+      ],
+      "pivot": [
+        256,
+        496
+      ],
+      "approval": "V8.2 render candidate",
+      "character": "yukira",
+      "profile": "front three-quarter",
+      "animation": "avatar cut-in",
+      "pose": "open",
+      "lighting": "night rim",
+      "identityReference": "468.webp and 133.webp"
+    },
+    {
+      "frame": {
+        "x": 0,
+        "y": 512,
+        "w": 512,
+        "h": 512
+      },
+      "index": 3,
+      "bounds": [
+        8,
+        13,
+        498,
+        496
+      ],
+      "pivot": [
+        256,
+        496
+      ],
+      "approval": "V8.2 render candidate",
+      "character": "yukira",
+      "profile": "front three-quarter",
+      "animation": "avatar cut-in",
+      "pose": "closed-consonant",
+      "lighting": "night rim",
+      "identityReference": "468.webp and 133.webp"
+    },
+    {
+      "frame": {
+        "x": 512,
+        "y": 512,
+        "w": 512,
+        "h": 512
+      },
+      "index": 4,
+      "bounds": [
+        8,
+        13,
+        498,
+        496
+      ],
+      "pivot": [
+        256,
+        496
+      ],
+      "approval": "V8.2 render candidate",
+      "character": "yukira",
+      "profile": "front three-quarter",
+      "animation": "avatar cut-in",
+      "pose": "blink",
+      "lighting": "night rim",
+      "identityReference": "468.webp and 133.webp"
+    },
+    {
+      "frame": {
+        "x": 1024,
+        "y": 512,
+        "w": 512,
+        "h": 512
+      },
+      "index": 5,
+      "bounds": [
+        8,
+        13,
+        498,
+        496
+      ],
+      "pivot": [
+        256,
+        496
+      ],
+      "approval": "V8.2 render candidate",
+      "character": "yukira",
+      "profile": "front three-quarter",
+      "animation": "avatar cut-in",
+      "pose": "round",
+      "lighting": "night rim",
+      "identityReference": "468.webp and 133.webp"
+    }
+  ]
+}

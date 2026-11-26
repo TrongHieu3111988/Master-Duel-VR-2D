@@ -1,0 +1,36 @@
+{
+  "image": "yukira-dawn-cockpit.webp",
+  "cell": [
+    257,
+    295
+  ],
+  "sourceSha256": "a5bdb153b5dea06af1dc8d87ad333414426aa5940ea981f7e955809cf93f44c8",
+  "frames": [
+    {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 257,
+        "h": 295
+      },
+      "index": 0,
+      "bounds": [
+        7,
+        0,
+        247,
+        291
+      ],
+      "pivot": [
+        128,
+        291
+      ],
+      "approval": "V8.2 render candidate",
+      "character": "yukira",
+      "profile": "front",
+      "animation": "stopped cockpit",
+      "pose": "parked",
+      "lighting": "night rim",
+      "identityReference": "sport-bike-front.png"
+    }
+  ]
+}

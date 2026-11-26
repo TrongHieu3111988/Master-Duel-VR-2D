@@ -1,0 +1,36 @@
+{
+  "image": "yukira-rear-riding.webp",
+  "cell": [
+    420,
+    490
+  ],
+  "sourceSha256": "a5bdb153b5dea06af1dc8d87ad333414426aa5940ea981f7e955809cf93f44c8",
+  "frames": [
+    {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 420,
+        "h": 490
+      },
+      "index": 0,
+      "bounds": [
+        96,
+        31,
+        324,
+        487
+      ],
+      "pivot": [
+        210,
+        487
+      ],
+      "approval": "V8.2 render candidate",
+      "character": "yukira",
+      "profile": "rear",
+      "animation": "riding crouch",
+      "pose": "straight",
+      "lighting": "cyan night rim",
+      "identityReference": "130.webp and sport-bike-front.png"
+    }
+  ]
+}

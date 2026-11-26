@@ -1,0 +1,148 @@
+{
+  "image": "city-districts.webp",
+  "cell": [
+    512,
+    512
+  ],
+  "sourceSha256": "1b4d42ed986c3d0e3ab3cb609ae7cf63d33320741955c942c3bf9167d654a698",
+  "frames": [
+    {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 512,
+        "h": 512
+      },
+      "index": 0,
+      "bounds": [
+        20,
+        46,
+        492,
+        509
+      ],
+      "pivot": [
+        256,
+        509
+      ],
+      "approval": "V8.2 render candidate",
+      "category": "landmark plaza",
+      "lighting": "night emissions",
+      "identityReference": "523.png"
+    },
+    {
+      "frame": {
+        "x": 512,
+        "y": 0,
+        "w": 512,
+        "h": 512
+      },
+      "index": 1,
+      "bounds": [
+        18,
+        93,
+        493,
+        509
+      ],
+      "pivot": [
+        256,
+        509
+      ],
+      "approval": "V8.2 render candidate",
+      "category": "glass commercial",
+      "lighting": "night emissions",
+      "identityReference": "523.png"
+    },
+    {
+      "frame": {
+        "x": 1024,
+        "y": 0,
+        "w": 512,
+        "h": 512
+      },
+      "index": 2,
+      "bounds": [
+        15,
+        85,
+        497,
+        509
+      ],
+      "pivot": [
+        256,
+        509
+      ],
+      "approval": "V8.2 render candidate",
+      "category": "entertainment",
+      "lighting": "night emissions",
+      "identityReference": "523.png"
+    },
+    {
+      "frame": {
+        "x": 0,
+        "y": 512,
+        "w": 512,
+        "h": 512
+      },
+      "index": 3,
+      "bounds": [
+        11,
+        98,
+        501,
+        509
+      ],
+      "pivot": [
+        256,
+        509
+      ],
+      "approval": "V8.2 render candidate",
+      "category": "residential",
+      "lighting": "night emissions",
+      "identityReference": "523.png"
+    },
+    {
+      "frame": {
+        "x": 512,
+        "y": 512,
+        "w": 512,
+        "h": 512
+      },
+      "index": 4,
+      "bounds": [
+        18,
+        64,
+        494,
+        509
+      ],
+      "pivot": [
+        256,
+        509
+      ],
+      "approval": "V8.2 render candidate",
+      "category": "elevated rail station",
+      "lighting": "night emissions",
+      "identityReference": "523.png"
+    },
+    {
+      "frame": {
+        "x": 1024,
+        "y": 512,
+        "w": 512,
+        "h": 512
+      },
+      "index": 5,
+      "bounds": [
+        11,
+        103,
+        501,
+        509
+      ],
+      "pivot": [
+        256,
+        509
+      ],
+      "approval": "V8.2 render candidate",
+      "category": "riverfront retail",
+      "lighting": "night emissions",
+      "identityReference": "523.png"
+    }
+  ]
+}

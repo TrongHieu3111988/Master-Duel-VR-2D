@@ -1,0 +1,121 @@
+import {W,H} from './canvas-art.mjs';
+import {clamp,mix,smooth} from './timeline.mjs';
+
+const near=.85;
+const profiles={
+ cold:[4.8,10.5,3.4,.4,1.81,-2,1090], slate:[4.8,10.5,3.4,.4,1.81,-2,1090],
+ grid:[1,12.5,3.05,0,1.25,0,1050], gridTwo:[-5.5,10,3.2,0,1.1,0,1000],
+ pair:[-4.0,11,3.1,0,1.15,0,1040], reverseWide:[-1.3,15,4.1,0,1.30,0,1190],
+ reverseY:[6.2,9.8,2.9,1.0,1.25,0,1060], reverseA:[-7.3,9.2,2.8,-1.05,1.27,0,1050],
+ quarterY:[5.7,8.3,2.7,1.1,1.24,.5,970], quarterA:[-6.5,8.8,2.8,-1.0,1.24,.5,990],
+ rearY:[4.0,-10,3.4,.7,1.0,1,950], rearA:[-4.4,-10,3.35,-.5,1.08,1,940],
+ sideY:[11,2.10,2.9,1.0,1.19,0,1000], sideA:[-11,2.2,2.85,-1,1.19,0,1000],
+ profileY:[8.9,4.5,2.85,1.5,1.37,.4,1000], profileA:[-8.9,4.6,2.9,-1.5,1.37,-1.20,990],
+ eyes:[5.1,8.2,2.85,1.6,1.46,.5,1030], wheelY:[6.2,5.0,1.22,1.05,1.15,.1,860],
+ checkpoint:[-4.5,-13,5.2,0,1.18,3.4,1060], elevated:[5,-13,6.6,0,1.2,1,1110],
+ tactical:[-.7,14,5.4,0,1.6,3,1080], formation:[-3.9,-12.1,3.2,.4,1.69,3.1,1040],
+ finalFormation:[4.8,13.7,4.1,.45,1.9,-2.5,1090],
+ ending:[5.6,7.7,2.9,1.0,1.27,0,1080],
+};
+const aliases={readyY:'quarterY',readyA:'quarterA',hudY:'quarterY',deckY:'quarterY',deckA:'quarterA',orbitA:'profileA',reaction:'profileA',forced:'profileA',defeat:'profileA',winner:'quarterY',victory:'reverseY',impact:'quarterA',transfer:'pair',monster:'formation',declaration:'quarterY',tuning:'pair',hero:'pair',dawn:'ending',closing:'ending','rear chase':'rearY'};
+const radians=180/Math.PI;
+const unit=(x,y,z)=>{const length=Math.hypot(x,y,z)||1;return [x/length,y/length,z/length];};
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+
+export function roadPoint(view,lane,distance,height=0){
+ const scale=34, curve=view.curvature;
+ const magnitude=Math.hypot(scale,distance);
+ const angle=curve*distance/magnitude;
+ const centerX=curve*(magnitude-scale);
+ return [centerX+lane*Math.cos(angle),height+lane*Math.sin(view.bank)+view.grade*distance,distance-lane*Math.sin(angle)];
+}
+
+export function viewPoint(v,p){
+ const offset=[p[0]-v.eye[0],p[1]-v.eye[1],p[2]-v.eye[2]];
+ return [dot(offset,v.right),dot(offset,v.up),dot(offset,v.forward)];
+}
+
+export function screenPoint(v,p){
+ const depth=p[2], pixels=v.focal/Math.max(near,depth);
+ const x=p[0]*pixels,y=-p[1]*pixels;
+ return {x:W/2+x*v.cosRoll-y*v.sinRoll,y:v.centerY+x*v.sinRoll+y*v.cosRoll,s:pixels/90,pixels,depth,visible:depth>=near};
+}
+
+export function projectRoad(view,lane,z,elevation=0){
+ return screenPoint(view,viewPoint(view,roadPoint(view,lane,z,elevation)));
+}
+
+export function projectPolygon(view,coordinates){
+ const vertices=coordinates.map(([lane,z,h])=>viewPoint(view,roadPoint(view,lane,z,h)));
+ const clipped=[];
+ for(let i=0;i<vertices.length;i++){
+  const a=vertices[i],b=vertices[(i+1)%vertices.length];
+  if(a[2]>=near)clipped.push(a);
+  if((a[2]>=near)!==(b[2]>=near)){
+   const t=(near-a[2])/(b[2]-a[2]);
+   clipped.push([mix(a[0],b[0],t),mix(a[1],b[1],t),near]);
+  }
+ }
+ return clipped.map(p=>{const s=screenPoint(view,p);return [s.x,s.y];});
+}
+
+export function riderAnchor(m,owner){
+ if(m.ending)return {lane:1.34,z:0};
+ const progress=smooth(0,.9,m.progress);
+ const battle=m.cold||m.state.deck<9;
+ const stagger=battle?-3.25:clamp(m.route.lead*.55,-3.25,2.85);
+ const bend=m.route.curve;
+ return owner==='y'?{lane:1.58+.33*bend,z:0}:{lane:-1.67+.29*bend,z:stagger+.17*progress};
+}
+
+export function cameraProfile(camera){return aliases[camera]??(camera in profiles?camera:'pair');}
+
+export function roadView(m){
+ const name=m.ending?'ending':cameraProfile(m.camera);
+ const profile=name==='formation'&&m.state.drawCount>=24?'finalFormation':name;
+ const [cx,cz,cy,tx,ty,tz,focal]=profiles[profile];
+ const bend=m.route.curve;
+ const progress=smooth(0,1,m.progress);
+ const view={
+  curvature:-1.02*bend,bank:-.10*bend,grade:m.ending?0:.015*Math.sin(m.route.distance*.002),
+  focal,centerY:m.ending?438:441,direction:cz<0?-1:1,rear:cz<0,
+  horizon:362,center:W*.5,bend,profile
+ };
+ const breathing=m.route.speed>11?Math.sin(m.route.distance*.52)*.022:0;
+ const slide=m.sequence?0:(progress-.5)*.48;
+ view.eye=roadPoint(view,cx+slide,cz+(m.ending?-3*progress:.25*slide),cy+breathing);
+ const target=roadPoint(view,tx,tz,ty);
+ view.forward=unit(target[0]-view.eye[0],target[1]-view.eye[1],target[2]-view.eye[2]);
+ const [fx,fy,fz]=view.forward;
+ view.right=unit(fz,0,-fx);
+ view.up=unit(-view.right[2]*fy,view.right[2]*fx-view.right[0]*fz,view.right[0]*fy).map(n=>-n);
+ const roll=m.ending?0:-bend*(profile.startsWith('side')?.067:.035);
+ view.cosRoll=Math.cos(roll);view.sinRoll=Math.sin(roll);
+ view.horizon=view.centerY+view.focal*fy/Math.hypot(fx,fz);
+ return view;
+}
+
+export function riderOrientation(m,owner){
+ const anchor=riderAnchor(m,owner),view=m.view;
+ const p=roadPoint(view,anchor.lane,anchor.z);
+ const q=roadPoint(view,anchor.lane,anchor.z+.5);
+ const heading=unit(q[0]-p[0],0,q[2]-p[2]);
+ const toEye=unit(view.eye[0]-p[0],0,view.eye[2]-p[2]);
+ const signed=Math.atan2(heading[2]*toEye[0]-heading[0]*toEye[2],dot(heading,toEye))*radians;
+ const side=dot(heading,view.right)>=0?'right':'left';
+ const angle=Math.abs(signed);
+ const angleName=angle<13?'front':angle<64?'front-quarter':angle<116?'side':angle<165?'rear-quarter':'rear';
+ return {angle,signed,side,angleName,heading,anchor};
+}
+
+export function projectionDebug(c,m,trace){
+ const {view}=m;
+ trace(c,[-1,0,1].map(z=>projectRoad(view,0,z*80)), '#83ffe5', 3);
+ for(const owner of ['y','a']){
+  const {anchor}=riderOrientation(m,owner);
+  const a=projectRoad(view,anchor.lane,anchor.z),b=projectRoad(view,anchor.lane,anchor.z+3,.15);
+  trace(c,[a,b],owner==='y'?'#00efff':'#dc8aff',4);
+  trace(c,[{x:a.x-12,y:a.y},{x:a.x+12,y:a.y}],'#fff0b6',3);
+ }
+ trace(c,[{x:W/2-35,y:view.centerY},{x:W/2+35,y:view.centerY}],'#fff0b6',2);
+}

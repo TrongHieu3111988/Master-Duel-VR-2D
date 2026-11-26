@@ -1,6 +1,8 @@
 import {clamp,smooth,mix} from './timeline.mjs';
 import {W,H,box,path,oval,label,gradient,panel} from './canvas-art.mjs';
-import {roadView,projectRoad,riderAnchor,renderRoad,drawSkyline,drawAtmosphere,mapView} from './road-art.mjs';
+import {roadView,projectRoad,riderAnchor,renderRoad,drawSkyline,drawAtmosphere,mapView,wheelWake,traceRoad} from './road-art.mjs';
+import {projectionDebug} from './race-space.mjs';
+import {drawPortrait,speakingFrame} from './portrait-art.mjs';
 import {drawRider} from './rider-art.mjs';
 import {summonArt,drawSynchro,worldProfile} from './summon-art.mjs';
 export {W,H};
@@ -20,12 +22,12 @@ export class Renderer{
   c.setTransform(c.canvas.width/W,0,0,c.canvas.height/H,0,0);
   c.imageSmoothingEnabled=true;
   if(m.city){
-   if(m.t>19){
+   if(m.t>17.2){
     drawAtmosphere(this,m);
     drawSkyline(this,m);
     renderRoad(this,m);
     this.racing(m);
-    c.globalAlpha=1-smooth(19.7,22,m.t);
+    c.globalAlpha=1-smooth(17.2,22,m.t);
    }
    mapView(this,m);
    c.globalAlpha=1;
@@ -41,21 +43,22 @@ export class Renderer{
     this.lastObjects=[];
    }else{
     c.save();
-    this.cameraTransform(m);
     drawSkyline(this,m);
     renderRoad(this,m);
-    const standard=this.racing(m);
-    if(!m.sequence&&!standard)this.activation(m);
+    if(m.ending&&m.t>=this.e.shots[124].start&&this.reg.image('yukira-sunrise')){
+     this.dawnClose(m);
+    }else{
+     const standard=this.racing(m);
+     if(!m.sequence&&!standard)this.activation(m);
+    }
     c.restore();
    }
    if(m.sequence)drawSynchro(this,m);
    if(m.hud!==false&&this.opts.hud)this.hud(m);
   }
-  if(m.ending){
-   label(c,'FINAL OVERLOOK',76,126,19,'#ffddb8');
-   if(m.t>this.e.duration-14)label(c,'THANKS FOR RIDING WITH ME',76,169,27,'#fff0df');
-  }
   this.vignette();
+  if(m.debug&&!m.city&&!m.login&&!m.sequence&&m.t>=66.3)projectionDebug(c,m,traceRoad);
+  if(m.hud!==false&&this.opts.hud)drawPortrait(this,m);
   if(m.subtitles!==false&&this.opts.subtitles&&m.dialogue&&!m.city)this.subtitle(m);
   c.restore();
   this.frames++;
@@ -79,23 +82,9 @@ export class Renderer{
   c.drawImage(this.lightCache.get(color),x-radius,y-radius,2*radius,2*radius);
   c.globalAlpha=a;
  }
- cameraTransform(m){
-  const c=this.c,name=m.camera,py=this.project('y',0,0,0,m),pa=this.project('a',0,0,0,m);
-  let zoom=1,focus=800,panY=0;
-  if(/^(reaction|forced|defeat|deckA|orbitA|profileA)$/.test(name)){zoom=m.state.failed?1.39:1.26;focus=mix(800,pa.x,m.state.failed?.97:.67);panY=8;}
-  else if(/^(profileY|quarterY|eyes|declaration)$/.test(name)){zoom=1.34;focus=mix(800,py.x,.75);panY=45;}
-  else if(/^(sideY|sideA|reverseA|reverseY|quarterA)$/.test(name)){zoom=1.12;focus=mix(800,name.endsWith('A')?pa.x:py.x,.34);}
-  else if(name==='wheelY'){zoom=1.62;focus=mix(800,py.x,.61);panY=145;}
-  else if(name==='rearY'||name==='rearA'){zoom=1.1;focus=mix(800,name==='rearA'?pa.x:py.x,.31);}
-  if(m.ending){zoom=1.15;focus=718;panY=28;}
-  c.translate(800,600);
-  c.rotate(m.ending?0:-m.route.curve*.055);
-  c.scale(zoom,zoom);
-  c.translate(-focus,-600-panY);
- }
  atlas(key,index,x,y,height,alpha=1,pivot){
   const im=this.reg.image(key),meta=this.reg.metadata.get(key);
-  if(!im||!meta)return;
+  if(!im||!meta||!meta.frames.length)return;
   const entry=meta.frames[index%meta.frames.length],f=entry.frame,scale=height/f.h,c=this.c;
   const [px,py]=pivot??[f.w*.5,f.h];
   c.save();
@@ -118,20 +107,23 @@ export class Renderer{
    const key=p.lateral<0?'left':'right';
    const slot=simultaneous[key]++;
    const lateral=p.lateral+Math.sign(p.lateral)*slot*.8;
-   const pos=this.project(field.owner,lateral,p.longitudinal+slot*1.75,p.elevation+slot*.45,m);
-   actors.push({y:pos.y,type:'monster',f:field,pos,card});
+   const pos=this.project(field.owner,lateral,p.longitudinal-slot*1.75,p.elevation+slot*.45,m);
+   if(pos.visible)actors.push({depth:pos.depth,type:'monster',f:field,pos,card});
   }
   for(const owner of m.ending?['y']:['y','a']){
    const pos=this.project(owner,0,0,0,m);
-   actors.push({y:pos.y,type:'rider',owner,pos});
+   if(pos.visible&&pos.depth>2.1){
+    actors.push({depth:pos.depth,type:'rider',owner,pos});
+    if(!m.ending)wheelWake(this,m,owner,riderAnchor(m,owner));
+   }
   }
-  actors.sort((a,b)=>a.y-b.y);
+  actors.sort((a,b)=>b.depth-a.depth);
   this.lastObjects=actors;
   const storm=!m.ending&&(m.cold||m.state.drawCount>0);
   if(storm)this.storm(m,false);
   for(const a of actors){
    if(a.type==='rider')drawRider(this,m,a.owner,a.pos);
-   else this.monster(a.f.cid,a.pos,m,a.card.scaleH*280*a.pos.s,.91);
+   else this.monster(a.f.cid,a.pos,m,a.card.scaleH*162*a.pos.s,.92);
   }
   if(storm)this.storm(m,true);
   if(event)summonArt(this,event,m);
@@ -211,23 +203,21 @@ export class Renderer{
  storm(m,foreground){
   const c=this.c,count=m.state.drawCount;
   if(!count)return;
-  const p=this.project('a',0,0,0,m);
-  const intensity=count/35;
-  const group=[];
+  const rider=this.project('a',0,0,0,m),group=[];
   for(let i=0;i<count;i++){
-   const a=m.t*(.58+i%3*.12)+i*2.39996,depth=Math.sin(a);
-   if((depth>0)!==foreground)continue;
-   const ring=i%3,rx=190+ring*82+intensity*76;
-   const x=p.x+Math.cos(a)*rx*p.s;
-   const y=p.y-267*p.s+depth*(94+ring*20)*p.s+(i%6-2.5)*50*p.s;
-   if(foreground&&Math.abs(x-p.x)<105*p.s&&Math.abs(y-(p.y-305*p.s))<92*p.s)continue;
-   group.push({x,y,a,depth,ring,i});
+   const a=m.t*(.64+i%3*.10)+i*2.39996,ring=i%3;
+   const radius=1.95+ring*.81+count/35*.55;
+   const p=this.project('a',Math.cos(a)*radius,Math.sin(a)*radius,2.28+(i%7-3)*.39,m);
+   if(!p.visible||p.depth<2.5||(p.depth<rider.depth)!==foreground)continue;
+   if(foreground&&Math.abs(p.x-rider.x)<72*rider.s&&p.y>rider.y-295*rider.s&&p.y<rider.y-145*rider.s)continue;
+   group.push({p,a,ring,i});
   }
-  group.sort((a,b)=>a.depth-b.depth);
-  for(const {x,y,a,depth,ring,i} of group){
-   const h=(71+depth*34+ring*7)*p.s;
-   c.save();c.translate(x,y);c.rotate(Math.sin(a+i)*.58);
-   this.card(null,0,0,h,Math.cos(a*1.65),true,.64+depth*.25);
+  group.sort((a,b)=>b.p.depth-a.p.depth);
+  for(const {p,a,ring,i} of group){
+   const h=(63+ring*8)*p.s;
+   c.save();c.translate(p.x,p.y);c.rotate(Math.sin(a+i)*.49);
+   if(i%4===0)this.light(0,0,h*.68,'#f9a1fa',.34);
+   this.card(null,0,0,h,Math.cos(a*1.65),true,.84);
    c.restore();
   }
  }
@@ -240,11 +230,12 @@ export class Renderer{
  activation(m){
   const cue=m.cue;if(!cue||cue.kind==='private'||cue.kind==='material')return;
   const age=m.t-cue.at;if(age<-.45||age>3.8)return;
-  const c=this.c,owner=cue.owner,p=this.project(owner,.56,0,1.3,m);
+  const c=this.c,owner=cue.owner,p=this.project(owner,.16,1.51,1.32,m);
+  if(!p.visible)return;
   const swing=smooth(-.2,.6,age),alpha=1-smooth(2.5,3.6,age);
   const angle=Math.PI*(1-smooth(-.23,.65,age));
-  const anchor=this.project(owner,0,0,0,m);
-  const target=owner==='y'?{x:anchor.x-(22+139*swing)*p.s,y:anchor.y-(272+100*swing)*p.s}:{x:p.x-139*swing*p.s,y:p.y-(26+107*swing)*p.s};
+  const reveal=this.project(owner,owner==='y'?.47:-.42,2.7,2.11,m);
+  const target={x:clamp(mix(p.x,reveal.x,swing),185,W-185),y:clamp(mix(p.y,reveal.y-71*p.s,swing),222,640)};
   const color=owner==='a'?'#ce98fa':'#94ebfa';
   this.light(target.x,target.y,116*p.s,color,.35*alpha);
   if(age>.05)this.card(cue.cid,target.x,target.y,(70+118*swing)*p.s,Math.cos(angle),angle>Math.PI/2,alpha);
@@ -262,6 +253,7 @@ export class Renderer{
   const c=this.c,age=m.t-this.e.ogreAt,profile=worldProfile(this.reg.resolve(22523));
   const p=this.project('y',profile.lateral,profile.longitudinal,profile.elevation,m);
   const q=this.project('a',.55,0,1.55,m),u=smooth(-1.1,.04,age);
+  if(!q.visible||!p.visible)return;
   const hit={x:mix(q.x,p.x,u),y:mix(q.y+60,p.y,u)-Math.sin(Math.PI*u)*58};
   this.monster(11708,hit,m,217*q.s,smooth(-1.1,-.73,age)*(1-smooth(.18,.94,age)));
   if(age<0)return;
@@ -288,54 +280,101 @@ export class Renderer{
   else box(c,0,0,W,H,'#101f30');
   box(c,0,0,W,H,gradient(c,0,H,[[0,'#040b1680'],[.62,'#07182808'],[1,'#04091860']]));
   const age=m.t-this.e.shots[5].start;
-  let frame=0;
-  if(age>=.65&&age<1.18)frame=1;
-  else if(age>=1.18&&age<2.18)frame=2;
-  else if(age>=2.18&&age<2.63)frame=3;
-  else if(age>=2.63&&age<3.17)frame=4;
-  else if(age>=3.17&&age<3.76)frame=5;
-  const meta=this.reg.metadata.get('yukira-accept');
-  const height=694,x=558,y=829,scale=height/640;
-  const f=meta.frames[frame],contact=meta.frames[3].contact;
-  const shift=[0,4,-7,0,-12,19][frame];
-  const step=age<0?-39*(1-smooth(-5,-.2,age)):0;
-  const foot=f.bounds[3];
-  const tx=x+contact[0]*scale-256*scale,ty=y-meta.frames[3].bounds[3]*scale+contact[1]*scale;
-  this.light(x,y-220,350,'#58b7dd',.13);
-  oval(c,x+shift-55,y+2,113,16,'#020910a8');
-  c.save();
-  c.globalAlpha=.12;
-  c.translate(0,y+4);c.scale(1,-.32);c.translate(0,-y);
-  this.atlas('yukira-accept',frame,x+shift+step,y,height,.8,[256,foot]);
+  const staged=this.reg.metadata.get('yukira-login-rear');
+  const waits=[.58,.92,1.26,2.38,2.68,3.23,3.72];
+  const index=age<0?(Math.sin(m.t*1.4)>.84?1:0):waits.filter(t=>age>=t).length;
+  const height=716,x=594,y=829;
+  const cell=staged?.frames[index],sole=cell?.sole??[222,419];
+  const contact=staged?.frames[4].contact??[365,103];
+  const k=height/(staged?.cell?.[1]??443);
+  const tx=x+(contact[0]-sole[0])*k,ty=y+(contact[1]-sole[1])*k;
+  const breathing=Math.sin(m.t*2.15)*.0019;
+  this.light(x,y-212,378,'#58b7dd',.25);
+  oval(c,x,y+3,143,20,'#030811ba');
+  c.save();c.globalAlpha=.17;c.translate(x,y+6);c.scale(1,-.36);
+  if(staged)this.atlas('yukira-login-rear',index,0,0,height,.9,sole);
   c.restore();
-  this.atlas('yukira-accept',frame,x+shift+step,y,height,1,[256,foot]);
-  const confirmed=age>=2.18;
+  if(staged)this.atlas('yukira-login-rear',index,x,y,height*(1+breathing),1,sole);
+  else {
+   const original=this.reg.image('yukira-rear-reference');
+   if(original)c.drawImage(original,x-178,y-height,356,height);
+  }
+  const confirmed=age>=1.26;
   const accent=confirmed?'#82eed1':'#80def4';
-  panel(c,tx,ty-224,482,335,accent,'#081627f2');
+  panel(c,tx-10,ty-213,482,335,accent,'#081627e8');
   label(c,'DUEL NETWORK',tx+30,ty-183,18,'#88cadc');
   label(c,"Let'sDuel",tx+30,ty-126,48,'#f4f9ff','left',800);
   label(c,'RIDING DUEL  /  SESSION REQUEST',tx+30,ty-74,16,'#b8cad7');
   path(c,[[tx,ty-28],[tx+420,ty-28],[tx+420,ty+40],[tx,ty+40]],confirmed?'#194d49':'#133044');
   path(c,[[tx,ty+40],[tx,ty-28],[tx+420,ty-28]],accent,1.8);
-  label(c,confirmed?'SESSION CONFIRMED':'ACCEPT  →',tx+30,ty+5,24,accent);
+  label(c,confirmed?'SESSION CONFIRMED':'ACCEPT',tx+30,ty+5,24,accent);
   label(c,confirmed?'TRANSFERRING TO STARTING GRID':'EPISODE 01  ·  NEO-TOKYO',tx+30,ty+77,15,'#b1c8d5');
-  if(confirmed)this.light(tx,ty,89,'#a1ffe7',1-smooth(2.18,2.91,age));
+  if(confirmed){
+   const pulse=smooth(1.26,1.82,age);
+   this.light(tx,ty,125,'#a1ffe7',1-smooth(1.26,2.06,age));
+   if(pulse<1){
+    c.save();c.globalAlpha*=1-pulse;oval(c,tx,ty,10+pulse*112,8+pulse*61,'#a7ffe7',2.7);c.restore();
+   }
+  }
   label(c,'OBSERVATION LEVEL  /  LOGIN',65,70,16,'#aec5d7');
  }
  teleport(m){const c=this.c,u=smooth(51.3,59.3,m.t);rect(c,0,0,W,H,'#031422');
   for(let i=0;i<70;i++){const a=hash(i*13)*TAU,r=30+(hash(i*71)*1000+m.t*300)%1100;line(c,[[800+Math.cos(a)*r*.2,450+Math.sin(a)*r*.2],[800+Math.cos(a)*r,450+Math.sin(a)*r]],i%3?'#1f6f83':'#96ffea',i%3?1:3);}
-  this.atlas('yukira-accept',0,640,840,720,1-smooth(.45,.93,u));this.light(700,430,350,'#7bffe6',u*.8);text(c,"LET'S DUEL",1010,420,64,'#dafffb','center');text(c,'CONNECTING TO STARTING GRID',1010,490,23,'#8ed8dd','center');}
+  this.atlas('yukira-login-rear',0,640,840,720,1-smooth(.45,.93,u),[222,419]);this.light(700,430,350,'#7bffe6',u*.8);text(c,'CONNECTING TO STARTING GRID',1080,461,23,'#8ed8dd','center');}
+ dawnClose(m){
+  const c=this.c,shot=this.e.shots[124],age=m.t-shot.start;
+  const settle=smooth(0,4.2,age),pull=smooth(this.e.duration-5,this.e.duration,m.t);
+  const height=mix(630,558,settle)-32*pull;
+  const x=mix(633,675,settle)-127*pull;
+  const y=786+15*pull+Math.sin(m.t*1.5)*1.8;
+  const audience=m.t>=this.e.shots[125].start;
+  const frame=audience?speakingFrame(m.dialogue,m.t,[1,2,3,2]):0;
+  this.light(x+225,438,420,'#ffb680',.24);
+  this.atlas('yukira-sunrise',frame,x,y,height,.99);
+  const cockpit=this.reg.metadata.get('yukira-dawn-cockpit');
+  if(cockpit){
+   c.save();
+   c.beginPath();c.rect(0,y-79,W,H-y+81);c.clip();
+   this.atlas('yukira-dawn-cockpit',0,x+5,y+397,530,1,[129,295]);
+   c.restore();
+  }
+  this.lastObjects=[];
+ }
+ portraitThumb(owner,x,y,w,h){
+  const c=this.c,key=owner==='y'?'yukira-cutin':'agoni-cutin';
+  const im=this.reg.image(key);
+  if(!im)return;
+  const f=this.reg.metadata.get(key)?.frames[0]?.frame;
+  if(!f)return;
+  const [sx,sy]=owner==='y'?[311,91]:[149,53];
+  c.save();
+  c.beginPath();c.rect(x,y,w,h);c.clip();
+  c.drawImage(im,f.x+sx,f.y+sy,145,146,x,y,w,h);
+  c.restore();
+ }
+ hudPlate(x,y,owner,avatar){
+  const c=this.c,right=owner==='a',color=right?'#ce8cff':'#6ae9ff';
+  const width=337,height=83,bevel=26;
+  const polygon=[[x+bevel,y],[x+width,y],[x+width-bevel,y+height],[x,y+height]];
+  const g=c.createLinearGradient(x,y,x,y+height);
+  g.addColorStop(0,right?'#271842e8':'#12304aee');g.addColorStop(1,'#051020ed');
+  path(c,polygon,g);
+  path(c,[polygon[3],polygon[0],polygon[1],polygon[2]],color+'60',2);
+  path(c,[[x+4,y+height],[x+width-bevel,y+height]],color,3);
+  path(c,[[x+26,y+height+5],[x+104,y+height+5]],color+'76',3);
+  if(avatar)this.portraitThumb(owner,right?x+230:x+24,y+6,74,69);
+  const tx=right?x+43:x+(avatar?116:43);
+  label(c,right?'AGONI':"LET'SDUEL",tx,y+21,19,color,'left',800);
+  label(c,'8,000',tx,y+53,32,'#f7fcff','left',850);
+  label(c,'LP',tx+102,y+54,15,'#c1d8ea');
+  const len=right?80:73;
+  path(c,[[tx+132,y+58],[tx+132+len,y+58]],color,2.8);
+ }
  hud(m){
   const c=this.c,s=m.state,gameplay=m.t>=this.e.shots[20].end||m.cold;
   if(m.ending||m.sequence)return;
-  const plates=[{x:55,name:"Let'sDuel",color:'#80dce4',value:'8,000'},{x:W-317,name:'Agoni',color:'#d3a5f7',value:'8,000'}];
-  for(const {x,name,color,value} of plates){
-   panel(c,x,35,262,91,color);
-   label(c,name,x+18,58,21,color);
-   label(c,value,x+18,97,31,'#f4f8fc','left',800);
-   label(c,'LP',x+120,100,15,'#a4bdce');
-   path(c,[[x+153,96],[x+235,96]],color,3);
-  }
+  this.hudPlate(43,32,'y',!m.cold&&m.t>141.8);
+  this.hudPlate(W-380,32,'a',true);
   if(!gameplay){
    const grid=m.route.route==='STARTING GRID';
    if(grid){
@@ -357,7 +396,8 @@ export class Renderer{
    }
    return;
   }
-  label(c,m.cold?'FINAL TURN  /  FLASH FORWARD':'TURN 1  /  MAIN PHASE',800,51,19,'#daebf1','center');
+  panel(c,624,31,352,42,'#73dabf','#09192de5');
+  label(c,m.cold?'FINAL TURN  /  FLASH FORWARD':'TURN 01   /   MAIN PHASE',800,54,18,'#dbf4fc','center',750);
   panel(c,1283,142,262,46,s.deck===0?'#ffac91':'#ba9bdb','#0d1422d9');
   label(c,'DECK',1301,165,16,'#d7c4ed');
   label(c,String(s.deck).padStart(2,'0'),1524,165,24,s.deck===0?'#ffc1a5':'#f0e8fc','right',800);
@@ -375,7 +415,7 @@ export class Renderer{
    label(c,s.result?"VICTORY  /  Let'sDuel":'MANDATORY DRAW FAILED',800,138,24,'#fff0ea','center',800);
    label(c,'DECK OUT',800,175,18,'#ffb29f','center');
   }
-  if(!m.cold&&m.quality!=='low'&&s.field.length){
+  if(m.fieldLabels&&!m.cold&&m.quality!=='low'&&s.field.length){
    const f=s.field.filter(f=>f.owner==='y');
    f.forEach((slot,i)=>{
     const name=this.reg.resolve(slot.cid).name;

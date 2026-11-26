@@ -1,0 +1,214 @@
+{
+  "image": "yukira-bank-left.webp",
+  "cell": [
+    512,
+    512
+  ],
+  "sourceSha256": "47816be74d550e8f2107ec8a2aaf3d37eac6f817010cb0c0760d60f71befd6d2",
+  "frames": [
+    {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 512,
+        "h": 512
+      },
+      "index": 0,
+      "bounds": [
+        117,
+        5,
+        440,
+        507
+      ],
+      "pivot": [
+        256,
+        507
+      ],
+      "approval": "V8.2 render candidate",
+      "character": "yukira",
+      "profile": "front three-quarter left",
+      "animation": "front left bank",
+      "pose": "neutral",
+      "lighting": "cyan night rim",
+      "identityReference": "468.webp and sport-bike-front.png",
+      "frontContact": [
+        153,
+        503
+      ],
+      "rearContact": [
+        399,
+        449
+      ]
+    },
+    {
+      "frame": {
+        "x": 512,
+        "y": 0,
+        "w": 512,
+        "h": 512
+      },
+      "index": 1,
+      "bounds": [
+        88,
+        16,
+        418,
+        507
+      ],
+      "pivot": [
+        256,
+        507
+      ],
+      "approval": "V8.2 render candidate",
+      "character": "yukira",
+      "profile": "front three-quarter left",
+      "animation": "front left bank",
+      "pose": "anticipate",
+      "lighting": "cyan night rim",
+      "identityReference": "468.webp and sport-bike-front.png",
+      "frontContact": [
+        129,
+        503
+      ],
+      "rearContact": [
+        377,
+        449
+      ]
+    },
+    {
+      "frame": {
+        "x": 1024,
+        "y": 0,
+        "w": 512,
+        "h": 512
+      },
+      "index": 2,
+      "bounds": [
+        63,
+        38,
+        414,
+        507
+      ],
+      "pivot": [
+        256,
+        507
+      ],
+      "approval": "V8.2 render candidate",
+      "character": "yukira",
+      "profile": "front three-quarter left",
+      "animation": "front left bank",
+      "pose": "entry",
+      "lighting": "cyan night rim",
+      "identityReference": "468.webp and sport-bike-front.png",
+      "frontContact": [
+        121,
+        503
+      ],
+      "rearContact": [
+        387,
+        449
+      ]
+    },
+    {
+      "frame": {
+        "x": 0,
+        "y": 512,
+        "w": 512,
+        "h": 512
+      },
+      "index": 3,
+      "bounds": [
+        77,
+        60,
+        452,
+        505
+      ],
+      "pivot": [
+        256,
+        505
+      ],
+      "approval": "V8.2 render candidate",
+      "character": "yukira",
+      "profile": "front three-quarter left",
+      "animation": "front left bank",
+      "pose": "apex",
+      "lighting": "cyan night rim",
+      "identityReference": "468.webp and sport-bike-front.png",
+      "frontContact": [
+        108,
+        503
+      ],
+      "rearContact": [
+        412,
+        449
+      ]
+    },
+    {
+      "frame": {
+        "x": 512,
+        "y": 512,
+        "w": 512,
+        "h": 512
+      },
+      "index": 4,
+      "bounds": [
+        85,
+        38,
+        445,
+        505
+      ],
+      "pivot": [
+        256,
+        505
+      ],
+      "approval": "V8.2 render candidate",
+      "character": "yukira",
+      "profile": "front three-quarter left",
+      "animation": "front left bank",
+      "pose": "recovery",
+      "lighting": "cyan night rim",
+      "identityReference": "468.webp and sport-bike-front.png",
+      "frontContact": [
+        115,
+        503
+      ],
+      "rearContact": [
+        405,
+        449
+      ]
+    },
+    {
+      "frame": {
+        "x": 1024,
+        "y": 512,
+        "w": 512,
+        "h": 512
+      },
+      "index": 5,
+      "bounds": [
+        98,
+        51,
+        443,
+        507
+      ],
+      "pivot": [
+        256,
+        507
+      ],
+      "approval": "V8.2 render candidate",
+      "character": "yukira",
+      "profile": "front three-quarter left",
+      "animation": "front left bank",
+      "pose": "tuck",
+      "lighting": "cyan night rim",
+      "identityReference": "468.webp and sport-bike-front.png",
+      "frontContact": [
+        128,
+        503
+      ],
+      "rearContact": [
+        410,
+        449
+      ]
+    }
+  ]
+}

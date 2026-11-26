@@ -1652,6 +1652,90 @@
       "kind": "image",
       "source": "Original V8.1 production background, generated for MDVR",
       "approval": "V8.1 candidate"
+    },
+    {
+      "key": "yukira-cutin",
+      "path": "assets/v82/yukira-cutin.webp",
+      "kind": "atlas",
+      "metadata": "assets/v82/yukira-cutin.json",
+      "approval": "V8.2 render candidate"
+    },
+    {
+      "key": "agoni-cutin",
+      "path": "assets/v82/agoni-cutin.webp",
+      "kind": "atlas",
+      "metadata": "assets/v82/agoni-cutin.json",
+      "approval": "V8.2 render candidate"
+    },
+    {
+      "key": "city-modules",
+      "path": "assets/v82/city-modules.webp",
+      "kind": "atlas",
+      "metadata": "assets/v82/city-modules.json",
+      "approval": "V8.2 render candidate"
+    },
+    {
+      "key": "yukira-login-rear",
+      "path": "assets/v82/yukira-login-rear.webp",
+      "kind": "atlas",
+      "metadata": "assets/v82/yukira-login-rear.json",
+      "approval": "V8.2 render candidate"
+    },
+    {
+      "key": "agoni-directions",
+      "path": "assets/v82/agoni-directions.webp",
+      "kind": "atlas",
+      "metadata": "assets/v82/agoni-directions.json",
+      "approval": "V8.2 render candidate"
+    },
+    {
+      "key": "yukira-rear-riding",
+      "path": "assets/v82/yukira-rear-riding.webp",
+      "kind": "atlas",
+      "metadata": "assets/v82/yukira-rear-riding.json",
+      "approval": "V8.2 render candidate"
+    },
+    {
+      "key": "yukira-directions",
+      "path": "assets/v82/yukira-directions.webp",
+      "kind": "atlas",
+      "metadata": "assets/v82/yukira-directions.json",
+      "approval": "V8.2 render candidate"
+    },
+    {
+      "key": "city-districts",
+      "path": "assets/v82/city-districts.webp",
+      "kind": "atlas",
+      "metadata": "assets/v82/city-districts.json",
+      "approval": "V8.2 render candidate"
+    },
+    {
+      "key": "yukira-sunrise",
+      "path": "assets/v82/yukira-sunrise.webp",
+      "kind": "atlas",
+      "metadata": "assets/v82/yukira-sunrise.json",
+      "approval": "V8.2 render candidate"
+    },
+    {
+      "key": "yukira-dawn-cockpit",
+      "path": "assets/v82/yukira-dawn-cockpit.webp",
+      "kind": "atlas",
+      "metadata": "assets/v82/yukira-dawn-cockpit.json",
+      "approval": "V8.2 render candidate"
+    },
+    {
+      "key": "yukira-bank-left",
+      "path": "assets/v82/yukira-bank-left.webp",
+      "kind": "atlas",
+      "metadata": "assets/v82/yukira-bank-left.json",
+      "approval": "V8.2 render candidate"
+    },
+    {
+      "key": "agoni-bank-side",
+      "path": "assets/v82/agoni-bank-side.webp",
+      "kind": "atlas",
+      "metadata": "assets/v82/agoni-bank-side.json",
+      "approval": "V8.2 render candidate"
     }
   ],
   "characters": {

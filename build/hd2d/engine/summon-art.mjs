@@ -12,23 +12,25 @@ const motifs={
 
 export function worldProfile(card){
  switch(card.animationProfile){
- case 'regal': return {lateral:-2.45,longitudinal:5,elevation:.22};
- case 'celestial':return {lateral:.2,longitudinal:11,elevation:2.1};
- case 'machine':return {lateral:1.48,longitudinal:1.75,elevation:.25};
- case 'dragon':return {lateral:-1.18,longitudinal:12,elevation:2.3};
- case 'halo':return {lateral:1.58,longitudinal:8,elevation:2.73};
- case 'ice':return {lateral:3.45,longitudinal:16,elevation:2.05};
- case 'creature':return {lateral:-1.4,longitudinal:2,elevation:.12};
- default:return {lateral:card.field.lateral*.84,longitudinal:card.field.longitudinal,elevation:.18};
+ case 'regal': return {lateral:-2.45,longitudinal:-5,elevation:.22};
+ case 'celestial':return {lateral:.2,longitudinal:-11,elevation:2.1};
+ case 'machine':return {lateral:1.48,longitudinal:-1.75,elevation:.25};
+ case 'dragon':return {lateral:-1.18,longitudinal:-12,elevation:2.3};
+ case 'halo':return {lateral:1.58,longitudinal:-8,elevation:2.73};
+ case 'ice':return {lateral:3.45,longitudinal:-16,elevation:2.05};
+ case 'creature':return {lateral:-1.4,longitudinal:-2,elevation:.12};
+ default:return {lateral:card.field.lateral*.84,longitudinal:-Math.min(3.8,card.field.longitudinal*.62),elevation:.18};
  }
 }
 
 export function summonArt(renderer,event,m){
  const c=renderer.c,age=m.t-event.at+3.1,revival=event.source==='Graveyard';
- for(const cid of event.cards){
+ for(const [index,cid] of event.cards.entries()){
   const card=renderer.reg.resolve(cid),profile=worldProfile(card);
   const final=renderer.project('y',profile.lateral,profile.longitudinal,profile.elevation,m);
-  const gate=renderer.project('y',profile.lateral,profile.longitudinal,0,m);
+  const gate=revival?renderer.project('y',profile.lateral,profile.longitudinal,0,m):
+   renderer.project('y',event.cards.length===1?1.75:index===0?.76:-1.66,2.75,0,m);
+  if(!gate.visible)continue;
   const hue=revival?'#cea9f5':'#87eaff';
   const s=gate.s,h=240*s,cardY=gate.y-h*.67;
   const radius=(event.cards.length>1?83:112)*s*smooth(0,.58,age);
@@ -44,10 +46,20 @@ export function summonArt(renderer,event,m){
    if(age>2.05)debris(c,gate.x,cardY-15*s,age-2.05,56*s,hue,22);
   }
   if(reveal>0){
-   const h1=mix(29,card.scaleH*280*final.s,reveal);
+   const travel=smooth(2.67,4.02,age);
+   const h1=mix(29,card.scaleH*162*mix(s,final.s,travel),reveal);
    const artworkY=revival?gate.y:cardY-h*.087;
-   const start=artworkY+h1*.57;
-   renderer.monster(cid,{x:mix(gate.x,final.x,reveal),y:mix(start,final.y,reveal)},m,h1,smooth(0,.34,reveal));
+   const start=mix(artworkY+h1*.57,gate.y,reveal);
+   const destination=final.visible?final:gate;
+   c.save();
+   if(reveal<.86){
+    c.beginPath();
+    c.ellipse(gate.x,artworkY,18*s+reveal*h1*1.03,26*s+reveal*h1*1.21,0,0,TAU);
+    c.clip();
+   }
+   renderer.monster(cid,{x:mix(gate.x,destination.x,travel),y:mix(start,destination.y,travel)},m,h1,smooth(0,.25,reveal));
+   c.restore();
+   if(!revival&&reveal<.67)renderer.light(gate.x,artworkY,94*s,hue,(1-reveal)*.58);
   }
   if(age>3&&event.cards.length===1)
    renderer.stats(cid,clamp(gate.x,210,W-210),Math.min(785,gate.y+53),.78);
@@ -105,6 +117,14 @@ export function drawSynchro(renderer,m){
  box(c,0,0,W,H,gradient(c,0,H,[[0,'#060e1b'],[.56,hero>.45?ref.dark:'#112c33'],[1,'#050b16']]));
  const accent=ref.rgb;
  renderer.light(795,460,660,hero>.45?accent:'#5cf6ac',.29);
+ const streaks=m.quality==='low'?17:33;
+ const stream=smooth(.18,.52,phase)*(1-.52*hero);
+ for(let i=0;i<streaks;i++){
+  const a=random(i*19)*TAU,b=240+((age*184+random(i*72)*906)%620);
+  const x=800+Math.cos(a)*b,y=456+Math.sin(a)*b*.77;
+  const d=25+random(i*43)*154*stream;
+  path(c,[[x,y],[x+Math.cos(a)*d,y+Math.sin(a)*d*.77]],i%3?accent+'46':'#99ffdb6a',1+random(i*61)*2);
+ }
  const materialFade=1-smooth(.24,.5,phase);
  if(materialFade>.01&&s.materials.length){
   for(let i=0;i<s.materials.length;i++){
@@ -144,7 +164,14 @@ export function drawSynchro(renderer,m){
  const passage=435*portal;
  if(portal>.02){
   renderer.light(800,468,passage*1.16,'#aeffca',portal*.65);
-  for(let i=0;i<4;i++)oval(c,800,459,passage*(1-i*.09),passage*(.72-i*.066),i%2?'#baffd7':'#52df91',i===0?4.4:1.4,i*.04);
+  for(let i=0;i<5;i++)oval(c,800,459,passage*(1-i*.073),passage*(.72-i*.051),i%2?'#baffd7':'#52df91',i===0?5.4:1.65,i*.04);
+  c.save();c.globalAlpha*=portal;
+  for(let n=0;n<24;n++){
+   const a=n*TAU/24+age*.39;
+   const x=800+Math.cos(a)*passage,y=459+Math.sin(a)*passage*.72;
+   path(c,[[x,y],[800+Math.cos(a)*passage*.91,459+Math.sin(a)*passage*.66]],n%3?'#6bffa6':'#e8fff5',n%3?1.3:2.7);
+  }
+  c.restore();
  }
  const cardAlpha=smooth(s.reveal,s.reveal+.28,m.t)*(1-smooth(s.summon-.38,s.summon+.57,m.t));
  const cardY=433,cardH=424,cardX=800;
@@ -169,10 +196,17 @@ export function drawSynchro(renderer,m){
   c.restore();
   const im=renderer.reg.hologram(s.id),b=card.alphaBounds??(im?[0,0,im.width,im.height]:null);
   const aspect=b?(b[2]-b[0])/(b[3]-b[1]):1;
-  const height=mix(50,Math.min(680,1290/aspect),hero);
+  const height=mix(50,Math.min(728,1410/aspect),hero);
   const heroX=mix(cardX,810,hero),heroY=mix(cardY-cardH*.087+height*.56,767,hero);
   bossAura(renderer,m,s.motif,accent,hero,false);
+  c.save();
+  if(hero<.78){
+   c.beginPath();
+   c.ellipse(cardX,cardY-cardH*.087,28+hero*height*1.16,35+hero*height*1.39,0,0,TAU);
+   c.clip();
+  }
   renderer.monster(s.id,{x:heroX,y:heroY},m,height,hero);
+  c.restore();
   bossAura(renderer,m,s.motif,accent,hero*.48,true);
   debris(c,cardX,cardY-34,m.t-s.summon+.52,170,accent,44);
   if(hero>.62)renderer.stats(s.id,800,816,1.14);

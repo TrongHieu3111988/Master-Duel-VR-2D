@@ -1,0 +1,114 @@
+{
+  "image": "yukira-sunrise.webp",
+  "cell": [
+    618,
+    635
+  ],
+  "sourceSha256": "e906c3412d282fbf71d418cc65242c9e2322620f34c579f7d3189bc1754b795c",
+  "frames": [
+    {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 618,
+        "h": 635
+      },
+      "index": 0,
+      "bounds": [
+        35,
+        3,
+        611,
+        635
+      ],
+      "pivot": [
+        309,
+        635
+      ],
+      "approval": "V8.2 render candidate",
+      "character": "yukira",
+      "profile": "seated front bust",
+      "animation": "seated dawn and audience",
+      "pose": "look at sunrise",
+      "lighting": "sunrise warm edge",
+      "identityReference": "468.webp and 133.webp"
+    },
+    {
+      "frame": {
+        "x": 618,
+        "y": 0,
+        "w": 618,
+        "h": 635
+      },
+      "index": 1,
+      "bounds": [
+        31,
+        1,
+        599,
+        635
+      ],
+      "pivot": [
+        309,
+        635
+      ],
+      "approval": "V8.2 render candidate",
+      "character": "yukira",
+      "profile": "seated front bust",
+      "animation": "seated dawn and audience",
+      "pose": "greet audience",
+      "lighting": "sunrise warm edge",
+      "identityReference": "468.webp and 133.webp"
+    },
+    {
+      "frame": {
+        "x": 1236,
+        "y": 0,
+        "w": 618,
+        "h": 635
+      },
+      "index": 2,
+      "bounds": [
+        54,
+        0,
+        618,
+        631
+      ],
+      "pivot": [
+        309,
+        631
+      ],
+      "approval": "V8.2 render candidate",
+      "character": "yukira",
+      "profile": "seated front bust",
+      "animation": "seated dawn and audience",
+      "pose": "speak small",
+      "lighting": "sunrise warm edge",
+      "identityReference": "468.webp and 133.webp"
+    },
+    {
+      "frame": {
+        "x": 1854,
+        "y": 0,
+        "w": 618,
+        "h": 635
+      },
+      "index": 3,
+      "bounds": [
+        0,
+        0,
+        599,
+        631
+      ],
+      "pivot": [
+        309,
+        631
+      ],
+      "approval": "V8.2 render candidate",
+      "character": "yukira",
+      "profile": "seated front bust",
+      "animation": "seated dawn and audience",
+      "pose": "speak vowel",
+      "lighting": "sunrise warm edge",
+      "identityReference": "468.webp and 133.webp"
+    }
+  ]
+}

@@ -1,0 +1,166 @@
+{
+  "image": "agoni-directions.webp",
+  "cell": [
+    578,
+    512
+  ],
+  "sourceSha256": "70b8e3ab6f3648a8f80fde551828d0649a3b11b2a0148bbc38e87a203b1aacf1",
+  "frames": [
+    {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 578,
+        "h": 512
+      },
+      "index": 0,
+      "bounds": [
+        147,
+        60,
+        431,
+        509
+      ],
+      "pivot": [
+        289,
+        509
+      ],
+      "approval": "V8.2 render candidate",
+      "character": "agoni",
+      "profile": "front",
+      "animation": "riding crouch",
+      "pose": "straight",
+      "lighting": "violet night rim",
+      "identityReference": "agoni-front.png and hell-cat-concept.png"
+    },
+    {
+      "frame": {
+        "x": 578,
+        "y": 0,
+        "w": 578,
+        "h": 512
+      },
+      "index": 1,
+      "bounds": [
+        148,
+        60,
+        429,
+        509
+      ],
+      "pivot": [
+        289,
+        509
+      ],
+      "approval": "V8.2 render candidate",
+      "character": "agoni",
+      "profile": "rear",
+      "animation": "riding crouch",
+      "pose": "straight",
+      "lighting": "violet night rim",
+      "identityReference": "agoni-front.png and hell-cat-concept.png"
+    },
+    {
+      "frame": {
+        "x": 1156,
+        "y": 0,
+        "w": 578,
+        "h": 512
+      },
+      "index": 2,
+      "bounds": [
+        24,
+        115,
+        553,
+        509
+      ],
+      "pivot": [
+        289,
+        509
+      ],
+      "approval": "V8.2 render candidate",
+      "character": "agoni",
+      "profile": "side right",
+      "animation": "riding crouch",
+      "pose": "straight",
+      "lighting": "violet night rim",
+      "identityReference": "agoni-front.png and hell-cat-concept.png"
+    },
+    {
+      "frame": {
+        "x": 0,
+        "y": 512,
+        "w": 578,
+        "h": 512
+      },
+      "index": 3,
+      "bounds": [
+        30,
+        121,
+        548,
+        509
+      ],
+      "pivot": [
+        289,
+        509
+      ],
+      "approval": "V8.2 render candidate",
+      "character": "agoni",
+      "profile": "side left",
+      "animation": "riding crouch",
+      "pose": "straight",
+      "lighting": "violet night rim",
+      "identityReference": "agoni-front.png and hell-cat-concept.png"
+    },
+    {
+      "frame": {
+        "x": 578,
+        "y": 512,
+        "w": 578,
+        "h": 512
+      },
+      "index": 4,
+      "bounds": [
+        101,
+        71,
+        477,
+        509
+      ],
+      "pivot": [
+        289,
+        509
+      ],
+      "approval": "V8.2 render candidate",
+      "character": "agoni",
+      "profile": "rear three-quarter left",
+      "animation": "riding crouch",
+      "pose": "straight",
+      "lighting": "violet night rim",
+      "identityReference": "agoni-front.png and hell-cat-concept.png"
+    },
+    {
+      "frame": {
+        "x": 1156,
+        "y": 512,
+        "w": 578,
+        "h": 512
+      },
+      "index": 5,
+      "bounds": [
+        72,
+        53,
+        505,
+        509
+      ],
+      "pivot": [
+        289,
+        509
+      ],
+      "approval": "V8.2 render candidate",
+      "character": "agoni",
+      "profile": "front three-quarter left",
+      "animation": "riding crouch",
+      "pose": "straight",
+      "lighting": "violet night rim",
+      "identityReference": "agoni-front.png and hell-cat-concept.png"
+    }
+  ]
+}

@@ -1,0 +1,166 @@
+{
+  "image": "yukira-directions.webp",
+  "cell": [
+    512,
+    512
+  ],
+  "sourceSha256": "a75a4b04514f3ad0028556222a559e0b9343bb4fbc12a8a127de8b15ea8e5ee2",
+  "frames": [
+    {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 512,
+        "h": 512
+      },
+      "index": 0,
+      "bounds": [
+        30,
+        81,
+        481,
+        509
+      ],
+      "pivot": [
+        256,
+        509
+      ],
+      "approval": "V8.2 render candidate",
+      "character": "yukira",
+      "profile": "side right",
+      "animation": "riding crouch",
+      "pose": "straight",
+      "lighting": "cyan night rim",
+      "identityReference": "468.webp and sport-bike-front.png"
+    },
+    {
+      "frame": {
+        "x": 512,
+        "y": 0,
+        "w": 512,
+        "h": 512
+      },
+      "index": 1,
+      "bounds": [
+        20,
+        81,
+        492,
+        509
+      ],
+      "pivot": [
+        256,
+        509
+      ],
+      "approval": "V8.2 render candidate",
+      "character": "yukira",
+      "profile": "side left",
+      "animation": "riding crouch",
+      "pose": "straight",
+      "lighting": "cyan night rim",
+      "identityReference": "468.webp and sport-bike-front.png"
+    },
+    {
+      "frame": {
+        "x": 1024,
+        "y": 0,
+        "w": 512,
+        "h": 512
+      },
+      "index": 2,
+      "bounds": [
+        64,
+        57,
+        447,
+        509
+      ],
+      "pivot": [
+        256,
+        509
+      ],
+      "approval": "V8.2 render candidate",
+      "character": "yukira",
+      "profile": "rear three-quarter left",
+      "animation": "riding crouch",
+      "pose": "straight",
+      "lighting": "cyan night rim",
+      "identityReference": "468.webp and sport-bike-front.png"
+    },
+    {
+      "frame": {
+        "x": 0,
+        "y": 512,
+        "w": 512,
+        "h": 512
+      },
+      "index": 3,
+      "bounds": [
+        90,
+        44,
+        422,
+        509
+      ],
+      "pivot": [
+        256,
+        509
+      ],
+      "approval": "V8.2 render candidate",
+      "character": "yukira",
+      "profile": "front three-quarter right",
+      "animation": "riding crouch",
+      "pose": "straight",
+      "lighting": "cyan night rim",
+      "identityReference": "468.webp and sport-bike-front.png"
+    },
+    {
+      "frame": {
+        "x": 512,
+        "y": 512,
+        "w": 512,
+        "h": 512
+      },
+      "index": 4,
+      "bounds": [
+        13,
+        106,
+        498,
+        509
+      ],
+      "pivot": [
+        256,
+        509
+      ],
+      "approval": "V8.2 render candidate",
+      "character": "yukira",
+      "profile": "side right",
+      "animation": "riding crouch",
+      "pose": "corner entry",
+      "lighting": "cyan night rim",
+      "identityReference": "468.webp and sport-bike-front.png"
+    },
+    {
+      "frame": {
+        "x": 1024,
+        "y": 512,
+        "w": 512,
+        "h": 512
+      },
+      "index": 5,
+      "bounds": [
+        51,
+        63,
+        460,
+        509
+      ],
+      "pivot": [
+        256,
+        509
+      ],
+      "approval": "V8.2 render candidate",
+      "character": "yukira",
+      "profile": "side right",
+      "animation": "riding crouch",
+      "pose": "corner apex",
+      "lighting": "cyan night rim",
+      "identityReference": "468.webp and sport-bike-front.png"
+    }
+  ]
+}

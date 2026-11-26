@@ -1,0 +1,148 @@
+{
+  "image": "city-modules.webp",
+  "cell": [
+    704,
+    512
+  ],
+  "sourceSha256": "98ba26aaa95eb59df46c13b902d217eb7316553554aefb7f3e49a0e742ec64a6",
+  "frames": [
+    {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 704,
+        "h": 512
+      },
+      "index": 0,
+      "bounds": [
+        187,
+        36,
+        517,
+        509
+      ],
+      "pivot": [
+        352,
+        509
+      ],
+      "approval": "V8.2 render candidate",
+      "category": "glass skyscraper",
+      "lighting": "night emissive",
+      "identityReference": "523.png"
+    },
+    {
+      "frame": {
+        "x": 704,
+        "y": 0,
+        "w": 704,
+        "h": 512
+      },
+      "index": 1,
+      "bounds": [
+        89,
+        94,
+        615,
+        509
+      ],
+      "pivot": [
+        352,
+        509
+      ],
+      "approval": "V8.2 render candidate",
+      "category": "entertainment district",
+      "lighting": "night emissive",
+      "identityReference": "523.png"
+    },
+    {
+      "frame": {
+        "x": 1408,
+        "y": 0,
+        "w": 704,
+        "h": 512
+      },
+      "index": 2,
+      "bounds": [
+        214,
+        43,
+        490,
+        509
+      ],
+      "pivot": [
+        352,
+        509
+      ],
+      "approval": "V8.2 render candidate",
+      "category": "residential tower",
+      "lighting": "night emissive",
+      "identityReference": "523.png"
+    },
+    {
+      "frame": {
+        "x": 0,
+        "y": 512,
+        "w": 704,
+        "h": 512
+      },
+      "index": 3,
+      "bounds": [
+        140,
+        62,
+        563,
+        509
+      ],
+      "pivot": [
+        352,
+        509
+      ],
+      "approval": "V8.2 render candidate",
+      "category": "skybridge landmark",
+      "lighting": "night emissive",
+      "identityReference": "523.png"
+    },
+    {
+      "frame": {
+        "x": 704,
+        "y": 512,
+        "w": 704,
+        "h": 512
+      },
+      "index": 4,
+      "bounds": [
+        10,
+        135,
+        694,
+        509
+      ],
+      "pivot": [
+        352,
+        509
+      ],
+      "approval": "V8.2 render candidate",
+      "category": "retail and elevated station",
+      "lighting": "night emissive",
+      "identityReference": "523.png"
+    },
+    {
+      "frame": {
+        "x": 1408,
+        "y": 512,
+        "w": 704,
+        "h": 512
+      },
+      "index": 5,
+      "bounds": [
+        169,
+        66,
+        535,
+        509
+      ],
+      "pivot": [
+        352,
+        509
+      ],
+      "approval": "V8.2 render candidate",
+      "category": "glass office tower",
+      "lighting": "night emissive",
+      "identityReference": "523.png"
+    }
+  ]
+}

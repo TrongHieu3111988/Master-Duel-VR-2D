@@ -1,0 +1,619 @@
+{
+  "version": 1,
+  "hierarchy": [
+    "RoadContactRoot",
+    "VehicleBankRoot",
+    "Suspension",
+    "UnifiedRiderVehicleSprite",
+    "AuthoredHandPose",
+    "DuelDisk",
+    "RoadWake"
+  ],
+  "contactPolicy": "Body, wheels, seat, hands and feet are authored in a unified pose. No independent rider translation. Articulated part-level contact anchors remain incomplete.",
+  "clips": [
+    {
+      "character": "yukira",
+      "mode": "standing",
+      "name": "Idle",
+      "status": "MISSING AUTHORED CLIP",
+      "frames": []
+    },
+    {
+      "character": "yukira",
+      "mode": "standing",
+      "name": "Breathing",
+      "status": "MISSING AUTHORED CLIP",
+      "frames": []
+    },
+    {
+      "character": "yukira",
+      "mode": "standing",
+      "name": "Blink",
+      "status": "MISSING AUTHORED CLIP",
+      "frames": []
+    },
+    {
+      "character": "yukira",
+      "mode": "standing",
+      "name": "Look Left",
+      "status": "MISSING AUTHORED CLIP",
+      "frames": []
+    },
+    {
+      "character": "yukira",
+      "mode": "standing",
+      "name": "Look Right",
+      "status": "MISSING AUTHORED CLIP",
+      "frames": []
+    },
+    {
+      "character": "yukira",
+      "mode": "standing",
+      "name": "Walk",
+      "status": "MISSING AUTHORED CLIP",
+      "frames": []
+    },
+    {
+      "character": "yukira",
+      "mode": "standing",
+      "name": "Login Interaction",
+      "status": "SIX AUTHORED KEY POSES; contact aligned; anatomy/motion review open",
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "character": "yukira",
+      "mode": "standing",
+      "name": "Accept",
+      "status": "SIX AUTHORED KEY POSES; contact aligned; anatomy/motion review open",
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "character": "yukira",
+      "mode": "standing",
+      "name": "Teleport Anticipation",
+      "status": "MISSING AUTHORED CLIP",
+      "frames": []
+    },
+    {
+      "character": "yukira",
+      "mode": "standing",
+      "name": "Dialogue",
+      "status": "MISSING AUTHORED CLIP",
+      "frames": []
+    },
+    {
+      "character": "yukira",
+      "mode": "standing",
+      "name": "Victory",
+      "status": "MISSING AUTHORED CLIP",
+      "frames": []
+    },
+    {
+      "character": "yukira",
+      "mode": "riding",
+      "name": "Riding Idle",
+      "status": "KEY POSE + SUSPENSION ONLY",
+      "frames": [
+        0
+      ]
+    },
+    {
+      "character": "yukira",
+      "mode": "riding",
+      "name": "Ready",
+      "status": "MISSING AUTHORED CLIP",
+      "frames": []
+    },
+    {
+      "character": "yukira",
+      "mode": "riding",
+      "name": "Accelerate",
+      "status": "MISSING AUTHORED CLIP",
+      "frames": []
+    },
+    {
+      "character": "yukira",
+      "mode": "riding",
+      "name": "Brake",
+      "status": "MISSING AUTHORED CLIP",
+      "frames": []
+    },
+    {
+      "character": "yukira",
+      "mode": "riding",
+      "name": "Left Corner Entry",
+      "status": "MISSING AUTHORED CLIP",
+      "frames": []
+    },
+    {
+      "character": "yukira",
+      "mode": "riding",
+      "name": "Left Corner Apex",
+      "status": "KEY POSE ONLY; transitions missing",
+      "frames": [
+        4
+      ]
+    },
+    {
+      "character": "yukira",
+      "mode": "riding",
+      "name": "Left Corner Exit",
+      "status": "MISSING AUTHORED CLIP",
+      "frames": []
+    },
+    {
+      "character": "yukira",
+      "mode": "riding",
+      "name": "Right Corner Entry",
+      "status": "MISSING AUTHORED CLIP",
+      "frames": []
+    },
+    {
+      "character": "yukira",
+      "mode": "riding",
+      "name": "Right Corner Apex",
+      "status": "KEY POSE ONLY; transitions missing",
+      "frames": [
+        5
+      ]
+    },
+    {
+      "character": "yukira",
+      "mode": "riding",
+      "name": "Right Corner Exit",
+      "status": "MISSING AUTHORED CLIP",
+      "frames": []
+    },
+    {
+      "character": "yukira",
+      "mode": "riding",
+      "name": "Look at Opponent",
+      "status": "MISSING AUTHORED CLIP",
+      "frames": []
+    },
+    {
+      "character": "yukira",
+      "mode": "riding",
+      "name": "Look at HUD",
+      "status": "MISSING AUTHORED CLIP",
+      "frames": []
+    },
+    {
+      "character": "yukira",
+      "mode": "riding",
+      "name": "Select Card",
+      "status": "SHARED PROVISIONAL KEY POSES; action variation incomplete",
+      "frames": [
+        0,
+        1,
+        2,
+        1,
+        0
+      ]
+    },
+    {
+      "character": "yukira",
+      "mode": "riding",
+      "name": "Draw Card",
+      "status": "MISSING AUTHORED CLIP",
+      "frames": []
+    },
+    {
+      "character": "yukira",
+      "mode": "riding",
+      "name": "Normal Summon",
+      "status": "SHARED PROVISIONAL KEY POSES; action variation incomplete",
+      "frames": [
+        0,
+        1,
+        2,
+        1,
+        0
+      ]
+    },
+    {
+      "character": "yukira",
+      "mode": "riding",
+      "name": "Special Summon",
+      "status": "SHARED PROVISIONAL KEY POSES; action variation incomplete",
+      "frames": [
+        0,
+        1,
+        2,
+        1,
+        0
+      ]
+    },
+    {
+      "character": "yukira",
+      "mode": "riding",
+      "name": "Spell Activation",
+      "status": "SHARED PROVISIONAL KEY POSES; action variation incomplete",
+      "frames": [
+        0,
+        1,
+        2,
+        1,
+        0
+      ]
+    },
+    {
+      "character": "yukira",
+      "mode": "riding",
+      "name": "Trap Activation",
+      "status": "MISSING AUTHORED CLIP",
+      "frames": []
+    },
+    {
+      "character": "yukira",
+      "mode": "riding",
+      "name": "Monster Effect Activation",
+      "status": "MISSING AUTHORED CLIP",
+      "frames": []
+    },
+    {
+      "character": "yukira",
+      "mode": "riding",
+      "name": "Handtrap Response",
+      "status": "SHARED PROVISIONAL KEY POSES; action variation incomplete",
+      "frames": [
+        0,
+        1,
+        2,
+        1,
+        0
+      ]
+    },
+    {
+      "character": "yukira",
+      "mode": "riding",
+      "name": "Chain Response",
+      "status": "MISSING AUTHORED CLIP",
+      "frames": []
+    },
+    {
+      "character": "yukira",
+      "mode": "riding",
+      "name": "Synchro Chant",
+      "status": "SHARED PROVISIONAL KEY POSES; action variation incomplete",
+      "frames": [
+        0,
+        1,
+        2,
+        1,
+        0
+      ]
+    },
+    {
+      "character": "yukira",
+      "mode": "riding",
+      "name": "Synchro Summon",
+      "status": "MISSING AUTHORED CLIP",
+      "frames": []
+    },
+    {
+      "character": "yukira",
+      "mode": "riding",
+      "name": "Reaction",
+      "status": "MISSING AUTHORED CLIP",
+      "frames": []
+    },
+    {
+      "character": "yukira",
+      "mode": "riding",
+      "name": "Victory",
+      "status": "MISSING AUTHORED CLIP",
+      "frames": []
+    },
+    {
+      "character": "yukira",
+      "mode": "riding",
+      "name": "Defeat",
+      "status": "MISSING AUTHORED CLIP",
+      "frames": []
+    },
+    {
+      "character": "agoni",
+      "mode": "standing",
+      "name": "Idle",
+      "status": "MISSING AUTHORED CLIP",
+      "frames": []
+    },
+    {
+      "character": "agoni",
+      "mode": "standing",
+      "name": "Breathing",
+      "status": "MISSING AUTHORED CLIP",
+      "frames": []
+    },
+    {
+      "character": "agoni",
+      "mode": "standing",
+      "name": "Blink",
+      "status": "MISSING AUTHORED CLIP",
+      "frames": []
+    },
+    {
+      "character": "agoni",
+      "mode": "standing",
+      "name": "Look Left",
+      "status": "MISSING AUTHORED CLIP",
+      "frames": []
+    },
+    {
+      "character": "agoni",
+      "mode": "standing",
+      "name": "Look Right",
+      "status": "MISSING AUTHORED CLIP",
+      "frames": []
+    },
+    {
+      "character": "agoni",
+      "mode": "standing",
+      "name": "Walk",
+      "status": "MISSING AUTHORED CLIP",
+      "frames": []
+    },
+    {
+      "character": "agoni",
+      "mode": "standing",
+      "name": "Login Interaction",
+      "status": "MISSING AUTHORED CLIP",
+      "frames": []
+    },
+    {
+      "character": "agoni",
+      "mode": "standing",
+      "name": "Accept",
+      "status": "MISSING AUTHORED CLIP",
+      "frames": []
+    },
+    {
+      "character": "agoni",
+      "mode": "standing",
+      "name": "Teleport Anticipation",
+      "status": "MISSING AUTHORED CLIP",
+      "frames": []
+    },
+    {
+      "character": "agoni",
+      "mode": "standing",
+      "name": "Dialogue",
+      "status": "MISSING AUTHORED CLIP",
+      "frames": []
+    },
+    {
+      "character": "agoni",
+      "mode": "standing",
+      "name": "Victory",
+      "status": "MISSING AUTHORED CLIP",
+      "frames": []
+    },
+    {
+      "character": "agoni",
+      "mode": "riding",
+      "name": "Riding Idle",
+      "status": "KEY POSE + SUSPENSION ONLY",
+      "frames": [
+        0
+      ]
+    },
+    {
+      "character": "agoni",
+      "mode": "riding",
+      "name": "Ready",
+      "status": "MISSING AUTHORED CLIP",
+      "frames": []
+    },
+    {
+      "character": "agoni",
+      "mode": "riding",
+      "name": "Accelerate",
+      "status": "MISSING AUTHORED CLIP",
+      "frames": []
+    },
+    {
+      "character": "agoni",
+      "mode": "riding",
+      "name": "Brake",
+      "status": "MISSING AUTHORED CLIP",
+      "frames": []
+    },
+    {
+      "character": "agoni",
+      "mode": "riding",
+      "name": "Left Corner Entry",
+      "status": "MISSING AUTHORED CLIP",
+      "frames": []
+    },
+    {
+      "character": "agoni",
+      "mode": "riding",
+      "name": "Left Corner Apex",
+      "status": "KEY POSE ONLY; transitions missing",
+      "frames": [
+        4
+      ]
+    },
+    {
+      "character": "agoni",
+      "mode": "riding",
+      "name": "Left Corner Exit",
+      "status": "MISSING AUTHORED CLIP",
+      "frames": []
+    },
+    {
+      "character": "agoni",
+      "mode": "riding",
+      "name": "Right Corner Entry",
+      "status": "MISSING AUTHORED CLIP",
+      "frames": []
+    },
+    {
+      "character": "agoni",
+      "mode": "riding",
+      "name": "Right Corner Apex",
+      "status": "KEY POSE ONLY; transitions missing",
+      "frames": [
+        5
+      ]
+    },
+    {
+      "character": "agoni",
+      "mode": "riding",
+      "name": "Right Corner Exit",
+      "status": "MISSING AUTHORED CLIP",
+      "frames": []
+    },
+    {
+      "character": "agoni",
+      "mode": "riding",
+      "name": "Look at Opponent",
+      "status": "MISSING AUTHORED CLIP",
+      "frames": []
+    },
+    {
+      "character": "agoni",
+      "mode": "riding",
+      "name": "Look at HUD",
+      "status": "MISSING AUTHORED CLIP",
+      "frames": []
+    },
+    {
+      "character": "agoni",
+      "mode": "riding",
+      "name": "Select Card",
+      "status": "SHARED PROVISIONAL KEY POSES; action variation incomplete",
+      "frames": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "character": "agoni",
+      "mode": "riding",
+      "name": "Draw Card",
+      "status": "MISSING AUTHORED CLIP",
+      "frames": []
+    },
+    {
+      "character": "agoni",
+      "mode": "riding",
+      "name": "Normal Summon",
+      "status": "SHARED PROVISIONAL KEY POSES; action variation incomplete",
+      "frames": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "character": "agoni",
+      "mode": "riding",
+      "name": "Special Summon",
+      "status": "SHARED PROVISIONAL KEY POSES; action variation incomplete",
+      "frames": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "character": "agoni",
+      "mode": "riding",
+      "name": "Spell Activation",
+      "status": "SHARED PROVISIONAL KEY POSES; action variation incomplete",
+      "frames": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "character": "agoni",
+      "mode": "riding",
+      "name": "Trap Activation",
+      "status": "MISSING AUTHORED CLIP",
+      "frames": []
+    },
+    {
+      "character": "agoni",
+      "mode": "riding",
+      "name": "Monster Effect Activation",
+      "status": "MISSING AUTHORED CLIP",
+      "frames": []
+    },
+    {
+      "character": "agoni",
+      "mode": "riding",
+      "name": "Handtrap Response",
+      "status": "SHARED PROVISIONAL KEY POSES; action variation incomplete",
+      "frames": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "character": "agoni",
+      "mode": "riding",
+      "name": "Chain Response",
+      "status": "MISSING AUTHORED CLIP",
+      "frames": []
+    },
+    {
+      "character": "agoni",
+      "mode": "riding",
+      "name": "Synchro Chant",
+      "status": "SHARED PROVISIONAL KEY POSES; action variation incomplete",
+      "frames": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "character": "agoni",
+      "mode": "riding",
+      "name": "Synchro Summon",
+      "status": "MISSING AUTHORED CLIP",
+      "frames": []
+    },
+    {
+      "character": "agoni",
+      "mode": "riding",
+      "name": "Reaction",
+      "status": "MISSING AUTHORED CLIP",
+      "frames": []
+    },
+    {
+      "character": "agoni",
+      "mode": "riding",
+      "name": "Victory",
+      "status": "MISSING AUTHORED CLIP",
+      "frames": []
+    },
+    {
+      "character": "agoni",
+      "mode": "riding",
+      "name": "Defeat",
+      "status": "MISSING AUTHORED CLIP",
+      "frames": []
+    }
+  ]
+}

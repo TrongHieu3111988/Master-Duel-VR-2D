@@ -33,7 +33,9 @@ export function sample(e,t,options={}){
  const state=stateAt(e,cold?e.events.find(x=>x.id==='R16').at+4:t);
  const cue=e.cues.findLast(c=>t>=c.at-.6&&t<Math.min(c.end,c.at+5.3));
  const sequence=e.sequences.find(s=>t>=s.from&&t<s.end);
- const dialogue=e.lines.findLast(l=>t>=l.at&&t<l.end);
+ const dialogue=e.lines.findLast(l=>t>=l.at&&t<l.end&&!(
+  l.at>=e.shots[123].start&&/^you wanted to draw[,.] i simply let you[.]$/i.test(l.text)
+ ));
  const camera=options.camera==='auto'||!options.camera?(sequence?'hero':shot.camera):options.camera;
  return {t,shot,progress:(t-shot.start)/shot.duration,state,route:routeAt(e,cold?800+t-22:t),cold,city,login,cue,sequence,dialogue,ending:t>=e.shots[123].start,sunrise:smooth(e.shots[123].start,e.duration-6,t),...options,camera};
 }

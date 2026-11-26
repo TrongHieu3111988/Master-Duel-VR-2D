@@ -1,0 +1,166 @@
+{
+  "image": "agoni-cutin.webp",
+  "cell": [
+    512,
+    512
+  ],
+  "sourceSha256": "3bc90336754d7c313b9a3471184a02ba3fc7e04fd06c97341590098d72d35fe5",
+  "frames": [
+    {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 512,
+        "h": 512
+      },
+      "index": 0,
+      "bounds": [
+        36,
+        14,
+        486,
+        492
+      ],
+      "pivot": [
+        256,
+        492
+      ],
+      "approval": "V8.2 render candidate",
+      "character": "agoni",
+      "profile": "front three-quarter",
+      "animation": "avatar cut-in",
+      "pose": "arrogant",
+      "lighting": "night rim",
+      "identityReference": "agoni-front.png"
+    },
+    {
+      "frame": {
+        "x": 512,
+        "y": 0,
+        "w": 512,
+        "h": 512
+      },
+      "index": 1,
+      "bounds": [
+        36,
+        15,
+        486,
+        492
+      ],
+      "pivot": [
+        256,
+        492
+      ],
+      "approval": "V8.2 render candidate",
+      "character": "agoni",
+      "profile": "front three-quarter",
+      "animation": "avatar cut-in",
+      "pose": "sneer",
+      "lighting": "night rim",
+      "identityReference": "agoni-front.png"
+    },
+    {
+      "frame": {
+        "x": 1024,
+        "y": 0,
+        "w": 512,
+        "h": 512
+      },
+      "index": 2,
+      "bounds": [
+        36,
+        15,
+        486,
+        492
+      ],
+      "pivot": [
+        256,
+        492
+      ],
+      "approval": "V8.2 render candidate",
+      "character": "agoni",
+      "profile": "front three-quarter",
+      "animation": "avatar cut-in",
+      "pose": "anxious",
+      "lighting": "night rim",
+      "identityReference": "agoni-front.png"
+    },
+    {
+      "frame": {
+        "x": 0,
+        "y": 512,
+        "w": 512,
+        "h": 512
+      },
+      "index": 3,
+      "bounds": [
+        36,
+        15,
+        486,
+        492
+      ],
+      "pivot": [
+        256,
+        492
+      ],
+      "approval": "V8.2 render candidate",
+      "character": "agoni",
+      "profile": "front three-quarter",
+      "animation": "avatar cut-in",
+      "pose": "fear",
+      "lighting": "night rim",
+      "identityReference": "agoni-front.png"
+    },
+    {
+      "frame": {
+        "x": 512,
+        "y": 512,
+        "w": 512,
+        "h": 512
+      },
+      "index": 4,
+      "bounds": [
+        36,
+        16,
+        486,
+        492
+      ],
+      "pivot": [
+        256,
+        492
+      ],
+      "approval": "V8.2 render candidate",
+      "character": "agoni",
+      "profile": "front three-quarter",
+      "animation": "avatar cut-in",
+      "pose": "realization",
+      "lighting": "night rim",
+      "identityReference": "agoni-front.png"
+    },
+    {
+      "frame": {
+        "x": 1024,
+        "y": 512,
+        "w": 512,
+        "h": 512
+      },
+      "index": 5,
+      "bounds": [
+        36,
+        12,
+        486,
+        492
+      ],
+      "pivot": [
+        256,
+        492
+      ],
+      "approval": "V8.2 render candidate",
+      "character": "agoni",
+      "profile": "front three-quarter",
+      "animation": "avatar cut-in",
+      "pose": "defeat",
+      "lighting": "night rim",
+      "identityReference": "agoni-front.png"
+    }
+  ]
+}
