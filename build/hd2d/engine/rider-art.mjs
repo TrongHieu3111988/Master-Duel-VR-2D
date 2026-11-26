@@ -1,10 +1,26 @@
 import {path,oval} from './canvas-art.mjs';
 import {smooth} from './timeline.mjs';
-import {riderOrientation} from './race-space.mjs';
+import {projectPolygon,projectWheels,riderOrientation,wheelbase} from './race-space.mjs';
 
-const wheelContacts={
- y:[[244,496],[238,495],[242,495],[260,495],[267,494],[275,495]],
- a:[[240,496],[237,496],[246,496],[255,491],[232,468],[266,474]]
+// Local cel pixels. Each pair identifies the painted rear and front tire.
+const contactAtlas={
+ 'yukira-riding':[
+  [[108,466],[364,492]],[[101,467],[354,491]],[[107,471],[360,492]],
+  [[167,490],[374,468]],[[93,446],[419,489]],[[409,449],[139,492]]
+ ],
+ 'agoni-riding':[
+  [[97,456],[379,489]],[[94,455],[378,489]],[[116,456],[385,489]],
+  [[197,489],[422,451]],[[355,431],[112,472]],[[108,441],[404,470]]
+ ],
+ 'yukira-directions':[
+  [[105,498],[424,502]],[[404,500],[82,499]],[[336,503],[105,470]],
+  [[126,474],[349,503]],[[90,499],[430,503]],[[107,478],[373,502]]
+ ],
+ 'agoni-directions':[
+  [null,[289,504]],[[289,504],null],[[119,500],[484,504]],
+  [[467,503],[107,502]],[[398,506],[142,467]],[[420,477],[163,505]]
+ ],
+ 'yukira-rear-riding':[[[210,485],null]]
 };
 
 function selectCel(renderer,m,owner,heading,action,bank){
@@ -48,45 +64,100 @@ function selectCel(renderer,m,owner,heading,action,bank){
  }
  if(!renderer.reg.metadata.has(key)){key=legacy;index=angleName.startsWith('rear')?3:0;}
  const data=renderer.reg.metadata.get(key)?.frames[index];
- return {key,index,data,contact:key===legacy?wheelContacts[owner][index]:data?.pivot};
+ const contacts=contactAtlas[key]?.[index]??[data?.rearContact,data?.frontContact];
+ return {key,index,data,contacts};
+}
+
+export function tireTransform(contacts,rear,front,scale){
+ const [back,toward]=contacts;
+ if(!back||!toward||!rear.visible||!front.visible)return null;
+ const artX=toward[0]-back[0],artY=toward[1]-back[1];
+ const roadX=front.x-rear.x,roadY=front.y-rear.y;
+ const artLength=Math.hypot(artX,artY),roadLength=Math.hypot(roadX,roadY);
+ if(artLength<1||roadLength<1)return null;
+ const angle=Math.atan2(roadY,roadX)-Math.atan2(artY,artX);
+ const cross=roadLength/artLength;
+ const slope=Math.atan2(artY,artX);
+ return {angle,scale,cross,slope};
+}
+
+function drawContactShadow(c,m,anchor){
+ for(const [width,length,fill] of [[.58,wheelbase*1.28,'#02061260'],[.32,wheelbase*1.13,'#01040c90']]){
+  const points=Array.from({length:12},(_,i)=>{
+   const angle=i*Math.PI/6;
+   return [anchor.lane+Math.cos(angle)*width,anchor.z+Math.sin(angle)*length*.5,.007];
+  });
+  const shadow=projectPolygon(m.view,points);
+  if(shadow.length>=3)path(c,shadow,fill);
+ }
+}
+
+export function readyAt(episode,owner){
+ return episode.shots[owner==='a'?9:10].start+.92;
+}
+
+function drawReady(renderer,m,owner,tint){
+ const age=m.t-readyAt(renderer.e,owner);
+ if(m.route.route!=='STARTING GRID'||age<-.76||age>2.05)return;
+ const button=renderer.project(owner,0,1.12,1.43,m);
+ if(!button.visible)return;
+ const c=renderer.c,scale=button.s,span=53*scale;
+ const active=age>=0;
+ c.save();c.globalAlpha*=1-smooth(1.34,2.05,age);
+ path(c,[[button.x-span,button.y+14*scale],[button.x-span*.89,button.y-14*scale],[button.x+span,button.y-14*scale],[button.x+span*.92,button.y+14*scale]],active?'#173747ee':'#101e30ef');
+ path(c,[[button.x-span,button.y+14*scale],[button.x-span*.89,button.y-14*scale],[button.x+span,button.y-14*scale]],tint,1.5*scale);
+ c.fillStyle=tint;
+ c.font=`700 ${14*scale}px sans-serif`;c.textAlign='center';c.textBaseline='middle';
+ c.fillText('READY',button.x,button.y);
+ if(active)renderer.light(button.x,button.y,48*scale,tint,1-smooth(0,.65,age));
+ c.restore();
 }
 
 export function drawRider(renderer,m,owner,pos) {
  const c=renderer.c,heading=riderOrientation(m,owner),yukira=owner==='y';
  const age=m.cue?.owner===owner&&m.cue.kind!=='private'&&m.cue.kind!=='material'?m.t-m.cue.at:-10;
- const action=age>=-.39&&age<2.25?{stage:yukira&&age>.39&&age<1.78?2:1}:null;
+ const readyAge=m.t-readyAt(renderer.e,owner);
+ const readyGesture=readyAge>=-.42&&readyAge<.56;
+ const action=readyGesture?{stage:1}:age>=-.39&&age<2.25?{stage:yukira&&age>.39&&age<1.78?2:1}:null;
  const bank=m.ending?0:m.route.curve;
- const cel=selectCel(renderer,m,owner,heading,action,bank);
+ let cel=selectCel(renderer,m,owner,heading,action,bank);
+ const launch=m.t-renderer.e.shots[13].start;
+ const grid=launch<.48&&m.t>=59.3&&!m.cold&&heading.angle<100;
+ const {rear,front}=projectWheels(m,owner);
+ if(grid){
+  const key='starting-grid-poses';
+  const index=(yukira?0:2)+(front.x>rear.x?1:0);
+  const data=renderer.reg.metadata.get(key)?.frames[index];
+  if(data)cel={key,index,data,contacts:[data.rearContact,data.frontContact]};
+ }
  if(!cel.data)return;
  const tint=yukira?'#40e6ff':'#bc7aff';
- const rear=renderer.project(owner,0,-.95,0,m),front=renderer.project(owner,0,.96,.05,m);
- const projectedBase=Math.hypot(front.x-rear.x,front.y-rear.y);
- const s=pos.s,bodyH=(heading.angleName==='side'?2.50:2.94)*pos.pixels;
+ const s=pos.s,bodyH=2.65*pos.pixels;
  const bodyBounds=cel.data.bounds;
  const sourceH=bodyBounds?bodyBounds[3]-bodyBounds[1]:cel.data.frame.h;
  const height=bodyH*cel.data.frame.h/sourceH;
  const motion=smooth(0,21,m.route.speed);
- const pulse=Math.sin(m.route.distance*.73);
  const p=rear.visible?rear:pos;
 
  renderer.light(p.x,p.y-9*s,94*s,tint,.31+.12*motion);
- oval(c,pos.x,pos.y,Math.max(49*s,projectedBase*.93),10*s,'#020612ac');
- oval(c,pos.x,pos.y+1,Math.max(31*s,projectedBase*.65),5.5*s,'#01040cbc');
+ drawContactShadow(c,m,heading.anchor);
  c.save();
- if(heading.angleName==='side'&&cel.data.frontContact&&cel.data.rearContact&&front.visible&&rear.visible){
-  const [ax,ay]=cel.data.rearContact,[bx,by]=cel.data.frontContact;
-  const headingOnScreen=Math.atan2(front.y-rear.y,front.x-rear.x);
-  const headingInArt=Math.atan2(by-ay,bx-ax);
+ const scale=height/cel.data.frame.h;
+ const transform=tireTransform(cel.contacts,rear,front,scale);
+ const [back,toward]=cel.contacts;
+ if(transform&&Math.abs(transform.angle)<.36&&transform.cross/scale>.72&&transform.cross/scale<1.42){
   c.translate(rear.x,rear.y);
-  c.rotate(headingOnScreen-headingInArt);
-  renderer.atlas(cel.key,cel.index,0,0,cel.data.frame.h*projectedBase/Math.hypot(bx-ax,by-ay),1,[ax,ay]);
+  c.rotate(transform.angle+transform.slope);
+  c.scale(transform.cross,transform.scale);
+  c.rotate(-transform.slope);
+  renderer.atlas(cel.key,cel.index,0,0,cel.data.frame.h,1,back);
  }else{
-  c.translate(pos.x,pos.y);
-  const steer=bank*.078*(heading.side==='right'?1:-1);
-  c.transform(1,0,steer,1+pulse*.005*motion,0,0);
-  renderer.atlas(cel.key,cel.index,0,0,height,1,cel.contact);
+  const contact=heading.angle<90&&toward?front:back?rear:pos;
+  const pivot=contact===front?toward:contact===rear?back:cel.data.pivot;
+  renderer.atlas(cel.key,cel.index,contact.x,contact.y,height,1,pivot);
  }
  c.restore();
+ if(m.hud!==false&&renderer.opts.hud)drawReady(renderer,m,owner,tint);
  if(m.debug){
   path(c,[[rear.x,rear.y],[front.x,front.y]],tint,3);
   oval(c,rear.x,rear.y,4,4,'#ffffff');

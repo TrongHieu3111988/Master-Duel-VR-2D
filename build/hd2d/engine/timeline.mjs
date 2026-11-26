@@ -20,7 +20,9 @@ export function routeAt(e,t){
  const speed=38*smooth(launch,launch+9,t)*(1-smooth(ending,ending+10,t));
  const travelTime=Math.min(t,ending+10);
  const decel=clamp((travelTime-ending)/10);
- const distance=Math.max(0,travelTime-launch)*34-80*smooth(launch,launch+8,t)-340*(decel**3-.5*decel**4);
+ const raceTime=Math.max(0,travelTime-launch);
+ const acceleration=clamp(raceTime/9);
+ const distance=38*(9*(acceleration**3-.5*acceleration**4)+Math.max(0,raceTime-9)-10*(decel**3-.5*decel**4));
  const first= smooth(launch+9,launch+16,t)*(1-smooth(launch+22,launch+29,t));
  const right=smooth(400,411,t)*(1-smooth(423,435,t));
  const bend=first*.95-right*.72+.14*Math.sin(distance*.0009)*smooth(finish,finish+5,t);

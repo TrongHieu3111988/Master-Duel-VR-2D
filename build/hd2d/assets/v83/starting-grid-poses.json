@@ -1,0 +1,137 @@
+{
+  "image": "starting-grid-poses.webp",
+  "cell": [
+    618,
+    636
+  ],
+  "frames": [
+    {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 618,
+        "h": 636
+      },
+      "index": 0,
+      "bounds": [
+        74,
+        19,
+        554,
+        607
+      ],
+      "rearContact": [
+        508,
+        550
+      ],
+      "frontContact": [
+        139,
+        606
+      ],
+      "bootContact": [
+        451,
+        581
+      ],
+      "pivot": [
+        139,
+        606
+      ],
+      "pose": "starting grid with near-side foot planted"
+    },
+    {
+      "frame": {
+        "x": 618,
+        "y": 0,
+        "w": 618,
+        "h": 636
+      },
+      "index": 1,
+      "bounds": [
+        55,
+        20,
+        547,
+        606
+      ],
+      "rearContact": [
+        99,
+        554
+      ],
+      "frontContact": [
+        488,
+        604
+      ],
+      "bootContact": [
+        181,
+        583
+      ],
+      "pivot": [
+        488,
+        604
+      ],
+      "pose": "starting grid with near-side foot planted"
+    },
+    {
+      "frame": {
+        "x": 0,
+        "y": 636,
+        "w": 618,
+        "h": 636
+      },
+      "index": 2,
+      "bounds": [
+        62,
+        24,
+        570,
+        609
+      ],
+      "rearContact": [
+        516,
+        553
+      ],
+      "frontContact": [
+        133,
+        608
+      ],
+      "bootContact": [
+        443,
+        583
+      ],
+      "pivot": [
+        133,
+        608
+      ],
+      "pose": "starting grid with near-side foot planted"
+    },
+    {
+      "frame": {
+        "x": 618,
+        "y": 636,
+        "w": 618,
+        "h": 636
+      },
+      "index": 3,
+      "bounds": [
+        40,
+        24,
+        560,
+        609
+      ],
+      "rearContact": [
+        92,
+        552
+      ],
+      "frontContact": [
+        496,
+        608
+      ],
+      "bootContact": [
+        178,
+        584
+      ],
+      "pivot": [
+        496,
+        608
+      ],
+      "pose": "starting grid with near-side foot planted"
+    }
+  ]
+}

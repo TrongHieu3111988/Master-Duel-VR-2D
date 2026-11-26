@@ -1736,6 +1736,30 @@
       "kind": "atlas",
       "metadata": "assets/v82/agoni-bank-side.json",
       "approval": "V8.2 render candidate"
+    },
+    {
+      "key": "neo-tokyo-aerial",
+      "path": "assets/v83/neo-tokyo-aerial.webp",
+      "kind": "image"
+    },
+    {
+      "key": "neo-tokyo-highway",
+      "path": "assets/v83/neo-tokyo-highway.webp",
+      "kind": "image"
+    },
+    {
+      "key": "yukira-login-rear-quarter",
+      "path": "assets/v83/yukira-login-rear-quarter.webp",
+      "kind": "atlas",
+      "metadata": "assets/v83/yukira-login-rear-quarter.json",
+      "approval": "V8.3 experimental source, alpha cleaned"
+    },
+    {
+      "key": "starting-grid-poses",
+      "path": "assets/v83/starting-grid-poses.webp",
+      "kind": "atlas",
+      "metadata": "assets/v83/starting-grid-poses.json",
+      "approval": "V8.3 new stationary sprite candidate"
     }
   ],
   "characters": {

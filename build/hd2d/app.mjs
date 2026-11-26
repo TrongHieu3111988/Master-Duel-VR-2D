@@ -139,7 +139,7 @@ let samples=[],fps=0,lastFps=performance.now(),renderMs=0,renderP95=0,lastKey=''
 const writeDiagnostics=()=>{
  if($('diagnostics').hidden)return;
  $('diagnostics').textContent=JSON.stringify({
-  preview:'V8.2 production review',
+  preview:'V8.3 production QA',
   estimatedFrameRate:Math.round(fps),
   canvasSubmissionMedianMs:renderMs,
   canvasSubmissionP95Ms:renderP95,

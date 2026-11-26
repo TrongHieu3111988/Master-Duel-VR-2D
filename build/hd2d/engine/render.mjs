@@ -1,10 +1,10 @@
 import {clamp,smooth,mix} from './timeline.mjs';
 import {W,H,box,path,oval,label,gradient,panel} from './canvas-art.mjs';
-import {roadView,projectRoad,riderAnchor,renderRoad,drawSkyline,drawAtmosphere,mapView,wheelWake,traceRoad} from './road-art.mjs';
-import {projectionDebug} from './race-space.mjs';
+import {renderRoad,drawSkyline,drawAtmosphere,mapView,wheelWake,traceRoad} from './road-art.mjs';
+import {roadView,riderAnchor,projectRider,projectionDebug} from './race-space.mjs';
 import {drawPortrait,speakingFrame} from './portrait-art.mjs';
-import {drawRider} from './rider-art.mjs';
-import {summonArt,drawSynchro,worldProfile} from './summon-art.mjs';
+import {drawRider,readyAt} from './rider-art.mjs';
+import {summonArt,drawSynchro,worldProfile,formationHeight} from './summon-art.mjs';
 export {W,H};
 const TAU=Math.PI*2;
 const colors={regal:'#ffd783',machine:'#7ce7ff',halo:'#fff2bb',celestial:'#ddb9ff',dragon:'#ff6d92',ice:'#9cddff',float:'#6cf4e0',creature:'#b4ffa0'};
@@ -14,6 +14,18 @@ function poly(c,p,fill){c.beginPath();p.forEach(([x,y],i)=>i?c.lineTo(x,y):c.mov
 function text(c,s,x,y,size=22,color='#edfbff',align='left'){c.font=`600 ${size}px sans-serif`;c.textAlign=align;c.textBaseline='middle';c.fillStyle=color;c.fillText(s,x,y);}
 function ellipse(c,x,y,rx,ry,color,width=2){c.beginPath();c.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,TAU);c.strokeStyle=color;c.lineWidth=width;c.stroke();}
 const hash=n=>{n=Math.imul(n^0x9e3779b9,0x85ebca6b);n=Math.imul(n^(n>>>13),0xc2b2ae35);return ((n^(n>>>16))>>>0)/4294967296;};
+const welcomeHome=22159,rhapsodia=22173;
+
+export function persistentCards(episode,m){
+ if(m.ending)return [];
+ const welcome=episode.cues.find(c=>c.cid===welcomeHome&&c.kind==='spell');
+ const trap=episode.cues.find(c=>c.cid===rhapsodia&&c.kind==='trap');
+ const cards=[];
+ if(welcome&&(m.cold||m.t>=welcome.at+2.5))cards.push({cid:welcomeHome,owner:'y',back:false,lateral:1.05});
+ if(m.state.trap===rhapsodia)cards.push({cid:rhapsodia,owner:'y',back:!m.cold&&m.t<(trap?.at??Infinity),lateral:-1.05});
+ return cards;
+}
+
 export class Renderer{
  constructor(ctx,registry,episode,makeSurface){this.makeSurface=makeSurface||((w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;});this.c=ctx;this.reg=registry;this.e=episode;this.frames=0;this.opts={hud:true,subtitles:true,quality:'high',camera:'auto'};this.lastObjects=[];}
  draw(model){
@@ -22,12 +34,12 @@ export class Renderer{
   c.setTransform(c.canvas.width/W,0,0,c.canvas.height/H,0,0);
   c.imageSmoothingEnabled=true;
   if(m.city){
-   if(m.t>17.2){
+   if(m.t>16.6){
     drawAtmosphere(this,m);
     drawSkyline(this,m);
     renderRoad(this,m);
     this.racing(m);
-    c.globalAlpha=1-smooth(17.2,22,m.t);
+    c.globalAlpha=1-smooth(16.6,20.75,m.t);
    }
    mapView(this,m);
    c.globalAlpha=1;
@@ -93,21 +105,69 @@ export class Renderer{
   c.restore();
  }
  project(owner,x=0,z=0,elevation=0,m){
-  const anchor=riderAnchor(m,owner);
-  return projectRoad(m.view,anchor.lane+x,anchor.z+z,elevation);
+  return projectRider(m,owner,x,z,elevation);
+ }
+ revealPosition(m,owner,offset=0){
+  const riders=['y','a'].map(id=>({
+   foot:this.project(id,0,0,0,m),head:this.project(id,0,0,2.52,m)
+  }));
+  const candidates=[[.52,2.5,2.72],[-.43,2.5,2.72],[.72,3.3,3.24],[-.67,3.3,3.24],[.85,3.8,4],[-.8,3.8,4]]
+   .map(([lane,z,h])=>this.project(owner,lane+offset,z,h,m))
+   .filter(p=>p.visible&&p.depth>2.3);
+  const score=p=>{
+   const h=clamp(168*p.s,95,244);
+   const outside=Math.max(0,360-p.x,p.x-(W-360),133+h*.5-p.y,p.y-(660-h*.5));
+   const overlap=riders.reduce((sum,{foot,head})=>{
+    if(!foot.visible)return sum;
+    const span=85*foot.s+h*.36;
+    const x=Math.abs(p.x-(foot.x+head.x)*.5);
+    const y=Math.max(head.y-p.y,p.y-foot.y,0);
+    return sum+Math.max(0,span-x)*Math.max(0,h*.54-y)/Math.max(1,h);
+   },0);
+   return outside*2+overlap*4;
+  };
+  const best=candidates.sort((a,b)=>score(a)-score(b))[0];
+  if(!best)return null;
+  const h=clamp(168*best.s,95,244);
+  return {...best,x:clamp(best.x,360,W-360),y:clamp(best.y,133+h*.5,660-h*.5),height:h};
+ }
+ fieldCard(m,field){
+  const pos=this.project(field.owner,field.lateral,1.58,.89,m);
+  if(!pos.visible||pos.depth<2.4)return null;
+  return {depth:pos.depth,type:'field-card',field,pos};
+ }
+ drawFieldCard(m,{field,pos}){
+  const height=clamp(73*pos.s,27,100),c=this.c;
+  const cyan=field.cid===welcomeHome?'#7ff5ca':'#e79df4';
+  this.light(pos.x,pos.y,height*.71,cyan,.35);
+  this.circle(pos.x,pos.y+height*.56,height*.46,m,cyan,.58);
+  c.save();
+  c.translate(pos.x,pos.y);
+  c.rotate(field.lateral*.14);
+  this.card(field.cid,0,0,height,1,field.back,.83);
+  c.restore();
+ }
+ monsterSlot(m,card,owner){
+  const position=worldProfile(card);
+  const side=Math.sign(position.lateral);
+  const peers=m.state.field.filter(f=>f.owner===owner&&Math.sign(worldProfile(this.reg.resolve(f.cid)).lateral)===side);
+  const order=peers.findIndex(f=>f.cid===card.id);
+  const slot=order<0?peers.length:order;
+  const lift=m.t*1.8+card.id*.79;
+  const airborne=position.elevation>1;
+  const lateral=position.lateral+side*slot*.67+(airborne?Math.sin(lift)*.16:0);
+  const longitudinal=position.longitudinal-slot*.92;
+  const elevation=position.elevation+slot*.29+(airborne?Math.cos(lift)*.21:0);
+  return this.project(owner,lateral,longitudinal,elevation,m);
  }
  racing(m){
   const actors=[];
   const standard=this.standardEvents??=[...this.e.events,...this.e.normalEvents].filter(e=>!this.e.sequences.some(s=>s.id===e.cards[0]));
   const event=standard.find(e=>m.t>=e.at-3.1&&m.t<e.at+.95);
-  const simultaneous={left:0,right:0};
   for(const field of m.state.field){
    if(m.ending||event?.cards.includes(field.cid))continue;
-   const card=this.reg.resolve(field.cid),p=worldProfile(card);
-   const key=p.lateral<0?'left':'right';
-   const slot=simultaneous[key]++;
-   const lateral=p.lateral+Math.sign(p.lateral)*slot*.8;
-   const pos=this.project(field.owner,lateral,p.longitudinal-slot*1.75,p.elevation+slot*.45,m);
+   const card=this.reg.resolve(field.cid);
+   const pos=this.monsterSlot(m,card,field.owner);
    if(pos.visible)actors.push({depth:pos.depth,type:'monster',f:field,pos,card});
   }
   for(const owner of m.ending?['y']:['y','a']){
@@ -117,13 +177,23 @@ export class Renderer{
     if(!m.ending)wheelWake(this,m,owner,riderAnchor(m,owner));
    }
   }
+  for(const field of persistentCards(this.e,m)){
+   const actor=this.fieldCard(m,field);
+   if(actor)actors.push(actor);
+  }
   actors.sort((a,b)=>b.depth-a.depth);
   this.lastObjects=actors;
   const storm=!m.ending&&(m.cold||m.state.drawCount>0);
   if(storm)this.storm(m,false);
+  const formation=m.city?smooth(17,20.6,m.t):1;
   for(const a of actors){
    if(a.type==='rider')drawRider(this,m,a.owner,a.pos);
-   else this.monster(a.f.cid,a.pos,m,a.card.scaleH*162*a.pos.s,.92);
+   else if(a.type==='field-card')this.drawFieldCard(m,a);
+   else {
+    const height=formationHeight(a.card,a.pos);
+    if(formation<.98)this.circle(a.pos.x,a.pos.y,height*.23,m,'#9bf2f5',formation*(1-formation));
+    this.monster(a.f.cid,a.pos,m,height*mix(.74,1,formation),.92*formation);
+   }
   }
   if(storm)this.storm(m,true);
   if(event)summonArt(this,event,m);
@@ -203,8 +273,9 @@ export class Renderer{
  storm(m,foreground){
   const c=this.c,count=m.state.drawCount;
   if(!count)return;
+  const arrivals=m.city?Math.floor(count*smooth(17.3,21,m.t)):count;
   const rider=this.project('a',0,0,0,m),group=[];
-  for(let i=0;i<count;i++){
+  for(let i=0;i<arrivals;i++){
    const a=m.t*(.64+i%3*.10)+i*2.39996,ring=i%3;
    const radius=1.95+ring*.81+count/35*.55;
    const p=this.project('a',Math.cos(a)*radius,Math.sin(a)*radius,2.28+(i%7-3)*.39,m);
@@ -234,24 +305,29 @@ export class Renderer{
   if(!p.visible)return;
   const swing=smooth(-.2,.6,age),alpha=1-smooth(2.5,3.6,age);
   const angle=Math.PI*(1-smooth(-.23,.65,age));
-  const reveal=this.project(owner,owner==='y'?.47:-.42,2.7,2.11,m);
-  const target={x:clamp(mix(p.x,reveal.x,swing),185,W-185),y:clamp(mix(p.y,reveal.y-71*p.s,swing),222,640)};
+  const reveal=this.revealPosition(m,owner);
+  if(!reveal)return;
+  const target={x:mix(p.x,reveal.x,swing),y:mix(p.y,reveal.y,swing)};
+  const h=mix(57,reveal.height,swing),accent=clamp(reveal.s,.67,1.26);
+  const concealed=cue.kind==='set';
   const color=owner==='a'?'#ce98fa':'#94ebfa';
   this.light(target.x,target.y,116*p.s,color,.35*alpha);
-  if(age>.05)this.card(cue.cid,target.x,target.y,(70+118*swing)*p.s,Math.cos(angle),angle>Math.PI/2,alpha);
+  if(age>.05)this.card(cue.cid,target.x,target.y,h,Math.cos(angle),concealed||angle>Math.PI/2,alpha);
   if(age>.12&&age<2.9){
-   const name=this.reg.resolve(cue.cid).name;
+   const name=concealed?'CARD SET':this.reg.resolve(cue.cid).name;
    c.save();c.globalAlpha*=smooth(.12,.43,age)*(1-smooth(2.48,2.9,age));
-   panel(c,target.x-138*p.s,target.y-145*p.s,276*p.s,51*p.s,color);
-   label(c,name,target.x,target.y-119*p.s,(name.length>25?13:17)*p.s,'#edf9ff','center');
+   panel(c,target.x-138*accent,target.y-h*.5-55*accent,276*accent,36*accent,color);
+   label(c,name,target.x,target.y-h*.5-37*accent,(name.length>25?13:17)*accent,'#edf9ff','center');
    c.restore();
   }
-  if(cue.kind==='handtrap'&&cue.cid!==11708&&age>1&&age<3.8)
-   this.monster(cue.cid,{x:target.x+125*p.s,y:target.y+140*p.s},m,155*p.s,smooth(1,1.5,age)*(1-smooth(2.8,3.8,age)));
+  if(cue.kind==='handtrap'&&cue.cid!==11708&&age>1&&age<3.8){
+   const spirit=this.project(owner,owner==='a'?-1.5:1.5,.76,1.7,m);
+   if(spirit.visible)this.monster(cue.cid,spirit,m,175*spirit.s,smooth(1,1.5,age)*(1-smooth(2.8,3.8,age)));
+  }
  }
  ogre(m){
-  const c=this.c,age=m.t-this.e.ogreAt,profile=worldProfile(this.reg.resolve(22523));
-  const p=this.project('y',profile.lateral,profile.longitudinal,profile.elevation,m);
+  const c=this.c,age=m.t-this.e.ogreAt;
+  const p=this.monsterSlot(m,this.reg.resolve(22523),'y');
   const q=this.project('a',.55,0,1.55,m),u=smooth(-1.1,.04,age);
   if(!q.visible||!p.visible)return;
   const hit={x:mix(q.x,p.x,u),y:mix(q.y+60,p.y,u)-Math.sin(Math.PI*u)*58};
@@ -280,26 +356,22 @@ export class Renderer{
   else box(c,0,0,W,H,'#101f30');
   box(c,0,0,W,H,gradient(c,0,H,[[0,'#040b1680'],[.62,'#07182808'],[1,'#04091860']]));
   const age=m.t-this.e.shots[5].start;
-  const staged=this.reg.metadata.get('yukira-login-rear');
-  const waits=[.58,.92,1.26,2.38,2.68,3.23,3.72];
-  const index=age<0?(Math.sin(m.t*1.4)>.84?1:0):waits.filter(t=>age>=t).length;
-  const height=716,x=594,y=829;
+  const key=this.reg.image('yukira-login-rear-quarter')?'yukira-login-rear-quarter':'yukira-login-rear';
+  const staged=this.reg.metadata.get(key);
+  const waits=[.12,.32,.61,.89,1.38,1.59,1.91];
+  const index=age<0?0:waits.filter(t=>age>=t).length;
+  const reach=smooth(-1.3,.89,age);
+  const height=692+40*reach,x=570-17*reach,y=822+6*reach;
   const cell=staged?.frames[index],sole=cell?.sole??[222,419];
   const contact=staged?.frames[4].contact??[365,103];
   const k=height/(staged?.cell?.[1]??443);
   const tx=x+(contact[0]-sole[0])*k,ty=y+(contact[1]-sole[1])*k;
-  const breathing=Math.sin(m.t*2.15)*.0019;
   this.light(x,y-212,378,'#58b7dd',.25);
   oval(c,x,y+3,143,20,'#030811ba');
   c.save();c.globalAlpha=.17;c.translate(x,y+6);c.scale(1,-.36);
-  if(staged)this.atlas('yukira-login-rear',index,0,0,height,.9,sole);
+  if(staged)this.atlas(key,index,0,0,height,.9,sole);
   c.restore();
-  if(staged)this.atlas('yukira-login-rear',index,x,y,height*(1+breathing),1,sole);
-  else {
-   const original=this.reg.image('yukira-rear-reference');
-   if(original)c.drawImage(original,x-178,y-height,356,height);
-  }
-  const confirmed=age>=1.26;
+  const confirmed=age>=waits[3];
   const accent=confirmed?'#82eed1':'#80def4';
   panel(c,tx-10,ty-213,482,335,accent,'#081627e8');
   label(c,'DUEL NETWORK',tx+30,ty-183,18,'#88cadc');
@@ -309,18 +381,53 @@ export class Renderer{
   path(c,[[tx,ty+40],[tx,ty-28],[tx+420,ty-28]],accent,1.8);
   label(c,confirmed?'SESSION CONFIRMED':'ACCEPT',tx+30,ty+5,24,accent);
   label(c,confirmed?'TRANSFERRING TO STARTING GRID':'EPISODE 01  ·  NEO-TOKYO',tx+30,ty+77,15,'#b1c8d5');
+  if(staged)this.atlas(key,index,x,y,height,1,sole);
+  else {
+   const original=this.reg.image('yukira-rear-reference');
+   if(original)c.drawImage(original,x-178,y-height,356,height);
+  }
   if(confirmed){
-   const pulse=smooth(1.26,1.82,age);
-   this.light(tx,ty,125,'#a1ffe7',1-smooth(1.26,2.06,age));
+   const pulse=smooth(waits[3],1.55,age);
+   this.light(tx,ty,125,'#a1ffe7',1-smooth(waits[3],1.9,age));
    if(pulse<1){
     c.save();c.globalAlpha*=1-pulse;oval(c,tx,ty,10+pulse*112,8+pulse*61,'#a7ffe7',2.7);c.restore();
    }
   }
   label(c,'OBSERVATION LEVEL  /  LOGIN',65,70,16,'#aec5d7');
  }
- teleport(m){const c=this.c,u=smooth(51.3,59.3,m.t);rect(c,0,0,W,H,'#031422');
-  for(let i=0;i<70;i++){const a=hash(i*13)*TAU,r=30+(hash(i*71)*1000+m.t*300)%1100;line(c,[[800+Math.cos(a)*r*.2,450+Math.sin(a)*r*.2],[800+Math.cos(a)*r,450+Math.sin(a)*r]],i%3?'#1f6f83':'#96ffea',i%3?1:3);}
-  this.atlas('yukira-login-rear',0,640,840,720,1-smooth(.45,.93,u),[222,419]);this.light(700,430,350,'#7bffe6',u*.8);text(c,'CONNECTING TO STARTING GRID',1080,461,23,'#8ed8dd','center');}
+ teleport(m){
+  const c=this.c,age=m.t-51.3;
+  const assemble=smooth(58.8,65.6,m.t);
+  const tunnel=smooth(0,1.7,age)*(1-assemble);
+  const room=this.reg.image('observation-room');
+  rect(c,0,0,W,H,'#031422');
+  if(room&&tunnel<1&&assemble<1){
+   c.save();c.globalAlpha*=(1-tunnel)*(1-assemble);c.drawImage(room,0,0,W,H);c.restore();
+  }
+  if(assemble>0){
+   const grid={...m,camera:'grid'};
+   grid.view=roadView(grid);
+   c.save();c.globalAlpha*=assemble;
+   drawAtmosphere(this,grid);drawSkyline(this,grid);renderRoad(this,grid);this.racing(grid);
+   c.restore();
+  }
+  const x=800,y=449;
+  c.save();c.globalAlpha*=tunnel;
+  for(let i=0;i<60;i++){
+   const a=hash(i*13)*TAU,r=30+(hash(i*71)*1000+age*205)%1030;
+   line(c,[[x+Math.cos(a)*r*.64,y+Math.sin(a)*r*.55],[x+Math.cos(a)*r,y+Math.sin(a)*r*.86]],i%3?'#1f6f83':'#96ffea',i%3?1:2);
+  }
+  for(let i=0;i<5;i++){
+   const u=(age*.24+i/5)%1,r=54+u*u*670;
+   c.globalAlpha=tunnel*Math.sin(u*Math.PI)*.75;
+   ellipse(c,x,y,r,r*.72,i%2?'#82ecd9':'#3494ac',1+4*u);
+  }
+  c.restore();
+  const key=this.reg.image('yukira-login-rear-quarter')?'yukira-login-rear-quarter':'yukira-login-rear';
+  const sole=this.reg.metadata.get(key)?.frames[0]?.sole??[222,419];
+  this.light(x,y,360,'#7bffe6',tunnel*.66);
+  this.atlas(key,0,mix(570,x,smooth(0,2.8,age)),824,692,1-smooth(3.2,7.1,age),sole);
+ }
  dawnClose(m){
   const c=this.c,shot=this.e.shots[124],age=m.t-shot.start;
   const settle=smooth(0,4.2,age),pull=smooth(this.e.duration-5,this.e.duration,m.t);
@@ -377,18 +484,20 @@ export class Renderer{
   this.hudPlate(W-380,32,'a',true);
   if(!gameplay){
    const grid=m.route.route==='STARTING GRID';
+   const launch=this.e.shots[13].start;
    if(grid){
     panel(c,645,44,310,92,'#abd8df');
     label(c,'RIDING DUEL',800,69,17,'#96b8c5','center');
     label(c,'STARTING GRID',800,103,28,'#edfaff','center',800);
-    if(m.t>=this.e.shots[9].start&&m.t<this.e.shots[13].start){
-     panel(c,116,701,210,61,'#85e9ed');panel(c,1274,701,210,61,'#d5abf7');
-     label(c,m.t>=this.e.shots[10].start?'READY':'CHECKING',220,733,24,'#8fe9ee','center');
-     label(c,'READY',1379,733,24,'#dcc0fa','center');
+    if(m.t>=launch-3){
+     label(c,String(Math.ceil(launch-m.t)),800,218,94,'#e6faff','center',800);
+    }else if(m.t>=this.e.shots[9].start){
+     panel(c,49,127,156,42,'#85e9ed');panel(c,1396,127,156,42,'#d5abf7');
+     label(c,m.t>=readyAt(this.e,'y')?'READY':'CHECKING',127,148,19,'#8fe9ee','center');
+     label(c,m.t>=readyAt(this.e,'a')?'READY':'CHECKING',1474,148,19,'#dcc0fa','center');
     }
-   }else if(m.t<this.e.shots[13].start+3){
-    const n=Math.max(1,3-Math.floor(m.t-this.e.shots[13].start));
-    label(c,String(n),800,225,112,'#e6faff','center',800);
+   }else if(m.t<launch+1.08){
+    label(c,'GO',800,225,93,'#bdffeb','center',800);
    }else{
     panel(c,624,43,352,83,'#95dbe6');
     label(c,m.route.route,800,65,15,'#abc7d4','center');

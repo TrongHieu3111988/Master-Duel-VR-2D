@@ -1,8 +1,7 @@
 import {W,H,box,path,oval,label,random,gradient} from './canvas-art.mjs';
 import {clamp,mix,smooth} from './timeline.mjs';
 
-import {projectRoad,projectPolygon} from './race-space.mjs';
-export {roadView,projectRoad,riderAnchor} from './race-space.mjs';
+import {projectRoad,projectPolygon,wheelbase} from './race-space.mjs';
 
 const roadEdge=4.8;
 const railEdge=5.2;
@@ -98,11 +97,11 @@ export function renderRoad(renderer,m){
    traceRoad(c,pts,side<0?'#ffbe80':'#da91ff',Math.max(1,4*p.s));
   }
  }
- if(m.route.route==='STARTING GRID'){
-  for(let i=0;i<19;i++)stripes(c,v,(i-9)*.5,3.5,4.2,.23,i%2?'#37546c':'#c9e1ee');
+ if(d<46){
+  for(let i=0;i<19;i++)stripes(c,v,(i-9)*.5,3.5-d,4.2-d,.23,i%2?'#37546c':'#c9e1ee');
   for(const lane of [-1.7,1.7]){
-   stripes(c,v,lane-.80,-2,2.1,.05,'#88d2e3');
-   stripes(c,v,lane+.80,-2,2.1,.05,'#88d2e3');
+   stripes(c,v,lane-.80,-2-d,2.1-d,.05,'#88d2e3');
+   stripes(c,v,lane+.80,-2-d,2.1-d,.05,'#88d2e3');
   }
  }
  if(m.route.traffic)for(let i=0;i<4;i++){
@@ -128,7 +127,7 @@ export function renderRoad(renderer,m){
 export function wheelWake(renderer,m,owner,anchor){
  if(m.route.speed<9)return;
  const v=m.view,c=renderer.c,tint=owner==='y'?'#49efff':'#d282ff';
- const start=anchor.z-1.01,len=m.route.speed*.30;
+ const start=anchor.z-wheelbase/2,len=m.route.speed*.30;
  const count=m.quality==='low'?9:16;
  for(let i=count-1;i>=0;i--){
   const u=i/count,f=(i+1)/count;
@@ -195,15 +194,31 @@ export function skylineCache(renderer,dawn) {
 
 export function drawSkyline(renderer,m) {
  const c=renderer.c,v=m.view,d=m.route.distance*v.direction;
- const bands=skylineCache(renderer,m.sunrise>.25),horizon=Math.max(145,v.horizon);
+ const alpha=c.globalAlpha,horizon=Math.max(145,v.horizon);
  const angle=Math.atan2(v.forward[0],v.forward[2]);
- for(let i=0;i<bands.length;i++){
-  const img=bands[i],speed=[.028,.09,.20][i],x=((d*speed+angle*(335+i*80))%img.width+img.width)%img.width;
-  c.globalAlpha=[.50,.64,.82][i];
-  c.drawImage(img,-x-100,horizon-362+i*33,2400,486);
-  c.drawImage(img,2300-x,horizon-362+i*33,2400,486);
+ const plate=renderer.reg.image('neo-tokyo-aerial');
+ if(plate&&!m.ending){
+  if(!renderer.neonSkyline){
+   const layer=renderer.makeSurface(1560,374),context=layer.getContext('2d');
+   context.drawImage(plate,0,0,plate.width,382,0,0,layer.width,layer.height);
+   context.globalCompositeOperation='destination-in';
+   box(context,0,0,layer.width,layer.height,gradient(context,0,layer.height,[[0,'#ffffffff'],[.70,'#ffffffff'],[1,'#ffffff00']]));
+   renderer.neonSkyline=layer;
+  }
+  c.globalAlpha*=.93;
+  const x=-180+Math.sin(angle)*134+Math.sin(d*.0028)*25;
+  const y=Math.min(-3,horizon-255);
+  c.drawImage(renderer.neonSkyline,x,y,1960,374);
+ }else{
+  const bands=skylineCache(renderer,m.sunrise>.25);
+  for(let i=0;i<bands.length;i++){
+   const img=bands[i],speed=[.028,.09,.20][i],x=((d*speed+angle*(335+i*80))%img.width+img.width)%img.width;
+   c.globalAlpha=alpha*[.50,.64,.82][i];
+   c.drawImage(img,-x-100,horizon-362+i*33,2400,486);
+   c.drawImage(img,2300-x,horizon-362+i*33,2400,486);
+  }
  }
- c.globalAlpha=1;
+ c.globalAlpha=alpha;
  const floor=aerialCache(renderer);
  c.save();c.globalAlpha*=.51*(1-m.sunrise*.30);
  const y0=horizon+124;
@@ -246,17 +261,20 @@ export function drawSkyline(renderer,m) {
 
 export function drawAtmosphere(renderer,m) {
  const c=renderer.c,u=m.sunrise;
+ const alpha=c.globalAlpha;
  const night=gradient(c,0,H,[[0,'#081120'],[.24,'#16283e'],[.50,'#42616d'],[1,'#132e3d']]);
  box(c,0,0,W,H,night);
  if(u>0){
-  c.globalAlpha=u;box(c,0,0,W,H,gradient(c,0,H,[[0,'#3a4665'],[.24,'#b1818f'],[.48,'#ffc596'],[1,'#705b6c']]));c.globalAlpha=1;
+  c.globalAlpha=alpha*u;box(c,0,0,W,H,gradient(c,0,H,[[0,'#3a4665'],[.24,'#b1818f'],[.48,'#ffc596'],[1,'#705b6c']]));c.globalAlpha=alpha;
  }
  const x=m.ending?1130:1170,y=m.ending?378:147;
- renderer.light(x,y,m.ending?230:125,m.ending?'#ffb783':'#a8d7ed',m.ending?.62*u:.27);
- oval(c,x,y,m.ending?43:28,m.ending?43:28,m.ending?'#ffdeb1':'#d1e3ec');
- c.globalAlpha=(1-u)*.6;
+ if(m.ending||!renderer.reg.image('neo-tokyo-aerial')){
+  renderer.light(x,y,m.ending?230:125,m.ending?'#ffb783':'#a8d7ed',m.ending?.62*u:.27);
+  oval(c,x,y,m.ending?43:28,m.ending?43:28,m.ending?'#ffdeb1':'#d1e3ec');
+ }
+ c.globalAlpha=alpha*(1-u)*.6;
  for(let i=0;i<36;i++)box(c,random(i+14)*W,random(i+51)*280,1+random(i)*1.1,1.3,'#c9e3ed');
- c.globalAlpha=1;
+ c.globalAlpha=alpha;
 }
 
 const cityTarget=[1464,753];
@@ -374,6 +392,22 @@ function mapTraffic(renderer,t){
 
 export function mapView(renderer,m) {
  const c=renderer.c,t=m.t,dive=smooth(4.5,22,t);
+ const aerial=renderer.reg.image('neo-tokyo-aerial');
+ const highway=renderer.reg.image('neo-tokyo-highway');
+ if(aerial&&highway){
+  const descend=smooth(6,14.8,t);
+  const merge=smooth(10.8,14.2,t);
+  const follow=smooth(13,20.9,t);
+  const scale=1.015+descend*.39;
+  drawPlate(c,aerial,scale, .58+descend*.058,.48+descend*.24);
+  if(merge>0){
+   c.save();
+   c.globalAlpha*=merge;
+   drawPlate(c,highway,1.03+follow*.27,.58-follow*.066,.58+follow*.065);
+   c.restore();
+  }
+  return;
+ }
  const image=aerialCache(renderer);
  const scale=mix(.63,5.35,dive),targetX=mix(1220,cityTarget[0],dive),targetY=mix(675,cityTarget[1],dive);
  c.save();c.translate(800,445);c.scale(scale,scale);
@@ -398,6 +432,12 @@ export function mapView(renderer,m) {
  box(c,73,91,4,97,'#76e7ff');
  panelCityTitle(c,t);
  c.restore();
+}
+
+function drawPlate(c,image,scale,focusX,focusY){
+ const height=Math.max(H,W*image.height/image.width)*scale;
+ const width=height*image.width/image.height;
+ c.drawImage(image,-(width-W)*focusX,-(height-H)*focusY,width,height);
 }
 
 function panelCityTitle(c,t){

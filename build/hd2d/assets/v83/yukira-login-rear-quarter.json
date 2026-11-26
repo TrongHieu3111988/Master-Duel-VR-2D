@@ -1,0 +1,212 @@
+{
+  "image": "yukira-login-rear-quarter.webp",
+  "cell": [
+    444,
+    444
+  ],
+  "frames": [
+    {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 444,
+        "h": 444
+      },
+      "index": 0,
+      "bounds": [
+        148,
+        2,
+        289,
+        429
+      ],
+      "pose": "idle",
+      "sole": [
+        220,
+        426
+      ],
+      "pivot": [
+        220,
+        426
+      ],
+      "contact": null
+    },
+    {
+      "frame": {
+        "x": 444,
+        "y": 0,
+        "w": 444,
+        "h": 444
+      },
+      "index": 1,
+      "bounds": [
+        138,
+        2,
+        288,
+        429
+      ],
+      "pose": "anticipation",
+      "sole": [
+        221,
+        426
+      ],
+      "pivot": [
+        221,
+        426
+      ],
+      "contact": null
+    },
+    {
+      "frame": {
+        "x": 888,
+        "y": 0,
+        "w": 444,
+        "h": 444
+      },
+      "index": 2,
+      "bounds": [
+        135,
+        2,
+        317,
+        429
+      ],
+      "pose": "lift",
+      "sole": [
+        220,
+        426
+      ],
+      "pivot": [
+        220,
+        426
+      ],
+      "contact": null
+    },
+    {
+      "frame": {
+        "x": 1332,
+        "y": 0,
+        "w": 444,
+        "h": 444
+      },
+      "index": 3,
+      "bounds": [
+        134,
+        2,
+        344,
+        429
+      ],
+      "pose": "reach",
+      "sole": [
+        220,
+        426
+      ],
+      "pivot": [
+        220,
+        426
+      ],
+      "contact": null
+    },
+    {
+      "frame": {
+        "x": 0,
+        "y": 444,
+        "w": 444,
+        "h": 444
+      },
+      "index": 4,
+      "bounds": [
+        131,
+        1,
+        364,
+        428
+      ],
+      "pose": "contact",
+      "sole": [
+        221,
+        426
+      ],
+      "pivot": [
+        221,
+        426
+      ],
+      "contact": [
+        353,
+        108
+      ]
+    },
+    {
+      "frame": {
+        "x": 444,
+        "y": 444,
+        "w": 444,
+        "h": 444
+      },
+      "index": 5,
+      "bounds": [
+        138,
+        1,
+        356,
+        428
+      ],
+      "pose": "release",
+      "sole": [
+        221,
+        425
+      ],
+      "pivot": [
+        221,
+        425
+      ],
+      "contact": null
+    },
+    {
+      "frame": {
+        "x": 888,
+        "y": 444,
+        "w": 444,
+        "h": 444
+      },
+      "index": 6,
+      "bounds": [
+        141,
+        1,
+        325,
+        428
+      ],
+      "pose": "recover",
+      "sole": [
+        219,
+        426
+      ],
+      "pivot": [
+        219,
+        426
+      ],
+      "contact": null
+    },
+    {
+      "frame": {
+        "x": 1332,
+        "y": 444,
+        "w": 444,
+        "h": 444
+      },
+      "index": 7,
+      "bounds": [
+        148,
+        1,
+        287,
+        428
+      ],
+      "pose": "idle",
+      "sole": [
+        220,
+        426
+      ],
+      "pivot": [
+        220,
+        426
+      ],
+      "contact": null
+    }
+  ]
+}

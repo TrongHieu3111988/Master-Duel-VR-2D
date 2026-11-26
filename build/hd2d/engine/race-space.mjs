@@ -2,6 +2,7 @@ import {W,H} from './canvas-art.mjs';
 import {clamp,mix,smooth} from './timeline.mjs';
 
 const near=.85;
+export const wheelbase=1.91;
 const profiles={
  cold:[4.8,10.5,3.4,.4,1.81,-2,1090], slate:[4.8,10.5,3.4,.4,1.81,-2,1090],
  grid:[1,12.5,3.05,0,1.25,0,1050], gridTwo:[-5.5,10,3.2,0,1.1,0,1000],
@@ -25,9 +26,10 @@ const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 export function roadPoint(view,lane,distance,height=0){
  const scale=34, curve=view.curvature;
  const magnitude=Math.hypot(scale,distance);
- const angle=curve*distance/magnitude;
+ const angle=Math.atan2(curve*distance,magnitude);
  const centerX=curve*(magnitude-scale);
- return [centerX+lane*Math.cos(angle),height+lane*Math.sin(view.bank)+view.grade*distance,distance-lane*Math.sin(angle)];
+ const cross=lane*Math.cos(view.bank);
+ return [centerX+cross*Math.cos(angle),height+lane*Math.sin(view.bank)+view.grade*distance,distance-cross*Math.sin(angle)];
 }
 
 export function viewPoint(v,p){
@@ -64,8 +66,21 @@ export function riderAnchor(m,owner){
  const progress=smooth(0,.9,m.progress);
  const battle=m.cold||m.state.deck<9;
  const stagger=battle?-3.25:clamp(m.route.lead*.55,-3.25,2.85);
+ const start=m.cold?1:smooth(0,16,m.route.speed);
  const bend=m.route.curve;
- return owner==='y'?{lane:1.58+.33*bend,z:0}:{lane:-1.67+.29*bend,z:stagger+.17*progress};
+ return owner==='y'?{lane:1.72+.33*bend,z:0}:{lane:-1.72+.29*bend,z:(stagger+.17*progress)*start};
+}
+
+export function projectRider(m,owner,lateral=0,longitudinal=0,elevation=0){
+ const {lane,z}=riderAnchor(m,owner);
+ return projectRoad(m.view,lane+lateral,z+longitudinal,elevation);
+}
+
+export function projectWheels(m,owner){
+ return {
+  rear:projectRider(m,owner,0,-wheelbase/2),
+  front:projectRider(m,owner,0,wheelbase/2)
+ };
 }
 
 export function cameraProfile(camera){return aliases[camera]??(camera in profiles?camera:'pair');}
@@ -82,7 +97,7 @@ export function roadView(m){
   horizon:362,center:W*.5,bend,profile
  };
  const breathing=m.route.speed>11?Math.sin(m.route.distance*.52)*.022:0;
- const slide=m.sequence?0:(progress-.5)*.48;
+ const slide=m.sequence?0:(progress-.5)*.48*smooth(0,12,m.route.speed);
  view.eye=roadPoint(view,cx+slide,cz+(m.ending?-3*progress:.25*slide),cy+breathing);
  const target=roadPoint(view,tx,tz,ty);
  view.forward=unit(target[0]-view.eye[0],target[1]-view.eye[1],target[2]-view.eye[2]);
@@ -112,8 +127,7 @@ export function projectionDebug(c,m,trace){
  const {view}=m;
  trace(c,[-1,0,1].map(z=>projectRoad(view,0,z*80)), '#83ffe5', 3);
  for(const owner of ['y','a']){
-  const {anchor}=riderOrientation(m,owner);
-  const a=projectRoad(view,anchor.lane,anchor.z),b=projectRoad(view,anchor.lane,anchor.z+3,.15);
+  const {rear:a,front:b}=projectWheels(m,owner);
   trace(c,[a,b],owner==='y'?'#00efff':'#dc8aff',4);
   trace(c,[{x:a.x-12,y:a.y},{x:a.x+12,y:a.y}],'#fff0b6',3);
  }

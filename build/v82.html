@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Master Duel VR Episode 01 V8.2 production review">
+<title>Master Duel VR · V8.2 Production Review</title>
+<link rel="stylesheet" href="review.css">
+</head>
+<body>
+<header>
+<p>MASTER DUEL VR · EPISODE 01</p>
+<h1>V8.2 Production Review</h1>
+<p>The Three-Draw Curse · Pure HD-2D · Bản duyệt hình</p>
+<a class="launch" href="hd2d/">Mở bản Web Previz hiện tại</a>
+</header>
+<main>
+<section>
+<h2>Clip chuyển động</h2>
+<label for="motion-select">Chọn cảnh</label>
+<select id="motion-select"></select>
+<video id="motion" controls preload="metadata" playsinline src="v82/G13-yukira-avatar.mp4" poster="v82/G13-yukira-avatar-after.jpg" aria-label="Clip chuyển động V8.2"></video>
+</section>
+<section id="benchmarks">
+<h2>21 khung hình A/B</h2>
+<p>Mỗi cặp ảnh dùng cùng timecode và camera. Chọn tên cảnh để mở cùng timecode trong bản Web Previz hiện tại.</p>
+<div class="grid" id="golden-grid"></div>
+</section>
+<section>
+<a href="v82/MDVR_V82_Shot_Conversion.csv">Tải bảng chuyển đổi 126 shot</a>
+<p><a href="v81.html">Xem bằng chứng render V8.1</a></p>
+</section>
+</main>
+<script type="module">
+const shots=await (await fetch('v82/frames.json')).json();
+const labels=['Toàn cảnh Neo-Tokyo','Tiếp cận Duel Highway','Login nhìn sau lưng','Chạm Accept','Starting Grid','Rear chase','Front reverse','Side tracking','Cua trái','Cua phải','Yukira tiền cảnh','Agoni tiền cảnh','Yukira Cut-In','Agoni Cut-In','Kích hoạt và lật bài','Quái vật hiện từ artwork','Ghost Ogre và Regina','Baronne de Fleur','Đội hình Monster','Card Storm và Deck Out','Bình minh'];
+const host=document.getElementById('golden-grid');
+const motion=document.getElementById('motion');
+const motionSelect=document.getElementById('motion-select');
+const motionIds=new Set(['G04-login-accept', 'G08-side-tracking', 'G13-yukira-avatar', 'G14-agoni-avatar', 'G16-artwork-emergence', 'G18-synchro-hero', 'G20-deck-out', 'G21-sunrise']);
+for(const [index,{id}] of shots.entries()){
+ if(!motionIds.has(id))continue;
+ const option=new Option(labels[index],id);
+ motionSelect.add(option);
+}
+motionSelect.value='G13-yukira-avatar';
+motionSelect.onchange=()=>{
+ const id=motionSelect.value;
+ motion.poster='v82/'+id+'-after.jpg';
+ motion.src='v82/'+id+'.mp4';
+};
+for(const [i,{id,time,camera}] of shots.entries()){
+ const card=document.createElement('article');
+ const link=document.createElement('a');
+ link.href='hd2d/?t='+time+(camera==='auto'?'':'&camera='+camera);
+ const label=document.createElement('h3');
+ label.textContent=labels[i];
+ link.append(label);
+ const comparison=document.createElement('div');
+ comparison.className='comparison';
+ for(const [key,version] of [['before','V8.1'],['after','V8.2']]){
+  const figure=document.createElement('figure');
+  const image=new Image();
+  image.src='v82/'+id+'-'+key+'.jpg';
+  image.loading='lazy';
+  image.alt=labels[i]+' · '+version;
+  const caption=document.createElement('figcaption');
+  caption.textContent=version;
+  figure.append(image,caption);
+  comparison.append(figure);
+ }
+ card.append(link,comparison);
+ host.append(card);
+}
+</script>
+</body>
+</html>
