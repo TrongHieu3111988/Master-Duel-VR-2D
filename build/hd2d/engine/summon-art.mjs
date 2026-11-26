@@ -239,7 +239,7 @@ export function drawSynchro(renderer,m){
   c.restore();
   bossAura(renderer,m,s.motif,accent,hero*.48,true);
   debris(c,cardX,cardY-34,m.t-s.summon+.52,170,accent,44);
-  if(hero>.62)renderer.stats(s.id,800,816,1.14);
+  if(hero>.62)renderer.stats(s.id,1302,171,.97);
  }
  panel(c,62,53,292,77,accent,'#091522bd');
  label(c,'SYNCHRO SUMMON',81,80,22,'#f1f7fa');
