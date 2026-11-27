@@ -1,3 +1,4 @@
+import {screenPoint,viewPoint} from './race-space.mjs';
 import {path,oval,label} from './canvas-art.mjs';
 import {clamp,mix,smooth,stateAt} from './timeline.mjs';
 
@@ -33,6 +34,7 @@ export function handtrapTarget(renderer,m,event){
   const prior=m.t>=event.resolve?{...m,state:stateAt(renderer.e,event.resolve-.001)}:m;
   const card=renderer.reg.resolve(event.target);
   const field=renderer.monsterSlot(prior,card,'y');
+  if(m.golden)return screenPointWithWorld(m.view,[field.world[0],field.world[1]+.53,field.world[2]]);
   return {...field,y:field.y-124*field.s};
  }
  case 'strelitzia-graveyard-effect': {
@@ -46,7 +48,16 @@ export function handtrapTarget(renderer,m,event){
  }
 }
 
-function dashPoint(origin,target,u,height){
+function screenPointWithWorld(view,world){
+ return {...screenPoint(view,viewPoint(view,world)),world};
+}
+
+export function handtrapTrajectory(m,origin,target,u,height){
+ if(m.golden&&origin.world&&target.world){
+  const world=origin.world.map((x,i)=>mix(x,target.world[i],u));
+  world[1]+=Math.sin(Math.PI*u)*height/205;
+  return screenPointWithWorld(m.view,world);
+ }
  return {x:mix(origin.x,target.x,u),y:mix(origin.y,target.y,u)-Math.sin(Math.PI*u)*height,s:mix(origin.s,target.s,u)};
 }
 
@@ -83,19 +94,21 @@ export function drawHandtraps(renderer,m){
   const {cue,resolve,color}=event;
   const activationAge=m.t-cue.at,age=m.t-resolve;
   if(activationAge<.58||age>1.06)continue;
-  const start=renderer.project('a',-.92,.72,1.62,m),target=handtrapTarget(renderer,m,event);
+  const start=m.golden?renderer.project(cue.owner,.35,.48,1.76,m):renderer.project('a',-.92,.72,1.62,m);
+  const localBadge=m.golden&&['draw-deck-extra','draw-special'].includes(event.effect);
+  const target=localBadge?start:handtrapTarget(renderer,m,event);
   if(!start.visible||!target.visible)continue;
   const windup=smooth(.58,1.11,activationAge);
-  const travel=smooth(-.86,0,age);
+  const travel=localBadge?0:smooth(m.golden?-1.18:-.86,0,age);
   const hold=resolve-cue.at>3?1-smooth(2.1,2.7,activationAge):1;
   const arrival=smooth(-1.48,-.78,age);
   const alpha=Math.max(windup*hold,arrival)*(1-smooth(.09,.86,age));
   const arc=event.effect==='destroy'?115:event.effect==='negate-activation'?93:62;
   if(alpha>.015){
-   const p=dashPoint(start,target,travel,arc),c=renderer.c;
+   const p=handtrapTrajectory(m,start,target,travel,arc),c=renderer.c;
    if(travel>0&&age<.17){
     c.save();c.globalAlpha*=alpha;
-    const tail=Array.from({length:7},(_,i)=>{const q=dashPoint(start,target,Math.max(0,travel-(6-i)*.045),arc);return [q.x,q.y];});
+    const tail=Array.from({length:7},(_,i)=>{const q=handtrapTrajectory(m,start,target,Math.max(0,travel-(6-i)*.045),arc);return [q.x,q.y];});
     path(c,tail,color+'50',16);
     path(c,tail,color,3);
     c.restore();

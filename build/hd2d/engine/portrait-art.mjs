@@ -122,11 +122,11 @@ export function drawPortrait(renderer,m){
  renderer.lastPortrait=v;
  const reaction=reactionCue(m,renderer.handtrapTracks??=handtrapEvents(renderer.e));
  renderer.lastReaction=reaction;
- if(v)drawCutIn(renderer,v);
- if(reaction)drawCutIn(renderer,reaction);
+ if(v)drawCutIn(renderer,v,m.golden);
+ if(reaction)drawCutIn(renderer,reaction,m.golden);
 }
 
-function drawCutIn(renderer,v){
+function drawCutIn(renderer,v,golden){
  const {owner,pose,opacity,age,frame,art}=v;
  const alternate=art!=null&&renderer.reg.image('acting-cels');
  const cutKey=alternate?'acting-cels':owner==='y'?'yukira-cutin':'agoni-cutin';
@@ -137,10 +137,10 @@ function drawCutIn(renderer,v){
  const teleport=pose==='teleport',hero=pose==='chant';
  const reaction=pose==='reaction';
  const compact=pose==='interrupt';
- const width=reaction?321:teleport?525:hero?421:compact?378:435;
- const height=reaction?152:teleport?257:hero?374:compact?334:389;
- const edge=(left?0:W)-sign*(56*(1-opacity));
- const y=reaction?378:teleport?317:hero?234:242;
+ const width=golden?(reaction?246:344):reaction?321:teleport?525:hero?421:compact?378:435;
+ const height=golden?(reaction?118:202):reaction?152:teleport?257:hero?374:compact?334:389;
+ const edge=(left?(golden?326:0):(golden?W-313:W))-sign*(56*(1-opacity));
+ const y=golden?(reaction?386:115):reaction?378:teleport?317:hero?234:242;
  const panelPoints=portraitGeometry({x:edge,y,w:width,h:height,sign});
  c.save();c.globalAlpha*=opacity;
  const g=c.createLinearGradient(edge,y,edge+sign*width,y);
@@ -153,7 +153,7 @@ function drawCutIn(renderer,v){
   const shift=((age*80+i*93)%440)*sign;
   path(c,[[edge+shift,y],[edge+shift-135*sign,y+height]],hue+'25',i%3===0?5:1.2);
  }
- const imageHeight=reaction?477:teleport?542:height*1.065;
+ const imageHeight=golden?(reaction?340:224):reaction?477:teleport?542:height*1.065;
  const x=edge+sign*width*.49;
  const offset=Math.sin(age*3.4)*1.35+6*(1-opacity);
  if(teleport){
@@ -162,7 +162,7 @@ function drawCutIn(renderer,v){
   conceal.addColorStop(0,'#030c1bd4');conceal.addColorStop(.59,'#081c36af');conceal.addColorStop(1,'#122b5d22');
   box(c,edge,y,width,height,conceal);
  }else if(reaction){
-  renderer.atlas(cutKey,cel,x-(alternate?63:83),y+418+offset,imageHeight,1);
+  renderer.atlas(cutKey,cel,x-(alternate?63:83),y+(golden?310:418)+offset,imageHeight,1);
  }else{
   renderer.atlas(cutKey,cel,x,y+height+offset,imageHeight,1);
  }

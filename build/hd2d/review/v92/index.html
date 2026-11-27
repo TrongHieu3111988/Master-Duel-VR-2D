@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Master Duel VR · V9.2 Golden Reference QA</title>
+<link rel="stylesheet" href="../../../review.css">
+<style>
+.review-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem}
+.review-grid article{min-width:0}
+.review-grid img,.review-grid video{display:block;width:100%;height:auto;margin:1rem 0;background:#071020}
+@media(max-width:740px){.review-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+ <p>MASTER DUEL VR · EPISODE 01</p>
+ <h1>V9.2 Golden Reference QA</h1>
+ <p>Đối chiếu hai góc máy tại 03:39.50 và xem benchmark Regina – Ghost Ogre dài 27 giây.</p>
+ <a class="launch" href="../../golden.html">Mở Web Previz</a>
+ <a class="launch" href="reference-layout.md">Đọc kết quả đối chiếu</a>
+</header>
+<main>
+ <section class="review-grid" aria-label="Đối chiếu và clip benchmark">
+  <article><h2>Camera A · Front 3/4</h2>
+   <a href="../../golden.html?camera=a&amp;t=219.5">Mở góc A trong runtime</a>
+   <a href="MDVR_V92_Comparison_A.jpg"><img src="MDVR_V92_Comparison_A.jpg" alt="Golden Reference và ảnh chụp runtime góc A"></a>
+   <video controls playsinline preload="metadata" poster="runtime-a.jpg" src="MDVR_V92_Camera_A.mp4"></video>
+  </article>
+  <article><h2>Camera B · Rear 3/4</h2>
+   <a href="../../golden.html?camera=b&amp;t=219.5">Mở góc B trong runtime</a>
+   <a href="MDVR_V92_Comparison_B.jpg"><img src="MDVR_V92_Comparison_B.jpg" alt="Golden Reference và ảnh chụp runtime góc B"></a>
+   <video controls playsinline preload="metadata" poster="runtime-b.jpg" src="MDVR_V92_Camera_B.mp4"></video>
+  </article>
+ </section>
+ <section><a href="runtime-validation.json">Số đo phép chiếu và kiểm thử trình phát</a> · <a href="../../">Episode V9.1</a></section>
+</main>
+</body>
+</html>

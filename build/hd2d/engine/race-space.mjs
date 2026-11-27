@@ -1,3 +1,4 @@
+import {goldenFormation,goldenRoadPoint,goldenView} from './golden-space.mjs';
 import {canonicalRig} from './directional-sprites.mjs';
 import {W,H} from './canvas-art.mjs';
 import {clamp,mix,smooth} from './timeline.mjs';
@@ -45,6 +46,7 @@ const unit=(x,y,z)=>{const length=Math.hypot(x,y,z)||1;return [x/length,y/length
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 
 export function roadPoint(view,lane,distance,height=0){
+ if(view.golden)return goldenRoadPoint(lane,distance,height);
  const scale=34, curve=view.curvature;
  const magnitude=Math.hypot(scale,distance);
  const angle=Math.atan2(curve*distance,magnitude);
@@ -61,11 +63,12 @@ export function viewPoint(v,p){
 export function screenPoint(v,p){
  const depth=p[2], pixels=v.focal/Math.max(near,depth);
  const x=p[0]*pixels,y=-p[1]*pixels;
- return {x:W/2+x*v.cosRoll-y*v.sinRoll,y:v.centerY+x*v.sinRoll+y*v.cosRoll,s:pixels/90,pixels,depth,visible:depth>=near};
+ return {x:(v.centerX??W/2)+x*v.cosRoll-y*v.sinRoll,y:v.centerY+x*v.sinRoll+y*v.cosRoll,s:pixels/90,pixels,depth,visible:depth>=near};
 }
 
 export function projectRoad(view,lane,z,elevation=0){
- return screenPoint(view,viewPoint(view,roadPoint(view,lane,z,elevation)));
+ const world=roadPoint(view,lane,z,elevation);
+ return {...screenPoint(view,viewPoint(view,world)),world};
 }
 
 export function projectPolygon(view,coordinates){
@@ -83,6 +86,7 @@ export function projectPolygon(view,coordinates){
 }
 
 export function riderFormation(m){
+ if(m.golden)return goldenFormation;
  if(m.ending)return {y:{lane:1.34,z:0},a:{lane:-2.08,z:-4.3}};
  const bend=m.route.curve;
  const raced=m.cold?1:smooth(0,18,m.route.speed);
@@ -134,6 +138,7 @@ export function projectWheels(m,owner){
 export function cameraProfile(camera){return aliases[camera]??(camera in profiles?camera:'pair');}
 
 export function roadView(m){
+ if(m.golden)return goldenView(m.golden);
  const preset=m.presentationCamera??(m.authoredCamera&&!m.sequence?separatedCoverage[m.shot?.id]??m.camera:m.camera);
  const name=m.ending?'ending':cameraProfile(preset);
  const profile=name==='formation'&&m.state.drawCount>=24?'finalFormation':name;

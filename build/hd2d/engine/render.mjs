@@ -1,3 +1,4 @@
+import {drawGoldenRoad,goldenRider,goldenSlot,goldenHologram,goldenDrawEffect,goldenFieldHeight} from './golden-art.mjs';
 import {clamp,smooth,mix} from './timeline.mjs';
 import {directedSample} from './presentation.mjs';
 import {W,H,box,path,oval,label,gradient,panel} from './canvas-art.mjs';
@@ -62,8 +63,8 @@ export class Renderer{
     this.lastObjects=[];
    }else{
     c.save();
-    drawSkyline(this,m);
-    renderRoad(this,m);
+    if(m.golden)drawGoldenRoad(this,m);
+    else {drawSkyline(this,m);renderRoad(this,m);}
     if(m.ending&&m.t>=this.e.shots[124].start&&this.reg.image('yukira-sunrise')){
      this.dawnClose(m);
     }else{
@@ -76,7 +77,7 @@ export class Renderer{
    if(m.hud!==false&&this.opts.hud&&(!m.gameHud||m.cold||m.hudState?.stage==='grid'||m.t<this.e.shots[13].start+1.08))this.hud(m);
   }
   this.vignette();
-  if(m.debug&&!m.city&&!m.login&&!m.sequence&&m.t>=66.3)projectionDebug(c,m,traceRoad);
+  if(m.debug&&!m.golden&&!m.city&&!m.login&&!m.sequence&&m.t>=66.3)projectionDebug(c,m,traceRoad);
   if(m.hud!==false&&this.opts.hud||m.gameHud)drawPortrait(this,m);
   if(m.subtitles!==false&&this.opts.subtitles&&m.dialogue&&!m.city)this.subtitle(m);
   c.restore();
@@ -115,6 +116,11 @@ export class Renderer{
   return projectRider(m,owner,x,z,elevation);
  }
  revealPosition(m,owner,offset=0){
+  if(m.golden){
+   const p=this.project(owner,owner==='y'?-1.18:-.65,.52,1.44,m);
+   if(!p.visible)return null;
+   return {...p,height:1.04*p.pixels};
+  }
   const vehicles=['y','a'].map(id=>projectedVehicleBounds(m,id));
   const holograms=m.state.field.flatMap(field=>{
    const card=this.reg.resolve(field.cid),p=this.monsterSlot(m,card,field.owner);
@@ -158,7 +164,7 @@ export class Renderer{
   c.restore();
  }
  monsterSlot(m,card,owner){
-  const position=worldProfile(card);
+  const position=(m.golden&&goldenSlot(card))||worldProfile(card);
   const side=Math.sign(position.lateral);
   const peers=m.state.field.filter(f=>f.owner===owner&&Math.sign(worldProfile(this.reg.resolve(f.cid)).lateral)===side);
   const order=peers.findIndex(f=>f.cid===card.id);
@@ -184,7 +190,7 @@ export class Renderer{
    const pos=this.project(owner,0,0,0,m);
    if(pos.visible&&pos.depth>2.1){
     actors.push({depth:pos.depth,type:'rider',owner,pos});
-    if(!m.ending)wheelWake(this,m,owner,riderAnchor(m,owner));
+    if(!m.ending&&!m.golden)wheelWake(this,m,owner,riderAnchor(m,owner));
    }
   }
   for(const field of persistentCards(this.e,m)){
@@ -193,16 +199,21 @@ export class Renderer{
   }
   actors.sort((a,b)=>b.depth-a.depth);
   this.lastObjects=actors;
-  const storm=!m.ending&&(m.cold||m.state.drawCount>0);
+  const storm=!m.ending&&!m.golden&&(m.cold||m.state.drawCount>0);
+  if(m.golden&&m.t>=this.e.events[0].at)goldenDrawEffect(this,m);
   if(storm)this.storm(m,false);
   const formation=m.city?smooth(17,20.6,m.t):1;
   for(const a of actors){
-   if(a.type==='rider')drawRider(this,m,a.owner,a.pos);
+   if(a.type==='rider'){
+    if(m.golden)goldenRider(this,m,a.owner,a.pos);
+    else drawRider(this,m,a.owner,a.pos);
+   }
    else if(a.type==='field-card')this.drawFieldCard(m,a);
    else {
-    const height=formationHeight(a.card,a.pos);
+    const height=m.golden?goldenFieldHeight(a.card,a.pos):formationHeight(a.card,a.pos);
     if(formation<.98)this.circle(a.pos.x,a.pos.y,height*.23,m,'#9bf2f5',formation*(1-formation));
-    this.monster(a.f.cid,a.pos,m,height*mix(.74,1,formation),.92*formation);
+    if(m.golden)goldenHologram(this,a,m,height);
+    else this.monster(a.f.cid,a.pos,m,height*mix(.74,1,formation),.92*formation);
    }
   }
   if(storm)this.storm(m,true);

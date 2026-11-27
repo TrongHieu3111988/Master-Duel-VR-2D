@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#041020">
+<title>Master Duel VR · V9.2 Golden Reference QA</title>
+<link rel="stylesheet" href="golden.css">
+</head>
+<body>
+<main id="previz">
+ <section id="stage" data-view="a" aria-label="Riding Duel Web Previz">
+  <canvas id="picture" width="1536" height="864" aria-label="Animated Riding Duel"></canvas>
+  <p id="notice" role="status">Loading episode artwork…</p>
+  <div id="menu" hidden>
+   <p>MASTER DUEL VR · EPISODE 01</p>
+   <h1>THE THREE-DRAW<br><em>CURSE</em></h1>
+   <button id="start" type="button">Play Episode</button>
+   <button id="menu-replay" type="button">Replay</button>
+   <a href="./">V9.1 episode archive</a>
+  </div>
+  <section id="hud" aria-label="Duel HUD" hidden>
+   <header class="player yukira"><img src="assets/v92/portrait-y.webp" alt=""><div><b>Yukira Fuzinski</b><span>LP <strong id="lp-y">8000</strong></span></div></header>
+   <header class="player agoni"><img src="assets/v92/portrait-a.webp" alt=""><div><b>Agoni</b><span>LP <strong id="lp-a">8000</strong></span></div></header>
+   <header id="turn"><span id="brand" class="rear-only">MASTER DUEL VR.</span><div><b>TURN 01</b><b>YUKIRA <span class="rear-only">(1st)</span></b></div><strong id="phase">Main Phase 1</strong></header>
+   <aside id="card-info" class="panel" aria-labelledby="card-heading">
+    <header><h2 id="card-heading">Card Information</h2><button data-panel="info" aria-label="Collapse Card Information">⌃</button></header>
+    <div class="panel-scroll" id="card-body" tabindex="0"></div>
+   </aside>
+   <aside id="duel-history" class="panel" aria-labelledby="duel-heading">
+    <header><h2 id="duel-heading">Duel History</h2><button data-panel="history" aria-label="Collapse Duel History">⌃</button></header>
+    <div class="turn-bar">Turn 01 <span class="front-only">· Yukira</span></div>
+    <div class="panel-scroll" id="log" tabindex="0" aria-label="Duel events through current time"></div>
+   </aside>
+   <div id="cockpit" aria-label="Windshield HUD">
+    <img class="cockpit-frame" alt="" src="assets/v92/cockpit-a.svg">
+    <img class="cockpit-frame rear-only" alt="" src="assets/v92/cockpit-b.svg">
+    <strong id="pilot">AUTO PILOT <span>:</span> <span id="pilot-mode">ON</span></strong>
+    <div id="gauge" aria-label="Speed"><strong id="kmh"></strong><span>KM/H</span></div>
+    <div id="position"><small>POSITION</small><strong id="race-order"></strong></div>
+    <div id="phase-strip" aria-label="Duel phases"><span>DP</span><span>SP</span><strong aria-current="step">MP1</strong><span>BP</span><span>MP2</span><span>EP</span></div>
+    <div id="deck-zones" class="zones" aria-label="Deck counts">
+      <div><span class="zone-icon" aria-hidden="true">▱</span><small title="Agoni Main Deck">Deck</small><b id="main-count"></b></div>
+      <div><span class="zone-icon" aria-hidden="true">▣</span><small title="Yukira Extra Deck">Extra</small><b id="extra-count"></b></div>
+    </div>
+    <div id="public-zones" class="zones" aria-label="Public zones">
+      <div><span class="zone-icon" aria-hidden="true">♙</span><small title="Yukira Graveyard">Grave</small><b id="grave-count"></b></div>
+      <div><span class="zone-icon" aria-hidden="true">⊗</span><small>Banished</small><b id="banish-count"></b></div>
+    </div>
+    <div class="hand" id="hand" aria-label="Yukira's visible hand"></div>
+   </div>
+  </section>
+  <p id="captions" hidden><b id="speaker"></b><span id="line"></span></p>
+  <nav id="transport" aria-label="Replay controls" hidden>
+   <div class="playback"><button id="play" type="button" aria-label="Pause">Ⅱ</button><button id="replay" type="button" title="Replay" aria-label="Replay">↺</button><button id="home" type="button" title="Main menu" aria-label="Main menu">⌂</button></div>
+   <output id="time"></output><input id="seek" type="range" aria-label="Episode time" step="0.01">
+   <div class="tools"><button data-panel="info" aria-controls="card-info">Card Info</button><button data-panel="history" aria-controls="duel-history">Duel Log</button><button id="hud-toggle" aria-pressed="true">HUD</button>
+   <label class="camera-label"><span class="accessible">Camera</span><select id="camera"><option value="a">Camera A</option><option value="b">Camera B</option></select></label>
+   <button id="mute" aria-label="Mute audio" aria-pressed="false">♪</button><button id="fullscreen" aria-label="Fullscreen" aria-pressed="false">⛶</button></div>
+  </nav>
+ </section>
+</main>
+<script type="module" src="golden.mjs"></script>
+</body>
+</html>

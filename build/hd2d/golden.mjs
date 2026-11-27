@@ -1,0 +1,337 @@
+import {AssetRegistry} from './engine/registry.mjs';
+import {Renderer} from './engine/render.mjs';
+import {Timeline,stateAt,clamp} from './engine/timeline.mjs';
+import {directedSample,buildDuelHistory,visibleDuelState,names} from './engine/presentation.mjs';
+import {goldenRange} from './engine/golden-space.mjs';
+import {goldenRiderGeometry,goldenFieldHeight} from './engine/golden-art.mjs';
+import {projectRider,roadView,riderFormation} from './engine/race-space.mjs';
+import {handtrapEvents,handtrapTarget,handtrapTrajectory} from './engine/handtrap-art.mjs';
+
+const $=id=>document.getElementById(id);
+const stage=$('stage'),canvas=$('picture'),params=new URLSearchParams(location.search);
+const seek=$('seek'),log=$('log'),info=$('card-body');
+const read=async path=>{
+ const response=await fetch(path);
+ if(!response.ok)throw new Error(`${path} · HTTP ${response.status}`);
+ return response.json();
+};
+const text=(node,value)=>{
+ const result=String(value);
+ if(node.textContent!==result)node.textContent=result;
+};
+function element(tag,content,cls){
+ const node=document.createElement(tag);
+ if(content!==undefined)node.textContent=content;
+ if(cls)node.className=cls;
+ return node;
+}
+const cdn='assets/v92/';
+const clockLabel=t=>`${String(Math.floor(t/60)).padStart(2,'0')}:${String(Math.floor(t%60)).padStart(2,'0')}`;
+const portrait=owner=>`${cdn}portrait-${owner}.webp`;
+const rules={
+ 22159:'Your center Main Monster Zone monster is protected from destruction by card effects. Once per turn, send a monster from your hand or field to the GY to Special Summon an “Elfnote” monster of a different original Attribute from your Deck in Defense Position. For the rest of the turn, Synchro Monsters are the only monsters you can Special Summon from the Extra Deck.',
+ 11708:'Once per turn, when a monster on the field uses an effect, or an already face-up Spell or Trap uses an effect, send Ghost Ogre from your hand or field to the GY as a Quick Effect. Destroy the card that used its effect while it is on the field.',
+ 22523:'In this sequence, Regina’s field effect is activated to bring out Elfnote Lucina. Ghost Ogre destroys Regina on the field. Regina’s effect still resolves.'
+};
+const ruleSources=new Set([22159,11708,22523]);
+const chainByShot={'V4-022':1,'V4-024':2,'V4-026':3,'V4-030':1,'V4-031':2,'V4-033':1,'V4-034':2};
+
+async function boot(){
+ const [episode,data,metadata,{poses}]=await Promise.all([
+  read('data/episode01.json'),read('data/registry.json'),read('data/card-metadata.json'),read(cdn+'sprites.json')
+ ]);
+ const keys=['city-a','city-b','a-y','a-a','b-y','b-a'];
+ data.assets.push(...[...keys,...Object.keys(poses)].map(key=>({key,path:cdn+key+'.webp'})));
+ const registry=new AssetRegistry(data);
+ const activeAssets=new Set([...keys,...Object.keys(poses),'acting-cels','yukira-cutin','agoni-cutin','card-back']);
+ const activeCards=new Set([...episode.openingHand,...episode.cues.filter(c=>c.at<=goldenRange.end).map(c=>c.cid),
+  ...episode.events.filter(e=>e.at<=goldenRange.end).flatMap(e=>e.cards)]);
+ const include=key=>activeAssets.has(key)||activeCards.has(Number(key.split(':')[1]));
+ await registry.load(async (path,key)=>{
+  const image=new Image();
+  image.src=path;await image.decode();
+  if(key.startsWith('front:')&&image.height>800&&typeof createImageBitmap==='function'){
+   return createImageBitmap(image,{resizeWidth:Math.round(image.width*720/image.height),resizeHeight:720,resizeQuality:'high'}).catch(()=>image);
+  }
+  return image;
+ },read,include);
+ const missing=keys.filter(key=>!registry.image(key));
+ if(missing.length)throw Error('Missing benchmark artwork '+missing.join(', '));
+ for(const [key,rect] of Object.entries(poses))registry.metadata.set(key,{rect});
+ const clock=new Timeline(episode);
+ const renderer=new Renderer(canvas.getContext('2d',{alpha:false}),registry,episode);
+ const audio=new Audio(episode.audio.path);
+ audio.preload='metadata';audio.volume=.65;
+ renderer.opts={...renderer.opts,gameHud:true,subtitles:false,hud:true};
+ const history=buildDuelHistory(episode),statsEvent=handtrapEvents(episode).find(event=>event.cue.cid===11708);
+ for(const cue of episode.cues){
+  const chain=chainByShot[cue.shot];
+  if(chain==null)continue;
+  const row=history.find(entry=>entry.at===cue.at&&entry.cid===cue.cid);
+  if(row)row.chain=chain;
+ }
+ const {start,end}=goldenRange;
+ const settings={camera:params.get('camera')==='b'?'b':'a',info:true,history:true,hud:true};
+ let active=false,muted=false,follow=true,lastT=-1,dirty=true,state,model,selected=22159,shown=0,
+  handKey='',infoKey='',controlsTimer;
+ const exposed=new Set();
+ const dialog=element('dialog');
+ const close=element('button','Close');
+ close.onclick=()=>dialog.close();
+ dialog.append(close);
+ stage.append(dialog);
+
+ seek.min=start;seek.max=end;
+ function chooseCard(cid){
+  if(!exposed.has(cid))return;
+  selected=cid;
+  settings.info=true;
+  refreshPanels(true,'info');
+  renderInfo();
+ }
+ function togglePanel(key){
+  settings[key]=!settings[key];
+  refreshPanels(settings[key],key);
+ }
+ function refreshPanels(expand=false,key){
+  for(const [name,id] of [['info','card-info'],['history','duel-history']]){
+   const panel=$(id);
+   panel.hidden=!settings[name];
+   if(name===key)panel.dataset.expanded=String(expand);
+   else if(expand)panel.dataset.expanded='false';
+   for(const button of document.querySelectorAll(`[data-panel="${name}"]`)){
+    button.setAttribute('aria-expanded',String(settings[name]));
+   }
+  }
+ }
+ function renderInfo(){
+  const id=exposed.has(selected)?selected:exposed.has(22159)?22159:null;
+  if(infoKey===String(id))return;
+  infoKey=String(id);
+  dialog.open&&dialog.close();
+  info.replaceChildren();
+  if(!id){
+   info.append(element('p','Select a visible card from the hand or Duel History.'));
+   return;
+  }
+  const card=registry.resolve(id),details=metadata[id]??{},image=element('img',undefined,'card-art');
+  image.src=card.front;image.alt=card.name;
+  const title=element('h3',card.name);
+  if(settings.camera==='b')info.append(title);
+  info.append(image);
+  if(settings.camera==='a')info.append(title);
+  image.tabIndex=0;
+  image.setAttribute('role','button');
+  image.setAttribute('aria-label',`Enlarge ${card.name}`);
+  image.onclick=()=>{
+   if(!exposed.has(id))return;
+   dialog.querySelector('img')?.remove();
+   const enlarged=element('img');
+   enlarged.src=card.front;enlarged.alt=card.name;dialog.append(enlarged);dialog.showModal();
+  };
+  image.onkeydown=event=>{
+   if(['Enter',' '].includes(event.key)){event.preventDefault();image.click();}
+  };
+  info.append(element('p',details.type??card.type,'card-class'));
+  const {level,atk,def}=card.stats;
+  if(level!=null)info.append(element('p',`${details.attribute??''} · LV ${level} · ATK ${atk} / DEF ${def}`,'card-stats'));
+  info.append(element('p',rules[id]??details.effectSummary??'Open the recovered card face to read the printed effect.','rules'));
+  if(ruleSources.has(id)){
+   const official=element('a','Official card details','provenance');
+   official.href='https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=en&cid='+id;
+   official.target='_blank';official.rel='noopener';info.append(official);
+  }
+ }
+ function historyRow(row){
+  const actionable=!!row.cid;
+  const entry=element(actionable?'button':'article',undefined,'history-row');
+  entry.dataset.owner=row.owner??'system';entry.dataset.at=row.at;
+  entry.dataset.resolution=String(/resol|destroy/i.test(row.kind));
+  const face=element(row.owner?'img':'span',row.owner?undefined:'◈','face');
+  if(row.owner){face.src=portrait(row.owner);face.alt='';}
+  const description=element('div');
+  const what=row.chain?`Chain ${row.chain} · ${row.kind}`:row.kind;
+  description.append(element('b',row.owner?names[row.owner]:'Duel Ledger'),element('span',what));
+  entry.append(face,description);
+  if(actionable){
+   const card=registry.resolve(row.cid);
+   const thumb=element('img',undefined,'thumb');thumb.src=card.front;thumb.alt='';
+   description.append(element('span',card.name));entry.append(thumb);
+   entry.type='button';entry.onclick=()=>chooseCard(row.cid);
+  }
+  return entry;
+ }
+ function renderHud(){
+  if(!active)return;
+  const frame=visibleDuelState(episode,{...model,perspective:'y'},history);
+  state=frame;
+  exposed.clear();
+  for(const cid of [...frame.hand,...frame.field,...frame.graveyard,...frame.banished,...frame.publicRows.map(row=>row.cid)])if(cid)exposed.add(cid);
+  const changed=shown!==frame.publicRows.length;
+  while(log.childElementCount>frame.publicRows.length)log.lastElementChild.remove();
+  for(const row of frame.publicRows.slice(log.childElementCount))log.append(historyRow(row));
+  shown=frame.publicRows.length;
+  if(changed){
+   log.querySelector('[data-emphasis="true"]')?.removeAttribute('data-emphasis');
+   if(log.lastElementChild)log.lastElementChild.dataset.emphasis='true';
+   if(follow)log.scrollTop=log.scrollHeight;
+  }
+  const sig=JSON.stringify([frame.hand,frame.selectedCue?.owner==='y'?frame.selectedCue.cid:null]);
+  if(sig!==handKey){
+   handKey=sig;
+   const hand=$('hand'),slots=[...frame.hand];
+   const focused=hand.contains(document.activeElement)?document.activeElement.dataset.cid:null;
+   while(slots.length<5)slots.push(null);
+   hand.replaceChildren(...slots.map(cid=>{
+    if(!cid)return element('span',undefined,'spent');
+    const card=registry.resolve(cid),button=element('button'),image=element('img');
+    image.src=card.front;image.alt=card.name;
+    button.type='button';button.dataset.cid=String(cid);
+    button.setAttribute('aria-current',String(frame.selectedCue?.owner==='y'&&cid===frame.selectedCue.cid));
+    button.onclick=()=>chooseCard(cid);button.append(image);return button;
+   }));
+   if(focused)hand.querySelector(`[data-cid="${focused}"]`)?.focus({preventScroll:true});
+  }
+  text($('kmh'),Math.round(model.route.speed*3.6));
+  text($('main-count'),frame.deck);
+  const extraSize=episode.deckSizes?.yukiraExtra;
+  text($('extra-count'),extraSize==null?'–':extraSize-frame.extra.length);
+  $('extra-count').title=extraSize==null?`${frame.extra.length} Extra Deck summons in the verified timeline so far. Starting Extra Deck count is unrecorded.`:'Remaining Extra Deck cards';
+  const publicMoves=frame.publicRows.filter(row=>row.owner==='y'&&row.kind==='Sent to Graveyard').map(row=>row.cid);
+  text($('grave-count'),new Set(publicMoves.filter(cid=>frame.graveyard.includes(cid))).size);
+  text($('banish-count'),frame.banished.length);
+  text($('race-order'),settings.camera==='a'?'1 / 2':'2 / 2');
+  text($('pilot-mode'),settings.camera==='a'?'ON':'ENGAGED');
+  $('hud').hidden=!settings.hud;
+  $('hud-toggle').setAttribute('aria-pressed',String(settings.hud));
+  renderInfo();
+ }
+ function switchCamera(camera){
+  const next=camera==='b'?'b':'a';
+  settings.camera=next;$('camera').value=next;
+  if(stage.dataset.view!==next){stage.dataset.view=next;infoKey='';dirty=true;}
+ }
+ function syncAudio(force=false){
+  if(!active||!clock.playing||muted){audio.pause();return;}
+  if(force||Math.abs(audio.currentTime-(clock.time-episode.audio.shift))>.35)
+   audio.currentTime=Math.max(0,clock.time-episode.audio.shift);
+  audio.play().catch(()=>{});
+ }
+ function showControls(){
+  stage.dataset.controls='true';
+  clearTimeout(controlsTimer);
+  controlsTimer=setTimeout(()=>stage.dataset.controls='false',1900);
+ }
+ function renderAt(t){
+  model={...directedSample(episode,t,{...renderer.opts,perspective:settings.camera==='a'?'y':'a'}),golden:settings.camera};
+  renderer.draw(model);
+  renderHud();
+  const caption=active&&settings.hud&&model.dialogue;
+  $('captions').hidden=!caption;
+  if(caption){text($('speaker'),caption.speaker);text($('line'),caption.text);}
+  seek.value=clock.time;
+  seek.setAttribute('aria-valuetext',clockLabel(clock.time));
+  text($('time'),clockLabel(clock.time)+' / '+clockLabel(episode.duration));
+  lastT=t;dirty=false;
+  return stateAt(episode,t);
+ }
+ function playbackButton(){
+  $('play').setAttribute('aria-label',clock.playing?'Pause':'Resume');
+  $('play').title=clock.playing?'Pause':'Resume';
+  text($('play'),clock.playing?'Ⅱ':'▶');
+ }
+ function begin(t=start,play=true){
+  active=true;dirty=true;stage.dataset.playing='true';
+  $('menu').hidden=true;$('transport').hidden=false;$('hud').hidden=!settings.hud;
+  clock.seek(clamp(t,start,end));
+  if(play)clock.play();
+  else clock.pause();
+  syncAudio(true);playbackButton();
+  renderAt(clock.time);
+ }
+ function frame(now){
+  if(active){
+   clock.tick(now);
+   if(clock.time>=end&&clock.playing){clock.seek(end);clock.pause();syncAudio();playbackButton();}
+   if(dirty||clock.time!==lastT)renderAt(clock.time);
+  }
+  requestAnimationFrame(frame);
+ }
+ $('camera').onchange=()=>switchCamera($('camera').value);
+ $('start').onclick=$('menu-replay').onclick=$('replay').onclick=()=>begin();
+ $('home').onclick=()=>{
+  active=false;clock.pause();syncAudio();stage.dataset.playing='false';
+  $('menu').hidden=false;$('hud').hidden=true;$('transport').hidden=true;$('captions').hidden=true;
+  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+ };
+ $('play').onclick=()=>{
+  if(clock.playing)clock.pause();
+  else{if(clock.time>=end)clock.seek(start);clock.play();}
+  playbackButton();syncAudio(true);
+ };
+ seek.oninput=()=>{clock.seek(Number(seek.value));syncAudio(true);dirty=true;};
+ $('hud-toggle').onclick=()=>{settings.hud=!settings.hud;dirty=true;};
+ for(const button of document.querySelectorAll('[data-panel]'))button.onclick=()=>togglePanel(button.dataset.panel);
+ for(const event of ['wheel','touchstart','pointerdown','keydown'])log.addEventListener(event,()=>follow=false,{passive:true});
+ $('mute').onclick=()=>{muted=!muted;$('mute').setAttribute('aria-pressed',String(muted));syncAudio(true);};
+ $('fullscreen').onclick=async ()=>{
+  if(document.fullscreenElement){await document.exitFullscreen();return;}
+  try{await stage.requestFullscreen({navigationUI:'hide'});}
+  catch{
+   const enabled=stage.classList.toggle('immersive');
+   $('fullscreen').setAttribute('aria-pressed',String(enabled));
+  }
+ };
+ document.addEventListener('fullscreenchange',()=>$('fullscreen').setAttribute('aria-pressed',String(!!document.fullscreenElement)));
+ stage.addEventListener('pointermove',showControls);
+ stage.addEventListener('pointerdown',showControls);
+ document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&stage.classList.contains('immersive')){
+   stage.classList.remove('immersive');$('fullscreen').setAttribute('aria-pressed','false');
+  }
+  if(active&&event.code==='Space'&&!dialog.open&&!['BUTTON','SELECT','INPUT','A'].includes(event.target.tagName)){
+   event.preventDefault();$('play').click();
+  }
+ });
+ switchCamera(settings.camera);
+ refreshPanels();
+ $('notice').hidden=true;
+ if(params.has('t'))begin(Number(params.get('t'))||start,false);
+ else{
+  renderer.draw({...directedSample(episode,start,renderer.opts),golden:settings.camera,hud:false});
+  $('menu').hidden=false;
+ }
+ window.MDVRGolden={
+  range:goldenRange,diagnostics:()=>registry.check(),episode,
+  renderAt:(t,camera=settings.camera)=>{
+   switchCamera(camera);
+   if(!active)begin(t,false);
+   else{clock.pause();clock.seek(clamp(t,start,end));renderAt(clock.time);}
+   return {t:clock.time,camera:settings.camera,hand:state.hand,history:state.publicRows.length,deck:state.deck};
+  },
+  projection(t,camera){
+   const next={...directedSample(episode,t,renderer.opts),golden:camera};
+   next.view=roadView(next);
+   const riders=Object.fromEntries(['y','a'].map(owner=>{
+    const p=projectRider(next,owner);
+    const {left,top,width,height,front,rear}=goldenRiderGeometry(renderer,next,owner,p);
+    return [owner,{depth:p.depth,pixels:p.pixels,x:p.x,y:p.y,left,top,width,height,front,rear}];
+   }));
+   const origin=renderer.project('a',.35,.48,1.76,next);
+   const target=handtrapTarget(renderer,next,statsEvent);
+   return {
+    riders,formation:riderFormation(next),
+    field:next.state.field.map(({cid,owner})=>{
+     const card=registry.resolve(cid),p=renderer.monsterSlot(next,card,owner);
+     return {cid,owner,x:p.x,y:p.y,depth:p.depth,height:goldenFieldHeight(card,p)};
+    }),
+    ogre:[0,.25,.5,.75,1].map(u=>{
+     const p=handtrapTrajectory(next,origin,target,u,115);
+     return {depth:p.depth,pixels:p.pixels,x:p.x,y:p.y};
+    })
+   };
+  }
+ };
+ requestAnimationFrame(frame);
+}
+boot().catch(error=>{text($('notice'),error.message);console.error(error);});

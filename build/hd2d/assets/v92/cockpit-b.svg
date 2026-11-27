@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1536" height="236" viewBox="0 0 1536 236">
+<defs>
+ <linearGradient id="navy" x2="0" y2="1"><stop stop-color="#071b2d"/><stop offset="1" stop-color="#010a19"/></linearGradient>
+ <linearGradient id="rail"><stop stop-color="#8dfdff"/><stop offset=".18" stop-color="#245b95"/><stop offset=".27" stop-color="#70eaff"/><stop offset=".43" stop-color="#377cc5"/><stop offset=".55" stop-color="#9cffff"/><stop offset=".76" stop-color="#46aee3"/><stop offset="1" stop-color="#7beafa"/></linearGradient>
+ <linearGradient id="meter"><stop stop-color="#ee8dff"/><stop offset=".27" stop-color="#a0eaff"/><stop offset=".77" stop-color="#5cdcff"/><stop offset="1" stop-color="#214768"/></linearGradient>
+ <filter id="g" x="-25%" y="-45%" width="150%" height="190%"><feGaussianBlur stdDeviation="5"/></filter>
+ <path id="outline" d="M0 84L367 47L413 57L552 46L590 6H945L984 44L1111 54L1167 48L1536 83V236H0Z"/>
+</defs>
+<use href="#outline" fill="#072132" stroke="#18baff" stroke-width="9" filter="url(#g)" opacity=".9"/>
+<use href="#outline" fill="url(#navy)" stroke="url(#rail)" stroke-width="3.4"/>
+<path fill="#061423" stroke="#2b6c88" stroke-width="2" d="M0 203L27 121L250 83H278L291 97L249 168L217 209H0Z M1141 96L1265 91L1536 112V214L1106 215Z"/>
+<path fill="#071925" stroke="#44bdd9" stroke-width="1.8" d="M296 122H376L391 135V194L377 203H253Z M422 64L470 67H1064L1105 73L1070 148L1087 216H445L469 150Z"/>
+<path fill="none" stroke="url(#rail)" stroke-width="3" d="M369 49L444 125L441 173L396 232M1168 49L1092 125L1098 174L1141 235M445 216H1087"/>
+<path fill="#071e2d" stroke="#5af5fb" stroke-width="2.4" d="M603 24L618 10H916L932 24L918 40H618Z"/>
+<path fill="none" stroke="#24618d" stroke-width="1.8" d="M0 214H213L250 207H392L418 217M1127 210L1153 190H1536M37 118L77 107L254 91L269 103M1221 97H1497L1514 112"/>
+<path d="M18 196Q60 124 154 108Q209 101 249 127" fill="none" stroke="#12324d" stroke-width="17"/>
+<path d="M18 196Q60 124 154 108Q209 101 249 127" fill="none" stroke="url(#meter)" stroke-width="13" stroke-dasharray="9 3"/>
+<path d="M52 186Q117 122 196 124Q219 127 249 142" fill="none" stroke="#1676a5" stroke-width="8"/>
+<path fill="none" stroke="#2b82a0" stroke-width="1.6" d="M1115 199V156L1126 145H1536M1146 213L1170 223H1536"/>
+</svg>

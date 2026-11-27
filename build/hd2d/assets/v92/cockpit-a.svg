@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1536" height="252" viewBox="0 0 1536 252">
+<defs>
+ <linearGradient id="ink" x2="0" y2="1"><stop stop-color="#081b2c"/><stop offset="1" stop-color="#020917"/></linearGradient>
+ <linearGradient id="chassis"><stop stop-color="#55edff"/><stop offset=".2" stop-color="#23547e"/><stop offset=".37" stop-color="#47bfff"/><stop offset=".5" stop-color="#86f7ff"/><stop offset=".68" stop-color="#4799e6"/><stop offset=".83" stop-color="#26769d"/><stop offset="1" stop-color="#ed82ff"/></linearGradient>
+ <linearGradient id="dial"><stop stop-color="#f33bf4"/><stop offset=".27" stop-color="#fa3867"/><stop offset=".52" stop-color="#30c9ff"/><stop offset="1" stop-color="#89efff"/></linearGradient>
+ <filter id="glow" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="6"/></filter>
+ <path id="outline" d="M0 48Q91 2 156 13Q207 15 248 44L455 20L592 15L624 3H915L950 15L1080 20L1289 47Q1346 6 1409 13Q1482 16 1536 49V252H0Z"/>
+</defs>
+<use href="#outline" fill="#061220" fill-opacity=".97" stroke="#00c9ff" stroke-width="9" opacity=".7" filter="url(#glow)"/>
+<use href="#outline" fill="url(#ink)" stroke="url(#chassis)" stroke-width="3.4"/>
+<path fill="#061522" stroke="#225679" stroke-width="2" d="M0 180L205 158L250 80L435 63L465 184L413 202H0Z M1536 180L1318 151L1286 83L1105 60L1077 183L1124 201H1536Z"/>
+<path fill="#071725" stroke="#4fdaff" stroke-width="2.4" d="M443 36L486 30H1049L1094 36L1079 189L1052 204H481L449 190Z M584 35L621 4H915L947 35Z"/>
+<path fill="none" stroke="url(#chassis)" stroke-width="3" d="M0 185L207 164L265 53L449 37M1536 183L1316 157L1270 51L1082 35M455 194L478 201H1056L1081 191"/>
+<path fill="none" stroke="#23718b" stroke-width="1.6" d="M237 119L270 70H425M261 114H343L355 126V163L343 175H225M374 70V169M1188 70V166M1307 110L1269 71H1130M1289 116H1212L1201 131V162L1213 174H1325"/>
+<path d="M23 152C27 82 62 27 129 22Q177 18 221 62" fill="none" stroke="#15243d" stroke-width="17"/>
+<path d="M23 152C27 82 62 27 129 22Q177 18 221 62" fill="none" stroke="url(#dial)" stroke-width="11" stroke-dasharray="10 4"/>
+<path d="M70 143C73 91 101 53 129 50" fill="none" stroke="#ee446b" stroke-width="5" stroke-dasharray="13 5"/>
+<path d="M1312 55Q1379 4 1456 31Q1503 68 1517 154" fill="none" stroke="url(#chassis)" stroke-width="9" stroke-dasharray="40 4 18 4 25 4"/>
+<path fill="#14254c" stroke="#7e69ff" stroke-width="2" d="M1380 72H1429L1450 104L1434 136H1376L1357 106Z"/>
+<path fill="none" stroke="#b170ff" stroke-width="3" d="M1393 123L1376 99L1396 107L1404 89L1413 106L1430 99L1417 123L1404 131Z"/>
+<path stroke="#59eaff" stroke-width="1.4" fill="none" d="M1324 95V86M1329 94V77M1334 91V81M1339 89V71M1344 87V69M1349 83V60M1354 81V50 M292 66L319 61L346 64M1200 62L1232 65L1255 70"/>
+<path fill="#06111d" stroke="#1b5575" stroke-width="1" d="M0 199H441L463 208H1082L1103 199H1536V252H0Z"/>
+</svg>
