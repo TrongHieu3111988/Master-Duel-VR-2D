@@ -1,0 +1,106 @@
+[
+  {
+    "id": "A-riding-and-activation",
+    "still": 142.3,
+    "start": 140.55,
+    "seconds": 4,
+    "num": 48,
+    "fps": 12
+  },
+  {
+    "id": "B-synchro-gesture",
+    "still": 271.75,
+    "start": 269.75,
+    "seconds": 4,
+    "num": 48,
+    "fps": 12
+  },
+  {
+    "id": "C-agoni-handtrap",
+    "still": 157.75,
+    "start": 156.25,
+    "seconds": 3.8,
+    "num": 46,
+    "fps": 12
+  },
+  {
+    "id": "D-ogre-impact",
+    "still": 232.64,
+    "start": 230.65,
+    "seconds": 4.1,
+    "num": 49,
+    "fps": 12
+  },
+  {
+    "id": "E-dual-formation",
+    "still": 126.8,
+    "start": 125.4,
+    "seconds": 3.3,
+    "num": 40,
+    "fps": 12
+  },
+  {
+    "id": "F-continuous-side-district",
+    "still": 108.8,
+    "start": 107.05,
+    "seconds": 3.5,
+    "num": 42,
+    "fps": 12
+  },
+  {
+    "id": "G-front-highway",
+    "still": 128.1,
+    "start": 126.4,
+    "seconds": 3.4,
+    "num": 41,
+    "fps": 12
+  },
+  {
+    "id": "H-live-aerial",
+    "still": 7,
+    "start": 5.1,
+    "seconds": 4.2,
+    "num": 50,
+    "fps": 12
+  },
+  {
+    "id": "I-jet-synchron",
+    "still": 577.8,
+    "start": 575.3,
+    "seconds": 4.4,
+    "num": 53,
+    "fps": 12
+  },
+  {
+    "id": "J-final-card-storm",
+    "still": 836.8,
+    "start": 833.8,
+    "seconds": 4.6,
+    "num": 55,
+    "fps": 12
+  },
+  {
+    "id": "K-grid-launch",
+    "still": 96.31,
+    "start": 94.8,
+    "seconds": 4.1,
+    "num": 49,
+    "fps": 12
+  },
+  {
+    "id": "L-left-corner",
+    "still": 119.2,
+    "start": 116.8,
+    "seconds": 4,
+    "num": 48,
+    "fps": 12
+  },
+  {
+    "id": "L-right-corner",
+    "still": 415.5,
+    "start": 413.2,
+    "seconds": 4,
+    "num": 48,
+    "fps": 12
+  }
+]

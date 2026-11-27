@@ -1118,14 +1118,37 @@
         "atk": "500",
         "def": "0"
       },
-      "choices": [],
-      "hologram": null,
-      "source": "cards/11620.png",
-      "approval": "MISSING CUTOUT; CARD ART PROVISIONAL",
-      "priority": 6,
+      "choices": [
+        {
+          "priority": 2,
+          "path": "hd2d/assets/v84/holograms/11620.webp",
+          "approval": "OWNER DRIVE CUTOUT · V8.4 QA",
+          "rights": "Owner supplied source; underlying rights not independently confirmed",
+          "resolution": [
+            960,
+            960
+          ],
+          "alphaBounds": [
+            0,
+            0,
+            960,
+            908
+          ],
+          "sha256": "60c3af540e6cb67db42118b505955b3f2fbcc0614e81d07c89abddb66012134b"
+        }
+      ],
+      "hologram": "assets/v84/holograms/11620.webp",
+      "source": "hd2d/assets/v84/holograms/11620.webp",
+      "approval": "OWNER DRIVE CUTOUT · V8.4 QA",
+      "priority": 2,
       "rights": "Inherited card source; rights not established",
-      "alphaBounds": null,
-      "scaleH": 0.9529411764705883,
+      "alphaBounds": [
+        0,
+        0,
+        960,
+        908
+      ],
+      "scaleH": 0.71,
       "scaleStatus": "PROVISIONAL NORMALIZED",
       "pivot": [
         0.5,
@@ -1135,7 +1158,7 @@
         0.5,
         0.4
       ],
-      "animationProfile": "float",
+      "animationProfile": "machine",
       "animationStatus": "Subtle projected deformation / authored part layers pending",
       "field": {
         "lateral": 1.9,
@@ -1760,6 +1783,17 @@
       "kind": "atlas",
       "metadata": "assets/v83/starting-grid-poses.json",
       "approval": "V8.3 new stationary sprite candidate"
+    },
+    {
+      "key": "neotokyo-side",
+      "path": "assets/v84/neotokyo-side.webp",
+      "kind": "image"
+    },
+    {
+      "key": "acting-cels",
+      "path": "assets/v84/acting-cels.webp",
+      "kind": "atlas",
+      "metadata": "assets/v84/acting-cels.json"
     }
   ],
   "characters": {
@@ -1788,7 +1822,6 @@
     16191,
     13587,
     7687,
-    11620,
     18788,
     22310,
     21904,

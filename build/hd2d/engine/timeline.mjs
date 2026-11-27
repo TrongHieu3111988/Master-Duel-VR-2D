@@ -39,7 +39,7 @@ export function sample(e,t,options={}){
   l.at>=e.shots[123].start&&/^you wanted to draw[,.] i simply let you[.]$/i.test(l.text)
  ));
  const camera=options.camera==='auto'||!options.camera?(sequence?'hero':shot.camera):options.camera;
- return {t,shot,progress:(t-shot.start)/shot.duration,state,route:routeAt(e,cold?800+t-22:t),cold,city,login,cue,sequence,dialogue,ending:t>=e.shots[123].start,sunrise:smooth(e.shots[123].start,e.duration-6,t),...options,camera};
+ return {t,shot,authoredCamera:!options.camera||options.camera==='auto',progress:(t-shot.start)/shot.duration,state,route:routeAt(e,cold?800+t-22:t),cold,city,login,cue,sequence,dialogue,ending:t>=e.shots[123].start,sunrise:smooth(e.shots[123].start,e.duration-6,t),...options,camera};
 }
 export class Timeline{
  constructor(episode){this.episode=episode;this.time=0;this.playing=false;this.speed=1;this.last=null;this.mode='story';}

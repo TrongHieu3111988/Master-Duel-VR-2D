@@ -1,3 +1,4 @@
+import {animateAerial,animateHighway,drawContinuousCity} from './city-motion.mjs';
 import {W,H,box,path,oval,label,random,gradient} from './canvas-art.mjs';
 import {clamp,mix,smooth} from './timeline.mjs';
 
@@ -193,6 +194,7 @@ export function skylineCache(renderer,dawn) {
 }
 
 export function drawSkyline(renderer,m) {
+ if(drawContinuousCity(renderer,m))return;
  const c=renderer.c,v=m.view,d=m.route.distance*v.direction;
  const alpha=c.globalAlpha,horizon=Math.max(145,v.horizon);
  const angle=Math.atan2(v.forward[0],v.forward[2]);
@@ -399,11 +401,11 @@ export function mapView(renderer,m) {
   const merge=smooth(10.8,14.2,t);
   const follow=smooth(13,20.9,t);
   const scale=1.015+descend*.39;
-  drawPlate(c,aerial,scale, .58+descend*.058,.48+descend*.24);
+  drawPlate(c,aerial,scale,.58+descend*.058,.48+descend*.24,m.environment?.water===false?null:()=>animateAerial(c,aerial,t,m.quality));
   if(merge>0){
    c.save();
    c.globalAlpha*=merge;
-   drawPlate(c,highway,1.03+follow*.27,.58-follow*.066,.58+follow*.065);
+   drawPlate(c,highway,1.03+follow*.27,.58-follow*.066,.58+follow*.065,()=>animateHighway(c,t));
    c.restore();
   }
   return;
@@ -434,10 +436,14 @@ export function mapView(renderer,m) {
  c.restore();
 }
 
-function drawPlate(c,image,scale,focusX,focusY){
+function drawPlate(c,image,scale,focusX,focusY,motion){
  const height=Math.max(H,W*image.height/image.width)*scale;
  const width=height*image.width/image.height;
- c.drawImage(image,-(width-W)*focusX,-(height-H)*focusY,width,height);
+ const x=-(width-W)*focusX,y=-(height-H)*focusY;
+ c.drawImage(image,x,y,width,height);
+ if(motion){
+  c.save();c.translate(x,y);c.scale(width/image.width,height/image.height);motion();c.restore();
+ }
 }
 
 function panelCityTitle(c,t){

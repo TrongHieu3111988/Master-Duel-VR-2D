@@ -23,49 +23,122 @@ const contactAtlas={
  'yukira-rear-riding':[[[210,485],null]]
 };
 
-function selectCel(renderer,m,owner,heading,action,bank){
- const {angleName,side}=heading;
- const yukira=owner==='y';
- const legacy=yukira?'yukira-riding':'agoni-riding';
- const directional=yukira?'yukira-directions':'agoni-directions';
- const clear=renderer.reg.metadata.get(directional);
- let key=legacy,index=0;
- if(angleName==='rear'){
-  key=yukira?'yukira-rear-riding':directional;
-  index=yukira?0:1;
- }else if(angleName==='rear-quarter'){
-  if(side==='left'&&clear){key=directional;index=yukira?2:4;}
-  else index=3;
- }else if(angleName==='side'&&clear){
-  key=directional;index=yukira?(side==='right'?0:1):(side==='right'?2:3);
-  if(yukira&&side==='right'&&Math.abs(bank)>.53)index=bank>0?4:5;
-  if(!yukira&&side==='left'&&renderer.reg.metadata.has('agoni-bank-side')){
-   key='agoni-bank-side';
-   const phase=Math.abs(bank);
-   index=phase>.59?4:phase>.36?3:phase>.16?2:m.route.speed>33?1:0;
-  }
- }else if(angleName==='front'&&!yukira&&clear&&!action){
-  key=directional;index=0;
- }else if((angleName==='front-quarter'||angleName==='front')&&side==='left'&&clear){
-  if(yukira&&renderer.reg.metadata.has('yukira-bank-left')){
-   key='yukira-bank-left';
-   const phase=Math.abs(bank);
-   index=phase>.62?3:phase>.42?2:phase>.18?1:m.route.speed>32?5:0;
-  }else if(yukira)index=5;
-  else {key=directional;index=5;}
- }else if(action&&side==='right'&&angleName!=='side'){
-  index=action.stage;
- }else if(angleName==='front-quarter'&&side==='right'&&Math.abs(bank)>.43){
-  index=yukira?4:5;
- }else if(m.state.deck<5&&!yukira){
-  index=2;
- }else if(yukira&&clear&&side==='right'&&angleName==='front-quarter'){
-  key=directional;index=3;
+const canonical={
+ y:{
+  front:['yukira-riding',0],rear:['yukira-rear-riding',0],left:['yukira-directions',1],right:['yukira-directions',0],
+  'front-quarter-left':['yukira-bank-left',0],'front-quarter-right':['yukira-riding',0],
+  'rear-quarter-left':['yukira-directions',2],'rear-quarter-right':['yukira-riding',3]
+ },
+ a:{
+  front:['agoni-directions',0],rear:['agoni-directions',1],left:['agoni-bank-side',0],right:['agoni-directions',2],
+  'front-quarter-left':['agoni-directions',5],'front-quarter-right':['agoni-riding',0],
+  'rear-quarter-left':['agoni-directions',4],'rear-quarter-right':['agoni-riding',3]
  }
- if(!renderer.reg.metadata.has(key)){key=legacy;index=angleName.startsWith('rear')?3:0;}
+};
+
+const actorMasks={
+ y:[[0,0],[512,0],[512,164],[359,163],[329,174],[287,184],[270,207],[246,237],[191,235],[166,212],[135,201],[0,190]],
+ a:[[0,0],[512,0],[512,176],[361,175],[310,182],[276,205],[239,234],[193,241],[154,219],[119,202],[0,192]]
+};
+
+const clipLengths={
+ spell:[.48,1.56,2.04],trap:[.31,.98,1.48],handtrap:[.25,.96,1.52],
+ normal:[.46,1.48,2.13],special:[.53,1.62,2.12],synchro:[.61,2.24,2.92],effect:[.39,1.23,1.88]
+};
+
+export function riderAction(episode,m,owner){
+ const cue=m.cue?.owner===owner?m.cue:null;
+ const ready=readyAt(episode,owner);
+ if(Math.abs(m.t-ready)<.57)return {kind:'ready',frame:1,weight:smooth(-.43,0,m.t-ready)*(1-smooth(.11,.56,m.t-ready))};
+ if(cue&&clipLengths[cue.kind]){
+  const age=m.t-cue.at,[strike,hold,end]=clipLengths[cue.kind];
+  const frame=owner==='y'&&age>=strike&&['summon','synchro','normal','special','spell'].includes(cue.kind)?2:1;
+  return {kind:cue.kind,frame,weight:smooth(-.36,strike*.74,age)*(1-smooth(hold,end,age))};
+ }
+ if(owner==='a'&&m.state.deck<8&&!m.cold)return {kind:'pressure',frame:2,weight:.76};
+ return {kind:'idle',frame:0,weight:0};
+}
+
+export function vehicleGeometry(renderer,m,owner,pos){
+ const heading=riderOrientation(m,owner),{rear,front}=projectWheels(m,owner);
+ const start=m.t>=59.3&&!m.cold&&m.t<renderer.e.shots[13].start&&heading.angle<100;
+ const direction=['side','front-quarter','rear-quarter'].includes(heading.angleName)?
+  (heading.angleName==='side'?heading.side:heading.angleName+'-'+heading.side):heading.angleName;
+ const gridIndex=(owner==='y'?0:2)+(front.x>rear.x?1:0);
+ const [key,index]=start?['starting-grid-poses',gridIndex]:canonical[owner][direction];
  const data=renderer.reg.metadata.get(key)?.frames[index];
- const contacts=contactAtlas[key]?.[index]??[data?.rearContact,data?.frontContact];
- return {key,index,data,contacts};
+ if(!data)return null;
+ const contacts=contactAtlas[key]?.[index]??[data.rearContact,data.frontContact];
+ // The reference frame is selected exclusively by road/camera direction or the starting-grid shot.
+ const referenceHeight=(data.bounds?.[3]??data.frame.h)-(data.bounds?.[1]??0);
+ const scale=2.65*pos.pixels/referenceHeight;
+ const [back,toward]=contacts;
+ const fit=tireTransform(contacts,rear,front,scale);
+ const fitted=!!fit&&Math.abs(fit.angle)<.36&&fit.cross/scale>.72&&fit.cross/scale<1.42;
+ const pin=fitted?rear:heading.angle<90&&toward?front:back?rear:pos;
+ const pivot=fitted?back:pin===front?toward:pin===rear?back:data.pivot;
+ return {key,index,data,contacts,scale,fit:fitted?fit:null,pin,pivot,heading,rear,front,direction};
+}
+
+function layerPath(c,points){
+ c.moveTo(...points[0]);
+ for(const point of points.slice(1))c.lineTo(...point);
+ c.closePath();
+}
+
+export function drawRegisteredRider(renderer,m,owner,geometry){
+ const {key,index,data,scale,fit,pin,pivot}=geometry;
+ const c=renderer.c,frame=data.frame;
+ c.save();
+ c.translate(pin.x,pin.y);
+ if(fit){
+  c.rotate(fit.angle+fit.slope);
+  c.scale(fit.cross,fit.scale);
+  c.rotate(-fit.slope);
+ }else c.scale(scale,scale);
+ c.translate(-pivot[0],-pivot[1]);
+
+ const action=riderAction(renderer.e,m,owner);
+ const overlay=key===(owner==='y'?'yukira-riding':'agoni-riding')&&index===0&&action.frame>0&&action.weight>.001;
+ if(overlay){
+  const mask=actorMasks[owner];
+  c.save();
+  c.beginPath();c.rect(0,0,frame.w,frame.h);layerPath(c,mask);c.clip('evenodd');
+  renderer.atlas(key,index,0,0,frame.h,1,[0,0]);
+  c.restore();
+  c.save();
+  c.beginPath();layerPath(c,mask);c.clip();
+  renderer.atlas(key,index,0,0,frame.h,1-action.weight,[0,0]);
+  renderer.atlas(key,action.frame,0,0,frame.h,action.weight,[0,0]);
+  c.restore();
+ }else renderer.atlas(key,index,0,0,frame.h,1,[0,0]);
+ c.restore();
+}
+
+export function calibrationReferences(registry){
+ return Object.entries(canonical).flatMap(([owner,views])=>Object.entries(views).map(([direction,[key,index]])=>{
+  const data=registry.metadata.get(key)?.frames[index];
+  const [rear,front]=contactAtlas[key]?.[index]??[data?.rearContact,data?.frontContact];
+  const f=data?.frame;
+  const [x0,y0,x1,y1]=data?.bounds??[0,0,f?.w??512,f?.h??512];
+  const rearX=rear?.[0]??(x0+x1)/2,frontX=front?.[0]??(x0+x1)/2;
+  const y=y1-y0,x=x1-x0,mid=(rearX+frontX)/2;
+  const seat=[rearX*.68+frontX*.32,y0+y*.51];
+  const anchor=(px,py)=>[px,py];
+  return {owner,direction,key,index,frame:f,pivot:data?.pivot,contacts:[rear,front],
+   precision:'Tire contacts measured where visible. Rider and control anchors are calibration guides.',
+   bodyBounds:[x0,y0+y*.29,x1,y1],
+   anchors:{
+    rearContact:rear,frontContact:front,
+    rearWheel:rear?anchor(rear[0],rear[1]-y*.13):null,
+    frontWheel:front?anchor(front[0],front[1]-y*.14):null,
+    seat,pelvis:[seat[0],seat[1]-y*.04],
+    leftGrip:[mid+x*.11,y0+y*.4],rightGrip:[mid-x*.11,y0+y*.42],
+    leftPeg:[seat[0]+x*.065,y0+y*.68],rightPeg:[seat[0]-x*.065,y0+y*.70],
+    head:[mid,y0+y*.145],shoulder:[mid,y0+y*.253]
+   },
+   actorMask:index===0&&key.endsWith('-riding')&&!key.includes('rear')?actorMasks[owner]:null};
+ }));
 }
 
 export function tireTransform(contacts,rear,front,scale){
@@ -82,10 +155,10 @@ export function tireTransform(contacts,rear,front,scale){
 }
 
 function drawContactShadow(c,m,anchor){
- for(const [width,length,fill] of [[.58,wheelbase*1.28,'#02061260'],[.32,wheelbase*1.13,'#01040c90']]){
+ for(const [width,length,offset,fill] of [[.63,wheelbase*1.34,0,'#02061260'],[.23,.66,-wheelbase/2,'#01040cb5'],[.23,.66,wheelbase/2,'#01040cb5']]){
   const points=Array.from({length:12},(_,i)=>{
    const angle=i*Math.PI/6;
-   return [anchor.lane+Math.cos(angle)*width,anchor.z+Math.sin(angle)*length*.5,.007];
+   return [anchor.lane+Math.cos(angle)*width,anchor.z+offset+Math.sin(angle)*length*.5,.007];
   });
   const shadow=projectPolygon(m.view,points);
   if(shadow.length>=3)path(c,shadow,fill);
@@ -114,49 +187,16 @@ function drawReady(renderer,m,owner,tint){
 }
 
 export function drawRider(renderer,m,owner,pos) {
- const c=renderer.c,heading=riderOrientation(m,owner),yukira=owner==='y';
- const age=m.cue?.owner===owner&&m.cue.kind!=='private'&&m.cue.kind!=='material'?m.t-m.cue.at:-10;
- const readyAge=m.t-readyAt(renderer.e,owner);
- const readyGesture=readyAge>=-.42&&readyAge<.56;
- const action=readyGesture?{stage:1}:age>=-.39&&age<2.25?{stage:yukira&&age>.39&&age<1.78?2:1}:null;
- const bank=m.ending?0:m.route.curve;
- let cel=selectCel(renderer,m,owner,heading,action,bank);
- const launch=m.t-renderer.e.shots[13].start;
- const grid=launch<.48&&m.t>=59.3&&!m.cold&&heading.angle<100;
- const {rear,front}=projectWheels(m,owner);
- if(grid){
-  const key='starting-grid-poses';
-  const index=(yukira?0:2)+(front.x>rear.x?1:0);
-  const data=renderer.reg.metadata.get(key)?.frames[index];
-  if(data)cel={key,index,data,contacts:[data.rearContact,data.frontContact]};
- }
- if(!cel.data)return;
- const tint=yukira?'#40e6ff':'#bc7aff';
- const s=pos.s,bodyH=2.65*pos.pixels;
- const bodyBounds=cel.data.bounds;
- const sourceH=bodyBounds?bodyBounds[3]-bodyBounds[1]:cel.data.frame.h;
- const height=bodyH*cel.data.frame.h/sourceH;
+ const c=renderer.c,yukira=owner==='y';
+ const geometry=vehicleGeometry(renderer,m,owner,pos);
+ if(!geometry)return;
+ const {rear,front,heading}=geometry;
+ const tint=yukira?'#40e6ff':'#bc7aff',s=pos.s;
  const motion=smooth(0,21,m.route.speed);
  const p=rear.visible?rear:pos;
-
  renderer.light(p.x,p.y-9*s,94*s,tint,.31+.12*motion);
  drawContactShadow(c,m,heading.anchor);
- c.save();
- const scale=height/cel.data.frame.h;
- const transform=tireTransform(cel.contacts,rear,front,scale);
- const [back,toward]=cel.contacts;
- if(transform&&Math.abs(transform.angle)<.36&&transform.cross/scale>.72&&transform.cross/scale<1.42){
-  c.translate(rear.x,rear.y);
-  c.rotate(transform.angle+transform.slope);
-  c.scale(transform.cross,transform.scale);
-  c.rotate(-transform.slope);
-  renderer.atlas(cel.key,cel.index,0,0,cel.data.frame.h,1,back);
- }else{
-  const contact=heading.angle<90&&toward?front:back?rear:pos;
-  const pivot=contact===front?toward:contact===rear?back:cel.data.pivot;
-  renderer.atlas(cel.key,cel.index,contact.x,contact.y,height,1,pivot);
- }
- c.restore();
+ drawRegisteredRider(renderer,m,owner,geometry);
  if(m.hud!==false&&renderer.opts.hud)drawReady(renderer,m,owner,tint);
  if(m.debug){
   path(c,[[rear.x,rear.y],[front.x,front.y]],tint,3);

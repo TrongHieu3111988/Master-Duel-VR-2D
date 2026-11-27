@@ -11,6 +11,9 @@ const profiles={
  quarterY:[5.7,8.3,2.7,1.1,1.24,.5,970], quarterA:[-6.5,8.8,2.8,-1.0,1.24,.5,990],
  rearY:[4.0,-10,3.4,.7,1.0,1,950], rearA:[-4.4,-10,3.35,-.5,1.08,1,940],
  sideY:[11,2.10,2.9,1.0,1.19,0,1000], sideA:[-11,2.2,2.85,-1,1.19,0,1000],
+ sideYWide:[13,-5.3,3.25,1.0,1.21,0,1010], sideAWide:[-13,-5.3,3.25,-1.0,1.21,0,1010],
+ quarterYWide:[4.2,15.8,3.8,1.05,1.39,0,1140],
+ quarterAWide:[-4.7,15.8,3.8,-1.05,1.39,0,1140],
  profileY:[8.9,4.5,2.85,1.5,1.37,.4,1000], profileA:[-8.9,4.6,2.9,-1.5,1.37,-1.20,990],
  eyes:[5.1,8.2,2.85,1.6,1.46,.5,1030], wheelY:[6.2,5.0,1.22,1.05,1.15,.1,860],
  checkpoint:[-4.5,-13,5.2,0,1.18,3.4,1060], elevated:[5,-13,6.6,0,1.2,1,1110],
@@ -19,6 +22,16 @@ const profiles={
  ending:[5.6,7.7,2.9,1.0,1.27,0,1080],
 };
 const aliases={readyY:'quarterY',readyA:'quarterA',hudY:'quarterY',deckY:'quarterY',deckA:'quarterA',orbitA:'profileA',reaction:'profileA',forced:'profileA',defeat:'profileA',winner:'quarterY',victory:'reverseY',impact:'quarterA',transfer:'pair',monster:'formation',declaration:'quarterY',tuning:'pair',hero:'pair',dawn:'ending',closing:'ending','rear chase':'rearY'};
+export const separatedCoverage=Object.freeze({
+ 'V4-018':'quarterYWide','V4-023':'quarterYWide','V4-029':'sideYWide','V4-030':'quarterYWide',
+ 'V4-033':'quarterYWide','V4-039':'quarterYWide','V4-040':'quarterYWide','V4-041':'quarterYWide',
+ 'V4-042':'quarterYWide','V4-052':'sideYWide','V4-053':'rearY','V4-054':'quarterYWide',
+ 'V4-056':'quarterYWide','V4-057':'quarterYWide','V4-061':'reverseWide','V4-063':'reverseWide',
+ 'V4-064':'quarterYWide','V4-065':'quarterYWide','V4-079':'quarterYWide','V4-080':'sideYWide',
+ 'V4-084':'quarterYWide','V4-089':'quarterYWide','V4-094':'quarterYWide','V4-096':'quarterYWide',
+ 'V4-100':'sideYWide','V4-111':'quarterYWide','V4-114':'quarterYWide','V4-116':'quarterYWide',
+ 'V4-119':'quarterYWide'
+});
 const radians=180/Math.PI;
 const unit=(x,y,z)=>{const length=Math.hypot(x,y,z)||1;return [x/length,y/length,z/length];};
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
@@ -61,14 +74,39 @@ export function projectPolygon(view,coordinates){
  return clipped.map(p=>{const s=screenPoint(view,p);return [s.x,s.y];});
 }
 
-export function riderAnchor(m,owner){
- if(m.ending)return {lane:1.34,z:0};
- const progress=smooth(0,.9,m.progress);
- const battle=m.cold||m.state.deck<9;
- const stagger=battle?-3.25:clamp(m.route.lead*.55,-3.25,2.85);
- const start=m.cold?1:smooth(0,16,m.route.speed);
+export function riderFormation(m){
+ if(m.ending)return {y:{lane:1.34,z:0},a:{lane:-2.08,z:-4.3}};
  const bend=m.route.curve;
- return owner==='y'?{lane:1.72+.33*bend,z:0}:{lane:-1.72+.29*bend,z:(stagger+.17*progress)*start};
+ const raced=m.cold?1:smooth(0,18,m.route.speed);
+ const battle=m.cold||m.state.deck<9;
+ // Stagger is authored in road distance so a cut cannot reorder the riders.
+ const lead=battle?-4.65:clamp(m.route.lead*.89,-5.25,4.2);
+ const lane=2.10+Math.abs(bend)*.16;
+ return {y:{lane:lane+.29*bend,z:0},a:{lane:-lane+.25*bend,z:lead*raced}};
+}
+
+export function riderAnchor(m,owner){
+ return riderFormation(m)[owner];
+}
+
+export function projectedVehicleBounds(m,owner){
+ const {rear,front}=projectWheels(m,owner);
+ const center=projectRider(m,owner);
+ const helmet=projectRider(m,owner,0,0,2.55);
+ const width=.57*center.pixels;
+ return {left:Math.min(rear.x,front.x,helmet.x)-width,
+  right:Math.max(rear.x,front.x,helmet.x)+width,
+  top:Math.min(helmet.y,front.y,rear.y),bottom:Math.max(front.y,rear.y),
+  depth:center.depth,visible:center.visible};
+}
+
+export function vehicleOverlap(m){
+ const a=projectedVehicleBounds(m,'a'),y=projectedVehicleBounds(m,'y');
+ if(!a.visible||!y.visible)return 0;
+ const dx=Math.max(0,Math.min(a.right,y.right)-Math.max(a.left,y.left));
+ const dy=Math.max(0,Math.min(a.bottom,y.bottom)-Math.max(a.top,y.top));
+ const area=Math.min((a.right-a.left)*(a.bottom-a.top),(y.right-y.left)*(y.bottom-y.top));
+ return area>0?dx*dy/area:0;
 }
 
 export function projectRider(m,owner,lateral=0,longitudinal=0,elevation=0){
@@ -86,7 +124,8 @@ export function projectWheels(m,owner){
 export function cameraProfile(camera){return aliases[camera]??(camera in profiles?camera:'pair');}
 
 export function roadView(m){
- const name=m.ending?'ending':cameraProfile(m.camera);
+ const preset=m.authoredCamera&&!m.sequence?separatedCoverage[m.shot?.id]??m.camera:m.camera;
+ const name=m.ending?'ending':cameraProfile(preset);
  const profile=name==='formation'&&m.state.drawCount>=24?'finalFormation':name;
  const [cx,cz,cy,tx,ty,tz,focal]=profiles[profile];
  const bend=m.route.curve;

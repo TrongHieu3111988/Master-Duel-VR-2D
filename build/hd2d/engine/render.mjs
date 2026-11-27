@@ -1,7 +1,8 @@
 import {clamp,smooth,mix} from './timeline.mjs';
 import {W,H,box,path,oval,label,gradient,panel} from './canvas-art.mjs';
 import {renderRoad,drawSkyline,drawAtmosphere,mapView,wheelWake,traceRoad} from './road-art.mjs';
-import {roadView,riderAnchor,projectRider,projectionDebug} from './race-space.mjs';
+import {roadView,riderAnchor,projectRider,projectedVehicleBounds,projectionDebug} from './race-space.mjs';
+import {drawHandtraps,activeDrawEffects} from './handtrap-art.mjs';
 import {drawPortrait,speakingFrame} from './portrait-art.mjs';
 import {drawRider,readyAt} from './rider-art.mjs';
 import {summonArt,drawSynchro,worldProfile,formationHeight} from './summon-art.mjs';
@@ -29,7 +30,7 @@ export function persistentCards(episode,m){
 export class Renderer{
  constructor(ctx,registry,episode,makeSurface){this.makeSurface=makeSurface||((w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;});this.c=ctx;this.reg=registry;this.e=episode;this.frames=0;this.opts={hud:true,subtitles:true,quality:'high',camera:'auto'};this.lastObjects=[];}
  draw(model){
-  const c=this.c,m={...model,view:roadView(model)};
+  const c=this.c,m={environment:this.opts.environment,...model,view:roadView(model)};
   c.save();
   c.setTransform(c.canvas.width/W,0,0,c.canvas.height/H,0,0);
   c.imageSmoothingEnabled=true;
@@ -108,28 +109,31 @@ export class Renderer{
   return projectRider(m,owner,x,z,elevation);
  }
  revealPosition(m,owner,offset=0){
-  const riders=['y','a'].map(id=>({
-   foot:this.project(id,0,0,0,m),head:this.project(id,0,0,2.52,m)
-  }));
+  const vehicles=['y','a'].map(id=>projectedVehicleBounds(m,id));
+  const holograms=m.state.field.flatMap(field=>{
+   const card=this.reg.resolve(field.cid),p=this.monsterSlot(m,card,field.owner);
+   if(!p.visible)return [];
+   const h=formationHeight(card,p);
+   return [{left:p.x-h*.47,right:p.x+h*.47,top:p.y-h,bottom:p.y,visible:true}];
+  });
   const candidates=[[.52,2.5,2.72],[-.43,2.5,2.72],[.72,3.3,3.24],[-.67,3.3,3.24],[.85,3.8,4],[-.8,3.8,4]]
    .map(([lane,z,h])=>this.project(owner,lane+offset,z,h,m))
    .filter(p=>p.visible&&p.depth>2.3);
+  const safe=(p,h)=>({x:clamp(p.x,415,W-415),y:clamp(p.y,142+h*.5,660-h*.5)});
+  const overlap=(p,w,h,items)=>items.reduce((sum,b)=>{
+   if(!b.visible)return sum;
+   const x=Math.max(0,Math.min(p.x+w*.5,b.right)-Math.max(p.x-w*.5,b.left));
+   const y=Math.max(0,Math.min(p.y+h*.5,b.bottom)-Math.max(p.y-h*.5,b.top));
+   return sum+x*y/(w*h);
+  },0);
   const score=p=>{
-   const h=clamp(168*p.s,95,244);
-   const outside=Math.max(0,360-p.x,p.x-(W-360),133+h*.5-p.y,p.y-(660-h*.5));
-   const overlap=riders.reduce((sum,{foot,head})=>{
-    if(!foot.visible)return sum;
-    const span=85*foot.s+h*.36;
-    const x=Math.abs(p.x-(foot.x+head.x)*.5);
-    const y=Math.max(head.y-p.y,p.y-foot.y,0);
-    return sum+Math.max(0,span-x)*Math.max(0,h*.54-y)/Math.max(1,h);
-   },0);
-   return outside*2+overlap*4;
+   const h=clamp(168*p.s,95,244),w=h*.70,q=safe(p,h);
+   return Math.hypot(p.x-q.x,p.y-q.y)*.015+overlap(q,w,h,vehicles)*13+overlap(q,w,h,holograms)*3;
   };
   const best=candidates.sort((a,b)=>score(a)-score(b))[0];
   if(!best)return null;
   const h=clamp(168*best.s,95,244);
-  return {...best,x:clamp(best.x,360,W-360),y:clamp(best.y,133+h*.5,660-h*.5),height:h};
+  return {...best,...safe(best,h),height:h};
  }
  fieldCard(m,field){
   const pos=this.project(field.owner,field.lateral,1.58,.89,m);
@@ -197,7 +201,7 @@ export class Renderer{
   }
   if(storm)this.storm(m,true);
   if(event)summonArt(this,event,m);
-  if(m.t>=this.e.ogreAt-1.1&&m.t<this.e.ogreAt+1.3)this.ogre(m);
+  drawHandtraps(this,m);
   return event;
  }
  monster(cid,pos,m,height,alpha=1){
@@ -320,26 +324,6 @@ export class Renderer{
    label(c,name,target.x,target.y-h*.5-37*accent,(name.length>25?13:17)*accent,'#edf9ff','center');
    c.restore();
   }
-  if(cue.kind==='handtrap'&&cue.cid!==11708&&age>1&&age<3.8){
-   const spirit=this.project(owner,owner==='a'?-1.5:1.5,.76,1.7,m);
-   if(spirit.visible)this.monster(cue.cid,spirit,m,175*spirit.s,smooth(1,1.5,age)*(1-smooth(2.8,3.8,age)));
-  }
- }
- ogre(m){
-  const c=this.c,age=m.t-this.e.ogreAt;
-  const p=this.monsterSlot(m,this.reg.resolve(22523),'y');
-  const q=this.project('a',.55,0,1.55,m),u=smooth(-1.1,.04,age);
-  if(!q.visible||!p.visible)return;
-  const hit={x:mix(q.x,p.x,u),y:mix(q.y+60,p.y,u)-Math.sin(Math.PI*u)*58};
-  this.monster(11708,hit,m,217*q.s,smooth(-1.1,-.73,age)*(1-smooth(.18,.94,age)));
-  if(age<0)return;
-  this.light(p.x,p.y-130,270,'#c4faff',1-smooth(0,.65,age));
-  c.save();c.globalAlpha*=1-smooth(.18,1.25,age);
-  for(let i=0;i<(m.quality==='low'?15:35);i++){
-   const a=hash(i)*TAU,d=age*(90+hash(i+50)*340),x=p.x+Math.cos(a)*d,y=p.y-120+Math.sin(a)*d;
-   poly(c,[[x,y],[x+7,y-13],[x+14,y]],i%4?'#97def6':'#ffe1a8');
-  }
-  c.restore();
  }
  star(x,y,r,color){const pts=[];for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,rr=i%2?r*.42:r;pts.push([x+Math.cos(a)*rr,y+Math.sin(a)*rr]);}poly(this.c,pts,color);}
  stats(cid,x,y,scale=1){
@@ -510,6 +494,11 @@ export class Renderer{
   panel(c,1283,142,262,46,s.deck===0?'#ffac91':'#ba9bdb','#0d1422d9');
   label(c,'DECK',1301,165,16,'#d7c4ed');
   label(c,String(s.deck).padStart(2,'0'),1524,165,24,s.deck===0?'#ffc1a5':'#f0e8fc','right',800);
+  activeDrawEffects(this.e,m).forEach((effect,i)=>{
+   const y=202+i*35;
+   panel(c,1356,y,188,31,effect.color,'#091423df');
+   label(c,effect.label,1450,y+16,15,effect.color,'center',750);
+  });
   const chainNames={E29:'MAGNAMHUT',E30a:'STRELITZIA',E30:'GHOST BELLE',E45:'FAIMENA',E46:'BARONNE',E16:'PATRON',E17:'ASH BLOSSOM'};
   if(s.chain.length){
    s.chain.forEach((id,i)=>{

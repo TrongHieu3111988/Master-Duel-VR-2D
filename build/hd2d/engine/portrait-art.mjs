@@ -1,5 +1,6 @@
 import {W,box,label,panel,path} from './canvas-art.mjs';
 import {clamp,smooth} from './timeline.mjs';
+import {handtrapEvents} from './handtrap-art.mjs';
 import {voicePoses} from './voice-poses.mjs';
 
 const actionKinds=new Set(['spell','trap','handtrap','effect','normal','special','synchro']);
@@ -24,6 +25,34 @@ export function speakingFrame(line,t,frames){
  return /[aeiou]/.test(next)?frames[1]:frames[0];
 }
 
+export function agoniMood(m){
+ if(m.state.result)return 'defeat';
+ if(m.state.failed||m.state.deck===0)return 'realization';
+ if(m.cold||m.state.deck<4)return 'fear';
+ if(m.state.deck<9)return 'anxiety';
+ if(m.state.deck<15)return 'doubt';
+ if(m.state.deck<21)return 'irritation';
+ if(m.state.deck<27)return 'greed';
+ if(m.state.deck<34)return 'enjoyment';
+ return 'arrogance';
+}
+
+function expressiveCel(m,owner,pose,age,frame){
+ if(owner==='y'){
+  if(pose==='reaction')return age<.60?1:0;
+  if(pose==='chant')return age>.18&&frame!==0?2:0;
+  return null;
+ }
+ const mood=agoniMood(m);
+ if(['fear','realization','defeat','anxiety','doubt'].includes(mood))return 5;
+ if(pose==='interrupt'){
+  if(age<.55||age>1.89)return 3;
+  return frame===0&&age<.89?3:4;
+ }
+ if(['greed','enjoyment','arrogance'].includes(mood))return frame!==0&&age>.28?4:3;
+ return null;
+}
+
 export function portraitCue(m){
  if(m.city||m.login||(m.t>=36&&m.t<51.3))return null;
  const line=m.dialogue,who=line?.speaker?.toUpperCase(),cue=m.cue;
@@ -37,7 +66,8 @@ export function portraitCue(m){
    const frames=owner==='y'?[0,1,2,5]:m.state.deck<18?[4,1,2,4]:[0,1,2,4];
    const silent=smooth(.25,.55,age)>0&&age<1.2?frames[1]:frames[0];
    const frame=spoken?speakingFrame(line,m.t,frames):silent;
-   return {owner,pose:cue.kind==='handtrap'?'interrupt':cue.kind==='synchro'?'chant':'activation',opacity,frame,age:age+.45,line};
+   const pose=cue.kind==='handtrap'?'interrupt':cue.kind==='synchro'?'chant':'activation';
+   return {owner,pose,opacity,frame,art:expressiveCel(m,owner,pose,age,frame),age:age+.45,line};
   }
  }
  if(who!=='YUKIRA'&&who!=='AGONI')return null;
@@ -66,15 +96,18 @@ export function portraitCue(m){
   const frames=pose==='fear'?[4,2,3,3]:pose==='realization'?[5,4,2,4]:anxious?[4,1,2,4]:[0,1,2,4];
   frame=speakingFrame(line,m.t,frames);
  }
- return {owner,pose,opacity,frame,age,line};
+ return {owner,pose,opacity,frame,art:expressiveCel(m,owner,pose,age,frame),age,line};
 }
 
-export function reactionCue(m){
- if(m.city||m.ending||m.cue?.kind!=='handtrap'||m.cue.owner!=='a')return null;
- const age=m.t-m.cue.at;
+export function reactionCue(m,events=[]){
+ if(m.city||m.ending)return null;
+ const resolving=events.find(event=>event.effect!=='fusion-attempt'&&m.t>=event.resolve-.14&&m.t<event.resolve+.95);
+ const opening=m.cue?.kind==='handtrap'&&m.cue.owner==='a';
+ if(!opening&&!resolving)return null;
+ const age=opening?m.t-m.cue.at:m.t-resolving.resolve+1.15;
  const opacity=smooth(.86,1.21,age)*(1-smooth(2.1,2.72,age));
  if(opacity<.008)return null;
- return {owner:'y',pose:'reaction',opacity,frame:age<1.63?4:0,age:age-.86};
+ return {owner:'y',pose:'reaction',opacity,frame:age<1.63?4:0,art:expressiveCel(m,'y','reaction',age-.86,0),age:age-.86};
 }
 
 function portraitGeometry(v){
@@ -87,22 +120,25 @@ function portraitGeometry(v){
 export function drawPortrait(renderer,m){
  const v=portraitCue(m);
  renderer.lastPortrait=v;
- const reaction=reactionCue(m);
+ const reaction=reactionCue(m,renderer.handtrapTracks??=handtrapEvents(renderer.e));
  renderer.lastReaction=reaction;
  if(v)drawCutIn(renderer,v);
  if(reaction)drawCutIn(renderer,reaction);
 }
 
 function drawCutIn(renderer,v){
- const {owner,pose,opacity,age,frame}=v;
- const cutKey=owner==='y'?'yukira-cutin':'agoni-cutin';
+ const {owner,pose,opacity,age,frame,art}=v;
+ const alternate=art!=null&&renderer.reg.image('acting-cels');
+ const cutKey=alternate?'acting-cels':owner==='y'?'yukira-cutin':'agoni-cutin';
+ const cel=alternate?art:frame;
  if(!renderer.reg.image(cutKey))return;
  const c=renderer.c,left=owner==='y',sign=left?1:-1;
  const hue=left?'#65ecff':'#d493ff',bright=left?'#c5f8ff':'#f1d5ff';
  const teleport=pose==='teleport',hero=pose==='chant';
  const reaction=pose==='reaction';
- const width=reaction?345:teleport?525:hero?421:480;
- const height=reaction?163:teleport?257:hero?374:410;
+ const compact=pose==='interrupt';
+ const width=reaction?321:teleport?525:hero?421:compact?378:435;
+ const height=reaction?152:teleport?257:hero?374:compact?334:389;
  const edge=(left?0:W)-sign*(56*(1-opacity));
  const y=reaction?378:teleport?317:hero?234:242;
  const panelPoints=portraitGeometry({x:edge,y,w:width,h:height,sign});
@@ -121,14 +157,14 @@ function drawCutIn(renderer,v){
  const x=edge+sign*width*.49;
  const offset=Math.sin(age*3.4)*1.35+6*(1-opacity);
  if(teleport){
-  renderer.atlas(cutKey,frame,x,y+height+187+offset,imageHeight,1);
+  renderer.atlas(cutKey,cel,x,y+height+187+offset,imageHeight,1);
   const conceal=c.createLinearGradient(0,y,0,y+height);
   conceal.addColorStop(0,'#030c1bd4');conceal.addColorStop(.59,'#081c36af');conceal.addColorStop(1,'#122b5d22');
   box(c,edge,y,width,height,conceal);
  }else if(reaction){
-  renderer.atlas(cutKey,frame,x-83,y+418+offset,imageHeight,1);
+  renderer.atlas(cutKey,cel,x-(alternate?63:83),y+418+offset,imageHeight,1);
  }else{
-  renderer.atlas(cutKey,frame,x,y+height+offset,imageHeight,1);
+  renderer.atlas(cutKey,cel,x,y+height+offset,imageHeight,1);
  }
  c.restore();
  path(c,[panelPoints[1],panelPoints[2]],hue+'43',13);

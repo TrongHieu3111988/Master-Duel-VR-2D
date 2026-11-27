@@ -1,9 +1,11 @@
+import {calibrationPanel,environmentPanel} from './engine/calibration.mjs';
+import {handtrapEvents} from './engine/handtrap-art.mjs';
 import {AssetRegistry} from './engine/registry.mjs';
 import {Timeline,sample,stateAt,clamp} from './engine/timeline.mjs';
 import {Renderer} from './engine/render.mjs';
 import {inspectAtlas} from './engine/atlas-inspector.mjs';
 const $=id=>document.getElementById(id),read=async p=>{const r=await fetch(p);if(!r.ok)throw Error(p+' '+r.status);return r.json();};
-const [episode,data]=await Promise.all([read('data/episode01.json'),read('data/registry.json')]);
+const [episode,data,driveInventory]=await Promise.all([read('data/episode01.json'),read('data/registry.json'),read('data/drive-inventory.json').catch(()=>null)]);
 const registry=new AssetRegistry(data),clock=new Timeline(episode),canvas=$('screen'),ctx=canvas.getContext('2d',{alpha:false});
 async function loadImage(path,key){
  const image=new Image();
@@ -96,6 +98,7 @@ const el=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!==undefined)
 function previewAt(t){studio=false;$('workshop').hidden=true;title=false;$('title').hidden=true;$('toolbar').hidden=false;$('transport').hidden=false;jump(t);clock.play();syncAudio(true);}
 function drawStudio(){const out=$('workshop-content');out.replaceChildren();
  if(['cards','monsters'].includes(studioTab)){
+  if(studioTab==='monsters'&&driveInventory){const dl=el('a','Drive hologram inventory');dl.href='data/drive-inventory.json';dl.target='_blank';out.append(dl);}
   const note=el('p',studioTab==='cards'?'Recovered artwork is shown beside the actual runtime hologram. Missing cutouts are explicitly marked.':'Scale uses Yukira standing height = 1 H. Changes are saved and applied to the episode renderer.','note');out.append(note);const grid=el('div',undefined,'gallery');out.append(grid);
   for(const card of registry.cards.values()){
    const box=el('article',undefined,'asset-card'),imgs=el('div',undefined,'asset-images');const front=el('img');front.src=card.front;front.alt=card.name+' card front';imgs.append(front);const holo=el('img');holo.src=card.hologram||card.front;holo.alt=card.hologram?'Runtime hologram':'Card artwork provisional';imgs.append(holo);box.append(imgs,el('h3',card.name),el('div','Cutout: '+card.approval,'status'),el('div',card.frontApproval||'Front: official-print verification pending','status'),el('p','CID '+card.id+' · '+card.source));
@@ -104,7 +107,7 @@ function drawStudio(){const out=$('workshop-content');out.replaceChildren();
   }
  }else if(['characters','dwheels','environment'].includes(studioTab)){
   const keys={
-   characters:['yukira-login-rear','yukira-cutin','agoni-cutin','yukira-sunrise'],
+   characters:['acting-cels','yukira-login-rear','yukira-cutin','agoni-cutin','yukira-sunrise'],
    dwheels:['yukira-directions','agoni-directions','yukira-bank-left','agoni-bank-side','yukira-rear-riding','yukira-riding','agoni-riding'],
    environment:['city-modules','city-districts']
   }[studioTab];
@@ -114,6 +117,8 @@ function drawStudio(){const out=$('workshop-content');out.replaceChildren();
    environment:[['City overview',0],['City dive',14],['Night highway',105.3],['Sunrise',880.3]]
   }[studioTab];
   const row=el('div',undefined,'studio-row');out.append(row);
+  if(studioTab==='environment')out.append(environmentPanel(renderer,registry,episode));
+  else out.append(calibrationPanel(registry,episode));
   for(const [title,t] of samples){const b=el('button',title);b.onclick=()=>previewAt(t);row.append(b);}
   const gallery=el('div',undefined,'gallery');out.append(gallery);
   for(const name of keys){const atlas=inspectAtlas(registry,name);if(atlas)gallery.append(atlas);}
@@ -128,8 +133,8 @@ function drawStudio(){const out=$('workshop-content');out.replaceChildren();
    row.append(button);
   }
  }else if(studioTab==='vfx'){
-  out.append(el('p','All previews use the production episode renderer and the same event state.','note'));const review=el('a','Watch rendered motion benchmark clips');review.href='review/';review.target='_blank';out.append(review);const row=el('div',undefined,'studio-row');out.append(row);
-  for(const [name,t] of [['Normal / Special Summon',episode.events[0].at-3],['Ghost Ogre vs Regina',episode.ogreAt-2],...episode.sequences.map(s=>[registry.resolve(s.id).name,s.from]),['Card Storm',episode.events.at(-2).at],['Failed Draw',episode.failureAt-3]]){const b=el('button',name);b.onclick=()=>previewAt(t);row.append(b);}
+  out.append(el('p','All previews use the production episode renderer and the same event state.','note'));const review=el('a','Watch rendered motion benchmark clips');review.href='review/v84/';review.target='_blank';out.append(review);const row=el('div',undefined,'studio-row');out.append(row);
+  for(const [name,t] of [['Normal / Special Summon',episode.events[0].at-3],...handtrapEvents(episode).map(h=>[registry.resolve(h.cue.cid).name+' · impact',h.resolve-1.4]),...episode.sequences.map(s=>[registry.resolve(s.id).name,s.from]),['Card Storm',episode.events.at(-2).at],['Failed Draw',episode.failureAt-3]]){const b=el('button',name);b.onclick=()=>previewAt(t);row.append(b);}
  }else{
   out.append(el('p',`126 mapped source shots · 18 scenes · ${format(episode.duration)} · 17 Special Summon events · 35 successful draws. Replay Chain QA remains open where the screenplay leaves it unresolved.`,'note'));const row=el('div',undefined,'chapter-grid');out.append(row);for(const s of episode.scenes){const b=el('button',`${s.id} · ACT ${s.act} · ${format(s.start)}`);b.onclick=()=>previewAt(s.start);row.append(b);}for(const s of episode.shots){const b=el('button',`${s.id} · ${format(s.start)} · ${s.camera}`);b.onclick=()=>previewAt(s.start);row.append(b);}
  }
@@ -139,7 +144,7 @@ let samples=[],fps=0,lastFps=performance.now(),renderMs=0,renderP95=0,lastKey=''
 const writeDiagnostics=()=>{
  if($('diagnostics').hidden)return;
  $('diagnostics').textContent=JSON.stringify({
-  preview:'V8.3 production QA',
+  preview:'V8.4 production QA',
   estimatedFrameRate:Math.round(fps),
   canvasSubmissionMedianMs:renderMs,
   canvasSubmissionP95Ms:renderP95,
@@ -162,7 +167,7 @@ function frame(now){
  const current=title?4:clock.time;
  const {quality,camera,hud,subtitles,debug}=renderer.opts;
  const isMobileCaption=isPortrait.matches&&!title&&subtitles;
- const key=[current,quality,camera,hud,subtitles,debug,canvas.width,isMobileCaption].join('/');
+ const key=[current,quality,camera,hud,subtitles,debug,canvas.width,isMobileCaption,JSON.stringify(renderer.opts.environment)].join('/');
  let model;
  if(key!==lastKey){
   model=sample(episode,current,{...renderer.opts,subtitles:subtitles&&!isMobileCaption});
