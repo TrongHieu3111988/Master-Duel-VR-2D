@@ -67,11 +67,11 @@ export class Renderer{
     c.restore();
    }
    if(m.sequence)drawSynchro(this,m);
-   if(m.hud!==false&&this.opts.hud)this.hud(m);
+   if(m.hud!==false&&this.opts.hud&&(!m.gameHud||m.cold||m.hudState?.stage==='grid'||m.t<this.e.shots[13].start+1.08))this.hud(m);
   }
   this.vignette();
   if(m.debug&&!m.city&&!m.login&&!m.sequence&&m.t>=66.3)projectionDebug(c,m,traceRoad);
-  if(m.hud!==false&&this.opts.hud)drawPortrait(this,m);
+  if(m.hud!==false&&this.opts.hud||m.gameHud)drawPortrait(this,m);
   if(m.subtitles!==false&&this.opts.subtitles&&m.dialogue&&!m.city)this.subtitle(m);
   c.restore();
   this.frames++;

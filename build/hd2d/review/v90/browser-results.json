@@ -1,0 +1,276 @@
+{
+  "browser": "159.0.8154.6",
+  "renderer": "Canvas 2D",
+  "preflight": "DEGRADED",
+  "checkpoints": 33,
+  "benchmarks": [
+    {
+      "name": "main-menu",
+      "colors": 20,
+      "frame": 1,
+      "t": 0,
+      "camera": "cold"
+    },
+    {
+      "name": "character-select",
+      "colors": 20,
+      "frame": 1,
+      "t": 0,
+      "camera": "cold"
+    },
+    {
+      "name": "cold-open",
+      "colors": 20,
+      "frame": 9,
+      "t": 8,
+      "camera": "cold"
+    },
+    {
+      "name": "cold-open-descent",
+      "colors": 20,
+      "frame": 10,
+      "t": 18.6,
+      "camera": "cold"
+    },
+    {
+      "name": "cold-open-card-storm",
+      "colors": 20,
+      "frame": 11,
+      "t": 26,
+      "camera": "cold"
+    },
+    {
+      "name": "login",
+      "colors": 19,
+      "frame": 12,
+      "t": 45.55,
+      "camera": "accept"
+    },
+    {
+      "name": "teleport",
+      "colors": 13,
+      "frame": 13,
+      "t": 56.2,
+      "camera": "transport"
+    },
+    {
+      "name": "starting-grid",
+      "colors": 19,
+      "frame": 14,
+      "t": 84.85,
+      "camera": "gridTwo"
+    },
+    {
+      "name": "rear-chase-agoni",
+      "colors": 19,
+      "frame": 15,
+      "t": 107.4,
+      "camera": "rearA"
+    },
+    {
+      "name": "rear-chase-yukira",
+      "colors": 20,
+      "frame": 18,
+      "t": 103.7,
+      "camera": "rearY"
+    },
+    {
+      "name": "left-curve",
+      "colors": 20,
+      "frame": 19,
+      "t": 115.9,
+      "camera": "rearY"
+    },
+    {
+      "name": "right-curve",
+      "colors": 19,
+      "frame": 20,
+      "t": 104,
+      "camera": "rearY"
+    },
+    {
+      "name": "checkpoint-gate",
+      "colors": 19,
+      "frame": 21,
+      "t": 122.8,
+      "camera": "rearY"
+    },
+    {
+      "name": "checkpoint",
+      "colors": 18,
+      "frame": 22,
+      "t": 126,
+      "camera": "reverseWide"
+    },
+    {
+      "name": "turn-choice",
+      "colors": 19,
+      "frame": 23,
+      "t": 132,
+      "camera": "checkpoint"
+    },
+    {
+      "name": "auto-pilot",
+      "colors": 18,
+      "frame": 24,
+      "t": 137.2,
+      "camera": "pair"
+    },
+    {
+      "name": "opening-hand",
+      "colors": 18,
+      "frame": 25,
+      "t": 139.82,
+      "camera": "pair"
+    },
+    {
+      "name": "turn-one-draw-phase",
+      "colors": 18,
+      "frame": 26,
+      "t": 140.47,
+      "camera": "pair"
+    },
+    {
+      "name": "card-information",
+      "colors": 17,
+      "frame": 27,
+      "t": 146,
+      "camera": "reverseY"
+    },
+    {
+      "name": "activation",
+      "colors": 18,
+      "frame": 28,
+      "t": 144.4,
+      "camera": "reverseY"
+    },
+    {
+      "name": "front-three-quarter",
+      "colors": 18,
+      "frame": 29,
+      "t": 183.5,
+      "camera": "quarterYWide"
+    },
+    {
+      "name": "handtrap-cut-in",
+      "colors": 18,
+      "frame": 30,
+      "t": 158.35,
+      "camera": "reverseA"
+    },
+    {
+      "name": "ghost-ogre-impact",
+      "colors": 19,
+      "frame": 31,
+      "t": 232.65,
+      "camera": "quarterYWide"
+    },
+    {
+      "name": "patron-level-activation",
+      "colors": 18,
+      "frame": 32,
+      "t": 263.66,
+      "camera": "quarterY"
+    },
+    {
+      "name": "boss-synchro",
+      "colors": 19,
+      "frame": 33,
+      "t": 298.4,
+      "camera": "hero"
+    },
+    {
+      "name": "duel-history",
+      "colors": 18,
+      "frame": 34,
+      "t": 303,
+      "camera": "quarterYWide"
+    },
+    {
+      "name": "deck-out",
+      "colors": 19,
+      "frame": 156,
+      "t": 844,
+      "camera": "reaction"
+    },
+    {
+      "name": "sunrise",
+      "colors": 20,
+      "frame": 157,
+      "t": 885,
+      "camera": "dawn"
+    },
+    {
+      "name": "rear-three-quarter-workshop",
+      "colors": 20,
+      "frame": 159,
+      "t": 185.9,
+      "camera": "rearA"
+    },
+    {
+      "name": "mobile-915x412",
+      "colors": 18,
+      "frame": 1,
+      "t": 149,
+      "camera": "quarterYWide"
+    },
+    {
+      "name": "mobile-412x915",
+      "colors": 18,
+      "frame": 1,
+      "t": 149,
+      "camera": "quarterYWide"
+    },
+    {
+      "name": "mobile-1194x834",
+      "colors": 18,
+      "frame": 1,
+      "t": 149,
+      "camera": "quarterYWide"
+    },
+    {
+      "name": "mobile-834x1194",
+      "colors": 18,
+      "frame": 1,
+      "t": 149,
+      "camera": "quarterYWide"
+    }
+  ],
+  "mobile": [
+    {
+      "device": "S22 Ultra",
+      "width": 915,
+      "height": 412,
+      "physical": false,
+      "overflow": false
+    },
+    {
+      "device": "S22 Ultra",
+      "width": 412,
+      "height": 915,
+      "physical": false,
+      "overflow": false
+    },
+    {
+      "device": "iPad Pro 2018",
+      "width": 1194,
+      "height": 834,
+      "physical": false,
+      "overflow": false
+    },
+    {
+      "device": "iPad Pro 2018",
+      "width": 834,
+      "height": 1194,
+      "physical": false,
+      "overflow": false
+    }
+  ],
+  "freezeCrossing": {
+    "start": 129,
+    "time": 139.0997000000004,
+    "frames": 153
+  },
+  "pageErrors": [],
+  "missingAssets": []
+}

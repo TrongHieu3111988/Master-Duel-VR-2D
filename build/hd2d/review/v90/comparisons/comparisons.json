@@ -1,0 +1,82 @@
+[
+  {
+    "id": "01-neotokyo",
+    "still": 8,
+    "start": 5,
+    "seconds": 4,
+    "num": 48,
+    "fps": 12
+  },
+  {
+    "id": "02-rear-chase",
+    "still": 104,
+    "start": 101.5,
+    "seconds": 4,
+    "num": 48,
+    "fps": 12
+  },
+  {
+    "id": "03-curve-and-pursuit",
+    "still": 116.5,
+    "start": 114.5,
+    "seconds": 4,
+    "num": 48,
+    "fps": 12
+  },
+  {
+    "id": "04-checkpoint",
+    "still": 122.8,
+    "start": 121.6,
+    "seconds": 8,
+    "num": 96,
+    "fps": 12
+  },
+  {
+    "id": "05-auto-pilot",
+    "still": 139,
+    "start": 136,
+    "seconds": 5,
+    "num": 60,
+    "fps": 12
+  },
+  {
+    "id": "06-activation",
+    "still": 144.5,
+    "start": 142.1,
+    "seconds": 4,
+    "num": 48,
+    "fps": 12
+  },
+  {
+    "id": "07-ghost-ogre",
+    "still": 232.64,
+    "start": 230.4,
+    "seconds": 4.6,
+    "num": 55,
+    "fps": 12
+  },
+  {
+    "id": "08-synchro",
+    "still": 297,
+    "start": 294,
+    "seconds": 5,
+    "num": 60,
+    "fps": 12
+  },
+  {
+    "id": "09-deck-out",
+    "still": 837.1,
+    "start": 834,
+    "seconds": 5,
+    "num": 60,
+    "fps": 12
+  },
+  {
+    "id": "10-sunrise",
+    "still": 886,
+    "start": 883,
+    "seconds": 5,
+    "num": 60,
+    "fps": 12
+  }
+]

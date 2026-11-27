@@ -3,7 +3,7 @@ import {clamp,smooth} from './timeline.mjs';
 import {handtrapEvents} from './handtrap-art.mjs';
 import {voicePoses} from './voice-poses.mjs';
 
-const actionKinds=new Set(['spell','trap','handtrap','effect','normal','special','synchro']);
+const actionKinds=new Set(['spell','trap','handtrap','effect','level','normal','special','synchro']);
 
 export function speakingFrame(line,t,frames){
  if(!line||t<line.at||t>=line.end)return frames[0];

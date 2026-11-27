@@ -30,7 +30,7 @@ export const separatedCoverage=Object.freeze({
  'V4-064':'quarterYWide','V4-065':'quarterYWide','V4-079':'quarterYWide','V4-080':'sideYWide',
  'V4-084':'quarterYWide','V4-089':'quarterYWide','V4-094':'quarterYWide','V4-096':'quarterYWide',
  'V4-100':'sideYWide','V4-111':'quarterYWide','V4-114':'quarterYWide','V4-116':'quarterYWide',
- 'V4-119':'quarterYWide'
+ 'V4-119':'quarterYWide','V4-123':'quarterYWide'
 });
 const radians=180/Math.PI;
 const unit=(x,y,z)=>{const length=Math.hypot(x,y,z)||1;return [x/length,y/length,z/length];};
@@ -80,9 +80,11 @@ export function riderFormation(m){
  const raced=m.cold?1:smooth(0,18,m.route.speed);
  const battle=m.cold||m.state.deck<9;
  // Stagger is authored in road distance so a cut cannot reorder the riders.
- const lead=battle?-4.65:clamp(m.route.lead*.89,-5.25,4.2);
+ const lead=m.scriptedFormation?.lead??(battle?-4.65:clamp(m.route.lead*.89,-5.25,4.2));
  const lane=2.10+Math.abs(bend)*.16;
- return {y:{lane:lane+.29*bend,z:0},a:{lane:-lane+.25*bend,z:lead*raced}};
+ const evade=m.scriptedFormation?.evade??0,pass=m.scriptedFormation?.pass??0;
+ return {y:{lane:lane+.29*bend-1.30*evade-.96*pass,z:0},
+  a:{lane:-lane+.25*bend-.55*pass,z:lead*raced}};
 }
 
 export function riderAnchor(m,owner){
@@ -124,7 +126,7 @@ export function projectWheels(m,owner){
 export function cameraProfile(camera){return aliases[camera]??(camera in profiles?camera:'pair');}
 
 export function roadView(m){
- const preset=m.authoredCamera&&!m.sequence?separatedCoverage[m.shot?.id]??m.camera:m.camera;
+ const preset=m.presentationCamera??(m.authoredCamera&&!m.sequence?separatedCoverage[m.shot?.id]??m.camera:m.camera);
  const name=m.ending?'ending':cameraProfile(preset);
  const profile=name==='formation'&&m.state.drawCount>=24?'finalFormation':name;
  const [cx,cz,cy,tx,ty,tz,focal]=profiles[profile];
@@ -135,10 +137,14 @@ export function roadView(m){
   focal,centerY:m.ending?438:441,direction:cz<0?-1:1,rear:cz<0,
   horizon:362,center:W*.5,bend,profile
  };
+ const anchor=m.followRacer?riderAnchor(m,m.followRacer):null;
+ const eyeLane=anchor?anchor.lane+(m.followRacer==='a'?-1.8:1.8):cx;
+ const aimLane=anchor?anchor.lane*.38:tx;
+ const followZ=anchor?.z??0;
  const breathing=m.route.speed>11?Math.sin(m.route.distance*.52)*.022:0;
  const slide=m.sequence?0:(progress-.5)*.48*smooth(0,12,m.route.speed);
- view.eye=roadPoint(view,cx+slide,cz+(m.ending?-3*progress:.25*slide),cy+breathing);
- const target=roadPoint(view,tx,tz,ty);
+ view.eye=roadPoint(view,eyeLane+slide,followZ+cz+(m.ending?-3*progress:.25*slide),cy+breathing);
+ const target=roadPoint(view,aimLane,followZ+tz,ty);
  view.forward=unit(target[0]-view.eye[0],target[1]-view.eye[1],target[2]-view.eye[2]);
  const [fx,fy,fz]=view.forward;
  view.right=unit(fz,0,-fx);

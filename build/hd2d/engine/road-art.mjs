@@ -105,11 +105,34 @@ export function renderRoad(renderer,m){
    stripes(c,v,lane+.80,-2-d,2.1-d,.05,'#88d2e3');
   }
  }
- if(m.route.traffic)for(let i=0;i<4;i++){
-  const z=24+((i*22+d*.28)%76),lane=(i%2?1:-1)*3.6,p=projectRoad(v,lane,z);
+ const gate=m.route.checkpointOffset;
+ if(Math.abs(gate)<92){
+  for(let i=0;i<16;i++)stripes(c,v,(i-7.5)*.59,gate-.7,gate+.1,.27,i%2?'#376e82':'#bef7ff');
+  const uprights=[-4.87,4.87].map(lane=>[projectRoad(v,lane,gate,.15),projectRoad(v,lane,gate,4.7)]);
+  for(const [base,top] of uprights){
+   if(!top.visible)continue;
+   traceRoad(c,[base,top],'#153a50',13*top.s);
+   traceRoad(c,[base,top],'#8fe8fa',3.2*top.s);
+  }
+  const [left,right]=uprights.map(points=>points[1]);
+  if(left.visible&&right.visible){
+   const center=projectRoad(v,0,gate,4.7),scale=center.s;
+   traceRoad(c,[left,right],'#142e46',26*scale);
+   traceRoad(c,[left,right],'#8fe8fa',2.5*scale);
+   if(visible(center)&&scale>.25)label(c,'CHECKPOINT',center.x,center.y,18*scale,'#e5fdff','center',800);
+  }
+ }
+ const traffic=m.route.scriptedHazards??(m.route.traffic?Array.from({length:4},(_,i)=>({
+  z:24+((i*22+d*.28)%76),lane:(i%2?1:-1)*3.6,type:'traffic'
+ })):[]);
+ for(const {z,lane,type} of traffic){
+  const p=projectRoad(v,lane,z);
   if(!visible(p))continue;
   const body=projectPolygon(v,[[lane-.62,z,0],[lane+.62,z,0],[lane+.55,z,.55],[lane-.40,z,.72]]);
-  if(body.length>=3)path(c,body,'#23304b');
+  if(body.length>=3)path(c,body,type==='barrier'?'#765231':'#293d61');
+  if(type==='barrier'){
+   traceRoad(c,[projectRoad(v,lane-.59,z,.5),projectRoad(v,lane+.59,z,.5)],'#ffc15a',Math.max(1,5*p.s));
+  }
   for(const side of [-1,1]){
    const lamp=projectRoad(v,lane+side*.44,z,.21);
    box(c,lamp.x-6*p.s,lamp.y-2*p.s,12*p.s,4*p.s,v.rear?'#ff697d':'#c6edff');

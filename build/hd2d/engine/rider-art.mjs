@@ -43,7 +43,7 @@ const actorMasks={
 
 const clipLengths={
  spell:[.48,1.56,2.04],trap:[.31,.98,1.48],handtrap:[.25,.96,1.52],
- normal:[.46,1.48,2.13],special:[.53,1.62,2.12],synchro:[.61,2.24,2.92],effect:[.39,1.23,1.88]
+ normal:[.46,1.48,2.13],special:[.53,1.62,2.12],synchro:[.61,2.24,2.92],effect:[.39,1.23,1.88],level:[.32,1.07,1.77]
 };
 
 export function riderAction(episode,m,owner){

@@ -1,0 +1,141 @@
+{
+  "20206": {
+    "attribute": "WATER",
+    "type": "Aqua / Effect"
+  },
+  "9455": {
+    "attribute": "EARTH",
+    "type": "Insect / Effect",
+    "effectSummary": "Send this card from your hand to the Graveyard. Each time your opponent Special Summons this turn, draw 1 card."
+  },
+  "11708": {
+    "attribute": "LIGHT",
+    "type": "Psychic / Tuner / Effect",
+    "effectSummary": "When a monster on the field or an already face-up Spell/Trap activates its effect, send this card from hand or field to the Graveyard to destroy that card on the field."
+  },
+  "12950": {
+    "attribute": "FIRE",
+    "type": "Zombie / Tuner / Effect",
+    "effectSummary": "Discard this card to negate an effect that adds a card from Deck to hand, Special Summons from Deck, or sends a card from Deck to the Graveyard."
+  },
+  "13587": {
+    "attribute": "EARTH",
+    "type": "Zombie / Tuner / Effect",
+    "effectSummary": "Discard this card to negate an activation that includes moving a card out of the Graveyard or banishing a card from the Graveyard."
+  },
+  "16386": {
+    "attribute": "WIND",
+    "type": "Warrior / Synchro / Effect",
+    "effectSummary": "Once while face-up on the field, it can negate a card or effect activation and destroy that card. In Episode 01, Yukira holds this effect for Faimena."
+  },
+  "17762": {
+    "attribute": "DARK",
+    "type": "Dragon / Effect",
+    "effectSummary": "Banish a LIGHT or DARK monster in either Graveyard to Special Summon this card from hand. The summon is a Quick Effect while the opponent controls a monster."
+  },
+  "7687": {
+    "attribute": "DARK",
+    "type": "Warrior / Tuner / Effect"
+  },
+  "11620": {
+    "attribute": "FIRE",
+    "type": "Machine / Tuner / Effect"
+  },
+  "16191": {
+    "attribute": "LIGHT",
+    "type": "Machine / Tuner / Effect"
+  },
+  "18788": {
+    "attribute": "LIGHT",
+    "type": "Machine / Tuner / Effect"
+  },
+  "18825": {
+    "attribute": "LIGHT",
+    "type": "Dragon / Synchro / Effect"
+  },
+  "13868": {
+    "attribute": "WIND",
+    "type": "Warrior / Synchro / Effect"
+  },
+  "11384": {
+    "attribute": "LIGHT",
+    "type": "Fairy / Synchro / Effect"
+  },
+  "8732": {
+    "attribute": "WATER",
+    "type": "Dragon / Synchro / Effect"
+  },
+  "7734": {
+    "attribute": "WIND",
+    "type": "Dragon / Synchro / Effect"
+  },
+  "9279": {
+    "attribute": "WIND",
+    "type": "Spellcaster / Effect"
+  },
+  "8770": {
+    "attribute": "EARTH"
+  },
+  "22523": {
+    "attribute": "WIND",
+    "effectSummary": "In this duel, Regina Special Summons herself from the hand. Her field effect brings Lucina out of the Deck even after Ghost Ogre destroys her."
+  },
+  "20500": {
+    "attribute": "WIND",
+    "type": "Winged Beast / Effect",
+    "effectSummary": "Its resolved draw effect applies when the opponent Special Summons from the Main or Extra Deck. Each of Agoni’s two copies is tracked separately."
+  },
+  "13622": {
+    "type": "Counter Trap",
+    "effectSummary": "Can be activated from the hand by paying half of your LP. It negates a Trap activation and prevents further Trap activations by that opponent for the rest of the turn."
+  },
+  "22159": {
+    "type": "Continuous Spell",
+    "effectSummary": "In the opening chain, Yukira activates this Spell to Special Summon Power Patron from the Deck in Defense Position."
+  },
+  "22119": {
+    "attribute": "FIRE",
+    "effectSummary": "The effect used in this duel raises the monster in the center Main Monster Zone by 3 Levels."
+  },
+  "22116": {
+    "attribute": "FIRE",
+    "effectSummary": "Lucina can Special Summon herself to the center Main Monster Zone. Her Main Phase search adds another Elfnote monster from the Deck."
+  },
+  "22118": {
+    "attribute": "LIGHT",
+    "effectSummary": "Fortuna can Special Summon herself to the center Main Monster Zone. Her Main Phase effect places an Elfnote Continuous Trap."
+  },
+  "21905": {
+    "type": "Spell",
+    "effectSummary": "Yukira banishes this from the Graveyard to lower Baronne’s Level by one and gain a Normal Summon for a Synchron monster in the Main Phase."
+  },
+  "22173": {
+    "type": "Continuous Trap",
+    "effectSummary": "Yukira uses this Trap to revive a different-Attribute Elfnote monster. The face shows its additional effect and conditions."
+  },
+  "22143": {
+    "attribute": "FIRE",
+    "type": "Synchro / Effect",
+    "effectSummary": "Its Main Phase Quick Effect Special Summons a Level 6 or lower Elfnote monster from the hand or Graveyard."
+  },
+  "21903": {
+    "attribute": "EARTH",
+    "effectSummary": "It can Special Summon itself from the hand or Graveyard when a Tuner is sent to the Graveyard. It is banished when it next leaves the field."
+  },
+  "21355": {
+    "attribute": "WATER",
+    "effectSummary": "During the Main Phase, this Quick Effect can Fusion Summon a Dragon or Spellcaster by using monsters from the hand or field. Baronne negates the activation in Episode 01."
+  },
+  "22310": {
+    "attribute": "EARTH",
+    "effectSummary": "Junk Meister can be Special Summoned from the hand by revealing an eligible Warrior or Stardust Synchro Monster. Its summon adds a Junk card from the Deck."
+  },
+  "22562": {
+    "type": "Spell",
+    "effectSummary": "Yukira Tributes Crossroad Sonic Chick to Special Summon Scrap Synchron with this Spell."
+  },
+  "21904": {
+    "attribute": "EARTH",
+    "effectSummary": "Its final Special Summon causes Agoni’s mandatory draw. The draw fails because his Deck is empty."
+  }
+}
