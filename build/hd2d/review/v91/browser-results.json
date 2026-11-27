@@ -1,0 +1,180 @@
+{
+  "replay": {
+    "mode": "v91",
+    "replayTime": 187,
+    "hud": true,
+    "hand": true,
+    "cardInformation": true,
+    "duelHistory": true,
+    "cinematic": false
+  },
+  "freeze": {
+    "start": 129,
+    "end": 139.03300000000058,
+    "frames": 132
+  },
+  "mobile": [
+    {
+      "device": "S22 Ultra",
+      "width": 915,
+      "height": 412,
+      "physical": false,
+      "hudVisible": true,
+      "noOverflow": true
+    },
+    {
+      "device": "S22 Ultra",
+      "width": 412,
+      "height": 915,
+      "physical": false,
+      "hudVisible": true,
+      "noOverflow": true
+    },
+    {
+      "device": "iPad Pro 2018",
+      "width": 1194,
+      "height": 834,
+      "physical": false,
+      "hudVisible": true,
+      "noOverflow": true
+    },
+    {
+      "device": "iPad Pro 2018",
+      "width": 834,
+      "height": 1194,
+      "physical": false,
+      "hudVisible": true,
+      "noOverflow": true
+    }
+  ],
+  "benchmarks": [
+    {
+      "name": "golden-first",
+      "colors": 19,
+      "frame": 1,
+      "t": 187,
+      "camera": "goldenFirst"
+    },
+    {
+      "name": "replay-hud",
+      "colors": 19,
+      "frame": 4,
+      "t": 187,
+      "camera": "goldenFirst"
+    },
+    {
+      "name": "normal-duel-restored",
+      "colors": 19,
+      "frame": 7,
+      "t": 304.5,
+      "camera": "goldenFirst"
+    },
+    {
+      "name": "handtrap-impact",
+      "colors": 19,
+      "frame": 8,
+      "t": 232.64,
+      "camera": "goldenFirst"
+    },
+    {
+      "name": "synchro",
+      "colors": 19,
+      "frame": 9,
+      "t": 297.25,
+      "camera": "hero"
+    },
+    {
+      "name": "trishula-drive",
+      "colors": 19,
+      "frame": 10,
+      "t": 742.25,
+      "camera": "hero"
+    },
+    {
+      "name": "grid",
+      "colors": 20,
+      "frame": 11,
+      "t": 73.2,
+      "camera": "readyA"
+    },
+    {
+      "name": "straight-rear",
+      "colors": 20,
+      "frame": 12,
+      "t": 101.2,
+      "camera": "rearY"
+    },
+    {
+      "name": "right-bank",
+      "colors": 20,
+      "frame": 13,
+      "t": 104.4,
+      "camera": "bankRight"
+    },
+    {
+      "name": "left-bank",
+      "colors": 19,
+      "frame": 14,
+      "t": 119.2,
+      "camera": "bankLeft"
+    },
+    {
+      "name": "golden-camera-workshop",
+      "colors": 19,
+      "frame": 144,
+      "t": 187,
+      "camera": "goldenFirst"
+    },
+    {
+      "name": "golden-second",
+      "colors": 19,
+      "frame": 144,
+      "t": 187,
+      "camera": "goldenSecond"
+    },
+    {
+      "name": "agoni-replay",
+      "colors": 19,
+      "frame": 153,
+      "t": 187,
+      "camera": "goldenFirst"
+    },
+    {
+      "name": "directional-workshop",
+      "colors": 19,
+      "frame": 154,
+      "t": 187,
+      "camera": "goldenFirst"
+    },
+    {
+      "name": "viewport-915x412",
+      "colors": 19,
+      "frame": 1,
+      "t": 187,
+      "camera": "goldenFirst"
+    },
+    {
+      "name": "viewport-412x915",
+      "colors": 19,
+      "frame": 1,
+      "t": 187,
+      "camera": "goldenFirst"
+    },
+    {
+      "name": "viewport-1194x834",
+      "colors": 19,
+      "frame": 1,
+      "t": 187,
+      "camera": "goldenFirst"
+    },
+    {
+      "name": "viewport-834x1194",
+      "colors": 19,
+      "frame": 1,
+      "t": 187,
+      "camera": "goldenFirst"
+    }
+  ],
+  "errors": [],
+  "missingAssets": []
+}

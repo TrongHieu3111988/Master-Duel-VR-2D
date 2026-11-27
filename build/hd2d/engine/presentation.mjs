@@ -61,15 +61,16 @@ export function directedSample(e,t,options={}){
  const event=!!(m.cue||m.sequence||m.dialogue||
   m.shot.eventIds.some(id=>['E15','E31','E41','E50','E51','E52'].includes(id)));
  const directed=m.authoredCamera&&((racing&&m.dialogue?.speaker!=='SYSTEM')||(duel&&!event));
- const presentationCamera=directed?(racing?owner==='a'?'rearA':'rearY':'quarterYWide'):null;
+ const bankCut=racing?(ui.race.turnRight>.72?'bankRight':m.route.curve>.73&&ui.race.lead<-.5?'bankLeft':null):null;
+ const presentationCamera=directed?(racing?bankCut??(owner==='a'?'rearA':'rearY'):'goldenFirst'):null;
  const route=m.cold?m.route:{...m.route,
   curve:racing?m.route.curve-ui.race.turnRight*.72:m.route.curve,
   scriptedHazards:racing?ui.race.hazards:undefined,
   checkpointOffset:['race','checkpoint'].includes(ui.stage)?ui.race.checkpointOffset:undefined
  };
- return {...m,route,perspective:owner,presentationCamera,followRacer:directed&&racing?owner:null,
+ return {...m,route,perspective:owner,presentationCamera,followRacer:directed&&racing&&!bankCut?owner:null,
   scriptedFormation:m.t>=ui.timing.launch&&!m.cold?{
-   lead:m.t<ui.timing.checkpoint?ui.race.lead:-5.2,
+   lead:m.t<ui.timing.checkpoint?ui.race.lead:-3.5-5.3*smooth(ui.timing.checkpoint,ui.timing.main,m.t),
    evade:racing?ui.race.evade:0,pass:racing?ui.race.pass:0
   }:null,
   hudState:ui,trimHud:!!(m.sequence||(m.state.failed&&!m.cold&&m.t<e.resultAt+4)||(m.cue&&activationKinds.has(m.cue.kind)&&m.t<m.cue.at+2.5))

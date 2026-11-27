@@ -1,4 +1,4 @@
-import {calibrationPanel,environmentPanel} from './engine/calibration.mjs';
+import {calibrationPanel,environmentPanel,goldenCameraPanel} from './engine/calibration.mjs';
 import {handtrapEvents} from './engine/handtrap-art.mjs';
 import {AssetRegistry} from './engine/registry.mjs';
 import {Timeline,stateAt} from './engine/timeline.mjs';
@@ -56,6 +56,9 @@ function syncAudio(force=false){
  audio.playbackRate=clock.speed;audio.play().catch(()=>{});
 }
 function enter(_mode='story',start=0){
+ leaveCinema();
+ $('cinematic-mode').checked=false;
+ studio=false;$('workshop').hidden=true;$('results').hidden=true;
  title=false;renderer.opts.camera='auto';renderer.opts.debug=false;
  $('camera').value='auto';$('projection-debug').checked=false;
  $('settings').hidden=true;$('title').hidden=true;$('toolbar').hidden=false;$('transport').hidden=false;
@@ -71,13 +74,14 @@ function showPerspective(play){
 }
 $('story').onclick=()=>showPerspective(true);
 $('open-perspective').onclick=()=>showPerspective(false);
-$('menu-replay').onclick=()=>enter();
+const replayEpisode=()=>enter();
+$('menu-replay').onclick=replayEpisode;
 $('home').onclick=()=>{
- clock.pause();title=true;syncAudio();$('title').hidden=false;
+ leaveCinema();clock.pause();title=true;syncAudio();$('title').hidden=false;
  $('toolbar').hidden=true;$('transport').hidden=true;$('settings').hidden=true;
 };
 $('play').onclick=()=>{if(!title){clock.playing?clock.pause():clock.play();syncAudio(true);}};
-$('replay').onclick=()=>{clock.replay();syncAudio(true);};
+$('replay').onclick=replayEpisode;
 $('seek').max=episode.duration;
 $('seek').oninput=()=>jump(Number($('seek').value));
 const jump=t=>{clock.seek(t);syncAudio(true);};
@@ -165,8 +169,12 @@ function drawStudio(){const out=$('workshop-content');out.replaceChildren();
   const gallery=el('div',undefined,'gallery');out.append(gallery);
   for(const name of keys){const atlas=inspectAtlas(registry,name);if(atlas)gallery.append(atlas);}
  }else if(studioTab==='camera'){
+  out.append(goldenCameraPanel(registry,episode,(t,camera)=>{
+   $('camera').value=camera;renderer.opts.camera=camera;
+   previewAt(t);clock.pause();syncAudio();
+  }));
   const row=el('div',undefined,'studio-row');out.append(row);
-  for(const [label,t,camera] of [['Rear chase',103,'rearY'],['Rear three-quarter · Turn 2 framing',186,'rearA'],['Front reverse',142,'reverseY'],['Side',116.8,'sideY'],['Elevated',123.8,'elevated'],['Wheel level',97.2,'wheelY'],['Yukira foreground',793.5,'reverseY'],['Agoni foreground',804.3,'profileA']]){
+  for(const [label,t,camera] of [['Rear chase',103,'rearY'],['Rear three-quarter · Turn 2 framing',186,'goldenSecond'],['Front reverse',142,'reverseY'],['Side',116.8,'sideY'],['Elevated',123.8,'elevated'],['Wheel level',97.2,'wheelY'],['Yukira foreground',793.5,'reverseY'],['Agoni foreground',804.3,'profileA']]){
    const button=el('button',label);
    button.onclick=()=>{
     $('camera').value=camera;renderer.opts.camera=camera;
@@ -186,7 +194,7 @@ let samples=[],fps=0,lastFps=performance.now(),renderMs=0,renderP95=0,lastKey=''
 const writeDiagnostics=()=>{
  if($('diagnostics').hidden)return;
  $('diagnostics').textContent=JSON.stringify({
-  preview:'V9.0 cinematic QA',
+  preview:'V9.1 cinematic QA',
   estimatedFrameRate:Math.round(fps),
   canvasSubmissionMedianMs:renderMs,
   canvasSubmissionP95Ms:renderP95,
@@ -251,7 +259,7 @@ function frame(now){
  requestAnimationFrame(frame);
 }
 $('diagnostics-button').onclick=()=>{$('diagnostics').hidden=!$('diagnostics').hidden;writeDiagnostics();};
-$('results-replay').onclick=()=>{$('results').hidden=true;clock.replay();syncAudio(true);};$('results-chapters').onclick=showScenes;$('results-title').onclick=()=>$('home').click();
+$('results-replay').onclick=replayEpisode;$('results-chapters').onclick=showScenes;$('results-title').onclick=()=>$('home').click();
 $('loading').hidden=true;$('title').hidden=false;
 const reviewQuery=new URL(location.href).searchParams;
 const reviewTime=reviewQuery.get('t');

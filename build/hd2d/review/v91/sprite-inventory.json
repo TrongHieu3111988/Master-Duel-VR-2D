@@ -1,0 +1,2533 @@
+{
+  "rig": {
+    "wheelbase": 1.91,
+    "frontDiameter": 0.64,
+    "rearDiameter": 0.72,
+    "seat": [
+      0,
+      -0.28,
+      0.86
+    ],
+    "pelvis": [
+      0,
+      -0.28,
+      1.04
+    ],
+    "head": [
+      0,
+      0.09,
+      1.98
+    ],
+    "grips": [
+      [
+        -0.32,
+        0.62,
+        1.13
+      ],
+      [
+        0.32,
+        0.62,
+        1.13
+      ]
+    ],
+    "pegs": [
+      [
+        -0.24,
+        -0.27,
+        0.42
+      ],
+      [
+        0.24,
+        -0.27,
+        0.42
+      ]
+    ],
+    "metresPerPixel": 0.00545,
+    "standardCanvas": [
+      512,
+      512
+    ]
+  },
+  "directionRequests": [
+    {
+      "owner": "y",
+      "requested": 0,
+      "elevationProfile": "standard",
+      "source": [
+        "yukira-straight-front",
+        0
+      ],
+      "sourceAzimuth": 0,
+      "direction": "front",
+      "coverage": "within 11.25° of a registered plate"
+    },
+    {
+      "owner": "y",
+      "requested": 22.5,
+      "elevationProfile": "standard",
+      "source": [
+        "yukira-riding",
+        0
+      ],
+      "sourceAzimuth": 37,
+      "direction": "front-quarter-right",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "y",
+      "requested": 45,
+      "elevationProfile": "standard",
+      "source": [
+        "yukira-riding",
+        0
+      ],
+      "sourceAzimuth": 37,
+      "direction": "front-quarter-right",
+      "coverage": "within 11.25° of a registered plate"
+    },
+    {
+      "owner": "y",
+      "requested": 67.5,
+      "elevationProfile": "standard",
+      "source": [
+        "yukira-riding",
+        0
+      ],
+      "sourceAzimuth": 37,
+      "direction": "front-quarter-right",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "y",
+      "requested": 90,
+      "elevationProfile": "standard",
+      "source": [
+        "yukira-directions",
+        0
+      ],
+      "sourceAzimuth": 90,
+      "direction": "right",
+      "coverage": "within 11.25° of a registered plate"
+    },
+    {
+      "owner": "y",
+      "requested": 112.5,
+      "elevationProfile": "standard",
+      "source": [
+        "yukira-riding",
+        3
+      ],
+      "sourceAzimuth": 142,
+      "direction": "rear-quarter-right",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "y",
+      "requested": 135,
+      "elevationProfile": "standard",
+      "source": [
+        "yukira-riding",
+        3
+      ],
+      "sourceAzimuth": 142,
+      "direction": "rear-quarter-right",
+      "coverage": "within 11.25° of a registered plate"
+    },
+    {
+      "owner": "y",
+      "requested": 157.5,
+      "elevationProfile": "standard",
+      "source": [
+        "yukira-riding",
+        3
+      ],
+      "sourceAzimuth": 142,
+      "direction": "rear-quarter-right",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "y",
+      "requested": -180,
+      "elevationProfile": "standard",
+      "source": [
+        "yukira-rear-riding",
+        0
+      ],
+      "sourceAzimuth": 180,
+      "direction": "rear",
+      "coverage": "within 11.25° of a registered plate"
+    },
+    {
+      "owner": "y",
+      "requested": -157.5,
+      "elevationProfile": "standard",
+      "source": [
+        "yukira-directions",
+        2
+      ],
+      "sourceAzimuth": -140,
+      "direction": "rear-quarter-left",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "y",
+      "requested": -135,
+      "elevationProfile": "standard",
+      "source": [
+        "yukira-directions",
+        2
+      ],
+      "sourceAzimuth": -140,
+      "direction": "rear-quarter-left",
+      "coverage": "within 11.25° of a registered plate"
+    },
+    {
+      "owner": "y",
+      "requested": -112.5,
+      "elevationProfile": "standard",
+      "source": [
+        "yukira-directions",
+        2
+      ],
+      "sourceAzimuth": -140,
+      "direction": "rear-quarter-left",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "y",
+      "requested": -90,
+      "elevationProfile": "standard",
+      "source": [
+        "yukira-directions",
+        1
+      ],
+      "sourceAzimuth": -90,
+      "direction": "left",
+      "coverage": "within 11.25° of a registered plate"
+    },
+    {
+      "owner": "y",
+      "requested": -67.5,
+      "elevationProfile": "standard",
+      "source": [
+        "yukira-bank-left",
+        0
+      ],
+      "sourceAzimuth": -40,
+      "direction": "front-quarter-left",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "y",
+      "requested": -45,
+      "elevationProfile": "standard",
+      "source": [
+        "yukira-bank-left",
+        0
+      ],
+      "sourceAzimuth": -40,
+      "direction": "front-quarter-left",
+      "coverage": "within 11.25° of a registered plate"
+    },
+    {
+      "owner": "y",
+      "requested": -22.5,
+      "elevationProfile": "standard",
+      "source": [
+        "yukira-bank-left",
+        0
+      ],
+      "sourceAzimuth": -40,
+      "direction": "front-quarter-left",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "y",
+      "requested": 0,
+      "elevationProfile": "elevated",
+      "source": [
+        "yukira-straight-front",
+        0
+      ],
+      "sourceAzimuth": 0,
+      "direction": "front",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "y",
+      "requested": 22.5,
+      "elevationProfile": "elevated",
+      "source": [
+        "yukira-riding",
+        0
+      ],
+      "sourceAzimuth": 37,
+      "direction": "front-quarter-right",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "y",
+      "requested": 45,
+      "elevationProfile": "elevated",
+      "source": [
+        "yukira-riding",
+        0
+      ],
+      "sourceAzimuth": 37,
+      "direction": "front-quarter-right",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "y",
+      "requested": 67.5,
+      "elevationProfile": "elevated",
+      "source": [
+        "yukira-riding",
+        0
+      ],
+      "sourceAzimuth": 37,
+      "direction": "front-quarter-right",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "y",
+      "requested": 90,
+      "elevationProfile": "elevated",
+      "source": [
+        "yukira-directions",
+        0
+      ],
+      "sourceAzimuth": 90,
+      "direction": "right",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "y",
+      "requested": 112.5,
+      "elevationProfile": "elevated",
+      "source": [
+        "yukira-riding",
+        3
+      ],
+      "sourceAzimuth": 142,
+      "direction": "rear-quarter-right",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "y",
+      "requested": 135,
+      "elevationProfile": "elevated",
+      "source": [
+        "yukira-riding",
+        3
+      ],
+      "sourceAzimuth": 142,
+      "direction": "rear-quarter-right",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "y",
+      "requested": 157.5,
+      "elevationProfile": "elevated",
+      "source": [
+        "yukira-riding",
+        3
+      ],
+      "sourceAzimuth": 142,
+      "direction": "rear-quarter-right",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "y",
+      "requested": -180,
+      "elevationProfile": "elevated",
+      "source": [
+        "yukira-rear-riding",
+        0
+      ],
+      "sourceAzimuth": 180,
+      "direction": "rear",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "y",
+      "requested": -157.5,
+      "elevationProfile": "elevated",
+      "source": [
+        "yukira-directions",
+        2
+      ],
+      "sourceAzimuth": -140,
+      "direction": "rear-quarter-left",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "y",
+      "requested": -135,
+      "elevationProfile": "elevated",
+      "source": [
+        "yukira-directions",
+        2
+      ],
+      "sourceAzimuth": -140,
+      "direction": "rear-quarter-left",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "y",
+      "requested": -112.5,
+      "elevationProfile": "elevated",
+      "source": [
+        "yukira-directions",
+        2
+      ],
+      "sourceAzimuth": -140,
+      "direction": "rear-quarter-left",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "y",
+      "requested": -90,
+      "elevationProfile": "elevated",
+      "source": [
+        "yukira-directions",
+        1
+      ],
+      "sourceAzimuth": -90,
+      "direction": "left",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "y",
+      "requested": -67.5,
+      "elevationProfile": "elevated",
+      "source": [
+        "yukira-bank-left",
+        0
+      ],
+      "sourceAzimuth": -40,
+      "direction": "front-quarter-left",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "y",
+      "requested": -45,
+      "elevationProfile": "elevated",
+      "source": [
+        "yukira-bank-left",
+        0
+      ],
+      "sourceAzimuth": -40,
+      "direction": "front-quarter-left",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "y",
+      "requested": -22.5,
+      "elevationProfile": "elevated",
+      "source": [
+        "yukira-bank-left",
+        0
+      ],
+      "sourceAzimuth": -40,
+      "direction": "front-quarter-left",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "y",
+      "requested": 0,
+      "elevationProfile": "low",
+      "source": [
+        "yukira-straight-front",
+        0
+      ],
+      "sourceAzimuth": 0,
+      "direction": "front",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "y",
+      "requested": 22.5,
+      "elevationProfile": "low",
+      "source": [
+        "yukira-riding",
+        0
+      ],
+      "sourceAzimuth": 37,
+      "direction": "front-quarter-right",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "y",
+      "requested": 45,
+      "elevationProfile": "low",
+      "source": [
+        "yukira-riding",
+        0
+      ],
+      "sourceAzimuth": 37,
+      "direction": "front-quarter-right",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "y",
+      "requested": 67.5,
+      "elevationProfile": "low",
+      "source": [
+        "yukira-riding",
+        0
+      ],
+      "sourceAzimuth": 37,
+      "direction": "front-quarter-right",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "y",
+      "requested": 90,
+      "elevationProfile": "low",
+      "source": [
+        "yukira-directions",
+        0
+      ],
+      "sourceAzimuth": 90,
+      "direction": "right",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "y",
+      "requested": 112.5,
+      "elevationProfile": "low",
+      "source": [
+        "yukira-riding",
+        3
+      ],
+      "sourceAzimuth": 142,
+      "direction": "rear-quarter-right",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "y",
+      "requested": 135,
+      "elevationProfile": "low",
+      "source": [
+        "yukira-riding",
+        3
+      ],
+      "sourceAzimuth": 142,
+      "direction": "rear-quarter-right",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "y",
+      "requested": 157.5,
+      "elevationProfile": "low",
+      "source": [
+        "yukira-riding",
+        3
+      ],
+      "sourceAzimuth": 142,
+      "direction": "rear-quarter-right",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "y",
+      "requested": -180,
+      "elevationProfile": "low",
+      "source": [
+        "yukira-rear-riding",
+        0
+      ],
+      "sourceAzimuth": 180,
+      "direction": "rear",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "y",
+      "requested": -157.5,
+      "elevationProfile": "low",
+      "source": [
+        "yukira-directions",
+        2
+      ],
+      "sourceAzimuth": -140,
+      "direction": "rear-quarter-left",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "y",
+      "requested": -135,
+      "elevationProfile": "low",
+      "source": [
+        "yukira-directions",
+        2
+      ],
+      "sourceAzimuth": -140,
+      "direction": "rear-quarter-left",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "y",
+      "requested": -112.5,
+      "elevationProfile": "low",
+      "source": [
+        "yukira-directions",
+        2
+      ],
+      "sourceAzimuth": -140,
+      "direction": "rear-quarter-left",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "y",
+      "requested": -90,
+      "elevationProfile": "low",
+      "source": [
+        "yukira-directions",
+        1
+      ],
+      "sourceAzimuth": -90,
+      "direction": "left",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "y",
+      "requested": -67.5,
+      "elevationProfile": "low",
+      "source": [
+        "yukira-bank-left",
+        0
+      ],
+      "sourceAzimuth": -40,
+      "direction": "front-quarter-left",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "y",
+      "requested": -45,
+      "elevationProfile": "low",
+      "source": [
+        "yukira-bank-left",
+        0
+      ],
+      "sourceAzimuth": -40,
+      "direction": "front-quarter-left",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "y",
+      "requested": -22.5,
+      "elevationProfile": "low",
+      "source": [
+        "yukira-bank-left",
+        0
+      ],
+      "sourceAzimuth": -40,
+      "direction": "front-quarter-left",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "a",
+      "requested": 0,
+      "elevationProfile": "standard",
+      "source": [
+        "agoni-directions",
+        0
+      ],
+      "sourceAzimuth": 0,
+      "direction": "front",
+      "coverage": "within 11.25° of a registered plate"
+    },
+    {
+      "owner": "a",
+      "requested": 22.5,
+      "elevationProfile": "standard",
+      "source": [
+        "agoni-riding",
+        0
+      ],
+      "sourceAzimuth": 42,
+      "direction": "front-quarter-right",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "a",
+      "requested": 45,
+      "elevationProfile": "standard",
+      "source": [
+        "agoni-riding",
+        0
+      ],
+      "sourceAzimuth": 42,
+      "direction": "front-quarter-right",
+      "coverage": "within 11.25° of a registered plate"
+    },
+    {
+      "owner": "a",
+      "requested": 67.5,
+      "elevationProfile": "standard",
+      "source": [
+        "agoni-riding",
+        0
+      ],
+      "sourceAzimuth": 42,
+      "direction": "front-quarter-right",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "a",
+      "requested": 90,
+      "elevationProfile": "standard",
+      "source": [
+        "agoni-directions",
+        2
+      ],
+      "sourceAzimuth": 90,
+      "direction": "right",
+      "coverage": "within 11.25° of a registered plate"
+    },
+    {
+      "owner": "a",
+      "requested": 112.5,
+      "elevationProfile": "standard",
+      "source": [
+        "agoni-riding",
+        3
+      ],
+      "sourceAzimuth": 143,
+      "direction": "rear-quarter-right",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "a",
+      "requested": 135,
+      "elevationProfile": "standard",
+      "source": [
+        "agoni-riding",
+        3
+      ],
+      "sourceAzimuth": 143,
+      "direction": "rear-quarter-right",
+      "coverage": "within 11.25° of a registered plate"
+    },
+    {
+      "owner": "a",
+      "requested": 157.5,
+      "elevationProfile": "standard",
+      "source": [
+        "agoni-riding",
+        3
+      ],
+      "sourceAzimuth": 143,
+      "direction": "rear-quarter-right",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "a",
+      "requested": -180,
+      "elevationProfile": "standard",
+      "source": [
+        "agoni-directions",
+        1
+      ],
+      "sourceAzimuth": 180,
+      "direction": "rear",
+      "coverage": "within 11.25° of a registered plate"
+    },
+    {
+      "owner": "a",
+      "requested": -157.5,
+      "elevationProfile": "standard",
+      "source": [
+        "agoni-directions",
+        4
+      ],
+      "sourceAzimuth": -139,
+      "direction": "rear-quarter-left",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "a",
+      "requested": -135,
+      "elevationProfile": "standard",
+      "source": [
+        "agoni-directions",
+        4
+      ],
+      "sourceAzimuth": -139,
+      "direction": "rear-quarter-left",
+      "coverage": "within 11.25° of a registered plate"
+    },
+    {
+      "owner": "a",
+      "requested": -112.5,
+      "elevationProfile": "standard",
+      "source": [
+        "agoni-directions",
+        4
+      ],
+      "sourceAzimuth": -139,
+      "direction": "rear-quarter-left",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "a",
+      "requested": -90,
+      "elevationProfile": "standard",
+      "source": [
+        "agoni-directions",
+        3
+      ],
+      "sourceAzimuth": -90,
+      "direction": "left",
+      "coverage": "within 11.25° of a registered plate"
+    },
+    {
+      "owner": "a",
+      "requested": -67.5,
+      "elevationProfile": "standard",
+      "source": [
+        "agoni-directions",
+        5
+      ],
+      "sourceAzimuth": -42,
+      "direction": "front-quarter-left",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "a",
+      "requested": -45,
+      "elevationProfile": "standard",
+      "source": [
+        "agoni-directions",
+        5
+      ],
+      "sourceAzimuth": -42,
+      "direction": "front-quarter-left",
+      "coverage": "within 11.25° of a registered plate"
+    },
+    {
+      "owner": "a",
+      "requested": -22.5,
+      "elevationProfile": "standard",
+      "source": [
+        "agoni-directions",
+        5
+      ],
+      "sourceAzimuth": -42,
+      "direction": "front-quarter-left",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "a",
+      "requested": 0,
+      "elevationProfile": "elevated",
+      "source": [
+        "agoni-directions",
+        0
+      ],
+      "sourceAzimuth": 0,
+      "direction": "front",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "a",
+      "requested": 22.5,
+      "elevationProfile": "elevated",
+      "source": [
+        "agoni-riding",
+        0
+      ],
+      "sourceAzimuth": 42,
+      "direction": "front-quarter-right",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "a",
+      "requested": 45,
+      "elevationProfile": "elevated",
+      "source": [
+        "agoni-riding",
+        0
+      ],
+      "sourceAzimuth": 42,
+      "direction": "front-quarter-right",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "a",
+      "requested": 67.5,
+      "elevationProfile": "elevated",
+      "source": [
+        "agoni-riding",
+        0
+      ],
+      "sourceAzimuth": 42,
+      "direction": "front-quarter-right",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "a",
+      "requested": 90,
+      "elevationProfile": "elevated",
+      "source": [
+        "agoni-directions",
+        2
+      ],
+      "sourceAzimuth": 90,
+      "direction": "right",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "a",
+      "requested": 112.5,
+      "elevationProfile": "elevated",
+      "source": [
+        "agoni-riding",
+        3
+      ],
+      "sourceAzimuth": 143,
+      "direction": "rear-quarter-right",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "a",
+      "requested": 135,
+      "elevationProfile": "elevated",
+      "source": [
+        "agoni-riding",
+        3
+      ],
+      "sourceAzimuth": 143,
+      "direction": "rear-quarter-right",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "a",
+      "requested": 157.5,
+      "elevationProfile": "elevated",
+      "source": [
+        "agoni-riding",
+        3
+      ],
+      "sourceAzimuth": 143,
+      "direction": "rear-quarter-right",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "a",
+      "requested": -180,
+      "elevationProfile": "elevated",
+      "source": [
+        "agoni-directions",
+        1
+      ],
+      "sourceAzimuth": 180,
+      "direction": "rear",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "a",
+      "requested": -157.5,
+      "elevationProfile": "elevated",
+      "source": [
+        "agoni-directions",
+        4
+      ],
+      "sourceAzimuth": -139,
+      "direction": "rear-quarter-left",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "a",
+      "requested": -135,
+      "elevationProfile": "elevated",
+      "source": [
+        "agoni-directions",
+        4
+      ],
+      "sourceAzimuth": -139,
+      "direction": "rear-quarter-left",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "a",
+      "requested": -112.5,
+      "elevationProfile": "elevated",
+      "source": [
+        "agoni-directions",
+        4
+      ],
+      "sourceAzimuth": -139,
+      "direction": "rear-quarter-left",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "a",
+      "requested": -90,
+      "elevationProfile": "elevated",
+      "source": [
+        "agoni-directions",
+        3
+      ],
+      "sourceAzimuth": -90,
+      "direction": "left",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "a",
+      "requested": -67.5,
+      "elevationProfile": "elevated",
+      "source": [
+        "agoni-directions",
+        5
+      ],
+      "sourceAzimuth": -42,
+      "direction": "front-quarter-left",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "a",
+      "requested": -45,
+      "elevationProfile": "elevated",
+      "source": [
+        "agoni-directions",
+        5
+      ],
+      "sourceAzimuth": -42,
+      "direction": "front-quarter-left",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "a",
+      "requested": -22.5,
+      "elevationProfile": "elevated",
+      "source": [
+        "agoni-directions",
+        5
+      ],
+      "sourceAzimuth": -42,
+      "direction": "front-quarter-left",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "a",
+      "requested": 0,
+      "elevationProfile": "low",
+      "source": [
+        "agoni-directions",
+        0
+      ],
+      "sourceAzimuth": 0,
+      "direction": "front",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "a",
+      "requested": 22.5,
+      "elevationProfile": "low",
+      "source": [
+        "agoni-riding",
+        0
+      ],
+      "sourceAzimuth": 42,
+      "direction": "front-quarter-right",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "a",
+      "requested": 45,
+      "elevationProfile": "low",
+      "source": [
+        "agoni-riding",
+        0
+      ],
+      "sourceAzimuth": 42,
+      "direction": "front-quarter-right",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "a",
+      "requested": 67.5,
+      "elevationProfile": "low",
+      "source": [
+        "agoni-riding",
+        0
+      ],
+      "sourceAzimuth": 42,
+      "direction": "front-quarter-right",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "a",
+      "requested": 90,
+      "elevationProfile": "low",
+      "source": [
+        "agoni-directions",
+        2
+      ],
+      "sourceAzimuth": 90,
+      "direction": "right",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "a",
+      "requested": 112.5,
+      "elevationProfile": "low",
+      "source": [
+        "agoni-riding",
+        3
+      ],
+      "sourceAzimuth": 143,
+      "direction": "rear-quarter-right",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "a",
+      "requested": 135,
+      "elevationProfile": "low",
+      "source": [
+        "agoni-riding",
+        3
+      ],
+      "sourceAzimuth": 143,
+      "direction": "rear-quarter-right",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "a",
+      "requested": 157.5,
+      "elevationProfile": "low",
+      "source": [
+        "agoni-riding",
+        3
+      ],
+      "sourceAzimuth": 143,
+      "direction": "rear-quarter-right",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "a",
+      "requested": -180,
+      "elevationProfile": "low",
+      "source": [
+        "agoni-directions",
+        1
+      ],
+      "sourceAzimuth": 180,
+      "direction": "rear",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "a",
+      "requested": -157.5,
+      "elevationProfile": "low",
+      "source": [
+        "agoni-directions",
+        4
+      ],
+      "sourceAzimuth": -139,
+      "direction": "rear-quarter-left",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "a",
+      "requested": -135,
+      "elevationProfile": "low",
+      "source": [
+        "agoni-directions",
+        4
+      ],
+      "sourceAzimuth": -139,
+      "direction": "rear-quarter-left",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "a",
+      "requested": -112.5,
+      "elevationProfile": "low",
+      "source": [
+        "agoni-directions",
+        4
+      ],
+      "sourceAzimuth": -139,
+      "direction": "rear-quarter-left",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "a",
+      "requested": -90,
+      "elevationProfile": "low",
+      "source": [
+        "agoni-directions",
+        3
+      ],
+      "sourceAzimuth": -90,
+      "direction": "left",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "a",
+      "requested": -67.5,
+      "elevationProfile": "low",
+      "source": [
+        "agoni-directions",
+        5
+      ],
+      "sourceAzimuth": -42,
+      "direction": "front-quarter-left",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "a",
+      "requested": -45,
+      "elevationProfile": "low",
+      "source": [
+        "agoni-directions",
+        5
+      ],
+      "sourceAzimuth": -42,
+      "direction": "front-quarter-left",
+      "coverage": "preview fallback"
+    },
+    {
+      "owner": "a",
+      "requested": -22.5,
+      "elevationProfile": "low",
+      "source": [
+        "agoni-directions",
+        5
+      ],
+      "sourceAzimuth": -42,
+      "direction": "front-quarter-left",
+      "coverage": "preview fallback"
+    }
+  ],
+  "uniqueRuntimeStandardPlates": {
+    "y": 8,
+    "a": 8
+  },
+  "elevationProfiles": {
+    "standard": 12,
+    "elevated": 30,
+    "low": 3
+  },
+  "assets": [
+    {
+      "key": "yukira-riding",
+      "path": "assets/yukira-riding.png",
+      "kind": "atlas",
+      "metadata": "assets/yukira-riding.json",
+      "approval": "NEW / UNAPPROVED",
+      "width": 1536,
+      "height": 1024,
+      "frames": 6,
+      "sha256": "9998901d5e81f9187533d6cec9829a485aa3d72c35a9aeece99bcc4426cf502d"
+    },
+    {
+      "key": "agoni-riding",
+      "path": "assets/agoni-riding.png",
+      "kind": "atlas",
+      "metadata": "assets/agoni-riding.json",
+      "approval": "NEW / UNAPPROVED",
+      "width": 1536,
+      "height": 1024,
+      "frames": 6,
+      "sha256": "b2b02158203d667dbbd1200a291f29406f91e823cdbd5879b12260466e91fba8"
+    },
+    {
+      "key": "yukira-cutin",
+      "path": "assets/v82/yukira-cutin.webp",
+      "kind": "atlas",
+      "metadata": "assets/v82/yukira-cutin.json",
+      "approval": "V8.2 render candidate",
+      "width": 1536,
+      "height": 1024,
+      "frames": 6,
+      "sha256": "75475d8374a691f1a0baef1349c00dab5375e0525a056fce3fb0cd849f576dc2"
+    },
+    {
+      "key": "agoni-cutin",
+      "path": "assets/v82/agoni-cutin.webp",
+      "kind": "atlas",
+      "metadata": "assets/v82/agoni-cutin.json",
+      "approval": "V8.2 render candidate",
+      "width": 1536,
+      "height": 1024,
+      "frames": 6,
+      "sha256": "5adfa3ff07298cce003de50e3efc5354436be853f36468c6ea35fcd8f2a36765"
+    },
+    {
+      "key": "agoni-directions",
+      "path": "assets/v82/agoni-directions.webp",
+      "kind": "atlas",
+      "metadata": "assets/v82/agoni-directions.json",
+      "approval": "V8.2 render candidate",
+      "width": 1734,
+      "height": 1024,
+      "frames": 6,
+      "sha256": "a5870bb892bf11f98612870fbc2c82ec5158b3ed3a6cf21eac8d1a0d1b085ad7"
+    },
+    {
+      "key": "yukira-rear-riding",
+      "path": "assets/v82/yukira-rear-riding.webp",
+      "kind": "atlas",
+      "metadata": "assets/v82/yukira-rear-riding.json",
+      "approval": "V8.2 render candidate",
+      "width": 1680,
+      "height": 490,
+      "frames": 1,
+      "sha256": "c4fbf40d48bb9be8b7cf5ba9e1ae673804a82bf976acce1e7bd7156908e6bdf8"
+    },
+    {
+      "key": "yukira-directions",
+      "path": "assets/v82/yukira-directions.webp",
+      "kind": "atlas",
+      "metadata": "assets/v82/yukira-directions.json",
+      "approval": "V8.2 render candidate",
+      "width": 1536,
+      "height": 1024,
+      "frames": 6,
+      "sha256": "75c2e497ebd620c7e429c71f4fb6b0481b87bf32f0c05112d71d6e1cfdfa3982"
+    },
+    {
+      "key": "yukira-bank-left",
+      "path": "assets/v82/yukira-bank-left.webp",
+      "kind": "atlas",
+      "metadata": "assets/v82/yukira-bank-left.json",
+      "approval": "V8.2 render candidate",
+      "width": 1536,
+      "height": 1024,
+      "frames": 6,
+      "sha256": "1d2e96340339908725e070e0409461e58725239aaea99bd48ff844b1779e3321"
+    },
+    {
+      "key": "agoni-bank-side",
+      "path": "assets/v82/agoni-bank-side.webp",
+      "kind": "atlas",
+      "metadata": "assets/v82/agoni-bank-side.json",
+      "approval": "V8.2 render candidate",
+      "width": 1536,
+      "height": 1024,
+      "frames": 6,
+      "sha256": "3a473ab60a5905276b4429b08e261f79c7a1035a1e05bcefce9036e03af389ae"
+    },
+    {
+      "key": "starting-grid-poses",
+      "path": "assets/v83/starting-grid-poses.webp",
+      "kind": "atlas",
+      "metadata": "assets/v83/starting-grid-poses.json",
+      "approval": "V8.3 new stationary sprite candidate",
+      "width": 1236,
+      "height": 1272,
+      "frames": 4,
+      "sha256": "eb3e400e05f933a7f3ad2a5e185f78311cbff079e0b3c1b39c2c9f7a8f1a6e39"
+    },
+    {
+      "key": "acting-cels",
+      "path": "assets/v84/acting-cels.webp",
+      "kind": "atlas",
+      "metadata": "assets/v84/acting-cels.json",
+      "width": 1536,
+      "height": 1024,
+      "frames": 6,
+      "sha256": "f2ba53214d5aa8f4f1a444158f376ea9c3076ce7ad3b0d16cb833b9ce30f8d4c"
+    },
+    {
+      "key": "yukira-straight-front",
+      "path": "assets/v91/yukira-straight-front.webp",
+      "kind": "atlas",
+      "metadata": "assets/v91/yukira-straight-front.json",
+      "approval": "V9.1 axial QA candidate",
+      "width": 512,
+      "height": 512,
+      "frames": 1,
+      "sha256": "599ac04a8f60e629cd1c83a42eb170b4f02fcd2ffa275be7e41034f59486b762"
+    }
+  ],
+  "contactSheets": [
+    {
+      "owner": "y",
+      "kind": "idle",
+      "image": "yukira-idle-contact.jpg",
+      "rows": [
+        {
+          "angle": 0,
+          "elevation": 12,
+          "sprite": "yukira-straight-front:0",
+          "viewAzimuth": -0.16551445048386815,
+          "plate": 0,
+          "exact": true,
+          "phase": 0,
+          "upperBodyPose": false,
+          "farWheelError": null
+        },
+        {
+          "angle": 22.5,
+          "elevation": 12,
+          "sprite": "yukira-riding:0",
+          "viewAzimuth": 22.290256408158434,
+          "plate": 37,
+          "exact": false,
+          "phase": 0,
+          "upperBodyPose": false,
+          "farWheelError": 55.334216925394514
+        },
+        {
+          "angle": 45,
+          "elevation": 12,
+          "sprite": "yukira-riding:0",
+          "viewAzimuth": 44.77506866635945,
+          "plate": 37,
+          "exact": true,
+          "phase": 0,
+          "upperBodyPose": false,
+          "farWheelError": 14.23829483080326
+        },
+        {
+          "angle": 67.5,
+          "elevation": 12,
+          "sprite": "yukira-riding:0",
+          "viewAzimuth": 67.35033494484983,
+          "plate": 37,
+          "exact": false,
+          "phase": 0,
+          "upperBodyPose": false,
+          "farWheelError": 20.83727589851278
+        },
+        {
+          "angle": 90,
+          "elevation": 12,
+          "sprite": "yukira-directions:0",
+          "viewAzimuth": 90.01157104298773,
+          "plate": 90,
+          "exact": true,
+          "phase": 0,
+          "upperBodyPose": false,
+          "farWheelError": 3.3525695378273594
+        },
+        {
+          "angle": 112.5,
+          "elevation": 12,
+          "sprite": "yukira-riding:3",
+          "viewAzimuth": 112.67280714112563,
+          "plate": 142,
+          "exact": false,
+          "phase": 0,
+          "upperBodyPose": false,
+          "farWheelError": 50.936456688921666
+        },
+        {
+          "angle": 135,
+          "elevation": 12,
+          "sprite": "yukira-riding:3",
+          "viewAzimuth": 135.248073419616,
+          "plate": 142,
+          "exact": true,
+          "phase": 0,
+          "upperBodyPose": false,
+          "farWheelError": 18.341980515235257
+        },
+        {
+          "angle": 157.5,
+          "elevation": 12,
+          "sprite": "yukira-riding:3",
+          "viewAzimuth": 157.732885677817,
+          "plate": 142,
+          "exact": false,
+          "phase": 0,
+          "upperBodyPose": false,
+          "farWheelError": 37.6856239058615
+        },
+        {
+          "angle": 180,
+          "elevation": 12,
+          "sprite": "yukira-rear-riding:0",
+          "viewAzimuth": -179.81134346354068,
+          "plate": 180,
+          "exact": true,
+          "phase": 0,
+          "upperBodyPose": false,
+          "farWheelError": null
+        },
+        {
+          "angle": -157.5,
+          "elevation": 12,
+          "sprite": "yukira-directions:2",
+          "viewAzimuth": -157.33508639786635,
+          "plate": -140,
+          "exact": false,
+          "phase": 0,
+          "upperBodyPose": false,
+          "farWheelError": 42.59687085639004
+        },
+        {
+          "angle": -135,
+          "elevation": 12,
+          "sprite": "yukira-directions:2",
+          "viewAzimuth": -134.84870786782813,
+          "plate": -140,
+          "exact": true,
+          "phase": 0,
+          "upperBodyPose": false,
+          "farWheelError": 9.646949745521551
+        },
+        {
+          "angle": -112.5,
+          "elevation": 12,
+          "sprite": "yukira-directions:1",
+          "viewAzimuth": -112.39619832384828,
+          "plate": -90,
+          "exact": false,
+          "phase": 0,
+          "upperBodyPose": false,
+          "farWheelError": 15.613908762502872
+        },
+        {
+          "angle": -90,
+          "elevation": 12,
+          "sprite": "yukira-directions:1",
+          "viewAzimuth": -89.98842895701227,
+          "plate": -90,
+          "exact": true,
+          "phase": 0,
+          "upperBodyPose": false,
+          "farWheelError": 0.021923774590484377
+        },
+        {
+          "angle": -67.5,
+          "elevation": 12,
+          "sprite": "yukira-directions:1",
+          "viewAzimuth": -67.58065959017628,
+          "plate": -90,
+          "exact": false,
+          "phase": 0,
+          "upperBodyPose": false,
+          "farWheelError": 15.741321279599383
+        },
+        {
+          "angle": -45,
+          "elevation": 12,
+          "sprite": "yukira-bank-left:0",
+          "viewAzimuth": -45.12815004619642,
+          "plate": -40,
+          "exact": true,
+          "phase": 0,
+          "upperBodyPose": false,
+          "farWheelError": 1.287473228110502
+        },
+        {
+          "angle": -22.5,
+          "elevation": 12,
+          "sprite": "yukira-bank-left:0",
+          "viewAzimuth": -22.641771516158197,
+          "plate": -40,
+          "exact": false,
+          "phase": 0,
+          "upperBodyPose": false,
+          "farWheelError": 45.172983400641556
+        }
+      ]
+    },
+    {
+      "owner": "y",
+      "kind": "spell",
+      "image": "yukira-spell-contact.jpg",
+      "rows": [
+        {
+          "angle": 0,
+          "elevation": 12,
+          "sprite": "yukira-straight-front:0",
+          "viewAzimuth": -0.8533542391536503,
+          "plate": 0,
+          "exact": true,
+          "phase": 0.5666666666666667,
+          "upperBodyPose": false,
+          "farWheelError": null
+        },
+        {
+          "angle": 22.5,
+          "elevation": 12,
+          "sprite": "yukira-riding:0",
+          "viewAzimuth": 21.412580304763868,
+          "plate": 37,
+          "exact": false,
+          "phase": 0.5666666666666667,
+          "upperBodyPose": true,
+          "farWheelError": 56.55245446286654
+        },
+        {
+          "angle": 45,
+          "elevation": 12,
+          "sprite": "yukira-riding:0",
+          "viewAzimuth": 43.83391897057358,
+          "plate": 37,
+          "exact": true,
+          "phase": 0.5666666666666667,
+          "upperBodyPose": true,
+          "farWheelError": 13.673926194881366
+        },
+        {
+          "angle": 67.5,
+          "elevation": 12,
+          "sprite": "yukira-riding:0",
+          "viewAzimuth": 66.72321005980687,
+          "plate": 37,
+          "exact": false,
+          "phase": 0.5666666666666667,
+          "upperBodyPose": true,
+          "farWheelError": 21.303016840674367
+        },
+        {
+          "angle": 90,
+          "elevation": 12,
+          "sprite": "yukira-directions:0",
+          "viewAzimuth": 90.05966853017067,
+          "plate": 90,
+          "exact": true,
+          "phase": 0.5666666666666667,
+          "upperBodyPose": false,
+          "farWheelError": 3.1917668886565242
+        },
+        {
+          "angle": 112.5,
+          "elevation": 12,
+          "sprite": "yukira-riding:3",
+          "viewAzimuth": 113.39612700053448,
+          "plate": 142,
+          "exact": false,
+          "phase": 0.5666666666666667,
+          "upperBodyPose": false,
+          "farWheelError": 51.209552559462374
+        },
+        {
+          "angle": 135,
+          "elevation": 12,
+          "sprite": "yukira-riding:3",
+          "viewAzimuth": 136.28541808976777,
+          "plate": 142,
+          "exact": true,
+          "phase": 0.5666666666666667,
+          "upperBodyPose": false,
+          "farWheelError": 17.01247041461004
+        },
+        {
+          "angle": 157.5,
+          "elevation": 12,
+          "sprite": "yukira-riding:3",
+          "viewAzimuth": 158.7067567555775,
+          "plate": 142,
+          "exact": false,
+          "phase": 0.5666666666666667,
+          "upperBodyPose": false,
+          "farWheelError": 38.72146016737429
+        },
+        {
+          "angle": 180,
+          "elevation": 12,
+          "sprite": "yukira-rear-riding:0",
+          "viewAzimuth": -179.02730870050505,
+          "plate": 180,
+          "exact": true,
+          "phase": 0.5666666666666667,
+          "upperBodyPose": false,
+          "farWheelError": null
+        },
+        {
+          "angle": -157.5,
+          "elevation": 12,
+          "sprite": "yukira-directions:2",
+          "viewAzimuth": -156.65878043260082,
+          "plate": -140,
+          "exact": false,
+          "phase": 0.5666666666666667,
+          "upperBodyPose": false,
+          "farWheelError": 40.35470747399121
+        },
+        {
+          "angle": -135,
+          "elevation": 12,
+          "sprite": "yukira-directions:2",
+          "viewAzimuth": -134.23096785240975,
+          "plate": -140,
+          "exact": true,
+          "phase": 0.5666666666666667,
+          "upperBodyPose": false,
+          "farWheelError": 9.207854486016256
+        },
+        {
+          "angle": -112.5,
+          "elevation": 12,
+          "sprite": "yukira-directions:1",
+          "viewAzimuth": -111.97109622105764,
+          "plate": -90,
+          "exact": false,
+          "phase": 0.5666666666666667,
+          "upperBodyPose": false,
+          "farWheelError": 14.64892503710259
+        },
+        {
+          "angle": -90,
+          "elevation": 12,
+          "sprite": "yukira-directions:1",
+          "viewAzimuth": -89.94033146982933,
+          "plate": -90,
+          "exact": true,
+          "phase": 0.5666666666666667,
+          "upperBodyPose": false,
+          "farWheelError": 1.7257837908068827
+        },
+        {
+          "angle": -67.5,
+          "elevation": 12,
+          "sprite": "yukira-directions:1",
+          "viewAzimuth": -67.90956671860103,
+          "plate": -90,
+          "exact": false,
+          "phase": 0.5666666666666667,
+          "upperBodyPose": false,
+          "farWheelError": 17.837170592552866
+        },
+        {
+          "angle": -45,
+          "elevation": 12,
+          "sprite": "yukira-bank-left:0",
+          "viewAzimuth": -45.64969508724892,
+          "plate": -40,
+          "exact": true,
+          "phase": 0.5666666666666667,
+          "upperBodyPose": false,
+          "farWheelError": 0.20444645682264245
+        },
+        {
+          "angle": -22.5,
+          "elevation": 12,
+          "sprite": "yukira-bank-left:0",
+          "viewAzimuth": -23.22188250705784,
+          "plate": -40,
+          "exact": false,
+          "phase": 0.5666666666666667,
+          "upperBodyPose": false,
+          "farWheelError": 43.19423386574186
+        }
+      ]
+    },
+    {
+      "owner": "y",
+      "kind": "synchro",
+      "image": "yukira-synchro-contact.jpg",
+      "rows": [
+        {
+          "angle": 0,
+          "elevation": 12,
+          "sprite": "yukira-straight-front:0",
+          "viewAzimuth": 0.3838480564379396,
+          "plate": 0,
+          "exact": true,
+          "phase": 0.40243902439023765,
+          "upperBodyPose": false,
+          "farWheelError": null
+        },
+        {
+          "angle": 22.5,
+          "elevation": 12,
+          "sprite": "yukira-riding:0",
+          "viewAzimuth": 22.98488305838927,
+          "plate": 37,
+          "exact": false,
+          "phase": 0.40243902439023765,
+          "upperBodyPose": true,
+          "farWheelError": 54.476239570769884
+        },
+        {
+          "angle": 45,
+          "elevation": 12,
+          "sprite": "yukira-riding:0",
+          "viewAzimuth": 45.52030514597688,
+          "plate": 37,
+          "exact": true,
+          "phase": 0.40243902439023765,
+          "upperBodyPose": true,
+          "farWheelError": 14.92170449088858
+        },
+        {
+          "angle": 67.5,
+          "elevation": 12,
+          "sprite": "yukira-directions:0",
+          "viewAzimuth": 67.84599016212266,
+          "plate": 90,
+          "exact": false,
+          "phase": 0.40243902439023765,
+          "upperBodyPose": false,
+          "farWheelError": 12.924484097236107
+        },
+        {
+          "angle": 90,
+          "elevation": 12,
+          "sprite": "yukira-directions:0",
+          "viewAzimuth": 89.97316692144024,
+          "plate": 90,
+          "exact": true,
+          "phase": 0.40243902439023765,
+          "upperBodyPose": false,
+          "farWheelError": 3.0061867002377567
+        },
+        {
+          "angle": 112.5,
+          "elevation": 12,
+          "sprite": "yukira-directions:0",
+          "viewAzimuth": 112.10034368075785,
+          "plate": 90,
+          "exact": false,
+          "phase": 0.40243902439023765,
+          "upperBodyPose": false,
+          "farWheelError": 18.39807994005766
+        },
+        {
+          "angle": 135,
+          "elevation": 12,
+          "sprite": "yukira-riding:3",
+          "viewAzimuth": 134.42602869690361,
+          "plate": 142,
+          "exact": true,
+          "phase": 0.40243902439023765,
+          "upperBodyPose": false,
+          "farWheelError": 19.19235040388783
+        },
+        {
+          "angle": 157.5,
+          "elevation": 12,
+          "sprite": "yukira-riding:3",
+          "viewAzimuth": 156.96145078449123,
+          "plate": 142,
+          "exact": false,
+          "phase": 0.40243902439023765,
+          "upperBodyPose": false,
+          "farWheelError": 36.851014164582764
+        },
+        {
+          "angle": 180,
+          "elevation": 12,
+          "sprite": "yukira-rear-riding:0",
+          "viewAzimuth": 179.56248578644255,
+          "plate": 180,
+          "exact": true,
+          "phase": 0.40243902439023765,
+          "upperBodyPose": false,
+          "farWheelError": null
+        },
+        {
+          "angle": -157.5,
+          "elevation": 12,
+          "sprite": "yukira-directions:2",
+          "viewAzimuth": -157.88498008910008,
+          "plate": -140,
+          "exact": false,
+          "phase": 0.40243902439023765,
+          "upperBodyPose": false,
+          "farWheelError": 44.356813740921595
+        },
+        {
+          "angle": -135,
+          "elevation": 12,
+          "sprite": "yukira-directions:2",
+          "viewAzimuth": -135.35373962014137,
+          "plate": -140,
+          "exact": true,
+          "phase": 0.40243902439023765,
+          "upperBodyPose": false,
+          "farWheelError": 9.72511103995012
+        },
+        {
+          "angle": -112.5,
+          "elevation": 12,
+          "sprite": "yukira-directions:2",
+          "viewAzimuth": -112.74223307909021,
+          "plate": -140,
+          "exact": false,
+          "phase": 0.40243902439023765,
+          "upperBodyPose": false,
+          "farWheelError": 35.26803441130991
+        },
+        {
+          "angle": -90,
+          "elevation": 12,
+          "sprite": "yukira-directions:1",
+          "viewAzimuth": -90.02683307855976,
+          "plate": -90,
+          "exact": true,
+          "phase": 0.40243902439023765,
+          "upperBodyPose": false,
+          "farWheelError": 0.8572848326356125
+        },
+        {
+          "angle": -67.5,
+          "elevation": 12,
+          "sprite": "yukira-bank-left:0",
+          "viewAzimuth": -67.3114330780293,
+          "plate": -40,
+          "exact": false,
+          "phase": 0.40243902439023765,
+          "upperBodyPose": false,
+          "farWheelError": 32.24523641131622
+        },
+        {
+          "angle": -45,
+          "elevation": 12,
+          "sprite": "yukira-bank-left:0",
+          "viewAzimuth": -44.69992653697814,
+          "plate": -40,
+          "exact": true,
+          "phase": 0.40243902439023765,
+          "upperBodyPose": false,
+          "farWheelError": 2.2183949819179483
+        },
+        {
+          "angle": -22.5,
+          "elevation": 12,
+          "sprite": "yukira-bank-left:0",
+          "viewAzimuth": -22.16868606801942,
+          "plate": -40,
+          "exact": false,
+          "phase": 0.40243902439023765,
+          "upperBodyPose": false,
+          "farWheelError": 46.85454475351319
+        }
+      ]
+    },
+    {
+      "owner": "a",
+      "kind": "idle",
+      "image": "agoni-idle-contact.jpg",
+      "rows": [
+        {
+          "angle": 0,
+          "elevation": 12,
+          "sprite": "agoni-directions:0",
+          "viewAzimuth": -0.15956922776623542,
+          "plate": 0,
+          "exact": true,
+          "phase": 0,
+          "upperBodyPose": false,
+          "farWheelError": null
+        },
+        {
+          "angle": 22.5,
+          "elevation": 12,
+          "sprite": "agoni-riding:0",
+          "viewAzimuth": 22.36275554288576,
+          "plate": 42,
+          "exact": false,
+          "phase": 0,
+          "upperBodyPose": false,
+          "farWheelError": 65.72270816151263
+        },
+        {
+          "angle": 45,
+          "elevation": 12,
+          "sprite": "agoni-riding:0",
+          "viewAzimuth": 44.87603652143011,
+          "plate": 42,
+          "exact": true,
+          "phase": 0,
+          "upperBodyPose": false,
+          "farWheelError": 12.068307788532579
+        },
+        {
+          "angle": 67.5,
+          "elevation": 12,
+          "sprite": "agoni-riding:0",
+          "viewAzimuth": 67.42346517252464,
+          "plate": 42,
+          "exact": false,
+          "phase": 0,
+          "upperBodyPose": false,
+          "farWheelError": 7.1644538183417
+        },
+        {
+          "angle": 90,
+          "elevation": 12,
+          "sprite": "agoni-directions:2",
+          "viewAzimuth": 90.01053575789217,
+          "plate": 90,
+          "exact": true,
+          "phase": 0,
+          "upperBodyPose": false,
+          "farWheelError": 3.0412452903856786
+        },
+        {
+          "angle": 112.5,
+          "elevation": 12,
+          "sprite": "agoni-riding:3",
+          "viewAzimuth": 112.59278521338044,
+          "plate": 143,
+          "exact": false,
+          "phase": 0,
+          "upperBodyPose": false,
+          "farWheelError": 39.99415115036876
+        },
+        {
+          "angle": 135,
+          "elevation": 12,
+          "sprite": "agoni-riding:3",
+          "viewAzimuth": 135.13324822604645,
+          "plate": 143,
+          "exact": true,
+          "phase": 0,
+          "upperBodyPose": false,
+          "farWheelError": 6.058395742551388
+        },
+        {
+          "angle": 157.5,
+          "elevation": 12,
+          "sprite": "agoni-riding:3",
+          "viewAzimuth": 157.64434466111663,
+          "plate": 143,
+          "exact": false,
+          "phase": 0,
+          "upperBodyPose": false,
+          "farWheelError": 39.84477820261544
+        },
+        {
+          "angle": 180,
+          "elevation": 12,
+          "sprite": "agoni-directions:1",
+          "viewAzimuth": -179.83680468007728,
+          "plate": 180,
+          "exact": true,
+          "phase": 0,
+          "upperBodyPose": false,
+          "farWheelError": null
+        },
+        {
+          "angle": -157.5,
+          "elevation": 12,
+          "sprite": "agoni-directions:4",
+          "viewAzimuth": -157.30075241436518,
+          "plate": -139,
+          "exact": false,
+          "phase": 0,
+          "upperBodyPose": false,
+          "farWheelError": 52.33785635033891
+        },
+        {
+          "angle": -135,
+          "elevation": 12,
+          "sprite": "agoni-directions:4",
+          "viewAzimuth": -134.78680627695178,
+          "plate": -139,
+          "exact": true,
+          "phase": 0,
+          "upperBodyPose": false,
+          "farWheelError": 8.315009275830942
+        },
+        {
+          "angle": -112.5,
+          "elevation": 12,
+          "sprite": "agoni-directions:3",
+          "viewAzimuth": -112.34844050931413,
+          "plate": -90,
+          "exact": false,
+          "phase": 0,
+          "upperBodyPose": false,
+          "farWheelError": 15.604049554427782
+        },
+        {
+          "angle": -90,
+          "elevation": 12,
+          "sprite": "agoni-directions:3",
+          "viewAzimuth": -89.98946424210784,
+          "plate": -90,
+          "exact": true,
+          "phase": 0,
+          "upperBodyPose": false,
+          "farWheelError": 0.04330528168505317
+        },
+        {
+          "angle": -67.5,
+          "elevation": 12,
+          "sprite": "agoni-directions:3",
+          "viewAzimuth": -67.63984315161579,
+          "plate": -90,
+          "exact": false,
+          "phase": 0,
+          "upperBodyPose": false,
+          "farWheelError": 15.605275191695709
+        },
+        {
+          "angle": -45,
+          "elevation": 12,
+          "sprite": "agoni-directions:5",
+          "viewAzimuth": -45.21556002819212,
+          "plate": -42,
+          "exact": true,
+          "phase": 0,
+          "upperBodyPose": false,
+          "farWheelError": 13.729732245299251
+        },
+        {
+          "angle": -22.5,
+          "elevation": 12,
+          "sprite": "agoni-directions:5",
+          "viewAzimuth": -22.70270371448933,
+          "plate": -42,
+          "exact": false,
+          "phase": 0,
+          "upperBodyPose": false,
+          "farWheelError": 54.83575075991472
+        }
+      ]
+    },
+    {
+      "owner": "a",
+      "kind": "spell",
+      "image": "agoni-spell-contact.jpg",
+      "rows": [
+        {
+          "angle": 0,
+          "elevation": 12,
+          "sprite": "agoni-directions:0",
+          "viewAzimuth": -0.8221485266054573,
+          "plate": 0,
+          "exact": true,
+          "phase": 0.5666666666666667,
+          "upperBodyPose": false,
+          "farWheelError": null
+        },
+        {
+          "angle": 22.5,
+          "elevation": 12,
+          "sprite": "agoni-riding:0",
+          "viewAzimuth": 21.78505719811534,
+          "plate": 42,
+          "exact": false,
+          "phase": 0.5666666666666667,
+          "upperBodyPose": true,
+          "farWheelError": 67.7573731143246
+        },
+        {
+          "angle": 45,
+          "elevation": 12,
+          "sprite": "agoni-riding:0",
+          "viewAzimuth": 44.34949372958463,
+          "plate": 42,
+          "exact": true,
+          "phase": 0.5666666666666667,
+          "upperBodyPose": true,
+          "farWheelError": 11.346297603102476
+        },
+        {
+          "angle": 67.5,
+          "elevation": 12,
+          "sprite": "agoni-riding:0",
+          "viewAzimuth": 67.09588474061036,
+          "plate": 42,
+          "exact": false,
+          "phase": 0.5666666666666667,
+          "upperBodyPose": true,
+          "farWheelError": 6.81726909557714
+        },
+        {
+          "angle": 90,
+          "elevation": 12,
+          "sprite": "agoni-directions:2",
+          "viewAzimuth": 90.05426524638646,
+          "plate": 90,
+          "exact": true,
+          "phase": 0.5666666666666667,
+          "upperBodyPose": false,
+          "farWheelError": 2.835841654385636
+        },
+        {
+          "angle": 112.5,
+          "elevation": 12,
+          "sprite": "agoni-riding:3",
+          "viewAzimuth": 112.99388866357111,
+          "plate": 143,
+          "exact": false,
+          "phase": 0.5666666666666667,
+          "upperBodyPose": false,
+          "farWheelError": 38.650588267874234
+        },
+        {
+          "angle": 135,
+          "elevation": 12,
+          "sprite": "agoni-riding:3",
+          "viewAzimuth": 135.71389681391997,
+          "plate": 143,
+          "exact": true,
+          "phase": 0.5666666666666667,
+          "upperBodyPose": false,
+          "farWheelError": 5.482982652300424
+        },
+        {
+          "angle": 157.5,
+          "elevation": 12,
+          "sprite": "agoni-riding:3",
+          "viewAzimuth": 158.26563190710982,
+          "plate": 143,
+          "exact": false,
+          "phase": 0.5666666666666667,
+          "upperBodyPose": false,
+          "farWheelError": 41.61876982331387
+        },
+        {
+          "angle": 180,
+          "elevation": 12,
+          "sprite": "agoni-directions:1",
+          "viewAzimuth": -179.15971682442427,
+          "plate": 180,
+          "exact": true,
+          "phase": 0.5666666666666667,
+          "upperBodyPose": false,
+          "farWheelError": null
+        },
+        {
+          "angle": -157.5,
+          "elevation": 12,
+          "sprite": "agoni-directions:4",
+          "viewAzimuth": -156.4952046544345,
+          "plate": -139,
+          "exact": false,
+          "phase": 0.5666666666666667,
+          "upperBodyPose": false,
+          "farWheelError": 50.740081798501635
+        },
+        {
+          "angle": -135,
+          "elevation": 12,
+          "sprite": "agoni-directions:4",
+          "viewAzimuth": -133.92792662271037,
+          "plate": -139,
+          "exact": true,
+          "phase": 0.5666666666666667,
+          "upperBodyPose": false,
+          "farWheelError": 7.722001946117006
+        },
+        {
+          "angle": -112.5,
+          "elevation": 12,
+          "sprite": "agoni-directions:3",
+          "viewAzimuth": -111.73503875268341,
+          "plate": -90,
+          "exact": false,
+          "phase": 0.5666666666666667,
+          "upperBodyPose": false,
+          "farWheelError": 14.355559441399368
+        },
+        {
+          "angle": -90,
+          "elevation": 12,
+          "sprite": "agoni-directions:3",
+          "viewAzimuth": -89.94573475361352,
+          "plate": -90,
+          "exact": true,
+          "phase": 0.5666666666666667,
+          "upperBodyPose": false,
+          "farWheelError": 1.6391321448906253
+        },
+        {
+          "angle": -67.5,
+          "elevation": 12,
+          "sprite": "agoni-directions:3",
+          "viewAzimuth": -68.21173967980569,
+          "plate": -90,
+          "exact": false,
+          "phase": 0.5666666666666667,
+          "upperBodyPose": false,
+          "farWheelError": 17.365462647178433
+        },
+        {
+          "angle": -45,
+          "elevation": 12,
+          "sprite": "agoni-directions:5",
+          "viewAzimuth": -46.10304895419837,
+          "plate": -42,
+          "exact": true,
+          "phase": 0.5666666666666667,
+          "upperBodyPose": false,
+          "farWheelError": 15.307909812577996
+        },
+        {
+          "angle": -22.5,
+          "elevation": 12,
+          "sprite": "agoni-directions:5",
+          "viewAzimuth": -23.539401412251884,
+          "plate": -42,
+          "exact": false,
+          "phase": 0.5666666666666667,
+          "upperBodyPose": false,
+          "farWheelError": 53.996215031115796
+        }
+      ]
+    },
+    {
+      "owner": "a",
+      "kind": "synchro",
+      "image": "agoni-synchro-contact.jpg",
+      "rows": [
+        {
+          "angle": 0,
+          "elevation": 12,
+          "sprite": "agoni-directions:0",
+          "viewAzimuth": 0.37002678821856666,
+          "plate": 0,
+          "exact": true,
+          "phase": 0.40243902439023765,
+          "upperBodyPose": false,
+          "farWheelError": null
+        },
+        {
+          "angle": 22.5,
+          "elevation": 12,
+          "sprite": "agoni-riding:0",
+          "viewAzimuth": 22.81473838037297,
+          "plate": 42,
+          "exact": false,
+          "phase": 0.40243902439023765,
+          "upperBodyPose": true,
+          "farWheelError": 64.16106540975531
+        },
+        {
+          "angle": 45,
+          "elevation": 12,
+          "sprite": "agoni-riding:0",
+          "viewAzimuth": 45.28219285538073,
+          "plate": 42,
+          "exact": true,
+          "phase": 0.40243902439023765,
+          "upperBodyPose": true,
+          "farWheelError": 12.91676931083839
+        },
+        {
+          "angle": 67.5,
+          "elevation": 12,
+          "sprite": "agoni-directions:2",
+          "viewAzimuth": 67.6732301417195,
+          "plate": 90,
+          "exact": false,
+          "phase": 0.40243902439023765,
+          "upperBodyPose": false,
+          "farWheelError": 13.403027494436436
+        },
+        {
+          "angle": 90,
+          "elevation": 12,
+          "sprite": "agoni-directions:2",
+          "viewAzimuth": 89.97557244872348,
+          "plate": 90,
+          "exact": true,
+          "phase": 0.40243902439023765,
+          "upperBodyPose": false,
+          "farWheelError": 2.716956675571411
+        },
+        {
+          "angle": 112.5,
+          "elevation": 12,
+          "sprite": "agoni-directions:2",
+          "viewAzimuth": 112.29137072533175,
+          "plate": 90,
+          "exact": false,
+          "phase": 0.40243902439023765,
+          "upperBodyPose": false,
+          "farWheelError": 18.332694657408798
+        },
+        {
+          "angle": 135,
+          "elevation": 12,
+          "sprite": "agoni-riding:3",
+          "viewAzimuth": 134.7020841445075,
+          "plate": 143,
+          "exact": true,
+          "phase": 0.40243902439023765,
+          "upperBodyPose": false,
+          "farWheelError": 6.3429428726910855
+        },
+        {
+          "angle": 157.5,
+          "elevation": 12,
+          "sprite": "agoni-riding:3",
+          "viewAzimuth": 157.17405734668117,
+          "plate": 143,
+          "exact": false,
+          "phase": 0.40243902439023765,
+          "upperBodyPose": false,
+          "farWheelError": 38.38574121204256
+        },
+        {
+          "angle": 180,
+          "elevation": 12,
+          "sprite": "agoni-directions:1",
+          "viewAzimuth": 179.62172145035524,
+          "plate": 180,
+          "exact": true,
+          "phase": 0.40243902439023765,
+          "upperBodyPose": false,
+          "farWheelError": null
+        },
+        {
+          "angle": -157.5,
+          "elevation": 12,
+          "sprite": "agoni-directions:4",
+          "viewAzimuth": -157.9697597016706,
+          "plate": -139,
+          "exact": false,
+          "phase": 0.40243902439023765,
+          "upperBodyPose": false,
+          "farWheelError": 53.54141814837031
+        },
+        {
+          "angle": -135,
+          "elevation": 12,
+          "sprite": "agoni-directions:4",
+          "viewAzimuth": -135.50398579820927,
+          "plate": -139,
+          "exact": true,
+          "phase": 0.40243902439023765,
+          "upperBodyPose": false,
+          "farWheelError": 8.507003572005083
+        },
+        {
+          "angle": -112.5,
+          "elevation": 12,
+          "sprite": "agoni-directions:4",
+          "viewAzimuth": -112.85749517262087,
+          "plate": -139,
+          "exact": false,
+          "phase": 0.40243902439023765,
+          "upperBodyPose": false,
+          "farWheelError": 22.129800710993102
+        },
+        {
+          "angle": -90,
+          "elevation": 12,
+          "sprite": "agoni-directions:3",
+          "viewAzimuth": -90.02442755127653,
+          "plate": -90,
+          "exact": true,
+          "phase": 0.40243902439023765,
+          "upperBodyPose": false,
+          "farWheelError": 0.9194242021272978
+        },
+        {
+          "angle": -67.5,
+          "elevation": 12,
+          "sprite": "agoni-directions:5",
+          "viewAzimuth": -67.17192772337118,
+          "plate": -42,
+          "exact": false,
+          "phase": 0.40243902439023765,
+          "upperBodyPose": false,
+          "farWheelError": 20.53976835539074
+        },
+        {
+          "angle": -45,
+          "elevation": 12,
+          "sprite": "agoni-directions:5",
+          "viewAzimuth": -44.49646357601211,
+          "plate": -42,
+          "exact": true,
+          "phase": 0.40243902439023765,
+          "upperBodyPose": false,
+          "farWheelError": 12.7393073326289
+        },
+        {
+          "angle": -22.5,
+          "elevation": 12,
+          "sprite": "agoni-directions:5",
+          "viewAzimuth": -22.027474959573773,
+          "plate": -42,
+          "exact": false,
+          "phase": 0.40243902439023765,
+          "upperBodyPose": false,
+          "farWheelError": 55.617784077643684
+        }
+      ]
+    }
+  ],
+  "goldenCamera": [
+    {
+      "name": "first-player",
+      "profile": "goldenFirst",
+      "formation": {
+        "y": {
+          "lane": 2.1121178242510443,
+          "z": 0
+        },
+        "a": {
+          "lane": -2.0975764351497914,
+          "z": -8.8
+        }
+      },
+      "positions": [
+        {
+          "owner": "y",
+          "azimuth": -32.99734736001499,
+          "plate": -40,
+          "direction": "front-quarter-left",
+          "x": 579.6864950683671,
+          "y": 577.2547865064759,
+          "depth": 5.430128559034751,
+          "pixelsPerMetre": 144.56379650421022,
+          "farWheelResidual": 11.746074989041455
+        },
+        {
+          "owner": "a",
+          "azimuth": -4.718120419325382,
+          "plate": 0,
+          "direction": "front",
+          "x": 1121.3433795365167,
+          "y": 508.93011245546205,
+          "depth": 12.501875307622019,
+          "pixelsPerMetre": 62.790579867758645,
+          "farWheelResidual": null
+        }
+      ],
+      "overlap": 0
+    },
+    {
+      "name": "second-player",
+      "profile": "goldenSecond",
+      "formation": {
+        "y": {
+          "lane": 2.1121178242510443,
+          "z": 0
+        },
+        "a": {
+          "lane": -2.0975764351497914,
+          "z": -8.8
+        }
+      },
+      "positions": [
+        {
+          "owner": "y",
+          "azimuth": -140.0628676091674,
+          "plate": -140,
+          "direction": "rear-quarter-left",
+          "x": 581.8734515241752,
+          "y": 466.33968113806884,
+          "depth": 17.34892116775073,
+          "pixelsPerMetre": 82.88699833814711,
+          "farWheelResidual": 1.280886476765759
+        },
+        {
+          "owner": "a",
+          "azimuth": -123.76876100675511,
+          "plate": -139,
+          "direction": "rear-quarter-left",
+          "x": 997.8981141734503,
+          "y": 659.3636926298009,
+          "depth": 8.412218042489485,
+          "pixelsPerMetre": 170.94183635478413,
+          "farWheelResidual": 17.998021314324593
+        }
+      ],
+      "overlap": 0
+    }
+  ],
+  "notes": {
+    "rig": "Dimensions are staging targets and guides. Existing combined artwork has one or two visually measured tire contacts per cel.",
+    "additionalAngles": "32-direction sampling resolves to the same registered plates. Intermediate art is still required.",
+    "newArt": "Two transparent neutral concept atlases evaluated. Yukira axial front selected as a QA runtime candidate. Other seven source cels held.",
+    "limits": "No separate low or elevated plate set. Most action directions use neutral coverage. Near-wheel anchoring is exact. Far-wheel registration residual remains visibly nonzero where the art does not match."
+  }
+}

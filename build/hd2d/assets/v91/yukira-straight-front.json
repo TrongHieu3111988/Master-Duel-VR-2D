@@ -1,0 +1,16 @@
+{
+  "image": "yukira-straight-front.webp",
+  "source": "source/yukira-neutral-four.png",
+  "fixedSourceCell": [0, 0, 656, 575],
+  "uniformSourceScale": 0.85,
+  "frames": [
+    {
+      "frame": {"x": 0, "y": 0, "w": 512, "h": 512},
+      "pivot": [265, 483],
+      "bounds": [148, 22, 380, 484],
+      "rearContact": null,
+      "frontContact": [265, 483],
+      "pose": "straight front / neutral"
+    }
+  ]
+}

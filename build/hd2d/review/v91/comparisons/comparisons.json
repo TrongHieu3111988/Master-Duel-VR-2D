@@ -1,0 +1,50 @@
+[
+  {
+    "id": "straight-chase",
+    "still": 101.2,
+    "start": 98.6,
+    "seconds": 5,
+    "num": 60,
+    "fps": 12
+  },
+  {
+    "id": "right-bank",
+    "still": 104.45,
+    "start": 102.4,
+    "seconds": 5,
+    "num": 60,
+    "fps": 12
+  },
+  {
+    "id": "left-bank",
+    "still": 119.2,
+    "start": 116.4,
+    "seconds": 5.5,
+    "num": 66,
+    "fps": 12
+  },
+  {
+    "id": "first-player",
+    "still": 187,
+    "start": 183.5,
+    "seconds": 5,
+    "num": 60,
+    "fps": 12
+  },
+  {
+    "id": "ghost-ogre",
+    "still": 232.64,
+    "start": 230.4,
+    "seconds": 4.6,
+    "num": 55,
+    "fps": 12
+  },
+  {
+    "id": "synchro",
+    "still": 297,
+    "start": 294,
+    "seconds": 5,
+    "num": 60,
+    "fps": 12
+  }
+]

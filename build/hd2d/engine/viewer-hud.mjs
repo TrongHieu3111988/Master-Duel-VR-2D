@@ -15,7 +15,8 @@ const setText=(id,value)=>{const node=$(id);if(node.textContent!==String(value))
 export function createViewerHud(episode,registry,metadata={}){
  const history=buildDuelHistory(episode),back=registry.data.assets.find(asset=>asset.key==='card-back').path;
  const game=$('game'),list=$('history-rows');
- let model,state,preferences={info:false,history:false},activeZone=null,selected=null;
+ const roomy=matchMedia('(min-width: 1024px) and (min-height: 620px)');
+ let model,state,preferences={info:roomy.matches,history:roomy.matches},activeZone=null,selected=null;
  let available=[],historySize=-1,handSignature='',zoneSignature='',infoSignature='',autoFollow=true;
  let canShow=false,showPanels=false;
  function showPanelState(){
@@ -142,11 +143,13 @@ export function createViewerHud(episode,registry,metadata={}){
   chain.hidden=!state.chain.length;
   chain.textContent=state.chain.length?`CHAIN · ${state.chain.length}`:'';
   setText('deck-count',`Agoni Deck · ${state.deck}`);
+  setText('duel-speed',`${Math.round(model.route.speed*3.6)} km/h`);
+  setText('duel-position',model.perspective==='y'?'LEAD · 1 / 2':'CHASE · 2 / 2');
   $('opening-deck').hidden=stage!=='pilot';
   $('duel-bottom').dataset.opening=String(stage==='pilot');
   const effectNames=activeDrawEffects(episode,model).map(effect=>effect.label).join(' · ');
   setText('draw-effects',effectNames);
-  for(const [key,label] of Object.entries({field:'Field',extra:'Extra',graveyard:'GY',banished:'Banished'})){
+  for(const [key,label] of Object.entries({field:'Field',extra:'Extra Deck',graveyard:'GY',banished:'Banished'})){
    const button=$('zone-'+key);
    button.textContent=label+(key==='extra'?'':` ${state[key].length}`);
   }
@@ -180,6 +183,7 @@ export function createViewerHud(episode,registry,metadata={}){
   $('game-hud').hidden=!(canShow&&(duel||race));
   $('duel-panel-controls').hidden=!showPanels;
   game.dataset.hudTrim=String(next.trimHud);
+  game.dataset.hudHero=String(!!next.sequence||(next.state.failed&&!next.cold&&next.t<episode.resultAt+4));
   $('race-hud').hidden=!race;
   $('duel-top').hidden=!duel||!!next.sequence;
   $('duel-bottom').hidden=!duel;
@@ -189,6 +193,9 @@ export function createViewerHud(episode,registry,metadata={}){
    state=visibleDuelState(episode,next,history);
    available=[...state.hand,...state.field,...state.extra,...state.graveyard,...state.banished,...state.publicRows.map(row=>row.cid)].filter(Boolean);
    if(canShow)duelHud();
+   if(!selected&&!activeZone&&preferences.info&&showPanels){
+    selected=state.publicRows.findLast(row=>row.cid)?.cid??null;
+   }
    renderHistory();renderInfo();
   }else{
    if(selected&&$('card-inspect').open)$('card-inspect').close();

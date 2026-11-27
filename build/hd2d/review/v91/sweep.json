@@ -1,0 +1,1601 @@
+{
+  "mode": "sweep",
+  "shots": 126,
+  "frames": 5529,
+  "duration": 921.3,
+  "assets": {
+    "loaded": 75,
+    "failures": [],
+    "cards": 33,
+    "missingCutouts": [
+      8770,
+      20206,
+      9455,
+      16191,
+      13587,
+      7687,
+      18788,
+      22310,
+      21904,
+      7734,
+      9279
+    ]
+  },
+  "seconds": 74.057,
+  "highlights": {
+    "fixedProjection": [
+      {
+        "owner": "y",
+        "projections": 1,
+        "unchangedGroundBandVariants": 1,
+        "fullImagesChange": true,
+        "frames": 6
+      },
+      {
+        "owner": "a",
+        "projections": 1,
+        "unchangedGroundBandVariants": 1,
+        "fullImagesChange": true,
+        "frames": 6
+      }
+    ],
+    "motions": [
+      {
+        "owner": "y",
+        "age": -0.5,
+        "weight": 0,
+        "key": "yukira-riding",
+        "index": 0
+      },
+      {
+        "owner": "y",
+        "age": -0.17,
+        "weight": 0.17422762024928246,
+        "key": "yukira-riding",
+        "index": 0
+      },
+      {
+        "owner": "y",
+        "age": 0.48,
+        "weight": 1,
+        "key": "yukira-riding",
+        "index": 0
+      },
+      {
+        "owner": "y",
+        "age": 1,
+        "weight": 1,
+        "key": "yukira-riding",
+        "index": 0
+      },
+      {
+        "owner": "y",
+        "age": 1.5,
+        "weight": 1,
+        "key": "yukira-riding",
+        "index": 0
+      },
+      {
+        "owner": "y",
+        "age": 2.6,
+        "weight": 0,
+        "key": "yukira-riding",
+        "index": 0
+      },
+      {
+        "owner": "a",
+        "age": -0.5,
+        "weight": 0,
+        "key": "agoni-riding",
+        "index": 0
+      },
+      {
+        "owner": "a",
+        "age": -0.17,
+        "weight": 0.2798732692472836,
+        "key": "agoni-riding",
+        "index": 0
+      },
+      {
+        "owner": "a",
+        "age": 0.48,
+        "weight": 1,
+        "key": "agoni-riding",
+        "index": 0
+      },
+      {
+        "owner": "a",
+        "age": 1,
+        "weight": 0.9854227405247813,
+        "key": "agoni-riding",
+        "index": 0
+      },
+      {
+        "owner": "a",
+        "age": 1.5,
+        "weight": 0.003735422740524741,
+        "key": "agoni-riding",
+        "index": 0
+      },
+      {
+        "owner": "a",
+        "age": 2.6,
+        "weight": 0,
+        "key": "agoni-riding",
+        "index": 0
+      }
+    ],
+    "handtraps": [
+      {
+        "cardId": 20500,
+        "target": "deck-or-extra-deck-summon",
+        "effect": "draw-deck-extra",
+        "resolve": 158.83
+      },
+      {
+        "cardId": 20500,
+        "target": "deck-or-extra-deck-summon",
+        "effect": "draw-deck-extra",
+        "resolve": 172.33
+      },
+      {
+        "cardId": 9455,
+        "target": "special-summon",
+        "effect": "draw-special",
+        "resolve": 204.33
+      },
+      {
+        "cardId": 11708,
+        "target": 22523,
+        "effect": "destroy",
+        "resolve": 232.62
+      },
+      {
+        "cardId": 12950,
+        "target": "patron-graveyard-search",
+        "effect": "negate-effect",
+        "resolve": 329.62
+      },
+      {
+        "cardId": 17762,
+        "target": "stardust-synchron-in-graveyard",
+        "effect": "banish",
+        "resolve": 508.47
+      },
+      {
+        "cardId": 13587,
+        "target": "strelitzia-graveyard-effect",
+        "effect": "negate-activation",
+        "resolve": 507.85
+      },
+      {
+        "cardId": 21355,
+        "target": "own-fusion-effect",
+        "effect": "fusion-attempt",
+        "resolve": 749.9899999999999
+      }
+    ],
+    "projectedOverlapSamples": 711,
+    "projectedOverlapAbove35Percent": 0
+  },
+  "directions": [
+    {
+      "owner": "y",
+      "direction": "front",
+      "key": "yukira-straight-front",
+      "index": 0,
+      "azimuth": 0,
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 512,
+        "h": 512
+      },
+      "pivot": [
+        265,
+        483
+      ],
+      "contacts": [
+        null,
+        [
+          265,
+          483
+        ]
+      ],
+      "precision": "Tire contacts measured where visible. Rider and control anchors are calibration guides.",
+      "bodyBounds": [
+        148,
+        155.98,
+        380,
+        484
+      ],
+      "anchors": {
+        "rearContact": null,
+        "frontContact": [
+          265,
+          483
+        ],
+        "rearWheel": null,
+        "frontWheel": [
+          265,
+          418.32
+        ],
+        "seat": [
+          264.32,
+          257.62
+        ],
+        "pelvis": [
+          264.32,
+          239.14000000000001
+        ],
+        "leftGrip": [
+          290.02,
+          206.8
+        ],
+        "rightGrip": [
+          238.98,
+          216.04
+        ],
+        "leftPeg": [
+          279.4,
+          336.16
+        ],
+        "rightPeg": [
+          249.23999999999998,
+          345.4
+        ],
+        "head": [
+          264.5,
+          88.99
+        ],
+        "shoulder": [
+          264.5,
+          138.886
+        ]
+      },
+      "actorMask": null
+    },
+    {
+      "owner": "y",
+      "direction": "front-quarter-left",
+      "key": "yukira-bank-left",
+      "index": 0,
+      "azimuth": -40,
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 512,
+        "h": 512
+      },
+      "pivot": [
+        256,
+        507
+      ],
+      "contacts": [
+        [
+          399,
+          449
+        ],
+        [
+          153,
+          503
+        ]
+      ],
+      "precision": "Tire contacts measured where visible. Rider and control anchors are calibration guides.",
+      "bodyBounds": [
+        117,
+        150.57999999999998,
+        440,
+        507
+      ],
+      "anchors": {
+        "rearContact": [
+          399,
+          449
+        ],
+        "frontContact": [
+          153,
+          503
+        ],
+        "rearWheel": [
+          399,
+          383.74
+        ],
+        "frontWheel": [
+          153,
+          432.72
+        ],
+        "seat": [
+          320.28,
+          261.02
+        ],
+        "pelvis": [
+          320.28,
+          240.93999999999997
+        ],
+        "leftGrip": [
+          311.53,
+          205.8
+        ],
+        "rightGrip": [
+          240.47,
+          215.84
+        ],
+        "leftPeg": [
+          341.275,
+          346.36
+        ],
+        "rightPeg": [
+          299.28499999999997,
+          356.4
+        ],
+        "head": [
+          276,
+          77.78999999999999
+        ],
+        "shoulder": [
+          276,
+          132.006
+        ]
+      },
+      "actorMask": null
+    },
+    {
+      "owner": "y",
+      "direction": "front-quarter-right",
+      "key": "yukira-riding",
+      "index": 0,
+      "azimuth": 37,
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 512,
+        "h": 512
+      },
+      "pivot": [
+        256,
+        496
+      ],
+      "contacts": [
+        [
+          108,
+          466
+        ],
+        [
+          364,
+          492
+        ]
+      ],
+      "precision": "Tire contacts measured where visible. Rider and control anchors are calibration guides.",
+      "bodyBounds": [
+        54,
+        153.26,
+        427,
+        504
+      ],
+      "anchors": {
+        "rearContact": [
+          108,
+          466
+        ],
+        "frontContact": [
+          364,
+          492
+        ],
+        "rearWheel": [
+          108,
+          401.78
+        ],
+        "frontWheel": [
+          364,
+          422.84
+        ],
+        "seat": [
+          189.92000000000002,
+          261.94
+        ],
+        "pelvis": [
+          189.92000000000002,
+          242.18
+        ],
+        "leftGrip": [
+          277.03,
+          207.60000000000002
+        ],
+        "rightGrip": [
+          194.97,
+          217.48
+        ],
+        "leftPeg": [
+          214.16500000000002,
+          345.92
+        ],
+        "rightPeg": [
+          165.675,
+          355.79999999999995
+        ],
+        "head": [
+          236,
+          81.63
+        ],
+        "shoulder": [
+          236,
+          134.982
+        ]
+      },
+      "actorMask": [
+        [
+          0,
+          0
+        ],
+        [
+          512,
+          0
+        ],
+        [
+          512,
+          164
+        ],
+        [
+          359,
+          163
+        ],
+        [
+          329,
+          174
+        ],
+        [
+          287,
+          184
+        ],
+        [
+          270,
+          207
+        ],
+        [
+          246,
+          237
+        ],
+        [
+          191,
+          235
+        ],
+        [
+          166,
+          212
+        ],
+        [
+          135,
+          201
+        ],
+        [
+          0,
+          190
+        ]
+      ]
+    },
+    {
+      "owner": "y",
+      "direction": "left",
+      "key": "yukira-directions",
+      "index": 1,
+      "azimuth": -90,
+      "frame": {
+        "x": 512,
+        "y": 0,
+        "w": 512,
+        "h": 512
+      },
+      "pivot": [
+        256,
+        509
+      ],
+      "contacts": [
+        [
+          404,
+          500
+        ],
+        [
+          82,
+          499
+        ]
+      ],
+      "precision": "Tire contacts measured where visible. Rider and control anchors are calibration guides.",
+      "bodyBounds": [
+        20,
+        205.12,
+        492,
+        509
+      ],
+      "anchors": {
+        "rearContact": [
+          404,
+          500
+        ],
+        "frontContact": [
+          82,
+          499
+        ],
+        "rearWheel": [
+          404,
+          444.36
+        ],
+        "frontWheel": [
+          82,
+          439.08
+        ],
+        "seat": [
+          300.96000000000004,
+          299.28
+        ],
+        "pelvis": [
+          300.96000000000004,
+          282.15999999999997
+        ],
+        "leftGrip": [
+          294.92,
+          252.20000000000002
+        ],
+        "rightGrip": [
+          191.07999999999998,
+          260.76
+        ],
+        "leftPeg": [
+          331.64000000000004,
+          372.04
+        ],
+        "rightPeg": [
+          270.28000000000003,
+          380.59999999999997
+        ],
+        "head": [
+          243,
+          143.06
+        ],
+        "shoulder": [
+          243,
+          189.284
+        ]
+      },
+      "actorMask": null
+    },
+    {
+      "owner": "y",
+      "direction": "right",
+      "key": "yukira-directions",
+      "index": 0,
+      "azimuth": 90,
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 512,
+        "h": 512
+      },
+      "pivot": [
+        256,
+        509
+      ],
+      "contacts": [
+        [
+          105,
+          498
+        ],
+        [
+          424,
+          502
+        ]
+      ],
+      "precision": "Tire contacts measured where visible. Rider and control anchors are calibration guides.",
+      "bodyBounds": [
+        30,
+        205.12,
+        481,
+        509
+      ],
+      "anchors": {
+        "rearContact": [
+          105,
+          498
+        ],
+        "frontContact": [
+          424,
+          502
+        ],
+        "rearWheel": [
+          105,
+          442.36
+        ],
+        "frontWheel": [
+          424,
+          442.08
+        ],
+        "seat": [
+          207.08,
+          299.28
+        ],
+        "pelvis": [
+          207.08,
+          282.15999999999997
+        ],
+        "leftGrip": [
+          314.11,
+          252.20000000000002
+        ],
+        "rightGrip": [
+          214.89,
+          260.76
+        ],
+        "leftPeg": [
+          236.395,
+          372.04
+        ],
+        "rightPeg": [
+          177.76500000000001,
+          380.59999999999997
+        ],
+        "head": [
+          264.5,
+          143.06
+        ],
+        "shoulder": [
+          264.5,
+          189.284
+        ]
+      },
+      "actorMask": null
+    },
+    {
+      "owner": "y",
+      "direction": "rear-quarter-left",
+      "key": "yukira-directions",
+      "index": 2,
+      "azimuth": -140,
+      "frame": {
+        "x": 1024,
+        "y": 0,
+        "w": 512,
+        "h": 512
+      },
+      "pivot": [
+        256,
+        509
+      ],
+      "contacts": [
+        [
+          336,
+          503
+        ],
+        [
+          105,
+          470
+        ]
+      ],
+      "precision": "Tire contacts measured where visible. Rider and control anchors are calibration guides.",
+      "bodyBounds": [
+        64,
+        188.07999999999998,
+        447,
+        509
+      ],
+      "anchors": {
+        "rearContact": [
+          336,
+          503
+        ],
+        "frontContact": [
+          105,
+          470
+        ],
+        "rearWheel": [
+          336,
+          444.24
+        ],
+        "frontWheel": [
+          105,
+          406.71999999999997
+        ],
+        "seat": [
+          262.08000000000004,
+          287.52
+        ],
+        "pelvis": [
+          262.08000000000004,
+          269.44
+        ],
+        "leftGrip": [
+          262.63,
+          237.8
+        ],
+        "rightGrip": [
+          178.37,
+          246.84
+        ],
+        "leftPeg": [
+          286.975,
+          364.36
+        ],
+        "rightPeg": [
+          237.18500000000003,
+          373.4
+        ],
+        "head": [
+          220.5,
+          122.53999999999999
+        ],
+        "shoulder": [
+          220.5,
+          171.356
+        ]
+      },
+      "actorMask": null
+    },
+    {
+      "owner": "y",
+      "direction": "rear-quarter-right",
+      "key": "yukira-riding",
+      "index": 3,
+      "azimuth": 142,
+      "frame": {
+        "x": 0,
+        "y": 512,
+        "w": 512,
+        "h": 512
+      },
+      "pivot": [
+        256,
+        496
+      ],
+      "contacts": [
+        [
+          167,
+          490
+        ],
+        [
+          374,
+          468
+        ]
+      ],
+      "precision": "Tire contacts measured where visible. Rider and control anchors are calibration guides.",
+      "bodyBounds": [
+        57,
+        146.54999999999998,
+        429,
+        498
+      ],
+      "anchors": {
+        "rearContact": [
+          167,
+          490
+        ],
+        "frontContact": [
+          374,
+          468
+        ],
+        "rearWheel": [
+          167,
+          425.65
+        ],
+        "frontWheel": [
+          374,
+          398.7
+        ],
+        "seat": [
+          233.24,
+          255.45000000000002
+        ],
+        "pelvis": [
+          233.24,
+          235.65
+        ],
+        "leftGrip": [
+          311.42,
+          201
+        ],
+        "rightGrip": [
+          229.57999999999998,
+          210.9
+        ],
+        "leftPeg": [
+          257.42,
+          339.6
+        ],
+        "rightPeg": [
+          209.06,
+          349.5
+        ],
+        "head": [
+          270.5,
+          74.77499999999999
+        ],
+        "shoulder": [
+          270.5,
+          128.235
+        ]
+      },
+      "actorMask": null
+    },
+    {
+      "owner": "y",
+      "direction": "rear",
+      "key": "yukira-rear-riding",
+      "index": 0,
+      "azimuth": 180,
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 420,
+        "h": 490
+      },
+      "pivot": [
+        210,
+        487
+      ],
+      "contacts": [
+        [
+          210,
+          485
+        ],
+        null
+      ],
+      "precision": "Tire contacts measured where visible. Rider and control anchors are calibration guides.",
+      "bodyBounds": [
+        96,
+        163.23999999999998,
+        324,
+        487
+      ],
+      "anchors": {
+        "rearContact": [
+          210,
+          485
+        ],
+        "frontContact": null,
+        "rearWheel": [
+          210,
+          425.72
+        ],
+        "frontWheel": null,
+        "seat": [
+          210,
+          263.56
+        ],
+        "pelvis": [
+          210,
+          245.32
+        ],
+        "leftGrip": [
+          235.08,
+          213.4
+        ],
+        "rightGrip": [
+          184.92,
+          222.51999999999998
+        ],
+        "leftPeg": [
+          224.82,
+          341.08000000000004
+        ],
+        "rightPeg": [
+          195.18,
+          350.2
+        ],
+        "head": [
+          210,
+          97.11999999999999
+        ],
+        "shoulder": [
+          210,
+          146.368
+        ]
+      },
+      "actorMask": null
+    },
+    {
+      "owner": "a",
+      "direction": "front",
+      "key": "agoni-directions",
+      "index": 0,
+      "azimuth": 0,
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 578,
+        "h": 512
+      },
+      "pivot": [
+        289,
+        509
+      ],
+      "contacts": [
+        null,
+        [
+          289,
+          504
+        ]
+      ],
+      "precision": "Tire contacts measured where visible. Rider and control anchors are calibration guides.",
+      "bodyBounds": [
+        147,
+        190.20999999999998,
+        431,
+        509
+      ],
+      "anchors": {
+        "rearContact": null,
+        "frontContact": [
+          289,
+          504
+        ],
+        "rearWheel": null,
+        "frontWheel": [
+          289,
+          441.14
+        ],
+        "seat": [
+          289,
+          288.99
+        ],
+        "pelvis": [
+          289,
+          271.03000000000003
+        ],
+        "leftGrip": [
+          320.24,
+          239.60000000000002
+        ],
+        "rightGrip": [
+          257.76,
+          248.57999999999998
+        ],
+        "leftPeg": [
+          307.46,
+          365.32000000000005
+        ],
+        "rightPeg": [
+          270.54,
+          374.29999999999995
+        ],
+        "head": [
+          289,
+          125.10499999999999
+        ],
+        "shoulder": [
+          289,
+          173.59699999999998
+        ]
+      },
+      "actorMask": null
+    },
+    {
+      "owner": "a",
+      "direction": "front-quarter-left",
+      "key": "agoni-directions",
+      "index": 5,
+      "azimuth": -42,
+      "frame": {
+        "x": 1156,
+        "y": 512,
+        "w": 578,
+        "h": 512
+      },
+      "pivot": [
+        289,
+        509
+      ],
+      "contacts": [
+        [
+          420,
+          477
+        ],
+        [
+          163,
+          505
+        ]
+      ],
+      "precision": "Tire contacts measured where visible. Rider and control anchors are calibration guides.",
+      "bodyBounds": [
+        72,
+        185.23999999999998,
+        505,
+        509
+      ],
+      "anchors": {
+        "rearContact": [
+          420,
+          477
+        ],
+        "frontContact": [
+          163,
+          505
+        ],
+        "rearWheel": [
+          420,
+          417.72
+        ],
+        "frontWheel": [
+          163,
+          441.15999999999997
+        ],
+        "seat": [
+          337.76000000000005,
+          285.56
+        ],
+        "pelvis": [
+          337.76000000000005,
+          267.32
+        ],
+        "leftGrip": [
+          339.13,
+          235.4
+        ],
+        "rightGrip": [
+          243.87,
+          244.51999999999998
+        ],
+        "leftPeg": [
+          365.90500000000003,
+          363.08000000000004
+        ],
+        "rightPeg": [
+          309.61500000000007,
+          372.2
+        ],
+        "head": [
+          291.5,
+          119.11999999999999
+        ],
+        "shoulder": [
+          291.5,
+          168.368
+        ]
+      },
+      "actorMask": null
+    },
+    {
+      "owner": "a",
+      "direction": "front-quarter-right",
+      "key": "agoni-riding",
+      "index": 0,
+      "azimuth": 42,
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 512,
+        "h": 512
+      },
+      "pivot": [
+        256,
+        496
+      ],
+      "contacts": [
+        [
+          97,
+          456
+        ],
+        [
+          379,
+          489
+        ]
+      ],
+      "precision": "Tire contacts measured where visible. Rider and control anchors are calibration guides.",
+      "bodyBounds": [
+        0,
+        148.48,
+        512,
+        512
+      ],
+      "anchors": {
+        "rearContact": [
+          97,
+          456
+        ],
+        "frontContact": [
+          379,
+          489
+        ],
+        "rearWheel": [
+          97,
+          389.44
+        ],
+        "frontWheel": [
+          379,
+          417.32
+        ],
+        "seat": [
+          187.24,
+          261.12
+        ],
+        "pelvis": [
+          187.24,
+          240.64000000000001
+        ],
+        "leftGrip": [
+          294.32,
+          204.8
+        ],
+        "rightGrip": [
+          181.68,
+          215.04
+        ],
+        "leftPeg": [
+          220.52,
+          348.16
+        ],
+        "rightPeg": [
+          153.96,
+          358.4
+        ],
+        "head": [
+          238,
+          74.24
+        ],
+        "shoulder": [
+          238,
+          129.536
+        ]
+      },
+      "actorMask": [
+        [
+          0,
+          0
+        ],
+        [
+          512,
+          0
+        ],
+        [
+          512,
+          176
+        ],
+        [
+          361,
+          175
+        ],
+        [
+          310,
+          182
+        ],
+        [
+          276,
+          205
+        ],
+        [
+          239,
+          234
+        ],
+        [
+          193,
+          241
+        ],
+        [
+          154,
+          219
+        ],
+        [
+          119,
+          202
+        ],
+        [
+          0,
+          192
+        ]
+      ]
+    },
+    {
+      "owner": "a",
+      "direction": "left",
+      "key": "agoni-directions",
+      "index": 3,
+      "azimuth": -90,
+      "frame": {
+        "x": 0,
+        "y": 512,
+        "w": 578,
+        "h": 512
+      },
+      "pivot": [
+        289,
+        509
+      ],
+      "contacts": [
+        [
+          467,
+          503
+        ],
+        [
+          107,
+          502
+        ]
+      ],
+      "precision": "Tire contacts measured where visible. Rider and control anchors are calibration guides.",
+      "bodyBounds": [
+        30,
+        233.51999999999998,
+        548,
+        509
+      ],
+      "anchors": {
+        "rearContact": [
+          467,
+          503
+        ],
+        "frontContact": [
+          107,
+          502
+        ],
+        "rearWheel": [
+          467,
+          452.56
+        ],
+        "frontWheel": [
+          107,
+          447.68
+        ],
+        "seat": [
+          351.8,
+          318.88
+        ],
+        "pelvis": [
+          351.8,
+          303.36
+        ],
+        "leftGrip": [
+          343.98,
+          276.20000000000005
+        ],
+        "rightGrip": [
+          230.02,
+          283.96000000000004
+        ],
+        "leftPeg": [
+          385.47,
+          384.84000000000003
+        ],
+        "rightPeg": [
+          318.13,
+          392.59999999999997
+        ],
+        "head": [
+          287,
+          177.26
+        ],
+        "shoulder": [
+          287,
+          219.164
+        ]
+      },
+      "actorMask": null
+    },
+    {
+      "owner": "a",
+      "direction": "right",
+      "key": "agoni-directions",
+      "index": 2,
+      "azimuth": 90,
+      "frame": {
+        "x": 1156,
+        "y": 0,
+        "w": 578,
+        "h": 512
+      },
+      "pivot": [
+        289,
+        509
+      ],
+      "contacts": [
+        [
+          119,
+          500
+        ],
+        [
+          484,
+          504
+        ]
+      ],
+      "precision": "Tire contacts measured where visible. Rider and control anchors are calibration guides.",
+      "bodyBounds": [
+        24,
+        229.26,
+        553,
+        509
+      ],
+      "anchors": {
+        "rearContact": [
+          119,
+          500
+        ],
+        "frontContact": [
+          484,
+          504
+        ],
+        "rearWheel": [
+          119,
+          448.78
+        ],
+        "frontWheel": [
+          484,
+          448.84
+        ],
+        "seat": [
+          235.8,
+          315.94
+        ],
+        "pelvis": [
+          235.8,
+          300.18
+        ],
+        "leftGrip": [
+          359.69,
+          272.6
+        ],
+        "rightGrip": [
+          243.31,
+          280.48
+        ],
+        "leftPeg": [
+          270.185,
+          382.92
+        ],
+        "rightPeg": [
+          201.41500000000002,
+          390.79999999999995
+        ],
+        "head": [
+          301.5,
+          172.13
+        ],
+        "shoulder": [
+          301.5,
+          214.68200000000002
+        ]
+      },
+      "actorMask": null
+    },
+    {
+      "owner": "a",
+      "direction": "rear-quarter-left",
+      "key": "agoni-directions",
+      "index": 4,
+      "azimuth": -139,
+      "frame": {
+        "x": 578,
+        "y": 512,
+        "w": 578,
+        "h": 512
+      },
+      "pivot": [
+        289,
+        509
+      ],
+      "contacts": [
+        [
+          398,
+          506
+        ],
+        [
+          142,
+          467
+        ]
+      ],
+      "precision": "Tire contacts measured where visible. Rider and control anchors are calibration guides.",
+      "bodyBounds": [
+        101,
+        198.01999999999998,
+        477,
+        509
+      ],
+      "anchors": {
+        "rearContact": [
+          398,
+          506
+        ],
+        "frontContact": [
+          142,
+          467
+        ],
+        "rearWheel": [
+          398,
+          449.06
+        ],
+        "frontWheel": [
+          142,
+          405.68
+        ],
+        "seat": [
+          316.08000000000004,
+          294.38
+        ],
+        "pelvis": [
+          316.08000000000004,
+          276.86
+        ],
+        "leftGrip": [
+          311.36,
+          246.20000000000002
+        ],
+        "rightGrip": [
+          228.64,
+          254.95999999999998
+        ],
+        "leftPeg": [
+          340.52000000000004,
+          368.84000000000003
+        ],
+        "rightPeg": [
+          291.64000000000004,
+          377.59999999999997
+        ],
+        "head": [
+          270,
+          134.51
+        ],
+        "shoulder": [
+          270,
+          181.81400000000002
+        ]
+      },
+      "actorMask": null
+    },
+    {
+      "owner": "a",
+      "direction": "rear-quarter-right",
+      "key": "agoni-riding",
+      "index": 3,
+      "azimuth": 143,
+      "frame": {
+        "x": 0,
+        "y": 512,
+        "w": 512,
+        "h": 512
+      },
+      "pivot": [
+        256,
+        496
+      ],
+      "contacts": [
+        [
+          197,
+          489
+        ],
+        [
+          422,
+          451
+        ]
+      ],
+      "precision": "Tire contacts measured where visible. Rider and control anchors are calibration guides.",
+      "bodyBounds": [
+        0,
+        148.48,
+        512,
+        512
+      ],
+      "anchors": {
+        "rearContact": [
+          197,
+          489
+        ],
+        "frontContact": [
+          422,
+          451
+        ],
+        "rearWheel": [
+          197,
+          422.44
+        ],
+        "frontWheel": [
+          422,
+          379.32
+        ],
+        "seat": [
+          269,
+          261.12
+        ],
+        "pelvis": [
+          269,
+          240.64000000000001
+        ],
+        "leftGrip": [
+          365.82,
+          204.8
+        ],
+        "rightGrip": [
+          253.18,
+          215.04
+        ],
+        "leftPeg": [
+          302.28,
+          348.16
+        ],
+        "rightPeg": [
+          235.72,
+          358.4
+        ],
+        "head": [
+          309.5,
+          74.24
+        ],
+        "shoulder": [
+          309.5,
+          129.536
+        ]
+      },
+      "actorMask": null
+    },
+    {
+      "owner": "a",
+      "direction": "rear",
+      "key": "agoni-directions",
+      "index": 1,
+      "azimuth": 180,
+      "frame": {
+        "x": 578,
+        "y": 0,
+        "w": 578,
+        "h": 512
+      },
+      "pivot": [
+        289,
+        509
+      ],
+      "contacts": [
+        [
+          289,
+          504
+        ],
+        null
+      ],
+      "precision": "Tire contacts measured where visible. Rider and control anchors are calibration guides.",
+      "bodyBounds": [
+        148,
+        190.20999999999998,
+        429,
+        509
+      ],
+      "anchors": {
+        "rearContact": [
+          289,
+          504
+        ],
+        "frontContact": null,
+        "rearWheel": [
+          289,
+          445.63
+        ],
+        "frontWheel": null,
+        "seat": [
+          288.84000000000003,
+          288.99
+        ],
+        "pelvis": [
+          288.84000000000003,
+          271.03000000000003
+        ],
+        "leftGrip": [
+          319.66,
+          239.60000000000002
+        ],
+        "rightGrip": [
+          257.84,
+          248.57999999999998
+        ],
+        "leftPeg": [
+          307.105,
+          365.32000000000005
+        ],
+        "rightPeg": [
+          270.57500000000005,
+          374.29999999999995
+        ],
+        "head": [
+          288.75,
+          125.10499999999999
+        ],
+        "shoulder": [
+          288.75,
+          173.59699999999998
+        ]
+      },
+      "actorMask": null
+    }
+  ]
+}

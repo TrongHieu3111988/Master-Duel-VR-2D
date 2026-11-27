@@ -64,7 +64,7 @@
 #history-rows{min-height:0;overflow:auto;overscroll-behavior:contain;margin:.42rem 0}.history-entry{display:grid;grid-template-columns:2.65rem 1fr;gap:.3rem;padding:.34rem .2rem;border-bottom:1px solid #244158;font-size:.76rem;line-height:1.32;color:#c4dfeb}
 .history-entry time{color:#86aaba}.history-entry button{padding:0;background:none;border:0;font-size:inherit;text-align:left;min-height:0;font-weight:680;color:#def9f6;display:block}.history-entry button:hover{text-decoration:underline}
 #history-live{font-size:.78rem;min-height:32px;margin-top:auto}
-#game[data-hud-trim=true] #windshield,#game[data-hud-trim=true] .duel-panel,#game[data-hud-trim=true] #duel-panel-controls,#game.cinema .duel-panel,#game.cinema #duel-panel-controls,#game.cinema #game-hud{display:none}
+#game[data-hud-hero=true] #windshield,#game[data-hud-trim=true] .duel-panel,#game[data-hud-trim=true] #duel-panel-controls{display:none}
 @keyframes menu-portrait{from{transform:translateY(0)}to{transform:translateY(-2.8%)}}@keyframes city-pulse{from{opacity:.24}to{opacity:.85}}
 @keyframes deal-card{from{transform:translate(68%,-42%) rotateY(105deg);opacity:.3}to{transform:none;opacity:1}}
 @media (orientation:portrait){
@@ -99,3 +99,26 @@
 #opening-deck{display:block;width:22px;height:30px;background:#352332 url(../cards/back.png) center/cover;border:1px solid #c49672;box-shadow:2px 2px #472e2f,4px 4px #2a2536}
 #duel-bottom[data-opening=true] #hand-cards{overflow:visible}
 @keyframes deal-card{from{transform:translate(var(--deal-x,50px),-8%) rotateY(115deg);opacity:.55}to{transform:none;opacity:1}}
+
+#duel-drive{display:flex;align-items:baseline;flex-wrap:wrap;gap:.12rem .45rem;color:#e8faff}
+#duel-drive b{font-size:clamp(.7rem,1.45vw,1.25rem);font-style:italic}
+#duel-drive small{font-size:.65em;letter-spacing:.08em;color:#a9c6df}
+@media (min-width:1024px) and (min-height:620px) and (orientation:landscape){
+ #duel-top{inset:3.45rem 1.15% auto}
+ .pilot-hud{min-width:min(260px,23vw);padding:.24rem 1.1rem .24rem .45rem}
+ .pilot-hud:last-child{padding:.24rem .45rem .24rem 1.1rem}
+ #turn-hud{min-width:min(310px,28vw)}
+ #windshield{inset:auto 3.8% 5.2rem}
+ #duel-bottom{min-height:4.8rem;padding:.3rem 1.2rem;border-radius:2.1rem 2.1rem .22rem .22rem;border-color:#54a4ae;box-shadow:inset 0 0 15px #2599ac31,0 0 1.4rem #061220e8}
+ .duel-panel{width:clamp(176px,16.2vw,260px);top:8.25rem;bottom:10.8rem;background:linear-gradient(155deg,#0d2637f5,#080f1df8);border-color:#467f92}
+ #duel-panel-controls{bottom:5.15rem}
+ #game:not(.cinema)[data-caption-hud=true] #mobile-caption:not([hidden]){bottom:10.55rem;max-width:62vw}
+}
+#game.cinema #duel-top{top:max(1rem,env(safe-area-inset-top))}
+#game.cinema #windshield{bottom:max(1.25rem,env(safe-area-inset-bottom))}
+#game.cinema #duel-panel-controls{bottom:1.25rem}
+.golden-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,375px),1fr));gap:.7rem;align-items:center}
+.golden-pair img{display:block;width:100%;height:auto}
+.golden-camera pre{font-size:.83rem;white-space:pre-wrap;line-height:1.5}
+.directional-inspector>button{margin:0 .4rem .4rem 0}
+.directional-inspector canvas{margin-top:.35rem}

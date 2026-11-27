@@ -1341,6 +1341,23 @@
       },
       "choices": [
         {
+          "priority": 2,
+          "path": "hd2d/assets/v91/holograms/8732.webp",
+          "approval": "OWNER DRIVE CUTOUT · V9.1 QA",
+          "rights": "Owner shared project reference; underlying rights unknown",
+          "resolution": [
+            1536,
+            1065
+          ],
+          "alphaBounds": [
+            0,
+            0,
+            1536,
+            1065
+          ],
+          "sha256": "bf5ba4623c91fb37fc8d5ddcf8442eefdeba0774e085caf5a37c6edcef246fb1"
+        },
+        {
           "priority": 3,
           "path": "assets/../hd2d/assets/recovered/CID_8732_V42_REVIEW.png",
           "approval": "V4.2 TECHNICAL REVIEW ONLY; cropped/edge defects pending",
@@ -1358,16 +1375,16 @@
           "sha256": "b67ad8475bdfa9d889454234e265d7493b27a32a2c609887485535261006bc2b"
         }
       ],
-      "hologram": "../assets/../hd2d/assets/recovered/CID_8732_V42_REVIEW.png",
-      "source": "assets/../hd2d/assets/recovered/CID_8732_V42_REVIEW.png",
-      "approval": "V4.2 TECHNICAL REVIEW ONLY; cropped/edge defects pending",
-      "priority": 3,
-      "rights": "Owner source recovered from V4.2 private archive; underlying rights Unknown",
+      "hologram": "assets/v91/holograms/8732.webp",
+      "source": "Owner Google Drive · dez58wf (2).png",
+      "approval": "OWNER DRIVE CUTOUT · V9.1 QA",
+      "priority": 2,
+      "rights": "Owner shared project reference; underlying rights unknown",
       "alphaBounds": [
         0,
         0,
         1536,
-        1066
+        1065
       ],
       "scaleH": 2.823529411764706,
       "scaleStatus": "PROVISIONAL NORMALIZED",
@@ -1794,6 +1811,13 @@
       "path": "assets/v84/acting-cels.webp",
       "kind": "atlas",
       "metadata": "assets/v84/acting-cels.json"
+    },
+    {
+      "key": "yukira-straight-front",
+      "path": "assets/v91/yukira-straight-front.webp",
+      "kind": "atlas",
+      "metadata": "assets/v91/yukira-straight-front.json",
+      "approval": "V9.1 axial QA candidate"
     }
   ],
   "characters": {

@@ -1,8 +1,9 @@
+import {canonicalRig} from './directional-sprites.mjs';
 import {W,H} from './canvas-art.mjs';
 import {clamp,mix,smooth} from './timeline.mjs';
 
 const near=.85;
-export const wheelbase=1.91;
+export const wheelbase=canonicalRig.wheelbase;
 const profiles={
  cold:[4.8,10.5,3.4,.4,1.81,-2,1090], slate:[4.8,10.5,3.4,.4,1.81,-2,1090],
  grid:[1,12.5,3.05,0,1.25,0,1050], gridTwo:[-5.5,10,3.2,0,1.1,0,1000],
@@ -12,6 +13,10 @@ const profiles={
  rearY:[4.0,-10,3.4,.7,1.0,1,950], rearA:[-4.4,-10,3.35,-.5,1.08,1,940],
  sideY:[11,2.10,2.9,1.0,1.19,0,1000], sideA:[-11,2.2,2.85,-1,1.19,0,1000],
  sideYWide:[13,-5.3,3.25,1.0,1.21,0,1010], sideAWide:[-13,-5.3,3.25,-1.0,1.21,0,1010],
+ goldenFirst:[-1,4.66,.80,.65,.05,-.43,785,570],
+ goldenSecond:[-9.08,-13.47,2.15,.90,.74,-4.58,1438],
+ bankLeft:[-7.5,12.8,3.7,.55,1.52,-.65,1160],
+ bankRight:[7.1,9.65,1.48,.65,.31,0,1110,510],
  quarterYWide:[4.2,15.8,3.8,1.05,1.39,0,1140],
  quarterAWide:[-4.7,15.8,3.8,-1.05,1.39,0,1140],
  profileY:[8.9,4.5,2.85,1.5,1.37,.4,1000], profileA:[-8.9,4.6,2.9,-1.5,1.37,-1.20,990],
@@ -27,10 +32,13 @@ export const separatedCoverage=Object.freeze({
  'V4-033':'quarterYWide','V4-039':'quarterYWide','V4-040':'quarterYWide','V4-041':'quarterYWide',
  'V4-042':'quarterYWide','V4-052':'sideYWide','V4-053':'rearY','V4-054':'quarterYWide',
  'V4-056':'quarterYWide','V4-057':'quarterYWide','V4-061':'reverseWide','V4-063':'reverseWide',
- 'V4-064':'quarterYWide','V4-065':'quarterYWide','V4-079':'quarterYWide','V4-080':'sideYWide',
+ 'V4-064':'goldenFirst','V4-065':'quarterYWide','V4-079':'quarterYWide','V4-080':'sideYWide',
  'V4-084':'quarterYWide','V4-089':'quarterYWide','V4-094':'quarterYWide','V4-096':'quarterYWide',
  'V4-100':'sideYWide','V4-111':'quarterYWide','V4-114':'quarterYWide','V4-116':'quarterYWide',
- 'V4-119':'quarterYWide','V4-123':'quarterYWide'
+ 'V4-119':'quarterYWide','V4-123':'quarterYWide',
+ 'V4-022':'goldenFirst','V4-027':'goldenFirst','V4-037':'goldenFirst',
+ 'V4-047':'goldenFirst','V4-073':'goldenFirst','V4-078':'goldenFirst',
+ 'V4-085':'goldenFirst','V4-101':'goldenFirst','V4-105':'goldenFirst'
 });
 const radians=180/Math.PI;
 const unit=(x,y,z)=>{const length=Math.hypot(x,y,z)||1;return [x/length,y/length,z/length];};
@@ -129,12 +137,12 @@ export function roadView(m){
  const preset=m.presentationCamera??(m.authoredCamera&&!m.sequence?separatedCoverage[m.shot?.id]??m.camera:m.camera);
  const name=m.ending?'ending':cameraProfile(preset);
  const profile=name==='formation'&&m.state.drawCount>=24?'finalFormation':name;
- const [cx,cz,cy,tx,ty,tz,focal]=profiles[profile];
+ const [cx,cz,cy,tx,ty,tz,focal,principalY]=profiles[profile];
  const bend=m.route.curve;
  const progress=smooth(0,1,m.progress);
  const view={
   curvature:-1.02*bend,bank:-.10*bend,grade:m.ending?0:.015*Math.sin(m.route.distance*.002),
-  focal,centerY:m.ending?438:441,direction:cz<0?-1:1,rear:cz<0,
+  focal,centerY:principalY??(m.ending?438:441),direction:cz<0?-1:1,rear:cz<0,
   horizon:362,center:W*.5,bend,profile
  };
  const anchor=m.followRacer?riderAnchor(m,m.followRacer):null;
@@ -144,7 +152,16 @@ export function roadView(m){
  const breathing=m.route.speed>11?Math.sin(m.route.distance*.52)*.022:0;
  const slide=m.sequence?0:(progress-.5)*.48*smooth(0,12,m.route.speed);
  view.eye=roadPoint(view,eyeLane+slide,followZ+cz+(m.ending?-3*progress:.25*slide),cy+breathing);
- const target=roadPoint(view,aimLane,followZ+tz,ty);
+ let target=roadPoint(view,aimLane,followZ+tz,ty);
+ if(m.orbit){
+  const {owner,azimuth,elevation}=m.orbit,subject=riderAnchor(m,owner);
+  const radius=7.75,cameraAzimuth=azimuth/radians;
+  const deltaZ=Math.cos(cameraAzimuth)*radius;
+  view.eye=roadPoint(view,subject.lane+Math.sin(cameraAzimuth)*radius,subject.z+deltaZ,
+   radius*Math.tan(elevation/radians));
+  target=roadPoint(view,subject.lane,subject.z,1.35);
+  view.rear=deltaZ<0;view.direction=view.rear?-1:1;
+ }
  view.forward=unit(target[0]-view.eye[0],target[1]-view.eye[1],target[2]-view.eye[2]);
  const [fx,fy,fz]=view.forward;
  view.right=unit(fz,0,-fx);
@@ -165,7 +182,9 @@ export function riderOrientation(m,owner){
  const side=dot(heading,view.right)>=0?'right':'left';
  const angle=Math.abs(signed);
  const angleName=angle<13?'front':angle<64?'front-quarter':angle<116?'side':angle<165?'rear-quarter':'rear';
- return {angle,signed,side,angleName,heading,anchor};
+ const elevation=Math.atan2(view.eye[1]-p[1],Math.hypot(view.eye[0]-p[0],view.eye[2]-p[2]))*radians;
+ const spriteAzimuth=side==='right'?angle:-angle;
+ return {angle,signed,side,angleName,heading,anchor,elevation,spriteAzimuth};
 }
 
 export function projectionDebug(c,m,trace){

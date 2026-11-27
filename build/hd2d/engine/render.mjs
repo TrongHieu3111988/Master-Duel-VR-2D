@@ -1,4 +1,5 @@
 import {clamp,smooth,mix} from './timeline.mjs';
+import {directedSample} from './presentation.mjs';
 import {W,H,box,path,oval,label,gradient,panel} from './canvas-art.mjs';
 import {renderRoad,drawSkyline,drawAtmosphere,mapView,wheelWake,traceRoad} from './road-art.mjs';
 import {roadView,riderAnchor,projectRider,projectedVehicleBounds,projectionDebug} from './race-space.mjs';
@@ -31,6 +32,11 @@ export class Renderer{
  constructor(ctx,registry,episode,makeSurface){this.makeSurface=makeSurface||((w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;});this.c=ctx;this.reg=registry;this.e=episode;this.frames=0;this.opts={hud:true,subtitles:true,quality:'high',camera:'auto'};this.lastObjects=[];}
  draw(model){
   const c=this.c,m={environment:this.opts.environment,...model,view:roadView(model)};
+  if(m.hudState&&m.t>66&&m.t-m.shot.start>.12&&!m.sequence){
+   const previous=directedSample(this.e,m.t-.12,{camera:m.authoredCamera?'auto':m.camera,perspective:m.perspective});
+   const view=roadView(previous);
+   if(view.profile===m.view.profile)m.directionProbe={...previous,view};
+  }
   c.save();
   c.setTransform(c.canvas.width/W,0,0,c.canvas.height/H,0,0);
   c.imageSmoothingEnabled=true;
