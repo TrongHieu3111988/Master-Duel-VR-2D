@@ -34,8 +34,9 @@ export function goldenRider(renderer,m,owner,pos){
  const {sprite,left,top,width,height,rear,front}=g;
  const color=colors[owner];
  const span=Math.abs(front.x-rear.x);
- const step=m.route.distance;
- const pulse=.53+.15*Math.sin(step*.27);
+ const step=m.travel??m.route.distance;
+ const pulse=.48+.19*Math.sin(step*.44);
+ const vehicleSpeed=smooth(0,40,m.route.speed);
  oval(c,(rear.x+front.x)/2,(rear.y+front.y)/2+height*.012,Math.max(width*.15,span*.55),height*.05,'#020612a3');
  renderer.light(rear.x,rear.y-height*.04,height*.46,color,.36);
  c.save();c.globalCompositeOperation='screen';
@@ -43,13 +44,30 @@ export function goldenRider(renderer,m,owner,pos){
   const n=random(i*97+owner.charCodeAt(0)),u=(step*.027*(.65+n*.8)+n)%1;
   const sign=m.golden==='a'?1:-1;
   const x=rear.x+sign*u*height*(.40+n*.40),y=rear.y-sign*u*height*.20+(n-.55)*height*.10;
-  c.globalAlpha=(1-u)*(.17+.33*n);
+  c.globalAlpha=(1-u)*(.17+.33*n)*(.38+.62*vehicleSpeed);
   path(c,[[x,y],[x+sign*height*(.06+n*.21),y-sign*height*.053]],color,1+height*.004*n);
  }
  c.restore();
- const action=riderAction(renderer.e,m,owner);
- const phase=action.weight>.72?'gesture':action.weight>.20?'prep':'idle';
- const key=g.key+'-'+phase,cel=renderer.reg.image(key),pose=renderer.reg.metadata.get(key)?.rect;
+ const action=m.presentation?m.presentation.gesture:riderAction(renderer.e,m,owner);
+ let phase='idle';
+ if(!m.presentation||action?.owner===owner){
+  const weight=action?.power??action?.weight??0;
+  phase=weight>.65?(action.chant?'chant':'gesture'):weight>.16?'prep':'idle';
+ }else if(m.presentation.resolving?.cue.cid===11708&&owner==='y'){
+  phase='reaction';
+ }else if(owner==='a'&&m.t>=238.28&&m.t<239.48){
+  phase='reaction';
+ }else if(m.t<130){
+  if(m.acceleration>.80)phase='accel';
+  else if(m.acceleration<-.70)phase='brake';
+  else if(m.route.curve>.24)phase='bank-left';
+  else if(m.route.curve<-.24)phase='bank-right';
+ }else if(owner==='a'&&m.dialogue?.speaker==='AGONI'){
+  phase='talk';
+ }
+ const desired=g.key+'-'+phase;
+ const key=renderer.reg.image(desired)?desired:g.key+(phase==='chant'?'-gesture':'-idle');
+ const cel=renderer.reg.image(key),pose=renderer.reg.metadata.get(key)?.rect;
  c.drawImage(sprite,left,top,width,height);
  if(cel&&pose){
   const k=height/sprite.height,[x,y,w,h]=pose;
@@ -57,7 +75,12 @@ export function goldenRider(renderer,m,owner,pos){
   if(phase==='idle')drawHair(c,m,{...g,sprite:cel});
  }
  c.save();c.globalCompositeOperation='screen';
- renderer.light(rear.x,rear.y-height*.16,height*.22,color,.20*pulse);
+ renderer.light(rear.x,rear.y-height*.16,height*.22,color,(.12+.23*vehicleSpeed)*pulse);
+ if(m.composition){
+  const rx=height*.043,ry=height*.095,angle=step*.87,wx=rear.x,wy=rear.y-height*.127;
+  c.globalAlpha=.37*vehicleSpeed;
+  c.beginPath();c.ellipse(wx,wy,rx,ry,-.26,angle,angle+1.15);c.strokeStyle=color;c.lineWidth=Math.max(1,height*.004);c.stroke();
+ }
  c.restore();
  if(m.debug){
   path(c,[[front.x,front.y],[rear.x,rear.y]],color,2);
@@ -69,7 +92,7 @@ function drawHair(c,m,{sprite,left,top,width,height,g}){
  const [u,v,w,h]=g.hair;
  const {width:sw,height:sh}=sprite;
  const dx=left+u*width,dy=top+v*height,dw=w*width,dh=h*height;
- const wind=Math.sin(m.t*9.7)*height*.009;
+ const wind=Math.sin((m.travel??m.route.distance)*.37)*height*.009*smooth(0,38,m.route.speed);
  c.save();
  c.globalAlpha=.66;
  c.beginPath();c.ellipse(dx+dw*.55,dy+dh*.52,dw*.47,dh*.45,0,0,Math.PI*2);c.clip();

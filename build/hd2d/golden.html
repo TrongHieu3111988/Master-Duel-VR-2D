@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#041020">
-<title>Master Duel VR · V9.2 Golden Reference QA</title>
+<title>Master Duel VR · V9.3 Dynamic Duel QA</title>
 <link rel="stylesheet" href="golden.css">
 </head>
 <body>
@@ -18,14 +18,16 @@
    <button id="start" type="button">Play Episode</button>
    <button id="menu-replay" type="button">Replay</button>
    <a href="./">V9.1 episode archive</a>
+   <a href="review/v93/">Presentation benchmarks</a>
   </div>
   <section id="hud" aria-label="Duel HUD" hidden>
    <header class="player yukira"><img src="assets/v92/portrait-y.webp" alt=""><div><b>Yukira Fuzinski</b><span>LP <strong id="lp-y">8000</strong></span></div></header>
    <header class="player agoni"><img src="assets/v92/portrait-a.webp" alt=""><div><b>Agoni</b><span>LP <strong id="lp-a">8000</strong></span></div></header>
-   <header id="turn"><span id="brand" class="rear-only">MASTER DUEL VR.</span><div><b>TURN 01</b><b>YUKIRA <span class="rear-only">(1st)</span></b></div><strong id="phase">Main Phase 1</strong></header>
+   <header id="turn"><span id="brand" class="rear-only">MASTER DUEL VR.</span><div><b id="turn-number">TURN 01</b><b id="turn-owner">YUKIRA</b></div><strong id="phase">Main Phase 1</strong></header>
    <aside id="card-info" class="panel" aria-labelledby="card-heading">
     <header><h2 id="card-heading">Card Information</h2><button data-panel="info" aria-label="Collapse Card Information">⌃</button></header>
     <div class="panel-scroll" id="card-body" tabindex="0"></div>
+    <div id="cut-in" hidden><canvas id="cut-in-picture" width="396" height="670" aria-hidden="true"></canvas><div class="cut-in-label"><strong id="cut-in-owner"></strong><b id="cut-in-action"></b><span id="cut-in-card"></span><span id="cut-in-stats"></span></div></div>
    </aside>
    <aside id="duel-history" class="panel" aria-labelledby="duel-heading">
     <header><h2 id="duel-heading">Duel History</h2><button data-panel="history" aria-label="Collapse Duel History">⌃</button></header>
@@ -44,7 +46,7 @@
       <div><span class="zone-icon" aria-hidden="true">▣</span><small title="Yukira Extra Deck">Extra</small><b id="extra-count"></b></div>
     </div>
     <div id="public-zones" class="zones" aria-label="Public zones">
-      <div><span class="zone-icon" aria-hidden="true">♙</span><small title="Yukira Graveyard">Grave</small><b id="grave-count"></b></div>
+      <div><span class="zone-icon" aria-hidden="true">♙</span><small title="Yukira Graveyard">GY</small><b id="grave-count"></b></div>
       <div><span class="zone-icon" aria-hidden="true">⊗</span><small>Banished</small><b id="banish-count"></b></div>
     </div>
     <div class="hand" id="hand" aria-label="Yukira's visible hand"></div>

@@ -1,0 +1,174 @@
+{
+  "poses": {
+    "a-y-accel": [
+      40,
+      30,
+      752,
+      404
+    ],
+    "a-a-accel": [
+      41,
+      79,
+      727,
+      353
+    ],
+    "a-y-chant": [
+      43,
+      -62,
+      759,
+      494
+    ],
+    "a-a-reaction": [
+      43,
+      -35,
+      719,
+      466
+    ],
+    "a-y-bank-left": [
+      46,
+      9,
+      704,
+      421
+    ],
+    "a-a-bank-left": [
+      37,
+      11,
+      714,
+      423
+    ],
+    "a-y-bank-right": [
+      46,
+      25,
+      704,
+      404
+    ],
+    "a-a-bank-right": [
+      40,
+      28,
+      723,
+      405
+    ],
+    "a-y-brake": [
+      46,
+      -135,
+      700,
+      563
+    ],
+    "a-a-brake": [
+      49,
+      -121,
+      707,
+      546
+    ],
+    "a-y-reaction": [
+      46,
+      -131,
+      700,
+      560
+    ],
+    "a-a-talk": [
+      49,
+      -119,
+      723,
+      544
+    ],
+    "b-y-accel": [
+      37,
+      87,
+      614,
+      293
+    ],
+    "b-a-accel": [
+      15,
+      80,
+      788,
+      335
+    ],
+    "b-y-chant": [
+      8,
+      -65,
+      621,
+      445
+    ],
+    "b-a-reaction": [
+      12,
+      -84,
+      822,
+      502
+    ],
+    "b-y-bank-left": [
+      -27,
+      5,
+      654,
+      383
+    ],
+    "b-a-bank-left": [
+      30,
+      -91,
+      775,
+      476
+    ],
+    "b-y-bank-right": [
+      37,
+      25,
+      589,
+      355
+    ],
+    "b-a-bank-right": [
+      23,
+      -85,
+      750,
+      474
+    ],
+    "b-y-brake": [
+      37,
+      -37,
+      605,
+      417
+    ],
+    "b-a-brake": [
+      16,
+      -116,
+      682,
+      531
+    ],
+    "b-y-reaction": [
+      37,
+      -23,
+      601,
+      397
+    ],
+    "b-a-talk": [
+      16,
+      -98,
+      682,
+      513
+    ]
+  },
+  "alignmentResidualByPose": {
+    "a-y-accel": 0.0874,
+    "a-a-accel": 0.1121,
+    "a-y-chant": 0.0895,
+    "a-a-reaction": 0.1134,
+    "a-y-bank-left": 0.0879,
+    "a-a-bank-left": 0.1134,
+    "a-y-bank-right": 0.0815,
+    "a-a-bank-right": 0.1099,
+    "a-y-brake": 0.0727,
+    "a-a-brake": 0.1257,
+    "a-y-reaction": 0.0802,
+    "a-a-talk": 0.1264,
+    "b-y-accel": 0.1097,
+    "b-a-accel": 0.1101,
+    "b-y-chant": 0.1158,
+    "b-a-reaction": 0.1071,
+    "b-y-bank-left": 0.0896,
+    "b-a-bank-left": 0.1732,
+    "b-y-bank-right": 0.0924,
+    "b-a-bank-right": 0.1708,
+    "b-y-brake": 0.0932,
+    "b-a-brake": 0.1297,
+    "b-y-reaction": 0.0925,
+    "b-a-talk": 0.1262
+  }
+}

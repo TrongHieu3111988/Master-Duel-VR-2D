@@ -1,0 +1,302 @@
+{
+  "ledger": {
+    "shots": 126,
+    "draws": 35,
+    "summons": 17,
+    "duration": 921.3,
+    "opening": [
+      8770,
+      20206,
+      22523,
+      13622,
+      22159
+    ],
+    "zero": {
+      "id": "R16",
+      "shot": 115,
+      "at": 789.5,
+      "source": "Hand",
+      "cards": [
+        22310
+      ],
+      "event": "E49",
+      "deck": 0,
+      "draws": 1
+    },
+    "scrap": {
+      "id": "R17",
+      "shot": 120,
+      "at": 830.4818181818181,
+      "source": "Deck",
+      "cards": [
+        21904
+      ],
+      "event": "E52",
+      "deck": 0,
+      "draws": 0
+    },
+    "failure": 836.3727272727272,
+    "result": 842.3249999999999,
+    "ogre": 232.62
+  },
+  "screenFrames": 2080,
+  "parts": {
+    "a": {
+      "flow": {
+        "distance": 4590.021422956789,
+        "speed": 37.04005273509264,
+        "direction": -1,
+        "near": {
+          "x": 889.534693877551,
+          "y": 660.4714285714285,
+          "p": 0.5714285714285714
+        },
+        "far": {
+          "x": 1201.5603305785123,
+          "y": 391.90909090909093,
+          "p": 0.09090909090909091
+        },
+        "nearAfter": {
+          "x": 932.1245128970652,
+          "y": 629.9073190619039,
+          "p": 0.516742385152807
+        },
+        "farAfter": {
+          "x": 1202.3171869876023,
+          "y": 391.06781343424467,
+          "p": 0.08940385298666073
+        }
+      },
+      "ogre": [
+        {
+          "depth": 14.658885178621624,
+          "pixels": 63.91372230904969,
+          "x": 941.3884874839613,
+          "y": 284.3778637720931
+        },
+        {
+          "depth": 12.88765497881546,
+          "pixels": 72.6977807992793,
+          "x": 840.0860815444373,
+          "y": 208.39100001925078
+        },
+        {
+          "depth": 11.158086496058514,
+          "pixels": 83.9663608090526,
+          "x": 707.5805475563221,
+          "y": 149.23639623021006
+        },
+        {
+          "depth": 9.487436578584322,
+          "pixels": 98.75206109746325,
+          "x": 529.3737596300479,
+          "y": 136.89739032005514
+        },
+        {
+          "depth": 7.858448378159348,
+          "pixels": 119.22250698631093,
+          "x": 278.8115973895381,
+          "y": 177.50710881390796
+        }
+      ],
+      "cutIn": "a",
+      "origin": {
+        "x": 935.2961022636567,
+        "y": 383.2719405261152
+      }
+    },
+    "b": {
+      "flow": {
+        "distance": 4590.021422956789,
+        "speed": 37.04005273509264,
+        "direction": 1,
+        "near": {
+          "x": 754.9714285714285,
+          "y": 665.1,
+          "p": 0.5714285714285714
+        },
+        "far": {
+          "x": 694.3735537190082,
+          "y": 401.72727272727275,
+          "p": 0.09090909090909091
+        },
+        "nearAfter": {
+          "x": 775.126030000394,
+          "y": 702.1684639297032,
+          "p": 0.6390594123877087
+        },
+        "farAfter": {
+          "x": 694.3360449958186,
+          "y": 402.5805501131059,
+          "p": 0.09246588234465587
+        }
+      },
+      "ogre": [
+        {
+          "depth": 3.527978774745737,
+          "pixels": 156.1764137757253,
+          "x": 1467.045102962745,
+          "y": 285.28486318400167
+        },
+        {
+          "depth": 5.733661488596292,
+          "pixels": 96.09689620019033,
+          "x": 1116.2461867087509,
+          "y": 204.2296700381734
+        },
+        {
+          "depth": 7.858542584108584,
+          "pixels": 70.11313701230858,
+          "x": 960.2360102083242,
+          "y": 200.40029764660423
+        },
+        {
+          "depth": 9.86915293510521,
+          "pixels": 55.829216199170475,
+          "x": 869.4547477948389,
+          "y": 234.79612520199242
+        },
+        {
+          "depth": 11.798961667763576,
+          "pixels": 46.697928888271655,
+          "x": 808.2840219860834,
+          "y": 279.5999498503877
+        }
+      ],
+      "cutIn": "a",
+      "origin": {
+        "x": 703.7066666666667,
+        "y": 380.24613800991233
+      }
+    }
+  },
+  "reflows": [
+    {
+      "key": "monster:y:22119",
+      "at": 192.34,
+      "end": 193.31,
+      "from": [
+        2.95,
+        1,
+        1.89
+      ],
+      "to": [
+        4.01,
+        0.15000000000000002,
+        2.6799999999999997
+      ]
+    },
+    {
+      "key": "monster:y:22119",
+      "at": 200.34,
+      "end": 201.31,
+      "from": [
+        4.01,
+        0.15000000000000002,
+        2.6799999999999997
+      ],
+      "to": [
+        4.33,
+        -0.26999999999999996,
+        2.86
+      ]
+    },
+    {
+      "key": "monster:y:22523",
+      "at": 214.34,
+      "end": 215.31,
+      "from": [
+        3.9,
+        2.15,
+        0.46
+      ],
+      "to": [
+        4.96,
+        0.7999999999999998,
+        1.96
+      ]
+    }
+  ],
+  "tests": [
+    "Selection is inspection only",
+    "Cut-In stays inside the left panel and replaces Card Information",
+    "Hidden Card Information stays hidden after activation",
+    "Both panels are independent and preserve formation",
+    "The printed artwork center is the first manifestation position",
+    "Depth differs by camera and along Ghost Ogre flight",
+    "Projected reveal and persistent field avoid protected rider silhouettes",
+    "Reflow and seek are deterministic",
+    "Baronne is present after Synchro",
+    "Road direction and depth gradients",
+    "Pause, resume, replay and fullscreen",
+    "Simulated landscape desktop, S22 Ultra and iPad Pro 2018 plus portrait S22",
+    "Archive plays from 02:12 through 02:17"
+  ],
+  "errors": [],
+  "physicalDevicesTested": false,
+  "recordedBenchmarkMedia": {
+    "A": {
+      "width": 1280,
+      "height": 720,
+      "r_frame_rate": "15/1",
+      "duration": "23.666667",
+      "nb_frames": "355"
+    },
+    "B": {
+      "width": 1280,
+      "height": 720,
+      "r_frame_rate": "15/1",
+      "duration": "23.666667",
+      "nb_frames": "355"
+    },
+    "C": {
+      "width": 1280,
+      "height": 720,
+      "r_frame_rate": "15/1",
+      "duration": "40.800000",
+      "nb_frames": "612"
+    },
+    "D": {
+      "width": 1280,
+      "height": 720,
+      "r_frame_rate": "15/1",
+      "duration": "10.000000",
+      "nb_frames": "150"
+    },
+    "E-A": {
+      "width": 1280,
+      "height": 720,
+      "r_frame_rate": "15/1",
+      "duration": "14.666667",
+      "nb_frames": "220"
+    },
+    "E-B": {
+      "width": 1280,
+      "height": 720,
+      "r_frame_rate": "15/1",
+      "duration": "14.666667",
+      "nb_frames": "220"
+    },
+    "F": {
+      "width": 1280,
+      "height": 720,
+      "r_frame_rate": "24/1",
+      "duration": "22.500000",
+      "nb_frames": "540"
+    },
+    "G": {
+      "width": 1280,
+      "height": 720,
+      "r_frame_rate": "24/1",
+      "duration": "22.500000",
+      "nb_frames": "540"
+    },
+    "H": {
+      "width": 1280,
+      "height": 720,
+      "r_frame_rate": "15/1",
+      "duration": "36.533333",
+      "nb_frames": "548"
+    }
+  }
+}

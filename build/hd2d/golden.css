@@ -155,3 +155,55 @@ dialog::backdrop{background:#010511c9}
 #log .face:not(img){text-align:center;line-height:2cqw;color:#9ed9f2}
 [data-view="b"] .zones>div{border-left:1px solid #305467;padding-left:.26cqw}
 #stage button:focus-visible,#stage select:focus-visible{position:relative;z-index:4}
+
+/* The stage percentages are shared with the Canvas composition planner. */
+:root{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#stage .player.yukira{inset:var(--yukira-y) auto auto var(--yukira-x);width:var(--yukira-w);height:var(--yukira-h)}
+#stage .player.agoni{inset:var(--agoni-y) auto auto var(--agoni-x);width:var(--agoni-w);height:var(--agoni-h)}
+.player>div{flex:1;min-width:0}
+.player b{font-size:clamp(0px,1.22cqw,24px);line-height:1.12;overflow:hidden;text-overflow:ellipsis}
+.player span{display:flex;align-items:baseline;gap:.30cqw;line-height:1;letter-spacing:-.02em}
+.player strong{margin-left:0;font-size:2.45cqw;line-height:1.02}
+#stage #turn{inset:var(--turn-y) auto auto var(--turn-x);width:var(--turn-w);height:var(--turn-h);padding-top:0}
+#stage[data-view="b"] #turn{top:calc(var(--turn-y) + 2.9%);height:calc(var(--turn-h) - 2.9%)}
+#stage #captions{inset:var(--captions-y) auto auto var(--captions-x);width:var(--captions-w);
+ max-height:var(--captions-h);overflow:hidden;padding:.31cqw .56cqw;font-size:1.06cqw;line-height:1.16}
+#stage #card-info{inset:var(--left-y) auto auto var(--left-x);width:var(--left-w);height:var(--left-h)}
+#stage #duel-history{inset:var(--history-y) auto auto var(--history-x);width:var(--history-w);height:var(--history-h)}
+#stage #cockpit{top:var(--windshield-y)}
+#stage #deck-zones,#stage #public-zones{column-gap:.52cqw}
+.zones>div{min-width:0;grid-template-columns:31% minmax(0,1fr)}
+.zones small{font-size:.70cqw;line-height:1.1}
+#stage[data-view="a"] #deck-zones{left:16.2%;width:12.2%}
+#stage[data-view="a"] #public-zones{right:15.5%;width:13%}
+#stage[data-view="b"] #deck-zones{right:14.6%;width:12.5%}
+#stage[data-view="b"] #public-zones{right:1.1%;width:12.7%}
+#duel-history .history-row{grid-template-columns:2.28cqw minmax(0,1fr) 1.30cqw;gap:.33cqw}
+#duel-history .face{width:2.25cqw}
+#duel-history .thumb{width:1.28cqw}
+#duel-history .history-row div{min-width:0;overflow-wrap:anywhere}
+#card-body .card-class{overflow-wrap:anywhere}
+#cut-in{position:relative;min-height:0;flex:1;overflow:hidden;margin:.35cqw .45cqw .50cqw;clip-path:inset(0 round .21cqw)}
+#cut-in-picture{display:block;width:100%;height:100%;object-fit:cover;object-position:center 35%}
+.cut-in-label{position:absolute;inset:auto .46cqw .5cqw;display:grid;gap:.3cqw;color:#e9faff;
+ padding:.66cqw;background:linear-gradient(115deg,#051725f5,#0a1539f1);border-left:.18cqw solid #87f7f7;
+ line-height:1.16;overflow-wrap:anywhere}
+#card-info[data-owner="a"]::before{background:#bb6ede}
+#card-info[data-owner="a"] .cut-in-label{border-color:#d08dff}
+.cut-in-label strong{font-size:1.19cqw;text-transform:uppercase}
+.cut-in-label b{font-size:.75cqw;text-transform:uppercase;color:#9debf3;letter-spacing:.075em}
+#cut-in-card{font-size:1.1cqw;font-weight:750}
+#cut-in-stats{font-size:.73cqw;color:#b7c8e1}
+#card-info[data-mode="cut-in"] header button{visibility:hidden}
+.hand button[data-script="true"]{border-color:#fff3bb;box-shadow:0 0 .75cqw #f3c262,0 0 .22cqw #fff8d9}
+#stage[data-racing="true"] .zones,#stage[data-racing="true"] #phase-strip,#stage[data-racing="true"] #card-info,
+#stage[data-racing="true"] #duel-history,#stage[data-racing="true"] .hand{visibility:hidden}
+@media(max-width:1040px) and (orientation:landscape){
+ #stage #transport{opacity:1}
+ #transport button,#transport select{min-height:20px}
+ #game, #stage{margin-inline:auto}
+}
+@media(orientation:portrait){
+ #stage[data-playing="true"] #transport{position:absolute}
+ #stage .panel{font-size:1.02cqw}
+}

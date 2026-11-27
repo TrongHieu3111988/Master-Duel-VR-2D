@@ -1,3 +1,6 @@
+import {drawRacingEnvironment} from './road-flow.mjs';
+import {drawDuelPresentation,protectRiders} from './duel-vfx.mjs';
+import {drawCompositionGuides} from './duel-composition.mjs';
 import {drawGoldenRoad,goldenRider,goldenSlot,goldenHologram,goldenDrawEffect,goldenFieldHeight} from './golden-art.mjs';
 import {clamp,smooth,mix} from './timeline.mjs';
 import {directedSample} from './presentation.mjs';
@@ -33,7 +36,7 @@ export class Renderer{
  constructor(ctx,registry,episode,makeSurface){this.makeSurface=makeSurface||((w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;});this.c=ctx;this.reg=registry;this.e=episode;this.frames=0;this.opts={hud:true,subtitles:true,quality:'high',camera:'auto'};this.lastObjects=[];}
  draw(model){
   const c=this.c,m={environment:this.opts.environment,...model,view:roadView(model)};
-  if(m.hudState&&m.t>66&&m.t-m.shot.start>.12&&!m.sequence){
+  if(!m.composition&&m.hudState&&m.t>66&&m.t-m.shot.start>.12&&!m.sequence){
    const previous=directedSample(this.e,m.t-.12,{camera:m.authoredCamera?'auto':m.camera,perspective:m.perspective});
    const view=roadView(previous);
    if(view.profile===m.view.profile)m.directionProbe={...previous,view};
@@ -63,22 +66,25 @@ export class Renderer{
     this.lastObjects=[];
    }else{
     c.save();
-    if(m.golden)drawGoldenRoad(this,m);
+    if(m.composition)drawRacingEnvironment(this,m);
+    else if(m.golden)drawGoldenRoad(this,m);
     else {drawSkyline(this,m);renderRoad(this,m);}
     if(m.ending&&m.t>=this.e.shots[124].start&&this.reg.image('yukira-sunrise')){
      this.dawnClose(m);
     }else{
      const standard=this.racing(m);
-     if(!m.sequence&&!standard)this.activation(m);
+     if(!m.sequence&&!standard&&!m.composition)this.activation(m);
     }
     c.restore();
    }
    if(m.sequence)drawSynchro(this,m);
-   if(m.hud!==false&&this.opts.hud&&(!m.gameHud||m.cold||m.hudState?.stage==='grid'||m.t<this.e.shots[13].start+1.08))this.hud(m);
+   else if(m.composition)drawDuelPresentation(this,m);
+   if(!m.composition&&m.hud!==false&&this.opts.hud&&(!m.gameHud||m.cold||m.hudState?.stage==='grid'||m.t<this.e.shots[13].start+1.08))this.hud(m);
   }
   this.vignette();
   if(m.debug&&!m.golden&&!m.city&&!m.login&&!m.sequence&&m.t>=66.3)projectionDebug(c,m,traceRoad);
-  if(m.hud!==false&&this.opts.hud||m.gameHud)drawPortrait(this,m);
+  if(!m.composition&&(m.hud!==false&&this.opts.hud||m.gameHud))drawPortrait(this,m);
+  if(m.composition&&m.debug)drawCompositionGuides(c,m);
   if(m.subtitles!==false&&this.opts.subtitles&&m.dialogue&&!m.city)this.subtitle(m);
   c.restore();
   this.frames++;
@@ -116,6 +122,10 @@ export class Renderer{
   return projectRider(m,owner,x,z,elevation);
  }
  revealPosition(m,owner,offset=0){
+  if(m.composition){
+   const r=m.revealRect;
+   return {x:(r.x+r.w/2)*W,y:(r.y+r.h/2)*H,height:r.h*H,s:1};
+  }
   if(m.golden){
    const p=this.project(owner,owner==='y'?-1.18:-.65,.52,1.44,m);
    if(!p.visible)return null;
@@ -164,6 +174,8 @@ export class Renderer{
   c.restore();
  }
  monsterSlot(m,card,owner){
+  const planned=m.formationManager?.lookup(m,card.id,owner);
+  if(planned)return planned.pos;
   const position=(m.golden&&goldenSlot(card))||worldProfile(card);
   const side=Math.sign(position.lateral);
   const peers=m.state.field.filter(f=>f.owner===owner&&Math.sign(worldProfile(this.reg.resolve(f.cid)).lateral)===side);
@@ -177,6 +189,7 @@ export class Renderer{
   return this.project(owner,lateral,longitudinal,elevation,m);
  }
  racing(m){
+  if(m.composition)return this.composedRace(m);
   const actors=[];
   const standard=this.standardEvents??=[...this.e.events,...this.e.normalEvents].filter(e=>!this.e.sequences.some(s=>s.id===e.cards[0]));
   const event=standard.find(e=>m.t>=e.at-3.1&&m.t<e.at+.95);
@@ -220,6 +233,37 @@ export class Renderer{
   if(event)summonArt(this,event,m);
   drawHandtraps(this,m);
   return event;
+ }
+ composedRace(m){
+  const actors=m.formation.map(item=>({depth:item.depth,item}));
+  const arrival=m.presentation.track?.arrival;
+  if(arrival){
+   const visibleAt=Math.max(arrival.event.at,m.presentation.track.manifestAt)+1;
+   if(m.t<visibleAt){
+    const index=actors.findIndex(({item})=>item.kind==='monster'&&item.card.id===arrival.cid);
+    if(index>=0)actors.splice(index,1);
+   }
+  }
+  for(const owner of ['y','a']){
+   const pos=this.project(owner,0,0,0,m);
+   actors.push({depth:pos.depth,owner,pos});
+  }
+  actors.sort((a,b)=>b.depth-a.depth);
+  this.lastObjects=actors;
+  for(const actor of actors){
+   if(actor.owner){
+    goldenRider(this,m,actor.owner,actor.pos);
+    continue;
+   }
+   const {item}=actor,{card,pos,height}=item;
+   protectRiders(this.c,m.composition,()=>{
+    if(item.kind==='spell'){
+     this.light(pos.x,pos.y,height*.72,'#83f4d2',.26);
+     this.circle(pos.x,pos.y+height*.5,height*.58,m,'#83f4d2',.68);
+     this.card(card.id,pos.x,pos.y-height*.5,height,1,item.faceDown,.86);
+    }else goldenHologram(this,{pos,card,f:{owner:item.owner}},m,height);
+   });
+  }
  }
  monster(cid,pos,m,height,alpha=1){
   if(height<4||alpha<=0)return;

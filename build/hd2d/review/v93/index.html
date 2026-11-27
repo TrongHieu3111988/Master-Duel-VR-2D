@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Master Duel VR · V9.3 Dynamic Duel QA</title>
+<link rel="stylesheet" href="../../../review.css">
+<style>
+.qa-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.35rem}
+.qa-grid article{min-width:0}
+.qa-grid video,.qa-grid img{display:block;width:100%;height:auto;margin:.7rem 0;background:#071020}
+@media(max-width:690px){.qa-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+ <p>MASTER DUEL VR · EPISODE 01</p>
+ <h1>V9.3 Dynamic Duel QA</h1>
+ <p>Hai góc Golden Reference · Chờ duyệt hình ảnh</p>
+ <a class="launch" href="../../golden.html">Mở Web Previz</a>
+ <a class="launch" href="regression-report.md">Báo cáo kiểm thử</a>
+</header>
+<main>
+ <section>
+  <h2>Ảnh runtime có chú thích</h2>
+  <div class="qa-grid">
+   <article><a href="Yukira-safe-zones.jpg"><img src="Yukira-safe-zones.jpg" alt="Camera A với khung bảo vệ người lái, Card Reveal và slot hologram"></a></article>
+   <article><a href="Agoni-safe-zones.jpg"><img src="Agoni-safe-zones.jpg" alt="Camera B với Cut-In Agoni trong panel trái và lá bài giữa hai xe"></a></article>
+  </div>
+  <p><a href="Ogre-flight-A.jpg">Ogre A</a> · <a href="Ogre-flight-B.jpg">Ogre B</a> · <a href="Patron-reflow.jpg">Patron reflow</a> · <a href="Baronne-formation.jpg">Slot Baronne</a></p>
+ </section>
+ <section>
+  <h2>Benchmark A–H</h2>
+  <div class="qa-grid">
+   <article><h3>A · Kích hoạt và triệu hồi Regina</h3><a href="../../golden.html?bench=activation&amp;camera=a&amp;t=193">Mở runtime góc A</a><video controls playsinline preload="metadata" src="Benchmark-A.mp4"></video></article>
+   <article><h3>B · Kích hoạt và triệu hồi Regina</h3><a href="../../golden.html?bench=activation&amp;camera=b&amp;t=193">Mở runtime góc B</a><video controls playsinline preload="metadata" src="Benchmark-B.mp4"></video></article>
+   <article><h3>C · Patron và Regina cùng tồn tại</h3><a href="../../golden.html?bench=formation&amp;camera=b&amp;t=191.8">Mở đoạn reflow</a><video controls playsinline preload="metadata" src="Benchmark-C.mp4"></video></article>
+   <article><h3>D · Đóng mở Card Information và Duel History</h3><a href="../../golden.html?bench=panels&amp;camera=a&amp;t=212">Mở bản kiểm thử panel</a><video controls playsinline preload="metadata" src="Benchmark-D.mp4"></video></article>
+   <article><h3>E · Ghost Ogre, góc A</h3><a href="../../golden.html?bench=ogre&amp;camera=a&amp;t=223.4">Mở runtime góc A</a><video controls playsinline preload="metadata" src="Benchmark-E-A.mp4"></video></article>
+   <article><h3>E · Ghost Ogre, góc B</h3><a href="../../golden.html?bench=ogre&amp;camera=b&amp;t=223.4">Mở runtime góc B</a><video controls playsinline preload="metadata" src="Benchmark-E-B.mp4"></video></article>
+   <article><h3>F · Đua cao tốc, góc A</h3><a href="../../golden.html?bench=race&amp;camera=a&amp;t=100.4">Mở runtime góc A</a><video controls playsinline preload="metadata" src="Benchmark-F.mp4"></video></article>
+   <article><h3>G · Đua cao tốc, góc B</h3><a href="../../golden.html?bench=race&amp;camera=b&amp;t=100.4">Mở runtime góc B</a><video controls playsinline preload="metadata" src="Benchmark-G.mp4"></video></article>
+   <article><h3>H · Synchro Baronne và trở về đội hình</h3><a href="../../golden.html?bench=synchro&amp;camera=a&amp;t=270.96">Mở đoạn Baronne</a><video controls playsinline preload="metadata" src="Benchmark-H.mp4"></video></article>
+  </div>
+ </section>
+ <section><a href="regression-results.json">Số đo và kết quả kiểm thử</a> · <a href="../../data/v93-production.json">Manifest V9.3</a> · <a href="../v92/">Ảnh tham chiếu V9.2</a> · <a href="../../">Episode V9.1</a></section>
+</main>
+</body>
+</html>

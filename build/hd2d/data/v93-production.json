@@ -1,0 +1,131 @@
+{
+  "version": "9.3",
+  "status": "visual-review",
+  "base": {
+    "commit": "178a129ff71b5400e4a315b743f4944d3ccff034",
+    "siteVersion": 8,
+    "recovery": "5e17a79a5e5a7f9202c73793e522db2383f00083"
+  },
+  "authoritativeTimeline": {
+    "path": "data/episode01.json",
+    "sha256": "39a6d01aa0712727ce91c5ff5b2a4bfdc9919c12b5a984823f62cc0417075343",
+    "shots": 126,
+    "successfulDraws": 35,
+    "specialSummons": 17,
+    "durationSeconds": 921.3,
+    "fullEpisodeIntegration": "pending owner review"
+  },
+  "goldenReferences": {
+    "a": {
+      "path": "assets/v91/reference-first.webp",
+      "sha256": "f7f97128f593e78f2358d007ffca5c54a2fa402e091903dfb25572c421801a06"
+    },
+    "b": {
+      "path": "assets/v91/reference-second.webp",
+      "sha256": "1698c7c2000cacc934f498adddda406e438b49aa3df537ddeec2b1bb193d84fb"
+    }
+  },
+  "ownerReviewImages": {
+    "1222.jpg": "12802e8dc7d5d0d0955f705aba667eec8dc196211b496be9cfd8bc99e0fc988c",
+    "1223.jpg": "59f233afd3f9fd883281df14c6fd6ee6a864bc60d599380356ec1e195fa2dedf",
+    "1224.jpg": "8af6eb6dfbd38fc79965ccfe2da6678c02117ae3e7c9ff4fe14e9d23d1be909a"
+  },
+  "cameras": {
+    "a": "Locked first-player front three-quarter",
+    "b": "Locked second-player rear three-quarter"
+  },
+  "renderer": "Canvas 2D world with responsive HTML panels",
+  "modules": {
+    "composition": "engine/duel-composition.mjs",
+    "timeline": "engine/duel-choreography.mjs",
+    "formation": "engine/duel-formation.mjs",
+    "effects": "engine/duel-vfx.mjs",
+    "environment": "engine/road-flow.mjs"
+  },
+  "assetManifests": {
+    "rigidBikeAndExistingActing": "assets/v92/sprites.json",
+    "newUpperBodyCels": "assets/v93/riding-poses.json",
+    "layeredCity": "assets/v93/city-depth.json"
+  },
+  "newDirectionalCels": 24,
+  "benchmarkEntries": [
+    {
+      "id": "A",
+      "window": "activation",
+      "camera": "a",
+      "start": 190.8,
+      "end": 214.5,
+      "clip": "review/v93/Benchmark-A.mp4"
+    },
+    {
+      "id": "B",
+      "window": "activation",
+      "camera": "b",
+      "start": 190.8,
+      "end": 214.5,
+      "clip": "review/v93/Benchmark-B.mp4"
+    },
+    {
+      "id": "C",
+      "window": "formation",
+      "camera": "b",
+      "start": 173,
+      "end": 213.8,
+      "clip": "review/v93/Benchmark-C.mp4"
+    },
+    {
+      "id": "D",
+      "window": "panels",
+      "camera": "a then b",
+      "start": 212,
+      "end": 214.3,
+      "clip": "review/v93/Benchmark-D.mp4"
+    },
+    {
+      "id": "E-A",
+      "window": "ogre",
+      "camera": "a",
+      "start": 221.5,
+      "end": 236.2,
+      "clip": "review/v93/Benchmark-E-A.mp4"
+    },
+    {
+      "id": "E-B",
+      "window": "ogre",
+      "camera": "b",
+      "start": 221.5,
+      "end": 236.2,
+      "clip": "review/v93/Benchmark-E-B.mp4"
+    },
+    {
+      "id": "F",
+      "window": "race",
+      "camera": "a",
+      "start": 99.5,
+      "end": 122,
+      "clip": "review/v93/Benchmark-F.mp4"
+    },
+    {
+      "id": "G",
+      "window": "race",
+      "camera": "b",
+      "start": 99.5,
+      "end": 122,
+      "clip": "review/v93/Benchmark-G.mp4"
+    },
+    {
+      "id": "H",
+      "window": "synchro",
+      "camera": "a",
+      "start": 269,
+      "end": 305.5,
+      "clip": "review/v93/Benchmark-H.mp4"
+    }
+  ],
+  "knownLimitations": [
+    "Only the selected benchmark windows run with the V9.3 presentation; the 126-shot archive retains its original editing.",
+    "A player Extra Deck starting count is unverified in the underlying source.",
+    "The approved source dialogue mix is inherited and the layered poses are registered discrete cels.",
+    "Desktop and mobile viewports were simulated in Chromium; no physical device sign-off."
+  ]
+}
