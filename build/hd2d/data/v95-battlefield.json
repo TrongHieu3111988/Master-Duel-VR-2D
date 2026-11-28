@@ -1,13 +1,90 @@
 {
   "fixture": "Isolated Battlefield Workshop. All six pieces belong to Yukira. No Duel Ledger events are generated.",
-  "coordinates": ["ownerLateralMeters", "ownerLongitudinalMeters", "flightHeightMeters"],
-  "cards": [
-    {"cid":16386,"height":6.2,"slot":[32,3.25,0.2],"motion":"regal","short":"Baronne"},
-    {"cid":8732,"height":7.4,"slot":[23,-0.5,0.66],"motion":"ice","short":"Trishula"},
-    {"cid":21903,"height":1.28,"slot":[3,-5.5,1.58],"motion":"creature","short":"Sonic Chick"},
-    {"cid":21904,"height":2.0,"slot":[11,-4.25,2.5],"motion":"machine","short":"Scrap Synchron","provisional":true},
-    {"cid":22310,"height":3.55,"slot":[17,-3,0.2],"motion":"meister","short":"Junk Meister","provisional":true},
-    {"cid":11384,"height":3.77,"slot":[19,-3,3.88],"motion":"halo","short":"Herald"}
+  "coordinates": [
+    "ownerLateralMeters",
+    "ownerLongitudinalMeters",
+    "flightHeightMeters"
   ],
-  "reflow": {"cid":21903,"offset":[0.26,-0.42,0.91],"from":114.22,"arrive":115.1,"release":118.1,"recover":119.12}
+  "cards": [
+    {
+      "cid": 16386,
+      "height": 6.2,
+      "slot": [
+        34,
+        3.5,
+        0.15
+      ],
+      "motion": "regal",
+      "short": "Baronne"
+    },
+    {
+      "cid": 8732,
+      "height": 7.4,
+      "slot": [
+        23.4,
+        -1,
+        0.84
+      ],
+      "motion": "ice",
+      "short": "Trishula"
+    },
+    {
+      "cid": 21903,
+      "height": 1.28,
+      "slot": [
+        3,
+        -5.5,
+        1.58
+      ],
+      "motion": "creature",
+      "short": "Sonic Chick"
+    },
+    {
+      "cid": 21904,
+      "height": 2.0,
+      "slot": [
+        11,
+        -4.25,
+        2.5
+      ],
+      "motion": "machine",
+      "short": "Scrap Synchron",
+      "provisional": true
+    },
+    {
+      "cid": 22310,
+      "height": 3.55,
+      "slot": [
+        17.2,
+        -1.75,
+        0.15
+      ],
+      "motion": "meister",
+      "short": "Junk Meister",
+      "provisional": true
+    },
+    {
+      "cid": 11384,
+      "height": 3.77,
+      "slot": [
+        20.8,
+        -3.25,
+        3.34
+      ],
+      "motion": "halo",
+      "short": "Herald"
+    }
+  ],
+  "reflow": {
+    "cid": 21903,
+    "offset": [
+      0.26,
+      -0.42,
+      0.91
+    ],
+    "from": 114.22,
+    "arrive": 115.1,
+    "release": 118.1,
+    "recover": 119.12
+  }
 }

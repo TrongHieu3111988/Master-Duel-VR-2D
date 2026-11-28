@@ -53,20 +53,20 @@ function silhouette(renderer,p,x,y){
 }
 
 export function pickHologram(renderer,m,x,y){
- if([...m.composition.hull,...m.composition.essential].some(r=>hit(r,x,y)))return null;
+ if([...(m.workshop?m.composition.idleHull:m.composition.hull),...m.composition.essential].some(r=>hit(r,x,y)))return null;
  if(m.presentation.reveal&&hit(m.presentation.reveal.face,x,y))return null;
  return m.formation.filter(p=>p.kind==='monster'&&silhouette(renderer,p,x,y)).sort((a,b)=>a.depth-b.depth)[0]?.card.id??null;
 }
 
-export function measureBattlefield(renderer,m,panels={}){
- const solids=m.composition.hull,essential=m.composition.essential;
+export function measureBattlefield(renderer,m,panels={},resolution=46){
+ const solids=m.composition.idleHull,essential=m.composition.essential;
  const optional=[...(panels.info?[m.composition.left]:[]),...(panels.history?[m.composition.history]:[])];
  return m.formation.map(piece=>{
   const b=piece.bounds,opaque=alphaPicker(renderer,piece.card);
   const nearer=m.formation.filter(other=>other!==piece&&other.depth<piece.depth&&overlap(b,other.bounds)>0);
   let samples=0,offscreen=0,riders=0,monsters=0,ui=0,baseUi=0;
-  for(let i=0;i<46;i++)for(let j=0;j<46;j++){
-   const u=(i+.5)/46,v=(j+.5)/46;
+  for(let i=0;i<resolution;i++)for(let j=0;j<resolution;j++){
+   const u=(i+.5)/resolution,v=(j+.5)/resolution;
    if(!opaque(u,v))continue;
    samples++;
    const x=b.x+u*b.w,y=b.y+v*b.h;
@@ -78,7 +78,7 @@ export function measureBattlefield(renderer,m,panels={}){
   }
   const ratio=n=>+(n/Math.max(1,samples)).toFixed(3);
   return {cid:piece.card.id,name:piece.card.name,provisional:!!piece.provisional,slot:piece.slot,
-   px:Math.round(piece.height),projectedAlphaArea:Math.round(b.w*W*b.h*H*samples/(46*46)),
+   px:Math.round(piece.height),projectedAlphaArea:Math.round(b.w*W*b.h*H*samples/(resolution*resolution)),
    visible:samples?ratio(samples-offscreen-riders-monsters-ui-baseUi):0,
    monsters:ratio(monsters),riders:ratio(riders),optionalUI:ratio(ui),essentialUI:ratio(baseUi),offscreen:ratio(offscreen)};
  });
@@ -95,4 +95,39 @@ export function labelBattlefield(c,m){
   oval(c,x,y,13,13,'#b5fcff',1.7);
   label(c,String(i+1),x,y+2,15,'#efffff','center');
  }
+}
+
+// Offline QA compares candidate world slots without moving the runtime scene.
+export function refineBattlefield(renderer,models){
+ const initial=models[0].formation.map(p=>p.slot.slice());
+ function score(slots,resolution){
+  const evaluations=models.map(m=>{
+   const formation=m.formation.map((p,i)=>projectedPiece(renderer,m,p,slots[i]));
+   if(formation.some((p,i)=>p.height<(i<2?158:52)||!p.pos.visible||p.depth<2.55))return null;
+   return measureBattlefield(renderer,{...m,formation},{},resolution);
+  });
+  if(evaluations.some(e=>!e))return -100;
+  return evaluations.flatMap(e=>e).reduce((v,p,i)=>{
+   const boss=i%6<2;
+   const target=boss?.84:.90;
+   return v-Math.max(0,target-p.visible)**2*(boss?8:6)+p.visible*.07
+    -(boss?Math.max(0,204-p.px)/204*.09:0);
+  },0)-slots.reduce((v,p,i)=>v+Math.hypot(p[0]-initial[i][0],p[1]-initial[i][1])*.0004,0);
+ }
+ let slots=initial.map(p=>p.slice()),best=score(slots,20);
+ for(const index of [1,0,4,5,1,0]){
+  const base=slots[index].slice(),options=[];
+  for(let lateral=-7;lateral<=7;lateral+=.8)for(let along=-7;along<=7;along+=.75)for(let lift=-1.8;lift<=2.25;lift+=.42){
+   const candidate=[Math.round((base[0]+lateral)*100)/100,Math.round((base[1]+along)*100)/100,Math.max(.15,Math.round((base[2]+lift)*100)/100)];
+   const sample=slots.slice();sample[index]=candidate;
+   options.push({candidate,score:score(sample,10)});
+  }
+  for(const {candidate} of options.sort((a,b)=>b.score-a.score).slice(0,28)){
+   const sample=slots.slice();sample[index]=candidate;
+   const rating=score(sample,20);
+   if(rating>best){best=rating;slots=sample;}
+  }
+ }
+ return {slots,score:score(slots,46),initial:score(initial,46),views:models.map(m=>measureBattlefield(renderer,{...m,
+  formation:m.formation.map((p,i)=>projectedPiece(renderer,m,p,slots[i]))}))};
 }

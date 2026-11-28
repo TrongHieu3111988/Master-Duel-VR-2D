@@ -13,7 +13,7 @@ import {highwayFrame} from './engine/highway-route.mjs';
 import {createCardInspection} from './engine/card-inspection.mjs';
 import {leftHandPose,armGuards} from './engine/left-hand.mjs';
 import {cutInActing} from './engine/cinematic-cut-in.mjs';
-import {createBattlefield,fixtureTrack,measureBattlefield,pickHologram} from './engine/battlefield.mjs';
+import {createBattlefield,fixtureTrack,measureBattlefield,pickHologram,refineBattlefield} from './engine/battlefield.mjs';
 import {fieldCueAt} from './engine/combo-cues.mjs';
 import {W,H} from './engine/canvas-art.mjs';
 import {mix,smooth} from './engine/timeline.mjs';
@@ -494,6 +494,7 @@ async function boot(){
    return {t:clock.time,camera:settings.camera,hand:state.hand,history:state.publicRows.length,deck:state.deck,
     state:model.presentation.state,inspection:selected};
   },
+  refine:workshop&&guides?()=>refineBattlefield(renderer,[stageData(108,'a'),stageData(108,'b')]):null,
   visibility:workshop?(t,view,panels)=>measureBattlefield(renderer,stageData(t,view),panels):null,
   projection(t,camera){
    const next=stageData(t,camera),layout=next.composition;

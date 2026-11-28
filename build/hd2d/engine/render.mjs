@@ -271,7 +271,7 @@ export class Renderer{
      this.circle(pos.x,pos.y+height*.5,height*.58,m,'#83f4d2',.68);
      this.card(card.id,pos.x,pos.y-height*.5,height,1,item.faceDown,.86);
     }else goldenHologram(this,{pos,card,f:{owner:item.owner}},m,height);
-   });
+   },m.workshop);
   }
  }
  drawScaleStudy(m){
