@@ -9,9 +9,9 @@ The test build uses the existing WebGL2 highway and both registered Golden Refer
 - Card Information starts closed, respects the timer and touch hold, closes on activation, and stays closed when the Cut-In ends. Select a visible hologram by clicking its silhouette or its roster entry. Seeking backward removes future History entries. The scripted event and viewer inspection are separate.
 - V9.5 reuses the existing road profiles, distance and wheel animation. The route regression sampled 199,200 intervals across left, straight and right travel. It preserved continuous projected distance in both camera profiles.
 - Chromium layout and fullscreen checks passed at 1920 × 1080, simulated Galaxy S22 Ultra landscape (915 × 412) and simulated iPad Pro landscape (1366 × 1024). Physical-device measurements are pending.
-- Canonical Episode 01 is byte-identical to the V9.4 source. It contains 126 shots, lasts 921.3 seconds, includes 17 Special Summons and 35 successful opponent draws. Junk Meister brings the deck to zero and the failed draw after Scrap Synchron causes the Deck Out. The archived finale and first-turn opening remain preserved.
+- Canonical Episode 01 is byte-identical to the V9.4 source. It contains 126 shots, lasts 921.3 seconds, includes 17 Special Summons and 35 successful opponent draws. Junk Meister brings the deck to zero and the failed draw after Scrap Synchron causes the Deck Out. The archived finale and first-turn opening remain preserved. The archived runtime advanced from 02:12 to 02:17 without a page error.
 
-[Raw regression data](regression.json) · [Runtime clip timecodes](capture-manifest.json)
+[Raw regression data](regression.json) · [Archive playback check](archive-0214.json) · [Runtime clip timecodes](capture-manifest.json)
 
 ## Workshop visibility at 01:48
 
