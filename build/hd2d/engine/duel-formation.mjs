@@ -12,10 +12,16 @@ const piecesKey=(kind,owner,cid)=>kind+':'+owner+':'+cid;
 const between=(a,b,t)=>a.map((x,i)=>mix(x,b[i],t));
 const meters=(a,b)=>Math.hypot(...a.map((x,i)=>x-b[i]));
 const badge=.82;
+const authoredHomes={
+ 22119:[5.7,.12,2.71],
+ 22523:[6.25,.88,1.25],
+ 16386:[10.25,.58,4.9],
+ 20500:[2.95,-.66,2.89]
+};
 
 export function projectedPiece(renderer,m,piece,slot){
  const pos=projectRider(m,piece.owner,...slot);
- const height=piece.kind==='status'?pos.pixels*badge:piece.kind==='spell'?pos.pixels*.46:piece.kind==='temporary'?pos.pixels*.91:goldenFieldHeight(piece.card,pos);
+ const height=piece.kind==='status'?pos.pixels*(piece.card.cinematicScale?.fieldHeight??badge):piece.kind==='spell'?pos.pixels*.46:goldenFieldHeight(piece.card,pos);
  const im=renderer.reg.hologram(piece.card.id),b=piece.card.alphaBounds;
  const ratio=piece.kind==='spell'?.69:b?(b[2]-b[0])/(b[3]-b[1]):im?im.width/im.height:.72;
  const w=height*ratio, bounds=rect((pos.x-w*.5)/W,(pos.y-height)/H,w/W,height/H);
@@ -51,12 +57,18 @@ export function createFormation(renderer,layouts,choreography){
  }
  function protectedBy(piece,views,reserve,placed){
   let conflict=0,reveal=0,crowd=0,visibility=0;
+  if(piece.kind!=='spell'){
+   const close=piece.owner==='y'?views.a:views.b,far=piece.owner==='y'?views.b:views.a;
+   visibility+=Math.max(0,1.42-close.pos.pixels/far.pos.pixels)*8;
+   const documentedFloor=(piece.card.cinematicScale?.worldHeight??2.3)>5.5?44:74;
+   visibility+=Math.max(0,1-close.pos.pixels/documentedFloor)*5.5;
+  }
   for(const cam of cameras){
    const layout=layouts[cam],p=views[cam],b=pad(p.bounds,.004,.006),s=area(b);
    if(!p.pos.visible||p.pos.depth<2.15){conflict+=4;continue;}
    conflict+=overlapsRiders(b,layout)/s;
    const occluded=layout.essential.reduce((n,r)=>n+overlap(b,r),0);
-   if(reserve)reveal+=overlap(b,pad(layout.reveal,.007))/s;
+   if(reserve)reveal+=overlap(b,pad(layout.reveal,.009))/s;
    visibility+=(1-overlap(b,frame)/s)*12+occluded/s*1.65;
    if(piece.kind==='monster')visibility+=.38*(overlap(b,layout.left)+overlap(b,layout.history))/s;
    for(const prior of placed){
@@ -68,20 +80,27 @@ export function createFormation(renderer,layouts,choreography){
  }
  function candidates(piece){
   if(cache.has(piece.key))return cache.get(piece.key);
-  const list=[];
-  for(const lat of [-11,-8.65,-6.7,-5.6,-4.7,-3.8,-3,-2.05,-1.25,-.4,.4,1.2,2,2.95,3.9,4.8,5.7,6.8,8.45,10.7,13.2,16])
-   for(const z of [-13,-11,-9.45,-7.4,-5.8,-4.45,-3.35,-2.5,-1.56,-.80,.12,1,2.15,3.1,4.6,6.75,8.8,10.9])
-    for(const h of [.46,.80,1.16,1.52,1.89,2.26,2.68,3.10,3.62,4.29,5.12,5.94,6.75]){
-     const slot=[lat,z,h],views=measurements(piece,slot);
-     if(cameras.some(v=>{
-      const p=views[v],b=p.bounds;
-      return !p.pos.visible||p.pos.depth<2.15||overlap(b,frame)<area(b)*.53;
-     }))continue;
-     const metrics=protectedBy(piece,views,false,[]);
-     if(metrics.conflict>.000005)continue;
-     const penalty=metrics.visibility+Math.abs(lat)*.012+Math.abs(z)*.011+Math.abs(h-1.65)*.027;
-     list.push({slot,views,penalty});
-    }
+  const list=[],home=authoredHomes[piece.card.id];
+  function add(slot){
+   const [lat,z,h]=slot,views=measurements(piece,slot);
+   if(cameras.some(v=>{
+    const p=views[v],b=p.bounds;
+    return !p.pos.visible||p.pos.depth<2.15||overlap(b,frame)<area(b)*.48;
+   }))return;
+   const metrics=protectedBy(piece,views,false,[]);
+   if(metrics.conflict>.000005)return;
+   const distance=home?Math.min(17,meters(slot,home))*.72:0;
+   const penalty=metrics.visibility+Math.abs(lat)*.055+Math.abs(z)*.034+Math.abs(h-1.65)*.027;
+   list.push({slot,views,penalty:penalty+distance});
+  }
+  if(home){
+   for(const dl of [-1.4,-.8,0,.6,1.2,1.8])
+    for(const dz of [-1,-.5,0,.5,1])
+     for(const dh of [-.85,-.48,-.20,0,.25,.55,.95,1.55])add([home[0]+dl,home[1]+dz,home[2]+dh]);
+  }
+  for(const lat of [-15,-12.5,-11,-8.65,-6.7,-5.6,-4.7,-3.8,-3,-2.05,-1.25,-.4,.4,1.2,2,2.95,3.9,4.8,5.7,6.8,8.45,10.7,13.2,16,19,23])
+   for(const z of [-15.5,-13,-11,-9.45,-7.4,-5.8,-4.45,-3.35,-2.5,-1.56,-.80,.12,1,2.15,3.1,4.6,6.75,8.8,10.9,13.3,16])
+    for(const h of [.46,.80,1.16,1.52,1.89,2.26,2.68,3.10,3.62,4.29,5.12,5.94,6.75,7.45,8.8,10.2])add([lat,z,h]);
   cache.set(piece.key,list);return list;
  }
  function pick(piece,placed,{entry=false,reserve=true,from}={}){
@@ -89,11 +108,11 @@ export function createFormation(renderer,layouts,choreography){
   for(const candidate of candidates(piece)){
    const {views,slot,penalty}=candidate;
    const checks=protectedBy(piece,views,reserve,placed);
-   if(checks.reveal>.00005)continue;
+   if(reserve&&checks.reveal>.00005)continue;
    let score=penalty+checks.crowd*1.65;
    for(const cam of cameras){
     const p=views[cam],layout=layouts[cam],mid=center(p.bounds);
-    const wants=entry?center(layout.reveal):piece.kind==='monster'?{x:cam==='a'?.34:.29,y:.27}:
+    const wants=entry?center(layout.reveal):piece.kind==='monster'?{x:piece.owner==='y'?(cam==='a'?.34:.28):(cam==='a'?.76:.84),y:.28}:
      center(piece.kind==='spell'?layout.left:layout.history);
     const desired=Math.hypot(mid.x-wants.x,(mid.y-wants.y)*(entry?.8:.43));
     score+=desired*(entry?.94:.25);
@@ -125,7 +144,7 @@ export function createFormation(renderer,layouts,choreography){
    for(const dl of [0,-.32,.32,-.67,.67,-1.06,1.06])
     for(const dh of [.18,-.18,.34,-.34,.57,-.57,.79,-.79,1.1,-1.1,1.5,-1.5]){
      const slot=[from[0]+dl,from[1]+dz,from[2]+dh];
-     if(slot[2]<.42||slot[2]>6.9)continue;
+     if(slot[2]<.42||slot[2]>10.4)continue;
      const views=measurements(piece,slot);
      if(cameras.some(cam=>overlap(views[cam].bounds,frame)<area(views[cam].bounds)*.82))continue;
      const m=protectedBy(piece,views,true,occupied);
@@ -134,6 +153,27 @@ export function createFormation(renderer,layouts,choreography){
     }
   const ranked=precise.sort((a,b)=>a.score-b.score);
   return ranked.slice(0,70).find(item=>pathSafe(piece,from,item.slot))??pick(piece,occupied,{from});
+ }
+ function reserveSummonVolume(piece,from,views,incoming,placed){
+  const footprint=(a,b)=>overlap(pad(a,.062,.08),pad(b,.045,.055))/Math.min(area(a),area(b));
+  const pressure=next=>cameras.reduce((sum,cam)=>sum+footprint(next[cam].bounds,incoming.views[cam].bounds),0);
+  const initial=pressure(views),options=[];
+  // Authored clearance for Patron when Regina joins the same formation.
+  const paired=incoming.piece.card.id===22523&&piece.card.id===22119;
+  if(initial<.06&&!paired)return null;
+  for(const dl of [-1.24,-.61,0,.66,1.3])
+   for(const dz of [-.94,-.42,0,.42,.94])
+    for(const dh of [-.62,-.36,.44,.78,1.1]){
+     const slot=[from[0]+dl,from[1]+dz,from[2]+dh];
+     if(slot[2]<.43||slot[2]>9||Math.abs(slot[0])>24)continue;
+     const next=measurements(piece,slot),checks=protectedBy(piece,next,true,placed);
+     if(checks.conflict>1e-6||checks.reveal>1e-6)continue;
+     const load=pressure(next);
+     if(!paired&&load>initial*.84)continue;
+     const authored=paired?Math.abs(dh-.78)*.18:0;
+     options.push({slot,views:next,score:load*8+meters(slot,from)*.62+checks.visibility*.15+authored});
+    }
+  return options.sort((a,b)=>a.score-b.score).slice(0,42).find(candidate=>pathSafe(piece,from,candidate.slot));
  }
  function slotAt(records,t){
   const r=records?.findLast(row=>row.at<=t);
@@ -145,26 +185,32 @@ export function createFormation(renderer,layouts,choreography){
  for(const at of atTimes){
   const active=roster(at),occupied=[];
   const newActivation=choreography.tracks.find(track=>Math.abs(track.select-.66-at)<.0001);
+  const entrant=newActivation?.arrival&&!active.some(piece=>piece.card.id===newActivation.cid)
+   ?{key:piecesKey('monster',newActivation.owner,newActivation.cid),owner:newActivation.owner,kind:'monster',card:renderer.reg.resolve(newActivation.cid)}
+   :null;
+  const incoming=entrant&&pick(entrant,[],{entry:true,reserve:false});
+  if(incoming)incoming.piece=entrant;
   const prior=active.filter(piece=>slotAt(timeline.get(piece.key),at));
   const add=active.filter(piece=>!slotAt(timeline.get(piece.key),at));
   for(const piece of prior){
    const records=timeline.get(piece.key),from=slotAt(records,at),views=measurements(piece,from);
    const conflict=protectedBy(piece,views,!!newActivation,occupied);
    const isImpactSubject=newActivation?.trap?.target===piece.card.id;
-   if(newActivation&&conflict.reveal>.00005&&!isImpactSubject){
-    const best=clearCorridor(piece,from,occupied,conflict.reveal);
-    if(best){
-     records.push({at,end:at+.97,from,slot:best.slot});
-     reflows.push({key:piece.key,at,end:at+.97,from,to:best.slot});
-     occupied.push({views:best.views});
-     continue;
-    }
+   const corridor=newActivation&&conflict.reveal>.00005&&!isImpactSubject;
+   const settle=incoming&&piece.kind==='monster'&&piece.owner===entrant.owner;
+   const best=(corridor&&clearCorridor(piece,from,occupied,conflict.reveal))
+    ||(settle&&reserveSummonVolume(piece,from,views,incoming,occupied));
+   if(best){
+    records.push({at,end:at+1.16,from,slot:best.slot});
+    reflows.push({key:piece.key,at,end:at+1.16,from,to:best.slot});
+    occupied.push({views:best.views});
+    continue;
    }
    occupied.push({views});
   }
   for(const piece of add){
    const entering=piece.kind==='monster'&&arrivals.some(({cid,event})=>piece.card.id===cid&&Math.abs(at-event.at)<.12);
-   const best=pick(piece,occupied,{entry:entering,reserve:!entering});
+   const best=pick(piece,occupied,{entry:entering,reserve:!entering})??pick(piece,occupied,{reserve:false});
    if(!best)continue;
    timeline.set(piece.key,[{at,slot:best.slot}]);
    occupied.push(best);
@@ -178,6 +224,7 @@ export function createFormation(renderer,layouts,choreography){
  }
  return {
   reflows,
+  roster,
   lookup(m,cid,owner,kind='monster',time=m.t){
    const piece={key:piecesKey(kind,owner,cid),owner,kind,card:renderer.reg.resolve(cid)};
    const slot=predict(piece,time);

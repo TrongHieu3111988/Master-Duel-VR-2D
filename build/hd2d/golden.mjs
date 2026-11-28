@@ -44,17 +44,23 @@ const ruleSources=new Set([22159,11708,22523]);
 const chainByShot={'V4-022':1,'V4-024':2,'V4-026':3,'V4-030':1,'V4-031':2,'V4-033':1,'V4-034':2};
 
 async function boot(){
- const [episode,data,metadata,{poses},motionAssets,cityLayers]=await Promise.all([
-  read('data/episode01.json'),read('data/registry.json'),read('data/card-metadata.json'),read(cdn+'sprites.json'),read('assets/v93/riding-poses.json'),read('assets/v93/city-depth.json')
+ const [episode,data,metadata,{poses},motionAssets,cityLayers,scaleRegistry]=await Promise.all([
+  read('data/episode01.json'),read('data/registry.json'),read('data/card-metadata.json'),read(cdn+'sprites.json'),read('assets/v93/riding-poses.json'),read('assets/v93/city-depth.json'),read('data/v94-hologram-scales.json')
  ]);
  const keys=['city-a','city-b','a-y','a-a','b-y','b-a'];
  data.assets.push(...[...keys,...Object.keys(poses)].map(key=>({key,path:cdn+key+'.webp'})));
  const roadAssets=['road-bed-a','road-bed-b',...Object.values(cityLayers).flat().map(layer=>layer.key)];
  const extraPoses=Object.keys(motionAssets.poses);
  data.assets.push(...[...roadAssets,...extraPoses].map(key=>({key,path:'assets/v93/'+key+'.webp'})));
+ for(const card of data.cards){
+  if(scaleRegistry.cards[card.id]){
+   card.cinematicScale=scaleRegistry.cards[card.id];
+   card.alphaBounds=card.cinematicScale.alphaBounds??card.alphaBounds;
+  }
+ }
  const registry=new AssetRegistry(data);
  const activeAssets=new Set([...keys,...roadAssets,...extraPoses,...Object.keys(poses),'acting-cels','yukira-cutin','agoni-cutin','card-back']);
- const activeCards=new Set([...episode.openingHand,...episode.cues.filter(c=>c.at<=benchmarkLimit).map(c=>c.cid),
+ const activeCards=new Set([21903,22523,13868,...episode.openingHand,...episode.cues.filter(c=>c.at<=benchmarkLimit).map(c=>c.cid),
   ...episode.events.filter(e=>e.at<=benchmarkLimit).flatMap(e=>e.cards)]);
  const include=key=>activeAssets.has(key)||activeCards.has(Number(key.split(':')[1]));
  await registry.load(async (path,key)=>{
@@ -294,10 +300,11 @@ async function boot(){
   m.hybrid=!!highway;
   if(m.hybrid)m.view=highwayFrame(m.view,m.travel);
   m.quality=quality.value;
+  m.scaleStudy=params.get('bench')==='scales';
   m.acceleration=(routeAt(episode,t+.08).speed-routeAt(episode,t-.08).speed)/.16;
   m.choreography=choreography;m.formationManager=formationManager;
-  m.composition=layouts[view];m.formation=formationManager.sample(m);
-  m.presentation=presentationAt(choreography,t,m.composition,registry);
+  m.composition=layouts[view];m.formation=m.scaleStudy?[]:formationManager.sample(m);
+  m.presentation=presentationAt(m.scaleStudy?{tracks:[],traps:[]}:choreography,t,m.composition,registry);
   const track=m.presentation.track;
   if(track&&Number.isFinite(track.revealAt)){
    const key=view+track.id;
@@ -320,7 +327,7 @@ async function boot(){
   if(model.hybrid)highway.render(model,quality.value);
   renderer.draw(model);
   renderHud();
-  const caption=active&&settings.hud&&model.dialogue;
+  const caption=active&&settings.hud&&!model.scaleStudy&&model.dialogue;
   $('captions').hidden=!caption;
   if(caption){text($('speaker'),caption.speaker);text($('line'),caption.text);}
   seek.value=clock.time;
@@ -436,9 +443,10 @@ async function boot(){
      near:roadProjection(camera,14,0),far:roadProjection(camera,88,0),
      nearAfter:roadProjection(camera,14-roadDirection(camera)*next.route.speed*.04,0),
      farAfter:roadProjection(camera,88-roadDirection(camera)*next.route.speed*.04,0)},
-    motionAssets:extraPoses,phase:presentation.state,cutIn:presentation.cutIn?.owner??null,
+    scaleRegistry, motionAssets:extraPoses,phase:presentation.state,cutIn:presentation.cutIn?.owner??null,
     reveal:presentation.reveal,manifestation:emergenceGeometry(next,presentation)??null,
     revealOverlap:presentation.reveal?Object.values(layout.riders).map(r=>overlap(r,presentation.reveal.face)):[0,0],
+    roster:formationManager.roster(next.t).map(({card,owner,kind})=>({cid:card.id,owner,kind})),
     field:next.formation.map(item=>({cid:item.card.id,owner:item.owner,kind:item.kind,slot:item.slot,
      bounds:item.bounds,depth:item.depth,height:item.height,animation:item.animation,
      overlap:layout.hull.map(r=>overlap(r,item.bounds))})),

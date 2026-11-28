@@ -171,6 +171,7 @@ export function goldenSlot(card){
 }
 
 export function goldenFieldHeight(card,pos){
+ if(card.cinematicScale)return card.cinematicScale.fieldHeight*pos.pixels;
  const scale=card.id===22119?.76:card.id===22523?.62:1;
  return formationHeight(card,pos)*scale;
 }

@@ -6,7 +6,7 @@ import {clamp,smooth,mix} from './timeline.mjs';
 import {directedSample} from './presentation.mjs';
 import {W,H,box,path,oval,label,gradient,panel} from './canvas-art.mjs';
 import {renderRoad,drawSkyline,drawAtmosphere,mapView,wheelWake,traceRoad} from './road-art.mjs';
-import {roadView,riderAnchor,projectRider,projectedVehicleBounds,projectionDebug} from './race-space.mjs';
+import {roadView,riderAnchor,projectRider,projectedVehicleBounds,projectionDebug,screenPoint} from './race-space.mjs';
 import {drawHandtraps,activeDrawEffects} from './handtrap-art.mjs';
 import {drawPortrait,speakingFrame} from './portrait-art.mjs';
 import {drawRider,readyAt} from './rider-art.mjs';
@@ -63,7 +63,7 @@ export class Renderer{
    this.teleport(m);
   }else{
    if(!m.hybrid)drawAtmosphere(this,m);
-   if(m.sequence&&m.t>m.sequence.from+.5&&m.t<m.sequence.end-.5){
+   if(m.sequence&&m.t>m.sequence.from+.5&&m.t<m.sequence.end-(m.golden?1.65:.5)){
     this.lastObjects=[];
    }else{
     c.save();
@@ -81,6 +81,7 @@ export class Renderer{
     c.restore();
    }
    if(m.sequence)drawSynchro(this,m);
+   else if(m.scaleStudy)this.drawScaleStudy(m);
    else if(m.composition)drawDuelPresentation(this,m);
    if(!m.composition&&m.hud!==false&&this.opts.hud&&(!m.gameHud||m.cold||m.hudState?.stage==='grid'||m.t<this.e.shots[13].start+1.08))this.hud(m);
   }
@@ -238,7 +239,7 @@ export class Renderer{
   return event;
  }
  composedRace(m){
-  const actors=m.formation.map(item=>({depth:item.depth,item}));
+  const actors=m.formation.filter(item=>item.card.id!==m.sequence?.id).map(item=>({depth:item.depth,item}));
   const arrival=m.presentation.track?.arrival;
   if(arrival){
    const visibleAt=Math.max(arrival.event.at,m.presentation.track.manifestAt)+1;
@@ -267,6 +268,19 @@ export class Renderer{
     }else goldenHologram(this,{pos,card,f:{owner:item.owner}},m,height);
    });
   }
+ }
+ drawScaleStudy(m){
+  const c=this.c,depth=20,cards=[21903,22523,13868];
+  panel(c,294,122,1012,486,'#4cabc3','#08182bef');
+  label(c,'HOLOGRAM SCALE STUDY  ·  EQUAL CAMERA DEPTH: 20 m',800,157,23,'#d5f6fd','center');
+  for(const [i,cid] of cards.entries()){
+   const card=this.reg.resolve(cid),meters=card.cinematicScale.worldHeight,x=450+i*350;
+   const height=meters*screenPoint(m.view,[0,0,depth]).pixels,y=498;
+   this.monster(cid,{x,y},m,height);
+   label(c,card.name,x,y+29,20,'#f3f6fb','center');
+   label(c,meters.toFixed(2)+' m  ·  '+Math.round(height)+' px',x,y+57,18,'#8ce9f1','center');
+  }
+  path(c,[[326,502],[1274,502]],'#5fbdcf81',1.5);
  }
  monster(cid,pos,m,height,alpha=1){
   if(height<4||alpha<=0)return;

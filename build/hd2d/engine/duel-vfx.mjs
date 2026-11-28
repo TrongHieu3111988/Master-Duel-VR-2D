@@ -23,7 +23,9 @@ export function protectRiders(c,composition,draw,idle=false){
 
 export function impactPositions(m,trap){
  const location=m.formationManager.lookup(m,trap.cue.cid,trap.cue.owner,'temporary');
- const origin=location?cardCenterInWorld(m,location):projectRider(m,trap.cue.owner,.48,.39,1.57);
+ const origin=trap.cue.cid===11708
+  ?projectRider(m,trap.cue.owner,2.75,-.79,2.28)
+  :location?cardCenterInWorld(m,location):projectRider(m,trap.cue.owner,.48,.39,1.57);
  if(trap.target!==22523)return {origin,target:origin};
  const regina=m.formationManager.lookup(m,22523,'y','monster',trap.resolve-.001);
  if(!regina)return {origin,target:origin};
@@ -77,11 +79,11 @@ export function emergenceGeometry(m,p){
  const landing=track.arrival?m.formationManager.lookup(m,cid,owner,'monster',track.arrival.event.at+.01):null;
  const {origin:caster}=track.trap?impactPositions(m,track.trap):{};
  if(!landing&&!caster)return;
- const hue=palette[owner],h=landing?.height??caster.pixels*.91;
+ const hue=palette[owner],h=landing?.height??caster.pixels*(reveal.scale??.91);
  const px=landing?.pos.x??caster.x,py=landing?landing.pos.y-h*.48:caster.y;
- const drift=smooth(.16,1,u);
+ const drift=smooth(.19,1,u);
  const focalX=mix(origin.x,px,drift),focalY=mix(origin.y,py,drift)-Math.sin(Math.PI*drift)*24;
- const height=mix(Math.max(6,Math.min(art.w*W,art.h*H)*.34),h,smooth(0,1,u));
+ const height=mix(Math.max(6,Math.min(art.w*W,art.h*H)*.34),h,smooth(0,1,u))*(1+.19*Math.sin(Math.PI*u)**2);
  const alpha=smooth(0,.16,u)*(track.trap&&cid!==11708?1-smooth(.66,1,u):1);
  return {art,origin,x:focalX,y:focalY,height,alpha,u,cid,hue};
 }
@@ -96,6 +98,19 @@ function drawEmergence(renderer,m,p){
   c.beginPath();c.ellipse(origin.x,origin.y,art.w*W*(.39+release*.44),art.h*H*(.42+release*.42),0,0,TAU);c.clip();
  }
  drawFieldMotion(renderer,m,x,y,height,hue,alpha);
+ const pulse=smooth(.04,.22,u)*(1-smooth(.38,.78,u));
+ if(pulse>.01){
+  const r=12+height*(.44+u*.25);
+  c.save();c.globalAlpha*=pulse;c.globalCompositeOperation='screen';
+  oval(c,x,y,r,r*.72,hue,2.5,u*.64);
+  oval(c,x,y,r*.85,r*.82,'#b5f6ff',1.3,-u*.5);
+  renderer.light(origin.x,origin.y,r*.95,hue,.44);
+  for(let i=0;i<13;i++){
+   const a=i*TAU/13+m.t*.53,x0=x+Math.cos(a)*r,y0=y+Math.sin(a)*r*.73;
+   path(c,[[x0,y0],[x0+18*Math.cos(a),y0+13*Math.sin(a)]],i%3?hue:'#e3fcff',1.7);
+  }
+  c.restore();
+ }
  renderer.monster(cid,{x,y:y+height*.48},m,height,alpha);
  c.restore();
 }
@@ -124,7 +139,7 @@ function drawGhostFlight(renderer,m){
  if(age>=0)drawImpact(renderer,m,ghost,target);
  const move=smooth(-1.42,0,age),alpha=(1-smooth(0,.48,age))*(.93+.07*Math.sin(m.t*3.5));
  if(alpha<.001)return;
- const p=handtrapTrajectory(m,origin,target,move,ghostArc),h=p.pixels*.91;
+ const p=handtrapTrajectory(m,origin,target,move,ghostArc),h=p.pixels*(renderer.reg.resolve(11708).cinematicScale?.emergenceHeight??.91);
  protectRiders(renderer.c,m.composition,()=>{
   const c=renderer.c;
   const streak=Array.from({length:7},(_,i)=>{

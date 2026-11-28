@@ -9,6 +9,8 @@ export const benchmarks=Object.freeze({
  panels:Object.freeze({start:211,end:222}),
  ogre:Object.freeze({start:221.5,end:236.2}),
  race:Object.freeze({start:99.5,end:122}),
+ roadstudy:Object.freeze({start:94,end:125}),
+ scales:Object.freeze({start:219.5,end:226.5}),
  synchro:Object.freeze({start:269,end:305.5})
 });
 export const benchmarkLimit=Math.max(...Object.values(benchmarks).map(window=>window.end));
@@ -83,6 +85,7 @@ export function presentationAt(choreography,t,composition,registry){
    const age=t-track.revealAt,until=t-track.manifestAt;
    const flip=smooth(0,.42,age);
    reveal={face,art:artworkRect(track.cid,face),flip:Math.cos((1-flip)*Math.PI),glow:smooth(-.54,.13,until),
+    scale:registry.resolve(track.cid).cinematicScale?.emergenceHeight,
     alpha:smooth(0,.17,age)*(1-smooth(.13,.90,until)),cid:track.cid,owner:track.owner};
   }
  }

@@ -1,0 +1,895 @@
+{
+  "riderHeight": 2.3,
+  "units": "metres",
+  "status": "Provisional cinematic calibration; not official dimensions",
+  "cards": {
+    "8770": {
+      "name": "Junk Armor",
+      "category": "medium",
+      "worldHeight": 2.65,
+      "fieldHeight": 2.65,
+      "emergenceHeight": 2.65,
+      "heroHeightFraction": 0.72,
+      "anchor": [
+        0.5,
+        1
+      ],
+      "flightAnchor": [
+        0.5,
+        0.52
+      ],
+      "animationProfile": "float",
+      "formationSlot": "owner-relative",
+      "artwork": null,
+      "approval": "MISSING CUTOUT; CARD ART PROVISIONAL",
+      "worldWidth": 1.908,
+      "missingCutout": true
+    },
+    "20206": {
+      "name": "Mulcharmy Purulia",
+      "category": "utility",
+      "worldHeight": 1.0,
+      "fieldHeight": 1.0,
+      "emergenceHeight": 1.0,
+      "heroHeightFraction": 0.72,
+      "anchor": [
+        0.5,
+        1
+      ],
+      "flightAnchor": [
+        0.5,
+        0.52
+      ],
+      "animationProfile": "float",
+      "formationSlot": "owner-relative",
+      "artwork": null,
+      "approval": "MISSING CUTOUT; CARD ART PROVISIONAL",
+      "worldWidth": 0.72,
+      "missingCutout": true
+    },
+    "22523": {
+      "name": "Elfnote Regina",
+      "category": "medium",
+      "worldHeight": 2.9,
+      "fieldHeight": 2.9,
+      "emergenceHeight": 2.9,
+      "heroHeightFraction": 0.72,
+      "anchor": [
+        0.5,
+        1
+      ],
+      "flightAnchor": [
+        0.5,
+        0.52
+      ],
+      "animationProfile": "float",
+      "formationSlot": "owner-relative",
+      "artwork": "../assets/recovery25/CID_22523_Regina_r1.png",
+      "approval": "OWNER REVIEW PENDING",
+      "sourceSize": [
+        1011,
+        978
+      ],
+      "alphaBounds": [
+        0,
+        0,
+        1011,
+        978
+      ],
+      "padding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "worldWidth": 2.9979,
+      "sha256": "8029122fd7e78cf9386e90dabc7be78ebacd6f22c4ec2582341e916f90356002"
+    },
+    "20500": {
+      "name": "Mulcharmy Fuwalos",
+      "category": "utility",
+      "worldHeight": 1.48,
+      "fieldHeight": 1.48,
+      "emergenceHeight": 1.48,
+      "heroHeightFraction": 0.72,
+      "anchor": [
+        0.5,
+        1
+      ],
+      "flightAnchor": [
+        0.5,
+        0.52
+      ],
+      "animationProfile": "float",
+      "formationSlot": "owner-relative",
+      "artwork": "../assets/CID_20500_READY_UNCHANGED.png",
+      "approval": "OWNER ACCEPTED — READY PRESERVED",
+      "sourceSize": [
+        1078,
+        741
+      ],
+      "alphaBounds": [
+        0,
+        0,
+        1078,
+        741
+      ],
+      "padding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "worldWidth": 2.1531,
+      "sha256": "2b68ed1ed959f178e02aebd5a57dd1b00aee1597b3e0614762539d4c02272345"
+    },
+    "22119": {
+      "name": "Elfnote Power Patron",
+      "category": "large",
+      "worldHeight": 3.7,
+      "fieldHeight": 3.7,
+      "emergenceHeight": 3.7,
+      "heroHeightFraction": 0.72,
+      "anchor": [
+        0.5,
+        1
+      ],
+      "flightAnchor": [
+        0.5,
+        0.52
+      ],
+      "animationProfile": "float",
+      "formationSlot": "owner-relative",
+      "artwork": "../assets/recovery25/CID_22119_Patron_r1.png",
+      "approval": "OWNER REVIEW PENDING",
+      "sourceSize": [
+        800,
+        730
+      ],
+      "alphaBounds": [
+        1,
+        14,
+        798,
+        718
+      ],
+      "padding": [
+        1,
+        14,
+        2,
+        12
+      ],
+      "worldWidth": 4.1888,
+      "sha256": "c5d04dd544394fc5c20c9fc0b9aa335f45fc8ea03fdf119579ab1807ef224bda"
+    },
+    "9455": {
+      "name": "Maxx \"C\"",
+      "category": "utility",
+      "worldHeight": 0.94,
+      "fieldHeight": 0.94,
+      "emergenceHeight": 0.94,
+      "heroHeightFraction": 0.72,
+      "anchor": [
+        0.5,
+        1
+      ],
+      "flightAnchor": [
+        0.5,
+        0.52
+      ],
+      "animationProfile": "float",
+      "formationSlot": "owner-relative",
+      "artwork": null,
+      "approval": "MISSING CUTOUT; CARD ART PROVISIONAL",
+      "worldWidth": 0.6768,
+      "missingCutout": true
+    },
+    "11708": {
+      "name": "Ghost Ogre & Snow Rabbit",
+      "category": "medium",
+      "worldHeight": 1.72,
+      "fieldHeight": 1.72,
+      "emergenceHeight": 1.72,
+      "heroHeightFraction": 0.72,
+      "anchor": [
+        0.5,
+        1
+      ],
+      "flightAnchor": [
+        0.5,
+        0.52
+      ],
+      "animationProfile": "float",
+      "formationSlot": "owner-relative",
+      "artwork": "../assets/CID_11708_Ghost_Ogre_OWNER_RGBA.png",
+      "approval": "OWNER SUPPLIED — 175.png",
+      "sourceSize": [
+        600,
+        600
+      ],
+      "alphaBounds": [
+        0,
+        0,
+        600,
+        600
+      ],
+      "padding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "worldWidth": 1.72,
+      "sha256": "e6efe682cbf0f3560fc3487264241b38ca321d1e3ea120813925e0559fe7db66"
+    },
+    "22116": {
+      "name": "Elfnote Lucina",
+      "category": "medium",
+      "worldHeight": 2.62,
+      "fieldHeight": 2.62,
+      "emergenceHeight": 2.62,
+      "heroHeightFraction": 0.72,
+      "anchor": [
+        0.5,
+        1
+      ],
+      "flightAnchor": [
+        0.5,
+        0.52
+      ],
+      "animationProfile": "float",
+      "formationSlot": "owner-relative",
+      "artwork": "../assets/recovery25/CID_22116_Lucina_r1.png",
+      "approval": "OWNER REVIEW PENDING",
+      "sourceSize": [
+        478,
+        554
+      ],
+      "alphaBounds": [
+        0,
+        0,
+        477,
+        554
+      ],
+      "padding": [
+        0,
+        0,
+        1,
+        0
+      ],
+      "worldWidth": 2.2558,
+      "sha256": "9a78abf509a666f605e826f00305d6ed03c6381597727b11f44660cf4c205256"
+    },
+    "22118": {
+      "name": "Elfnote Fortuna",
+      "category": "medium",
+      "worldHeight": 2.78,
+      "fieldHeight": 2.78,
+      "emergenceHeight": 2.78,
+      "heroHeightFraction": 0.72,
+      "anchor": [
+        0.5,
+        1
+      ],
+      "flightAnchor": [
+        0.5,
+        0.52
+      ],
+      "animationProfile": "float",
+      "formationSlot": "owner-relative",
+      "artwork": "../assets/recovery25/CID_22118_Fortuna_r1.png",
+      "approval": "OWNER REVIEW PENDING",
+      "sourceSize": [
+        996,
+        982
+      ],
+      "alphaBounds": [
+        0,
+        0,
+        996,
+        981
+      ],
+      "padding": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "worldWidth": 2.8225,
+      "sha256": "68f4bae2db87a7ba3c0b6ecc19b23ad78ace3933bf5ae700a86b029da64657bc"
+    },
+    "16386": {
+      "name": "Baronne de Fleur",
+      "category": "boss",
+      "worldHeight": 6.2,
+      "fieldHeight": 6.2,
+      "emergenceHeight": 6.2,
+      "heroHeightFraction": 0.82,
+      "anchor": [
+        0.5,
+        1
+      ],
+      "flightAnchor": [
+        0.5,
+        0.52
+      ],
+      "animationProfile": "regal",
+      "formationSlot": "owner-relative",
+      "artwork": "../assets/CID_16386_READY_UNCHANGED.png",
+      "approval": "OWNER ACCEPTED — READY PRESERVED",
+      "sourceSize": [
+        870,
+        918
+      ],
+      "alphaBounds": [
+        0,
+        1,
+        869,
+        918
+      ],
+      "padding": [
+        0,
+        1,
+        1,
+        0
+      ],
+      "worldWidth": 5.8755,
+      "sha256": "915071e7b3bd7fec088888c4067a6c2983799101fdf7234ae8b0e6db8d3c8cdb"
+    },
+    "12950": {
+      "name": "Ash Blossom & Joyous Spring",
+      "category": "medium",
+      "worldHeight": 1.86,
+      "fieldHeight": 1.86,
+      "emergenceHeight": 1.86,
+      "heroHeightFraction": 0.72,
+      "anchor": [
+        0.5,
+        1
+      ],
+      "flightAnchor": [
+        0.5,
+        0.52
+      ],
+      "animationProfile": "float",
+      "formationSlot": "owner-relative",
+      "artwork": "../assets/CID_12950_Ash_OWNER_ORIGINAL.png",
+      "approval": "OWNER ACCEPTED",
+      "sourceSize": [
+        894,
+        894
+      ],
+      "alphaBounds": [
+        147,
+        12,
+        754,
+        894
+      ],
+      "padding": [
+        147,
+        12,
+        140,
+        0
+      ],
+      "worldWidth": 1.2801,
+      "sha256": "1a065f8dd562571c9af493e308d976d0ad4a7ac9b8f1931afd571e5bed766e24"
+    },
+    "16191": {
+      "name": "Stardust Synchron",
+      "category": "medium",
+      "worldHeight": 2.1,
+      "fieldHeight": 2.1,
+      "emergenceHeight": 2.1,
+      "heroHeightFraction": 0.72,
+      "anchor": [
+        0.5,
+        1
+      ],
+      "flightAnchor": [
+        0.5,
+        0.52
+      ],
+      "animationProfile": "float",
+      "formationSlot": "owner-relative",
+      "artwork": null,
+      "approval": "MISSING CUTOUT; CARD ART PROVISIONAL",
+      "worldWidth": 1.512,
+      "missingCutout": true
+    },
+    "22143": {
+      "name": "Elfnote Seraphim Strelitzia",
+      "category": "boss",
+      "worldHeight": 6.62,
+      "fieldHeight": 6.62,
+      "emergenceHeight": 6.62,
+      "heroHeightFraction": 0.82,
+      "anchor": [
+        0.5,
+        1
+      ],
+      "flightAnchor": [
+        0.5,
+        0.52
+      ],
+      "animationProfile": "celestial",
+      "formationSlot": "owner-relative",
+      "artwork": "../assets/CID_22143_Strelitzia_V4_3_2_LOCKED.png",
+      "approval": "OWNER ACCEPTED",
+      "sourceSize": [
+        2000,
+        2400
+      ],
+      "alphaBounds": [
+        39,
+        30,
+        1932,
+        2348
+      ],
+      "padding": [
+        39,
+        30,
+        68,
+        52
+      ],
+      "worldWidth": 5.4062,
+      "sha256": "064113ee0e7b51c0f2f81ac452dcae7776d391081cceac3c0c6bd27716675183"
+    },
+    "17762": {
+      "name": "Bystial Magnamhut",
+      "category": "large",
+      "worldHeight": 4.72,
+      "fieldHeight": 4.72,
+      "emergenceHeight": 4.72,
+      "heroHeightFraction": 0.72,
+      "anchor": [
+        0.5,
+        1
+      ],
+      "flightAnchor": [
+        0.5,
+        0.52
+      ],
+      "animationProfile": "float",
+      "formationSlot": "owner-relative",
+      "artwork": "../assets/../hd2d/assets/recovered/CID_17762_V42_REVIEW.png",
+      "approval": "V4.2 TECHNICAL REVIEW ONLY; cropped/edge defects pending",
+      "sourceSize": [
+        800,
+        596
+      ],
+      "alphaBounds": [
+        0,
+        0,
+        800,
+        596
+      ],
+      "padding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "worldWidth": 6.3356,
+      "sha256": "00ea63d6829d759398ee58fb62f95fc4a338cb0c1be17cd2bc3a773d62c5f4b1"
+    },
+    "13587": {
+      "name": "Ghost Belle & Haunted Mansion",
+      "category": "medium",
+      "worldHeight": 1.95,
+      "fieldHeight": 1.95,
+      "emergenceHeight": 1.95,
+      "heroHeightFraction": 0.72,
+      "anchor": [
+        0.5,
+        1
+      ],
+      "flightAnchor": [
+        0.5,
+        0.52
+      ],
+      "animationProfile": "float",
+      "formationSlot": "owner-relative",
+      "artwork": null,
+      "approval": "MISSING CUTOUT; CARD ART PROVISIONAL",
+      "worldWidth": 1.404,
+      "missingCutout": true
+    },
+    "7687": {
+      "name": "Junk Synchron",
+      "category": "medium",
+      "worldHeight": 2.21,
+      "fieldHeight": 2.21,
+      "emergenceHeight": 2.21,
+      "heroHeightFraction": 0.72,
+      "anchor": [
+        0.5,
+        1
+      ],
+      "flightAnchor": [
+        0.5,
+        0.52
+      ],
+      "animationProfile": "float",
+      "formationSlot": "owner-relative",
+      "artwork": null,
+      "approval": "MISSING CUTOUT; CARD ART PROVISIONAL",
+      "worldWidth": 1.5912,
+      "missingCutout": true
+    },
+    "13868": {
+      "name": "Junk Speeder",
+      "category": "large",
+      "worldHeight": 4.86,
+      "fieldHeight": 4.86,
+      "emergenceHeight": 4.86,
+      "heroHeightFraction": 0.72,
+      "anchor": [
+        0.5,
+        1
+      ],
+      "flightAnchor": [
+        0.5,
+        0.52
+      ],
+      "animationProfile": "machine",
+      "formationSlot": "owner-relative",
+      "artwork": "../assets/CID_13868_JunkSpeeder_OWNER_RGBA.png",
+      "approval": "OWNER ACCEPTED — REPLACEMENT",
+      "sourceSize": [
+        651,
+        651
+      ],
+      "alphaBounds": [
+        0,
+        0,
+        651,
+        651
+      ],
+      "padding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "worldWidth": 4.86,
+      "sha256": "b20acd4ba234778d68f5a718bb65b39822fd48a9308556321ccbfbed799ebc06"
+    },
+    "21903": {
+      "name": "Crossroad Sonic Chick",
+      "category": "utility",
+      "worldHeight": 1.28,
+      "fieldHeight": 1.28,
+      "emergenceHeight": 1.28,
+      "heroHeightFraction": 0.72,
+      "anchor": [
+        0.5,
+        1
+      ],
+      "flightAnchor": [
+        0.5,
+        0.52
+      ],
+      "animationProfile": "creature",
+      "formationSlot": "owner-relative",
+      "artwork": "../assets/CID_21903_Chick_V4_3_3_ACCEPTED.png",
+      "approval": "OWNER ACCEPTED — DEFERRED REFINEMENT",
+      "sourceSize": [
+        1024,
+        1024
+      ],
+      "alphaBounds": [
+        6,
+        54,
+        1002,
+        1020
+      ],
+      "padding": [
+        6,
+        54,
+        22,
+        4
+      ],
+      "worldWidth": 1.3198,
+      "sha256": "3f1a3d69fd1f3e6e8c0b1751979eb5c54eb9313379366404a4b08f4859a50331"
+    },
+    "11620": {
+      "name": "Jet Synchron",
+      "category": "medium",
+      "worldHeight": 2.06,
+      "fieldHeight": 2.06,
+      "emergenceHeight": 2.06,
+      "heroHeightFraction": 0.72,
+      "anchor": [
+        0.5,
+        1
+      ],
+      "flightAnchor": [
+        0.5,
+        0.52
+      ],
+      "animationProfile": "machine",
+      "formationSlot": "owner-relative",
+      "artwork": "assets/v84/holograms/11620.webp",
+      "approval": "OWNER DRIVE CUTOUT · V8.4 QA",
+      "sourceSize": [
+        960,
+        960
+      ],
+      "alphaBounds": [
+        0,
+        0,
+        960,
+        908
+      ],
+      "padding": [
+        0,
+        0,
+        0,
+        52
+      ],
+      "worldWidth": 2.178,
+      "sha256": "60c3af540e6cb67db42118b505955b3f2fbcc0614e81d07c89abddb66012134b"
+    },
+    "18788": {
+      "name": "Wheel Synchron",
+      "category": "medium",
+      "worldHeight": 2.46,
+      "fieldHeight": 2.46,
+      "emergenceHeight": 2.46,
+      "heroHeightFraction": 0.72,
+      "anchor": [
+        0.5,
+        1
+      ],
+      "flightAnchor": [
+        0.5,
+        0.52
+      ],
+      "animationProfile": "float",
+      "formationSlot": "owner-relative",
+      "artwork": null,
+      "approval": "MISSING CUTOUT; CARD ART PROVISIONAL",
+      "worldWidth": 1.7712,
+      "missingCutout": true
+    },
+    "18825": {
+      "name": "Crimson Dragon",
+      "category": "giant",
+      "worldHeight": 7.73,
+      "fieldHeight": 7.73,
+      "emergenceHeight": 7.73,
+      "heroHeightFraction": 0.82,
+      "anchor": [
+        0.5,
+        1
+      ],
+      "flightAnchor": [
+        0.5,
+        0.52
+      ],
+      "animationProfile": "dragon",
+      "formationSlot": "owner-relative",
+      "artwork": "../assets/CID_18825_READY_UNCHANGED.png",
+      "approval": "OWNER ACCEPTED — READY PRESERVED",
+      "sourceSize": [
+        1280,
+        805
+      ],
+      "alphaBounds": [
+        78,
+        8,
+        1216,
+        801
+      ],
+      "padding": [
+        78,
+        8,
+        64,
+        4
+      ],
+      "worldWidth": 11.093,
+      "sha256": "4622d2139fff2dbae0a302b5b41ebd56526644d8f1849e790a4df350b0c12337"
+    },
+    "11384": {
+      "name": "Herald of the Arc Light",
+      "category": "large",
+      "worldHeight": 3.77,
+      "fieldHeight": 3.77,
+      "emergenceHeight": 3.77,
+      "heroHeightFraction": 0.72,
+      "anchor": [
+        0.5,
+        1
+      ],
+      "flightAnchor": [
+        0.5,
+        0.52
+      ],
+      "animationProfile": "halo",
+      "formationSlot": "owner-relative",
+      "artwork": "../assets/CID_11384_Herald_V4_3_3_ACCEPTED.png",
+      "approval": "OWNER ACCEPTED — DEFERRED REFINEMENT",
+      "sourceSize": [
+        1536,
+        1536
+      ],
+      "alphaBounds": [
+        0,
+        10,
+        1396,
+        1407
+      ],
+      "padding": [
+        0,
+        10,
+        140,
+        129
+      ],
+      "worldWidth": 3.7673,
+      "sha256": "0bdccb76056adc703f9cf8fa0ed4a68e2aff530e583e50d28b9d3b433d9781ed"
+    },
+    "8732": {
+      "name": "Trishula, Dragon of the Ice Barrier",
+      "category": "giant",
+      "worldHeight": 8.25,
+      "fieldHeight": 8.25,
+      "emergenceHeight": 8.25,
+      "heroHeightFraction": 0.82,
+      "anchor": [
+        0.5,
+        1
+      ],
+      "flightAnchor": [
+        0.5,
+        0.52
+      ],
+      "animationProfile": "ice",
+      "formationSlot": "owner-relative",
+      "artwork": "assets/v91/holograms/8732.webp",
+      "approval": "OWNER DRIVE CUTOUT · V9.1 QA",
+      "sourceSize": [
+        1536,
+        1065
+      ],
+      "alphaBounds": [
+        0,
+        0,
+        1536,
+        1065
+      ],
+      "padding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "worldWidth": 11.8986,
+      "sha256": "bf5ba4623c91fb37fc8d5ddcf8442eefdeba0774e085caf5a37c6edcef246fb1"
+    },
+    "21355": {
+      "name": "Dracotail Faimena",
+      "category": "large",
+      "worldHeight": 4.3,
+      "fieldHeight": 4.3,
+      "emergenceHeight": 4.3,
+      "heroHeightFraction": 0.72,
+      "anchor": [
+        0.5,
+        1
+      ],
+      "flightAnchor": [
+        0.5,
+        0.52
+      ],
+      "animationProfile": "float",
+      "formationSlot": "owner-relative",
+      "artwork": "../assets/../hd2d/assets/recovered/CID_21355_V42_REVIEW.png",
+      "approval": "V4.2 TECHNICAL REVIEW ONLY; cropped/edge defects pending",
+      "sourceSize": [
+        894,
+        894
+      ],
+      "alphaBounds": [
+        0,
+        0,
+        894,
+        894
+      ],
+      "padding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "worldWidth": 4.3,
+      "sha256": "cba016b1761dd750bcc8830c6332aba9a86db6ba5963371c7955bc5394bd34fa"
+    },
+    "22310": {
+      "name": "Junk Meister",
+      "category": "large",
+      "worldHeight": 3.55,
+      "fieldHeight": 3.55,
+      "emergenceHeight": 3.55,
+      "heroHeightFraction": 0.72,
+      "anchor": [
+        0.5,
+        1
+      ],
+      "flightAnchor": [
+        0.5,
+        0.52
+      ],
+      "animationProfile": "float",
+      "formationSlot": "owner-relative",
+      "artwork": null,
+      "approval": "MISSING CUTOUT; CARD ART PROVISIONAL",
+      "worldWidth": 2.556,
+      "missingCutout": true
+    },
+    "21904": {
+      "name": "Scrap Synchron",
+      "category": "medium",
+      "worldHeight": 2.0,
+      "fieldHeight": 2.0,
+      "emergenceHeight": 2.0,
+      "heroHeightFraction": 0.72,
+      "anchor": [
+        0.5,
+        1
+      ],
+      "flightAnchor": [
+        0.5,
+        0.52
+      ],
+      "animationProfile": "float",
+      "formationSlot": "owner-relative",
+      "artwork": null,
+      "approval": "MISSING CUTOUT; CARD ART PROVISIONAL",
+      "worldWidth": 1.44,
+      "missingCutout": true
+    },
+    "7734": {
+      "name": "Stardust Dragon",
+      "category": "giant",
+      "worldHeight": 7.35,
+      "fieldHeight": 7.35,
+      "emergenceHeight": 7.35,
+      "heroHeightFraction": 0.82,
+      "anchor": [
+        0.5,
+        1
+      ],
+      "flightAnchor": [
+        0.5,
+        0.52
+      ],
+      "animationProfile": "float",
+      "formationSlot": "owner-relative",
+      "artwork": null,
+      "approval": "MISSING CUTOUT; CARD ART PROVISIONAL",
+      "worldWidth": 5.292,
+      "missingCutout": true
+    },
+    "9279": {
+      "name": "Droll & Lock Bird",
+      "category": "medium",
+      "worldHeight": 1.93,
+      "fieldHeight": 1.93,
+      "emergenceHeight": 1.93,
+      "heroHeightFraction": 0.72,
+      "anchor": [
+        0.5,
+        1
+      ],
+      "flightAnchor": [
+        0.5,
+        0.52
+      ],
+      "animationProfile": "float",
+      "formationSlot": "owner-relative",
+      "artwork": null,
+      "approval": "MISSING CUTOUT; CARD ART PROVISIONAL",
+      "worldWidth": 1.3896,
+      "missingCutout": true
+    }
+  }
+}
