@@ -7,8 +7,8 @@ from PIL import Image
 root = Path(__file__).resolve().parents[1] / 'build/hd2d'
 source = json.loads((root / 'data/registry.json').read_text())
 heights = {
-    8770: ('medium',2.65),20206: ('utility',1.0),22523: ('medium',2.90),
-    20500: ('utility',1.48),22119: ('large',3.70),9455: ('utility',.94),
+    8770: ('medium',2.65),20206: ('utility',1.0),22523: ('medium',2.65),
+    20500: ('utility',1.20),22119: ('large',3.70),9455: ('utility',.94),
     11708: ('medium',1.72),22116: ('medium',2.62),22118: ('medium',2.78),
     16386: ('boss',6.20),12950: ('medium',1.86),16191: ('medium',2.10),
     22143: ('boss',6.62),17762: ('large',4.72),13587: ('medium',1.95),

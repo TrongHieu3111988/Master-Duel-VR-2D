@@ -14,9 +14,9 @@ const meters=(a,b)=>Math.hypot(...a.map((x,i)=>x-b[i]));
 const badge=.82;
 const authoredHomes={
  22119:[5.7,.12,2.71],
- 22523:[6.25,.88,1.25],
+ 22523:[5.6,1.0,.82],
  16386:[10.25,.58,4.9],
- 20500:[2.95,-.66,2.89]
+ 20500:[2.95,-.8,1.89]
 };
 
 export function projectedPiece(renderer,m,piece,slot){
@@ -89,7 +89,7 @@ export function createFormation(renderer,layouts,choreography){
    }))return;
    const metrics=protectedBy(piece,views,false,[]);
    if(metrics.conflict>.000005)return;
-   const distance=home?Math.min(17,meters(slot,home))*.72:0;
+   const distance=home?Math.min(17,meters(slot,home))*([22523,20500].includes(piece.card.id)?2.8:.72):0;
    const penalty=metrics.visibility+Math.abs(lat)*.055+Math.abs(z)*.034+Math.abs(h-1.65)*.027;
    list.push({slot,views,penalty:penalty+distance});
   }

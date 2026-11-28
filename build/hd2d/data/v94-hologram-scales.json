@@ -50,9 +50,9 @@
     "22523": {
       "name": "Elfnote Regina",
       "category": "medium",
-      "worldHeight": 2.9,
-      "fieldHeight": 2.9,
-      "emergenceHeight": 2.9,
+      "worldHeight": 2.65,
+      "fieldHeight": 2.65,
+      "emergenceHeight": 2.65,
       "heroHeightFraction": 0.72,
       "anchor": [
         0.5,
@@ -82,15 +82,15 @@
         0,
         0
       ],
-      "worldWidth": 2.9979,
+      "worldWidth": 2.7394,
       "sha256": "8029122fd7e78cf9386e90dabc7be78ebacd6f22c4ec2582341e916f90356002"
     },
     "20500": {
       "name": "Mulcharmy Fuwalos",
       "category": "utility",
-      "worldHeight": 1.48,
-      "fieldHeight": 1.48,
-      "emergenceHeight": 1.48,
+      "worldHeight": 1.2,
+      "fieldHeight": 1.2,
+      "emergenceHeight": 1.2,
       "heroHeightFraction": 0.72,
       "anchor": [
         0.5,
@@ -120,7 +120,7 @@
         0,
         0
       ],
-      "worldWidth": 2.1531,
+      "worldWidth": 1.7457,
       "sha256": "2b68ed1ed959f178e02aebd5a57dd1b00aee1597b3e0614762539d4c02272345"
     },
     "22119": {

@@ -1,0 +1,106 @@
+{
+  "version": "9.4",
+  "state": "QA candidate awaiting owner visual approval",
+  "source": {
+    "recovery": "7ffda37",
+    "baseline": "6c57ea9952b73d52c3f2f263975d68df3e522db0",
+    "featureBranch": "feature/hd2d-v9-4-hybrid"
+  },
+  "archive": {
+    "fullEpisode": "index.html",
+    "timeline": "data/episode01.json",
+    "shots": 126,
+    "duration": 921.3
+  },
+  "reference": {
+    "A": "assets/v91/reference-first.webp",
+    "B": "assets/v91/reference-second.webp",
+    "baselineFootage": "review/v93/"
+  },
+  "renderer": {
+    "active": "Three.js WebGL2 + Canvas 2D + DOM",
+    "module": "engine/hybrid-highway.mjs",
+    "road": "engine/highway-route.mjs",
+    "alternative": "Canvas compatibility mode",
+    "presets": [
+      "A",
+      "B"
+    ],
+    "profiles": [
+      1920,
+      1280
+    ],
+    "facades": "assets/v94/facades.webp",
+    "skyline": [
+      "assets/v94/skyline-a.webp",
+      "assets/v94/skyline-b.webp"
+    ],
+    "camera": "engine/golden-space.mjs"
+  },
+  "inspection": {
+    "defaultVisible": false,
+    "defaultTimeoutSeconds": 5,
+    "adjustableSeconds": [
+      3,
+      5,
+      8,
+      12,
+      20
+    ],
+    "restoreAfterActivation": false
+  },
+  "animation": {
+    "atlases": [
+      "assets/v94/a-y-transitions.webp",
+      "assets/v94/a-a-transitions.webp",
+      "assets/v94/b-y-transitions.webp",
+      "assets/v94/b-a-transitions.webp"
+    ],
+    "transitions": 32,
+    "inBetweensPerTransition": 4,
+    "keyCels": "Retained V9.2/V9.3 directional artwork",
+    "bike": "Retained canonical rigid 2D layer"
+  },
+  "holograms": {
+    "registry": "data/v94-hologram-scales.json",
+    "priorSourceInventory": "data/drive-inventory.json",
+    "registered": 28,
+    "missing": [
+      7687,
+      7734,
+      8770,
+      9279,
+      9455,
+      13587,
+      16191,
+      18788,
+      20206,
+      21904,
+      22310
+    ],
+    "driveReview": "Visible file listing checked. Recovered runtime cutouts measured locally; generic files and unverified CID mappings left out."
+  },
+  "qa": {
+    "entry": "golden.html",
+    "review": "review/v94/",
+    "benchmarks": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F",
+      "G",
+      "H",
+      "I-A",
+      "I-B",
+      "J"
+    ]
+  },
+  "deferred": [
+    "All-shot hybrid integration",
+    "Physical-device performance validation",
+    "Hand-animated facial and secondary passes",
+    "Additional verified owner cutouts"
+  ]
+}

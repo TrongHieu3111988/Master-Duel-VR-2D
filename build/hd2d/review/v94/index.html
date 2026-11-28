@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Master Duel VR V9.4 · Hybrid QA</title>
+<link rel="stylesheet" href="../../../review.css">
+</head>
+<body>
+<header>
+ <p>MASTER DUEL VR · EPISODE 01</p>
+ <h1>V9.4 Hybrid QA</h1>
+ <p>Clip ghi từ runtime 24 fps. Hai camera dùng cùng đội hình và tốc độ kịch bản. Bản QA đang chờ duyệt hình ảnh.</p>
+ <a class="launch" href="../../golden.html">Mở Web Previz</a>
+ <a href="../v93/">Bản ghi V9.3</a>
+</header>
+<main>
+<section>
+ <h2>So sánh cùng timecode</h2>
+ <p>V9.3 bên trái, V9.4 bên phải. Cùng tốc độ kịch bản, camera, đội hình và khung hình 16:9.</p>
+ <div class="grid">
+  <article><h3>Camera A</h3><video src="Compare-A.mp4" preload="metadata" controls playsinline aria-label="So sánh Camera A"></video></article>
+  <article><h3>Camera B</h3><video src="Compare-B.mp4" preload="metadata" controls playsinline aria-label="So sánh Camera B"></video></article>
+ </div>
+</section>
+<section>
+ <h2>Benchmark A–J</h2>
+ <div class="grid">
+  <article><h3>A · Camera A · đua tốc độ cao</h3><video src="Benchmark-A.mp4" controls playsinline preload="none" aria-label="Camera A · đua tốc độ cao"></video><p><a href="../../golden.html?bench=race&amp;camera=a&amp;t=103">Mở cảnh tương ứng trong runtime</a></p></article>
+  <article><h3>B · Camera B · đua tốc độ cao</h3><video src="Benchmark-B.mp4" controls playsinline preload="none" aria-label="Camera B · đua tốc độ cao"></video><p><a href="../../golden.html?bench=race&amp;camera=b&amp;t=103">Mở cảnh tương ứng trong runtime</a></p></article>
+  <article><h3>C · Đoạn thẳng, cua trái và cua phải</h3><video src="Benchmark-C.mp4" controls playsinline preload="none" aria-label="Đoạn thẳng, cua trái và cua phải"></video><p><a href="../../golden.html?bench=roadstudy&amp;camera=b&amp;t=104.5">Mở cảnh tương ứng trong runtime</a></p></article>
+  <article><h3>D · Chuyển tư thế cưỡi xe sang kích hoạt</h3><video src="Benchmark-D.mp4" controls playsinline preload="none" aria-label="Chuyển tư thế cưỡi xe sang kích hoạt"></video><p><a href="../../golden.html?bench=activation&amp;camera=b&amp;t=201.2">Mở cảnh tương ứng trong runtime</a></p></article>
+  <article><h3>E · Card Information và bộ đếm 5 giây</h3><video src="Benchmark-E.mp4" controls playsinline preload="none" aria-label="Card Information và bộ đếm 5 giây"></video><p><a href="../../golden.html?bench=duel&amp;camera=a&amp;t=219.5">Mở cảnh tương ứng trong runtime</a></p></article>
+  <article><h3>F · Hologram nhỏ, vừa và lớn tại cùng độ sâu</h3><video src="Benchmark-F.mp4" controls playsinline preload="none" aria-label="Hologram nhỏ, vừa và lớn tại cùng độ sâu"></video><p><a href="../../golden.html?bench=scales&amp;camera=a&amp;t=219.5">Mở cảnh tương ứng trong runtime</a></p></article>
+  <article><h3>G · Baronne xuất hiện và trở lại đội hình</h3><video src="Benchmark-G.mp4" controls playsinline preload="none" aria-label="Baronne xuất hiện và trở lại đội hình"></video><p><a href="../../golden.html?bench=synchro&amp;camera=a&amp;t=293.25">Mở cảnh tương ứng trong runtime</a></p></article>
+  <article><h3>H · Power Patron nhường chỗ cho Regina</h3><video src="Benchmark-H.mp4" controls playsinline preload="none" aria-label="Power Patron nhường chỗ cho Regina"></video><p><a href="../../golden.html?bench=formation&amp;camera=a&amp;t=201.0">Mở cảnh tương ứng trong runtime</a></p></article>
+  <article><h3>I-A · Ghost Ogre · Camera A</h3><video src="Benchmark-I-A.mp4" controls playsinline preload="none" aria-label="Ghost Ogre · Camera A"></video><p><a href="../../golden.html?bench=ogre&amp;camera=a&amp;t=223.2">Mở cảnh tương ứng trong runtime</a></p></article>
+  <article><h3>I-B · Ghost Ogre · Camera B</h3><video src="Benchmark-I-B.mp4" controls playsinline preload="none" aria-label="Ghost Ogre · Camera B"></video><p><a href="../../golden.html?bench=ogre&amp;camera=b&amp;t=223.2">Mở cảnh tương ứng trong runtime</a></p></article>
+  <article><h3>J · Synchro Summon hoàn chỉnh</h3><video src="Benchmark-J.mp4" controls playsinline preload="none" aria-label="Synchro Summon hoàn chỉnh"></video><p><a href="../../golden.html?bench=synchro&amp;camera=b&amp;t=283.25">Mở cảnh tương ứng trong runtime</a></p></article>
+ </div>
+</section>
+<section>
+ <h2>Ảnh đối chiếu và vùng bảo vệ</h2>
+ <div class="grid">
+  <figure><a href="Golden-Comparison-A.jpg"><img src="Golden-Comparison-A.jpg" alt="Golden Reference, V9.3 và V9.4, Camera A" loading="lazy"></a><figcaption>Camera A · Golden Reference / V9.3 / V9.4</figcaption></figure>
+  <figure><a href="Golden-Comparison-B.jpg"><img src="Golden-Comparison-B.jpg" alt="Golden Reference, V9.3 và V9.4, Camera B" loading="lazy"></a><figcaption>Camera B · Golden Reference / V9.3 / V9.4</figcaption></figure>
+  <figure><a href="Camera-A-regina-reveal-guides.jpg"><img src="Camera-A-regina-reveal-guides.jpg" alt="Vùng rider và Card Reveal, Camera A" loading="lazy"></a><figcaption>Camera A · Card Reveal và vùng rider</figcaption></figure>
+  <figure><a href="Camera-B-Ogre-reveal-guides.jpg"><img src="Camera-B-Ogre-reveal-guides.jpg" alt="Vùng rider và Card Reveal, Camera B" loading="lazy"></a><figcaption>Camera B · Ghost Ogre và vùng rider</figcaption></figure>
+ </div>
+</section>
+<section>
+ <a href="regression-report.md">Báo cáo QA</a> · <a href="regression.json">Kết quả kiểm thử</a> ·
+ <a href="performance.json">Đo hiệu năng</a> · <a href="../../data/v94-production.json">Manifest sản xuất</a>
+</section>
+</main>
+</body>
+</html>

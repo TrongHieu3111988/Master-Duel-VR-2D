@@ -8,7 +8,7 @@ import {applyComposition,createComposition,overlap} from './engine/duel-composit
 import {assignReveal,createFormation} from './engine/duel-formation.mjs';
 import {emergenceGeometry,ghostArc,impactPositions,paintCutIn} from './engine/duel-vfx.mjs';
 import {goldenRiderGeometry,goldenFieldHeight} from './engine/golden-art.mjs';
-import {projectRider,roadView,riderFormation} from './engine/race-space.mjs';
+import {projectRoad,projectRider,roadView,riderFormation} from './engine/race-space.mjs';
 import {highwayFrame} from './engine/highway-route.mjs';
 import {createCardInspection} from './engine/card-inspection.mjs';
 import {handtrapTrajectory} from './engine/handtrap-art.mjs';
@@ -435,13 +435,19 @@ async function boot(){
     return [owner,{depth:p.depth,pixels:p.pixels,x:p.x,y:p.y,left,top,width,height,front,rear}];
    }));
    const {origin,target}=impactPositions(next,statsEvent);
+   const delta=next.route.speed*.04;
+   const nextView=next.hybrid?highwayFrame(roadView(next),next.travel+delta):null;
+   const dir=camera==='a'?-1:1,lane=camera==='a'?-2.4:2.4,nearZ=-5,farZ=dir*45;
+   const worldFlow=nextView?{near:projectRoad(next.view,lane,nearZ),
+    far:projectRoad(next.view,lane,farZ),
+    nearAfter:projectRoad(nextView,lane,nearZ-delta),farAfter:projectRoad(nextView,lane,farZ-delta)}:null;
    const presentation=next.presentation;
    return {
     riders,hybrid:next.hybrid?{
-     road:next.view.routeShape,
+     worldFlow,road:next.view.routeShape,
      error:Math.max(...['y','a'].map(owner=>highway.compareProjection(next.view,projectRider(next,owner).world))),
      points:[-75,-25,-9,9,25,75].map(z=>next.view.pointAt(0,z))
-    }:null,safeZones:layout.riders,panel:layout.left,formation:riderFormation(next),reflows:formationManager.reflows,
+    }:null,hull:layout.hull,essential:layout.essential,safeZones:layout.riders,panel:layout.left,formation:riderFormation(next),reflows:formationManager.reflows,
     flow:{distance:next.travel,speed:next.route.speed,direction:roadDirection(camera),
      near:roadProjection(camera,14,0),far:roadProjection(camera,88,0),
      nearAfter:roadProjection(camera,14-roadDirection(camera)*next.route.speed*.04,0),
