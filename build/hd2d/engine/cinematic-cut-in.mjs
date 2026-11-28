@@ -19,7 +19,8 @@ export function cutInActing(m){
  const lip=speakingFrame(line,m.t,design.mouth);
  const asset=expression?'acting-cels':design.asset;
  const frame=expression?5:blink?4:lip;
- const opacity=smooth(0,.22,age)*(1-smooth(track.cutEnd-track.at-.34,track.cutEnd-track.at,age));
+ const heroFade=track.sequence?1-smooth(track.sequence.summon-.16,track.sequence.summon+.19,m.t):1;
+ const opacity=heroFade*smooth(0,.22,age)*(1-smooth(track.cutEnd-track.at-.34,track.cutEnd-track.at,age));
  return {...design,asset,frame,opacity,owner,age,mood,line:!!line,action:m.hands?.[owner]?.weight??0};
 }
 
@@ -62,9 +63,9 @@ export function drawCinematicCutIn(renderer,m){
  }
  c.restore();
  c.globalCompositeOperation='destination-out';
- const fade=c.createLinearGradient(0,582,0,735);
+ const fade=c.createLinearGradient(0,510,0,685);
  fade.addColorStop(0,'#0000');fade.addColorStop(1,'#000');
- c.fillStyle=fade;c.fillRect(0,582,W,H-582);
+ c.fillStyle=fade;c.fillRect(0,510,W,H-510);
  const diagonal=c.createLinearGradient(351,632,541,517);
  diagonal.addColorStop(0,'#0000');diagonal.addColorStop(.63,'#0004');diagonal.addColorStop(1,'#000');
  c.fillStyle=diagonal;c.fillRect(0,0,W,H);

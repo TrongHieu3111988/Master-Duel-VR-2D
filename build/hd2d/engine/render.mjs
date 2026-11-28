@@ -1,3 +1,5 @@
+import {labelBattlefield} from './battlefield.mjs';
+import {drawFieldCue} from './combo-cues.mjs';
 import {drawCinematicCutIn} from './cinematic-cut-in.mjs';
 import {drawHandGuides} from './left-hand.mjs';
 import {drawRacingEnvironment} from './road-flow.mjs';
@@ -84,14 +86,14 @@ export class Renderer{
    }
    if(m.sequence)drawSynchro(this,m);
    else if(m.scaleStudy)this.drawScaleStudy(m);
-   else if(m.composition)drawDuelPresentation(this,m);
+   else if(m.composition){drawDuelPresentation(this,m);drawFieldCue(this,m);}
    if(!m.composition&&m.hud!==false&&this.opts.hud&&(!m.gameHud||m.cold||m.hudState?.stage==='grid'||m.t<this.e.shots[13].start+1.08))this.hud(m);
   }
   if(m.composition&&m.hands)drawCinematicCutIn(this,m);
   this.vignette();
   if(m.debug&&!m.golden&&!m.city&&!m.login&&!m.sequence&&m.t>=66.3)projectionDebug(c,m,traceRoad);
   if(!m.composition&&(m.hud!==false&&this.opts.hud||m.gameHud))drawPortrait(this,m);
-  if(m.composition&&m.debug){drawCompositionGuides(c,m);drawHandGuides(c,m.hands);}
+  if(m.composition&&m.debug){drawCompositionGuides(c,m);drawHandGuides(c,m.hands);if(m.workshop)labelBattlefield(c,m);}
   if(m.subtitles!==false&&this.opts.subtitles&&m.dialogue&&!m.city)this.subtitle(m);
   c.restore();
   this.frames++;
@@ -287,7 +289,7 @@ export class Renderer{
  }
  monster(cid,pos,m,height,alpha=1){
   if(height<4||alpha<=0)return;
-  const c=this.c,card=this.reg.resolve(cid),im=this.reg.hologram(cid),profile=card.animationProfile;
+  const c=this.c,card=this.reg.resolve(cid),im=this.reg.hologram(cid),profile=m.workshop?card.workshopProfile??card.animationProfile:card.animationProfile;
   const hue=colors[profile]||colors.float;
   this.light(pos.x,pos.y-height*.42,height*.65,hue,.21*alpha);
   c.save();
@@ -297,7 +299,10 @@ export class Renderer{
    const b=card.alphaBounds||[0,0,im.width,im.height],sw=b[2]-b[0],sh=b[3]-b[1];
    const dw=height*sw/sh,x=pos.x-dw*.5;
    const winged=['ice','dragon','halo','celestial'].includes(profile);
-   const lift=Math.sin(t*(winged?2.7:3.7)+cid)*Math.min(6,height*.021);
+   const step=Math.sin(t*5.7+cid);
+   const bounce=profile==='creature'?-Math.abs(step)*.92:profile==='machine'?.23*step:
+    profile==='meister'?-.38*Math.sin(t*2.1):Math.sin(t*(profile==='halo'?2.1:winged?2.7:3.7)+cid);
+   const lift=bounce*Math.min(8,height*(profile==='halo'?.036:.021));
    const y=pos.y-height+lift;
    if(winged){
     // Split outer wing silhouettes from the torso with tapered 2D warp strips.
@@ -305,14 +310,14 @@ export class Renderer{
     const strips=m.quality==='low'?5:9;
     for(let i=0;i<strips;i++){
      const u=(i+.5)/strips,edge=Math.pow(Math.abs(2*u-1),1.7);
-     const flap=Math.sin(t*4.4+cid+(u<.5?0:.55));
+     const flap=Math.sin(t*(profile==='halo'?2.8:4.4)+cid+(u<.5?0:.55));
      const f=flap*edge*Math.min(16,height*.044);
      c.drawImage(im,b[0]+sw*i/strips,b[1],sw/strips,sh,x+dw*i/strips,y+f,dw/strips+.32,height-f*.8);
     }
    }else{
     const pivot=profile==='machine'?.69:profile==='creature'?.52:.43;
-    const step=cycle*Math.min(4,height*.014);
-    c.drawImage(im,b[0],b[1],sw,sh*pivot,x+step,y,dw,height*pivot+.5);
+    const slide=cycle*Math.min(4,height*.014)*(profile==='meister'?1.6:1);
+    c.drawImage(im,b[0],b[1],sw,sh*pivot,x+slide,y,dw,height*pivot+.5);
     c.drawImage(im,b[0],b[1]+sh*pivot,sw,sh*(1-pivot),x,y+height*pivot,dw,height*(1-pivot));
     if(profile==='machine'){
      this.light(x+dw*.21,y+height*.78,height*.24,'#65eaff',.52+.18*cycle);

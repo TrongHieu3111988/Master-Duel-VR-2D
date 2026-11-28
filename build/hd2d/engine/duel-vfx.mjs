@@ -156,7 +156,7 @@ function drawGhostFlight(renderer,m){
 export function drawDuelPresentation(renderer,m){
  const p=m.presentation;
  const c=renderer.c;
- drawGhostFlight(renderer,m);
+ if(!m.workshop)drawGhostFlight(renderer,m);
  protectRiders(c,m.composition,()=>{
   drawEmergence(renderer,m,p);
   if(p.reveal)drawReveal(renderer,m,p.reveal);

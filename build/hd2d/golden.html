@@ -33,9 +33,11 @@
    </aside>
    <aside id="duel-history" class="panel" aria-labelledby="duel-heading">
     <header><h2 id="duel-heading">Duel History</h2><button data-panel="history" aria-label="Collapse Duel History">⌃</button></header>
-    <div class="turn-bar">Turn 01 <span class="front-only">· Yukira</span></div>
+    <div class="turn-bar" id="turn-bar">Turn 01 <span class="front-only">· Yukira</span></div>
     <div class="panel-scroll" id="log" tabindex="0" aria-label="Duel events through current time"></div>
    </aside>
+   <p id="fixture-label" hidden>FIELD STUDY · NONCANONICAL<br><small>Scrap Synchron and Junk Meister use provisional artwork.</small></p>
+   <p id="combo-event" hidden><b id="combo-title"></b><span id="combo-card"></span></p>
    <div id="cockpit" aria-label="Windshield HUD">
     <img class="cockpit-frame" alt="" src="assets/v92/cockpit-a.svg">
     <img class="cockpit-frame rear-only" alt="" src="assets/v92/cockpit-b.svg">
@@ -53,6 +55,7 @@
     </div>
     <div class="hand" id="hand" aria-label="Yukira's visible hand"></div>
    </div>
+   <div id="fixture-legend" hidden aria-label="Battlefield guide markers"></div>
   </section>
   <p id="captions" hidden><b id="speaker"></b><span id="line"></span></p>
   <nav id="transport" aria-label="Replay controls" hidden>

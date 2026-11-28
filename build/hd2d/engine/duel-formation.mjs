@@ -243,7 +243,7 @@ export function createFormation(renderer,layouts,choreography){
  };
 }
 
-export function assignReveal(composition,formation){
- const best=composition.candidates.find(r=>formation.every(piece=>overlap(pad(r,.005),piece.bounds)<1e-7));
- return best??composition.reveal;
+export function assignReveal(composition,formation,gestures=[]){
+ const corridor=composition.candidates.filter(r=>gestures.every(guard=>overlap(r,guard)<.000001));
+ return corridor.find(r=>formation.every(piece=>overlap(pad(r,.005),piece.bounds)<.000001))??corridor[0]??composition.reveal;
 }

@@ -130,7 +130,7 @@ export function drawCompositionGuides(c,m){
  for(const [name,r,color] of boxes){
   c.strokeStyle=color;c.lineWidth=2;
   c.strokeRect(r.x*W,r.y*H,r.w*W,r.h*H);
-  label(c,name,r.x*W+4,Math.max(20,r.y*H-11),14,color);
+  if(!m.workshop||color!=='#baff8e')label(c,name,r.x*W+4,Math.max(20,r.y*H-11),14,color);
  }
  c.setLineDash([]);
  if(m.presentation.reveal?.art){

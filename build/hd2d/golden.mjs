@@ -13,12 +13,15 @@ import {highwayFrame} from './engine/highway-route.mjs';
 import {createCardInspection} from './engine/card-inspection.mjs';
 import {leftHandPose,armGuards} from './engine/left-hand.mjs';
 import {cutInActing} from './engine/cinematic-cut-in.mjs';
+import {createBattlefield,fixtureTrack,measureBattlefield,pickHologram} from './engine/battlefield.mjs';
+import {fieldCueAt} from './engine/combo-cues.mjs';
 import {W,H} from './engine/canvas-art.mjs';
 import {mix,smooth} from './engine/timeline.mjs';
 import {handtrapTrajectory} from './engine/handtrap-art.mjs';
 
 const $=id=>document.getElementById(id);
 const stage=$('stage'),canvas=$('picture'),params=new URLSearchParams(location.search);
+const workshop=params.get('bench')==='battlefield';
 const windowRange=benchmarks[params.get('bench')]??benchmarks.duel;
 const seek=$('seek'),log=$('log'),info=$('card-body');
 const read=async path=>{
@@ -45,13 +48,18 @@ const rules={
  22523:'As a Quick Effect, you may send another Elfnote card from your hand or face-up field to the GY to Special Summon Regina from your hand. Summoning Regina to the center Main Monster Zone lets you Special Summon a different Elfnote monster from your Deck. If used as Synchro Material and sent to the GY, Regina can return to your hand. Each effect is usable once per turn.',
  16386:'Once per turn, Baronne can target and destroy a card on the field. Once while face-up, Baronne can respond to an activation by negating it and destroying the card. During the Standby Phase, Baronne can return to the Extra Deck to Special Summon a Level 9 or lower monster targeted in your GY.'
 };
-const ruleSources=new Set([22159,11708,22523,16386]);
+const ruleSources=new Set([22159,11708,22523,16386,8732,21903,21904,22310,11384]);
 const chainByShot={'V4-022':1,'V4-024':2,'V4-026':3,'V4-030':1,'V4-031':2,'V4-033':1,'V4-034':2};
 
 async function boot(){
- const [episode,data,metadata,{poses},motionAssets,cityLayers,scaleRegistry,transitions]=await Promise.all([
-  read('data/episode01.json'),read('data/registry.json'),read('data/card-metadata.json'),read(cdn+'sprites.json'),read('assets/v93/riding-poses.json'),read('assets/v93/city-depth.json'),read('data/v94-hologram-scales.json'),read('assets/v94/transitions.json')
+ const [episode,data,metadata,{poses},motionAssets,cityLayers,scaleRegistry,transitions,workshopManifest]=await Promise.all([
+  read('data/episode01.json'),read('data/registry.json'),read('data/card-metadata.json'),read(cdn+'sprites.json'),read('assets/v93/riding-poses.json'),read('assets/v93/city-depth.json'),read('data/v94-hologram-scales.json'),read('assets/v94/transitions.json'),read('data/v95-battlefield.json')
  ]);
+ if(workshop)for(const entry of workshopManifest.cards){
+  const card=data.cards.find(c=>c.id===entry.cid);
+  card.workshopProfile=entry.motion;
+  card.cinematicScale={...scaleRegistry.cards[entry.cid],fieldHeight:entry.height,worldHeight:entry.height};
+ }
  const keys=['city-a','city-b','a-y','a-a','b-y','b-a'];
  data.assets.push(...[...keys,...Object.keys(poses)].map(key=>({key,path:cdn+key+'.webp'})));
  const roadAssets=['road-bed-a','road-bed-b',...Object.values(cityLayers).flat().map(layer=>layer.key)];
@@ -59,7 +67,7 @@ async function boot(){
  data.assets.push(...[...roadAssets,...extraPoses].map(key=>({key,path:'assets/v93/'+key+'.webp'})));
  for(const card of data.cards){
   if(scaleRegistry.cards[card.id]){
-   card.cinematicScale=scaleRegistry.cards[card.id];
+   card.cinematicScale??=scaleRegistry.cards[card.id];
    card.alphaBounds=card.cinematicScale.alphaBounds??card.alphaBounds;
   }
  }
@@ -69,6 +77,7 @@ async function boot(){
  const activeAssets=new Set([...keys,...roadAssets,...extraPoses,...transitionKeys,...Object.keys(poses),'acting-cels','yukira-cutin','agoni-cutin','card-back']);
  const activeCards=new Set([21903,22523,13868,...episode.openingHand,...episode.cues.filter(c=>c.at<=benchmarkLimit).map(c=>c.cid),
   ...episode.events.filter(e=>e.at<=benchmarkLimit).flatMap(e=>e.cards)]);
+ if(workshop)for(const {cid} of workshopManifest.cards)activeCards.add(cid);
  const include=key=>activeAssets.has(key)||activeCards.has(Number(key.split(':')[1]));
  await registry.load(async (path,key)=>{
   const image=new Image();
@@ -103,6 +112,8 @@ async function boot(){
  renderer.opts={...renderer.opts,gameHud:true,subtitles:false,hud:true};
  const history=buildDuelHistory(episode),choreography=createChoreography(episode),layouts=createComposition(renderer);
  const formationManager=createFormation(renderer,layouts,choreography);
+ const battlefield=workshop?createBattlefield(renderer,workshopManifest):null;
+ const fixture={tracks:[fixtureTrack],traps:[],arrivals:[]};
  const travelClock=buildTravelClock(episode,benchmarkLimit);
  const statsEvent=choreography.traps.find(event=>event.cue.cid===11708),revealSlots=new Map();
  const guides=params.get('guides')==='1';
@@ -113,10 +124,20 @@ async function boot(){
   if(row)row.chain=chain;
  }
  const {start,end}=windowRange;
- const settings={camera:params.get('camera')==='b'?'b':'a',history:true,hud:true};
+ const settings={camera:params.get('camera')==='b'?'b':'a',history:!workshop,hud:true};
  let active=false,muted=false,follow=true,lastT=-1,dirty=true,state,model,selected=null,shown=0,
   handKey='',infoKey='',controlsTimer;
  const exposed=new Set();
+ stage.dataset.workshop=String(workshop);
+ $('fixture-label').hidden=!workshop;
+ if(workshop){
+  text($('duel-heading'),'Fixture Roster');text($('turn-bar'),'Yukira · 6 holograms');
+  $('fixture-legend').hidden=!guides;
+  for(const [i,item] of battlefield.roster.entries()){
+   log.append(historyRow({owner:'y',at:start,cid:item.cid,kind:item.provisional?'Provisional cutout':'Field hologram'}));
+   $('fixture-legend').append(element('span',(i+1)+' · '+item.short+(item.provisional?' *':'')));
+  }
+ }
  const inspection=createCardInspection();
  const inspectionTime=$('inspection-time');
  try{inspectionTime.value=localStorage.getItem('mdvr-inspection-seconds')||'5';}catch{}
@@ -137,6 +158,26 @@ async function boot(){
  seek.min=start;seek.max=end;
  function chooseCard(cid){
   if(exposed.has(cid)&&inspection.select(cid,performance.now()))renderHud();
+ }
+ canvas.addEventListener('click',event=>{
+  if(!active||!model)return;
+  const bounds=canvas.getBoundingClientRect();
+  const cid=pickHologram(renderer,model,(event.clientX-bounds.x)/bounds.width,(event.clientY-bounds.y)/bounds.height);
+  if(cid!=null)chooseCard(cid);
+ });
+ function showComboIndicator(m){
+  const track=m.presentation.track;
+  const chain=track?.reference&&chainByShot[track.reference.shot];
+  const res=m.presentation.resolving,field=m.fieldCue;
+  const activeLink=chain&&m.t>=track.at&&!track.arrival?track:null;
+  const badge=$('combo-event');
+  badge.hidden=workshop||!settings.hud||(!activeLink&&!field&&!res);
+  if(badge.hidden)return;
+  const card=registry.resolve(res?.cue.cid??activeLink?.cid??field.cid);
+  const resolvedLink=res&&chainByShot[res.cue.shot];
+  text($('combo-title'),resolvedLink?'RESOLVE CHAIN '+resolvedLink:activeLink?('CHAIN '+chain+' · '+names[activeLink.owner]):field?.kind??'EFFECT RESOLVED');
+  text($('combo-card'),res?.cue.cid===11708?'Ghost Ogre destroys Elfnote Regina':card.name);
+  badge.dataset.owner=res?.cue.owner??activeLink?.owner??field.owner;
  }
  function togglePanel(key){
   if(key==='info'){
@@ -195,6 +236,7 @@ async function boot(){
   const actionable=!!row.cid;
   const entry=element(actionable?'button':'article',undefined,'history-row');
   entry.dataset.owner=row.owner??'system';entry.dataset.at=row.at;
+  if(actionable)entry.dataset.cid=String(row.cid);
   entry.dataset.resolution=String(/resol|destroy/i.test(row.kind));
   const face=element(row.owner?'img':'span',row.owner?undefined:'◈','face');
   if(row.owner){face.src=portrait(row.owner);face.alt='';}
@@ -216,7 +258,9 @@ async function boot(){
   state=frame;
   exposed.clear();
   for(const cid of [...frame.hand,...frame.field,...frame.graveyard,...frame.banished,...frame.publicRows.map(row=>row.cid)])if(cid)exposed.add(cid);
+  if(workshop)for(const {cid} of battlefield.roster)exposed.add(cid);
   selected=canRead();
+  if(!workshop){
   const changed=shown!==frame.publicRows.length;
   while(log.childElementCount>frame.publicRows.length)log.lastElementChild.remove();
   for(const row of frame.publicRows.slice(log.childElementCount))log.append(historyRow(row));
@@ -225,6 +269,7 @@ async function boot(){
    log.querySelector('[data-emphasis="true"]')?.removeAttribute('data-emphasis');
    if(log.lastElementChild)log.lastElementChild.dataset.emphasis='true';
    if(follow)log.scrollTop=log.scrollHeight;
+  }
   }
   const scripted=model.presentation.track?.owner==='y'?model.presentation.highlight:null;
   const sig=JSON.stringify([frame.hand,selected,scripted]);
@@ -253,12 +298,13 @@ async function boot(){
   text($('grave-count'),new Set(publicMoves.filter(cid=>frame.graveyard.includes(cid))).size);
   text($('banish-count'),frame.banished.length);
   text($('race-order'),settings.camera==='a'?'1 / 2':'2 / 2');
-  const racing=['race','grid','checkpoint','selection'].includes(model.hudState.stage);
+  const racing=!workshop&&['race','grid','checkpoint','selection'].includes(model.hudState.stage);
   stage.dataset.racing=String(racing);
   text($('pilot-mode'),racing?'STANDBY':settings.camera==='a'?'ON':'ENGAGED');
-  text($('turn-number'),racing?'CHECKPOINT RACE':'TURN 01');
-  text($('turn-owner'),racing?'NEO-TOKYO':settings.camera==='a'?'YUKIRA':'YUKIRA (1st)');
-  text($('phase'),racing?model.hudState.race.status:'Main Phase 1');
+  text($('turn-number'),workshop?'WORKSHOP':racing?'CHECKPOINT RACE':'TURN 01');
+  text($('turn-owner'),workshop?'YUKIRA':racing?'NEO-TOKYO':settings.camera==='a'?'YUKIRA':'YUKIRA (1st)');
+  text($('phase'),workshop?'Battlefield study':racing?model.hudState.race.status:'Main Phase 1');
+  showComboIndicator(model);
   $('hud').hidden=!settings.hud;
   $('hud-toggle').setAttribute('aria-pressed',String(settings.hud));
   renderInfo();
@@ -272,7 +318,7 @@ async function boot(){
   applyComposition(stage,layouts[next]);
  }
  function syncAudio(force=false){
-  if(!active||!clock.playing||muted){audio.pause();return;}
+  if(workshop||!active||!clock.playing||muted){audio.pause();return;}
   if(force||Math.abs(audio.currentTime-(clock.time-episode.audio.shift))>.35)
    audio.currentTime=Math.max(0,clock.time-episode.audio.shift);
   audio.play().catch(()=>{});
@@ -317,21 +363,28 @@ async function boot(){
   m.scaleStudy=params.get('bench')==='scales';
   m.acceleration=(routeAt(episode,t+.08).speed-routeAt(episode,t-.08).speed)/.16;
   m.choreography=choreography;m.formationManager=formationManager;
-  m.composition=layouts[view];m.formation=m.scaleStudy?[]:formationManager.sample(m);
-  m.presentation=presentationAt(m.scaleStudy?{tracks:[],traps:[]}:choreography,t,m.composition,registry);
+  m.workshop=workshop;
+  if(workshop){m.dialogue=null;m.sequence=null;}
+  m.composition=layouts[view];m.formation=workshop?battlefield.sample(m):m.scaleStudy?[]:formationManager.sample(m);
+  const tracks=workshop?fixture:m.scaleStudy?{tracks:[],traps:[]}:choreography;
+  m.presentation=presentationAt(tracks,t,m.composition,registry);
   const track=m.presentation.track;
   if(track&&Number.isFinite(track.revealAt)){
    const key=view+track.id;
    if(!revealSlots.has(key)){
     const time=track.revealAt+.04;
-    const pieces=formationManager.sample({...m,t:time})
+    const pieces=(workshop?battlefield.sample({...m,t:time}):formationManager.sample({...m,t:time}))
      .filter(item=>!track.arrival||item.kind!=='monster'||item.card.id!==track.cid);
-    revealSlots.set(key,assignReveal(m.composition,pieces));
+    const geometry=goldenRiderGeometry(renderer,m,track.owner,projectRider(m,track.owner));
+    const movingArm=[.42,.76,1.1].flatMap(age=>armGuards({[track.owner]:leftHandPose({...m,t:track.at+age},track.owner,geometry)}));
+    revealSlots.set(key,assignReveal(m.composition,pieces,movingArm));
    }
    m.revealRect=revealSlots.get(key);
-   m.presentation=presentationAt(choreography,t,{...m.composition,reveal:m.revealRect},registry);
+   m.presentation=presentationAt(tracks,t,{...m.composition,reveal:m.revealRect},registry);
   }
   registerLeftHand(m);
+  m.fieldCue=fieldCueAt(m,history);
+  if(!workshop&&(m.fieldCue||m.presentation.track?.reference))m.chainLabel={zone:rect(.35,.174,.30,.049)};
   const reflow=m.formation.some(item=>item.animation==='reflow');
   if(reflow&&m.presentation.state==='RIDING_IDLE')m.presentation.state='FORMATION_REFLOW';
   return m;
@@ -441,6 +494,7 @@ async function boot(){
    return {t:clock.time,camera:settings.camera,hand:state.hand,history:state.publicRows.length,deck:state.deck,
     state:model.presentation.state,inspection:selected};
   },
+  visibility:workshop?(t,view,panels)=>measureBattlefield(renderer,stageData(t,view),panels):null,
   projection(t,camera){
    const next=stageData(t,camera),layout=next.composition;
    const riders=Object.fromEntries(['y','a'].map(owner=>{
@@ -470,7 +524,7 @@ async function boot(){
     hand:next.hands,release:next.release,acting:cutInActing(next),armGuards:armGuards(next.hands),
     reveal:presentation.reveal,manifestation:emergenceGeometry(next,presentation)??null,
     revealOverlap:presentation.reveal?Object.values(layout.riders).map(r=>overlap(r,presentation.reveal.face)):[0,0],
-    roster:formationManager.roster(next.t).map(({card,owner,kind})=>({cid:card.id,owner,kind})),
+    roster:(workshop?battlefield.roster:formationManager.roster(next.t)).map(({card,owner,kind})=>({cid:card.id,owner,kind})),
     field:next.formation.map(item=>({cid:item.card.id,owner:item.owner,kind:item.kind,slot:item.slot,
      bounds:item.bounds,depth:item.depth,height:item.height,animation:item.animation,
      overlap:layout.hull.map(r=>overlap(r,item.bounds))})),

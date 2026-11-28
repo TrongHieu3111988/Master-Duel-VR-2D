@@ -200,15 +200,16 @@ export function goldenHologram(renderer,actor,m,height) {
  c.strokeStyle=tint;c.lineWidth=1.1;c.stroke();
  c.globalAlpha=.84;
  const phase=m.t*.78;
- for(let i=0;i<16;i++){
-  const a=i*Math.PI/8+phase;
+ const arcs=m.quality==='low'?7:16;
+ for(let i=0;i<arcs;i++){
+  const a=i*Math.PI*2/arcs+phase;
   c.beginPath();c.ellipse(pos.x,ringY,height*.595,height*.66,-.16,a,a+.27);
   c.lineWidth=i%3===0?2.4:1;
   c.strokeStyle=i%3===0?tint:'#94edff85';c.stroke();
  }
  c.restore();
  c.save();
- c.filter=actor.f.owner==='y'?'saturate(.73)':'saturate(.9)';
+ if(m.quality!=='low')c.filter=actor.f.owner==='y'?'saturate(.83)':'saturate(.9)';
  renderer.monster(card.id,pos,m,height,.94);
  c.restore();
 }
