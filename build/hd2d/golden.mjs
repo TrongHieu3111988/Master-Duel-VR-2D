@@ -327,7 +327,9 @@ async function boot(){
  function renderAt(t){
   model=stageData(t,settings.camera);
   stage.dataset.state=model.presentation.state;
-  if(model.hybrid)highway.render(model,quality.value);
+  const sequence=model.sequence;
+  const insideOverlay=sequence&&t>=sequence.from+.48&&t<=sequence.end-.76;
+  if(model.hybrid&&!insideOverlay)highway.render(model,quality.value);
   renderer.draw(model);
   renderHud();
   const caption=active&&settings.hud&&!model.scaleStudy&&model.dialogue;
