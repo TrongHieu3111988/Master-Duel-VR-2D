@@ -1,0 +1,1093 @@
+{
+  "camera": {
+    "a": {
+      "y": {
+        "palm": {
+          "x": 805.953011979087,
+          "y": 310.9739057740834
+        },
+        "rightGrip": {
+          "x": 509.8722633775095,
+          "y": 350.1007833721592
+        },
+        "gripOccluded": false,
+        "revealOverlap": [
+          0,
+          0
+        ]
+      },
+      "a": {
+        "palm": {
+          "x": 1092.692820131421,
+          "y": 331.90001621538147
+        },
+        "rightGrip": {
+          "x": 1034.397464652982,
+          "y": 328.9945016748145
+        },
+        "gripOccluded": false,
+        "revealOverlap": [
+          0,
+          0
+        ]
+      },
+      "ghost": [
+        64.64,
+        74.2,
+        86.74,
+        103.7,
+        128.17
+      ],
+      "artworkOrigin": {
+        "x": 935.2961022636567,
+        "y": 383.2719405261152
+      },
+      "maxWorldProjectionError": 1.1368683772161603e-13
+    },
+    "b": {
+      "y": {
+        "palm": {
+          "x": 579.4859343873139,
+          "y": 305.27324382369744
+        },
+        "rightGrip": {
+          "x": 579.6647949121885,
+          "y": 326.97382426866375
+        },
+        "gripOccluded": false,
+        "revealOverlap": [
+          0,
+          0
+        ]
+      },
+      "a": {
+        "palm": {
+          "x": 857.51656864147,
+          "y": 331.6811786100865
+        },
+        "rightGrip": {
+          "x": 1133.9006951899391,
+          "y": 357.1718217975958
+        },
+        "gripOccluded": true,
+        "revealOverlap": [
+          0,
+          0
+        ]
+      },
+      "ghost": [
+        157.5,
+        93.98,
+        67.64,
+        53.41,
+        44.42
+      ],
+      "artworkOrigin": {
+        "x": 712.4264367732707,
+        "y": 439.2721158978269
+      },
+      "maxWorldProjectionError": 1.1368683772161603e-13
+    }
+  },
+  "workshop": {
+    "movement": [
+      [
+        16386,
+        0
+      ],
+      [
+        8732,
+        0
+      ],
+      [
+        21903,
+        1.0354226190305098
+      ],
+      [
+        21904,
+        0
+      ],
+      [
+        22310,
+        0
+      ],
+      [
+        11384,
+        0
+      ]
+    ],
+    "visibility": {
+      "a": {
+        "closed": [
+          {
+            "cid": 16386,
+            "name": "Baronne de Fleur",
+            "provisional": false,
+            "slot": [
+              34,
+              3.5,
+              0.15
+            ],
+            "px": 195,
+            "projectedAlphaArea": 16051,
+            "visible": 0.88,
+            "monsters": 0.12,
+            "riders": 0,
+            "optionalUI": 0,
+            "essentialUI": 0,
+            "offscreen": 0
+          },
+          {
+            "cid": 8732,
+            "name": "Trishula, Dragon of the Ice Barrier",
+            "provisional": false,
+            "slot": [
+              23.4,
+              -1,
+              0.84
+            ],
+            "px": 302,
+            "projectedAlphaArea": 58688,
+            "visible": 0.758,
+            "monsters": 0.189,
+            "riders": 0,
+            "optionalUI": 0,
+            "essentialUI": 0.053,
+            "offscreen": 0
+          },
+          {
+            "cid": 21903,
+            "name": "Crossroad Sonic Chick",
+            "provisional": false,
+            "slot": [
+              3,
+              -5.5,
+              1.58
+            ],
+            "px": 114,
+            "projectedAlphaArea": 6455,
+            "visible": 1,
+            "monsters": 0,
+            "riders": 0,
+            "optionalUI": 0,
+            "essentialUI": 0,
+            "offscreen": 0
+          },
+          {
+            "cid": 21904,
+            "name": "Scrap Synchron",
+            "provisional": true,
+            "slot": [
+              11,
+              -4.25,
+              2.5
+            ],
+            "px": 122,
+            "projectedAlphaArea": 7316,
+            "visible": 0.952,
+            "monsters": 0,
+            "riders": 0,
+            "optionalUI": 0,
+            "essentialUI": 0.048,
+            "offscreen": 0
+          },
+          {
+            "cid": 22310,
+            "name": "Junk Meister",
+            "provisional": true,
+            "slot": [
+              17.2,
+              -1.75,
+              0.15
+            ],
+            "px": 178,
+            "projectedAlphaArea": 16948,
+            "visible": 1,
+            "monsters": 0,
+            "riders": 0,
+            "optionalUI": 0,
+            "essentialUI": 0,
+            "offscreen": 0
+          },
+          {
+            "cid": 11384,
+            "name": "Herald of the Arc Light",
+            "provisional": false,
+            "slot": [
+              20.8,
+              -3.25,
+              3.34
+            ],
+            "px": 162,
+            "projectedAlphaArea": 10957,
+            "visible": 0.946,
+            "monsters": 0.054,
+            "riders": 0,
+            "optionalUI": 0,
+            "essentialUI": 0,
+            "offscreen": 0
+          }
+        ],
+        "history": [
+          {
+            "cid": 16386,
+            "name": "Baronne de Fleur",
+            "provisional": false,
+            "slot": [
+              34,
+              3.5,
+              0.15
+            ],
+            "px": 195,
+            "projectedAlphaArea": 16051,
+            "visible": 0.88,
+            "monsters": 0.12,
+            "riders": 0,
+            "optionalUI": 0,
+            "essentialUI": 0,
+            "offscreen": 0
+          },
+          {
+            "cid": 8732,
+            "name": "Trishula, Dragon of the Ice Barrier",
+            "provisional": false,
+            "slot": [
+              23.4,
+              -1,
+              0.84
+            ],
+            "px": 302,
+            "projectedAlphaArea": 58688,
+            "visible": 0.758,
+            "monsters": 0.189,
+            "riders": 0,
+            "optionalUI": 0,
+            "essentialUI": 0.053,
+            "offscreen": 0
+          },
+          {
+            "cid": 21903,
+            "name": "Crossroad Sonic Chick",
+            "provisional": false,
+            "slot": [
+              3,
+              -5.5,
+              1.58
+            ],
+            "px": 114,
+            "projectedAlphaArea": 6455,
+            "visible": 1,
+            "monsters": 0,
+            "riders": 0,
+            "optionalUI": 0,
+            "essentialUI": 0,
+            "offscreen": 0
+          },
+          {
+            "cid": 21904,
+            "name": "Scrap Synchron",
+            "provisional": true,
+            "slot": [
+              11,
+              -4.25,
+              2.5
+            ],
+            "px": 122,
+            "projectedAlphaArea": 7316,
+            "visible": 0.952,
+            "monsters": 0,
+            "riders": 0,
+            "optionalUI": 0,
+            "essentialUI": 0.048,
+            "offscreen": 0
+          },
+          {
+            "cid": 22310,
+            "name": "Junk Meister",
+            "provisional": true,
+            "slot": [
+              17.2,
+              -1.75,
+              0.15
+            ],
+            "px": 178,
+            "projectedAlphaArea": 16948,
+            "visible": 1,
+            "monsters": 0,
+            "riders": 0,
+            "optionalUI": 0,
+            "essentialUI": 0,
+            "offscreen": 0
+          },
+          {
+            "cid": 11384,
+            "name": "Herald of the Arc Light",
+            "provisional": false,
+            "slot": [
+              20.8,
+              -3.25,
+              3.34
+            ],
+            "px": 162,
+            "projectedAlphaArea": 10957,
+            "visible": 0.946,
+            "monsters": 0.054,
+            "riders": 0,
+            "optionalUI": 0,
+            "essentialUI": 0,
+            "offscreen": 0
+          }
+        ],
+        "info": [
+          {
+            "cid": 16386,
+            "name": "Baronne de Fleur",
+            "provisional": false,
+            "slot": [
+              34,
+              3.5,
+              0.15
+            ],
+            "px": 195,
+            "projectedAlphaArea": 16051,
+            "visible": 0.001,
+            "monsters": 0.12,
+            "riders": 0,
+            "optionalUI": 0.879,
+            "essentialUI": 0,
+            "offscreen": 0
+          },
+          {
+            "cid": 8732,
+            "name": "Trishula, Dragon of the Ice Barrier",
+            "provisional": false,
+            "slot": [
+              23.4,
+              -1,
+              0.84
+            ],
+            "px": 302,
+            "projectedAlphaArea": 58688,
+            "visible": 0.273,
+            "monsters": 0.189,
+            "riders": 0,
+            "optionalUI": 0.485,
+            "essentialUI": 0.053,
+            "offscreen": 0
+          },
+          {
+            "cid": 21903,
+            "name": "Crossroad Sonic Chick",
+            "provisional": false,
+            "slot": [
+              3,
+              -5.5,
+              1.58
+            ],
+            "px": 114,
+            "projectedAlphaArea": 6455,
+            "visible": 1,
+            "monsters": 0,
+            "riders": 0,
+            "optionalUI": 0,
+            "essentialUI": 0,
+            "offscreen": 0
+          },
+          {
+            "cid": 21904,
+            "name": "Scrap Synchron",
+            "provisional": true,
+            "slot": [
+              11,
+              -4.25,
+              2.5
+            ],
+            "px": 122,
+            "projectedAlphaArea": 7316,
+            "visible": 0.952,
+            "monsters": 0,
+            "riders": 0,
+            "optionalUI": 0,
+            "essentialUI": 0.048,
+            "offscreen": 0
+          },
+          {
+            "cid": 22310,
+            "name": "Junk Meister",
+            "provisional": true,
+            "slot": [
+              17.2,
+              -1.75,
+              0.15
+            ],
+            "px": 178,
+            "projectedAlphaArea": 16948,
+            "visible": 0.507,
+            "monsters": 0,
+            "riders": 0,
+            "optionalUI": 0.493,
+            "essentialUI": 0,
+            "offscreen": 0
+          },
+          {
+            "cid": 11384,
+            "name": "Herald of the Arc Light",
+            "provisional": false,
+            "slot": [
+              20.8,
+              -3.25,
+              3.34
+            ],
+            "px": 162,
+            "projectedAlphaArea": 10957,
+            "visible": 0.619,
+            "monsters": 0.054,
+            "riders": 0,
+            "optionalUI": 0.327,
+            "essentialUI": 0,
+            "offscreen": 0
+          }
+        ],
+        "both": [
+          {
+            "cid": 16386,
+            "name": "Baronne de Fleur",
+            "provisional": false,
+            "slot": [
+              34,
+              3.5,
+              0.15
+            ],
+            "px": 195,
+            "projectedAlphaArea": 16051,
+            "visible": 0.001,
+            "monsters": 0.12,
+            "riders": 0,
+            "optionalUI": 0.879,
+            "essentialUI": 0,
+            "offscreen": 0
+          },
+          {
+            "cid": 8732,
+            "name": "Trishula, Dragon of the Ice Barrier",
+            "provisional": false,
+            "slot": [
+              23.4,
+              -1,
+              0.84
+            ],
+            "px": 302,
+            "projectedAlphaArea": 58688,
+            "visible": 0.273,
+            "monsters": 0.189,
+            "riders": 0,
+            "optionalUI": 0.485,
+            "essentialUI": 0.053,
+            "offscreen": 0
+          },
+          {
+            "cid": 21903,
+            "name": "Crossroad Sonic Chick",
+            "provisional": false,
+            "slot": [
+              3,
+              -5.5,
+              1.58
+            ],
+            "px": 114,
+            "projectedAlphaArea": 6455,
+            "visible": 1,
+            "monsters": 0,
+            "riders": 0,
+            "optionalUI": 0,
+            "essentialUI": 0,
+            "offscreen": 0
+          },
+          {
+            "cid": 21904,
+            "name": "Scrap Synchron",
+            "provisional": true,
+            "slot": [
+              11,
+              -4.25,
+              2.5
+            ],
+            "px": 122,
+            "projectedAlphaArea": 7316,
+            "visible": 0.952,
+            "monsters": 0,
+            "riders": 0,
+            "optionalUI": 0,
+            "essentialUI": 0.048,
+            "offscreen": 0
+          },
+          {
+            "cid": 22310,
+            "name": "Junk Meister",
+            "provisional": true,
+            "slot": [
+              17.2,
+              -1.75,
+              0.15
+            ],
+            "px": 178,
+            "projectedAlphaArea": 16948,
+            "visible": 0.507,
+            "monsters": 0,
+            "riders": 0,
+            "optionalUI": 0.493,
+            "essentialUI": 0,
+            "offscreen": 0
+          },
+          {
+            "cid": 11384,
+            "name": "Herald of the Arc Light",
+            "provisional": false,
+            "slot": [
+              20.8,
+              -3.25,
+              3.34
+            ],
+            "px": 162,
+            "projectedAlphaArea": 10957,
+            "visible": 0.619,
+            "monsters": 0.054,
+            "riders": 0,
+            "optionalUI": 0.327,
+            "essentialUI": 0,
+            "offscreen": 0
+          }
+        ]
+      },
+      "b": {
+        "closed": [
+          {
+            "cid": 16386,
+            "name": "Baronne de Fleur",
+            "provisional": false,
+            "slot": [
+              34,
+              3.5,
+              0.15
+            ],
+            "px": 165,
+            "projectedAlphaArea": 11502,
+            "visible": 0.848,
+            "monsters": 0.151,
+            "riders": 0,
+            "optionalUI": 0,
+            "essentialUI": 0,
+            "offscreen": 0.001
+          },
+          {
+            "cid": 8732,
+            "name": "Trishula, Dragon of the Ice Barrier",
+            "provisional": false,
+            "slot": [
+              23.4,
+              -1,
+              0.84
+            ],
+            "px": 260,
+            "projectedAlphaArea": 43565,
+            "visible": 0.724,
+            "monsters": 0.25,
+            "riders": 0.005,
+            "optionalUI": 0,
+            "essentialUI": 0,
+            "offscreen": 0.021
+          },
+          {
+            "cid": 21903,
+            "name": "Crossroad Sonic Chick",
+            "provisional": false,
+            "slot": [
+              3,
+              -5.5,
+              1.58
+            ],
+            "px": 131,
+            "projectedAlphaArea": 8500,
+            "visible": 1,
+            "monsters": 0,
+            "riders": 0,
+            "optionalUI": 0,
+            "essentialUI": 0,
+            "offscreen": 0
+          },
+          {
+            "cid": 21904,
+            "name": "Scrap Synchron",
+            "provisional": true,
+            "slot": [
+              11,
+              -4.25,
+              2.5
+            ],
+            "px": 115,
+            "projectedAlphaArea": 6467,
+            "visible": 1,
+            "monsters": 0,
+            "riders": 0,
+            "optionalUI": 0,
+            "essentialUI": 0,
+            "offscreen": 0
+          },
+          {
+            "cid": 22310,
+            "name": "Junk Meister",
+            "provisional": true,
+            "slot": [
+              17.2,
+              -1.75,
+              0.15
+            ],
+            "px": 149,
+            "projectedAlphaArea": 11932,
+            "visible": 0.92,
+            "monsters": 0,
+            "riders": 0.08,
+            "optionalUI": 0,
+            "essentialUI": 0,
+            "offscreen": 0
+          },
+          {
+            "cid": 11384,
+            "name": "Herald of the Arc Light",
+            "provisional": false,
+            "slot": [
+              20.8,
+              -3.25,
+              3.34
+            ],
+            "px": 149,
+            "projectedAlphaArea": 9302,
+            "visible": 1,
+            "monsters": 0,
+            "riders": 0,
+            "optionalUI": 0,
+            "essentialUI": 0,
+            "offscreen": 0
+          }
+        ],
+        "history": [
+          {
+            "cid": 16386,
+            "name": "Baronne de Fleur",
+            "provisional": false,
+            "slot": [
+              34,
+              3.5,
+              0.15
+            ],
+            "px": 165,
+            "projectedAlphaArea": 11502,
+            "visible": 0.006,
+            "monsters": 0.151,
+            "riders": 0,
+            "optionalUI": 0.842,
+            "essentialUI": 0,
+            "offscreen": 0.001
+          },
+          {
+            "cid": 8732,
+            "name": "Trishula, Dragon of the Ice Barrier",
+            "provisional": false,
+            "slot": [
+              23.4,
+              -1,
+              0.84
+            ],
+            "px": 260,
+            "projectedAlphaArea": 43565,
+            "visible": 0.148,
+            "monsters": 0.25,
+            "riders": 0.005,
+            "optionalUI": 0.575,
+            "essentialUI": 0,
+            "offscreen": 0.021
+          },
+          {
+            "cid": 21903,
+            "name": "Crossroad Sonic Chick",
+            "provisional": false,
+            "slot": [
+              3,
+              -5.5,
+              1.58
+            ],
+            "px": 131,
+            "projectedAlphaArea": 8500,
+            "visible": 1,
+            "monsters": 0,
+            "riders": 0,
+            "optionalUI": 0,
+            "essentialUI": 0,
+            "offscreen": 0
+          },
+          {
+            "cid": 21904,
+            "name": "Scrap Synchron",
+            "provisional": true,
+            "slot": [
+              11,
+              -4.25,
+              2.5
+            ],
+            "px": 115,
+            "projectedAlphaArea": 6467,
+            "visible": 1,
+            "monsters": 0,
+            "riders": 0,
+            "optionalUI": 0,
+            "essentialUI": 0,
+            "offscreen": 0
+          },
+          {
+            "cid": 22310,
+            "name": "Junk Meister",
+            "provisional": true,
+            "slot": [
+              17.2,
+              -1.75,
+              0.15
+            ],
+            "px": 149,
+            "projectedAlphaArea": 11932,
+            "visible": 0.315,
+            "monsters": 0,
+            "riders": 0.08,
+            "optionalUI": 0.605,
+            "essentialUI": 0,
+            "offscreen": 0
+          },
+          {
+            "cid": 11384,
+            "name": "Herald of the Arc Light",
+            "provisional": false,
+            "slot": [
+              20.8,
+              -3.25,
+              3.34
+            ],
+            "px": 149,
+            "projectedAlphaArea": 9302,
+            "visible": 0.003,
+            "monsters": 0,
+            "riders": 0,
+            "optionalUI": 0.997,
+            "essentialUI": 0,
+            "offscreen": 0
+          }
+        ],
+        "info": [
+          {
+            "cid": 16386,
+            "name": "Baronne de Fleur",
+            "provisional": false,
+            "slot": [
+              34,
+              3.5,
+              0.15
+            ],
+            "px": 165,
+            "projectedAlphaArea": 11502,
+            "visible": 0.848,
+            "monsters": 0.151,
+            "riders": 0,
+            "optionalUI": 0,
+            "essentialUI": 0,
+            "offscreen": 0.001
+          },
+          {
+            "cid": 8732,
+            "name": "Trishula, Dragon of the Ice Barrier",
+            "provisional": false,
+            "slot": [
+              23.4,
+              -1,
+              0.84
+            ],
+            "px": 260,
+            "projectedAlphaArea": 43565,
+            "visible": 0.724,
+            "monsters": 0.25,
+            "riders": 0.005,
+            "optionalUI": 0,
+            "essentialUI": 0,
+            "offscreen": 0.021
+          },
+          {
+            "cid": 21903,
+            "name": "Crossroad Sonic Chick",
+            "provisional": false,
+            "slot": [
+              3,
+              -5.5,
+              1.58
+            ],
+            "px": 131,
+            "projectedAlphaArea": 8500,
+            "visible": 1,
+            "monsters": 0,
+            "riders": 0,
+            "optionalUI": 0,
+            "essentialUI": 0,
+            "offscreen": 0
+          },
+          {
+            "cid": 21904,
+            "name": "Scrap Synchron",
+            "provisional": true,
+            "slot": [
+              11,
+              -4.25,
+              2.5
+            ],
+            "px": 115,
+            "projectedAlphaArea": 6467,
+            "visible": 1,
+            "monsters": 0,
+            "riders": 0,
+            "optionalUI": 0,
+            "essentialUI": 0,
+            "offscreen": 0
+          },
+          {
+            "cid": 22310,
+            "name": "Junk Meister",
+            "provisional": true,
+            "slot": [
+              17.2,
+              -1.75,
+              0.15
+            ],
+            "px": 149,
+            "projectedAlphaArea": 11932,
+            "visible": 0.92,
+            "monsters": 0,
+            "riders": 0.08,
+            "optionalUI": 0,
+            "essentialUI": 0,
+            "offscreen": 0
+          },
+          {
+            "cid": 11384,
+            "name": "Herald of the Arc Light",
+            "provisional": false,
+            "slot": [
+              20.8,
+              -3.25,
+              3.34
+            ],
+            "px": 149,
+            "projectedAlphaArea": 9302,
+            "visible": 1,
+            "monsters": 0,
+            "riders": 0,
+            "optionalUI": 0,
+            "essentialUI": 0,
+            "offscreen": 0
+          }
+        ],
+        "both": [
+          {
+            "cid": 16386,
+            "name": "Baronne de Fleur",
+            "provisional": false,
+            "slot": [
+              34,
+              3.5,
+              0.15
+            ],
+            "px": 165,
+            "projectedAlphaArea": 11502,
+            "visible": 0.006,
+            "monsters": 0.151,
+            "riders": 0,
+            "optionalUI": 0.842,
+            "essentialUI": 0,
+            "offscreen": 0.001
+          },
+          {
+            "cid": 8732,
+            "name": "Trishula, Dragon of the Ice Barrier",
+            "provisional": false,
+            "slot": [
+              23.4,
+              -1,
+              0.84
+            ],
+            "px": 260,
+            "projectedAlphaArea": 43565,
+            "visible": 0.148,
+            "monsters": 0.25,
+            "riders": 0.005,
+            "optionalUI": 0.575,
+            "essentialUI": 0,
+            "offscreen": 0.021
+          },
+          {
+            "cid": 21903,
+            "name": "Crossroad Sonic Chick",
+            "provisional": false,
+            "slot": [
+              3,
+              -5.5,
+              1.58
+            ],
+            "px": 131,
+            "projectedAlphaArea": 8500,
+            "visible": 1,
+            "monsters": 0,
+            "riders": 0,
+            "optionalUI": 0,
+            "essentialUI": 0,
+            "offscreen": 0
+          },
+          {
+            "cid": 21904,
+            "name": "Scrap Synchron",
+            "provisional": true,
+            "slot": [
+              11,
+              -4.25,
+              2.5
+            ],
+            "px": 115,
+            "projectedAlphaArea": 6467,
+            "visible": 1,
+            "monsters": 0,
+            "riders": 0,
+            "optionalUI": 0,
+            "essentialUI": 0,
+            "offscreen": 0
+          },
+          {
+            "cid": 22310,
+            "name": "Junk Meister",
+            "provisional": true,
+            "slot": [
+              17.2,
+              -1.75,
+              0.15
+            ],
+            "px": 149,
+            "projectedAlphaArea": 11932,
+            "visible": 0.315,
+            "monsters": 0,
+            "riders": 0.08,
+            "optionalUI": 0.605,
+            "essentialUI": 0,
+            "offscreen": 0
+          },
+          {
+            "cid": 11384,
+            "name": "Herald of the Arc Light",
+            "provisional": false,
+            "slot": [
+              20.8,
+              -3.25,
+              3.34
+            ],
+            "px": 149,
+            "projectedAlphaArea": 9302,
+            "visible": 0.003,
+            "monsters": 0,
+            "riders": 0,
+            "optionalUI": 0.997,
+            "essentialUI": 0,
+            "offscreen": 0
+          }
+        ]
+      }
+    },
+    "alphaInspection": true
+  },
+  "viewports": [
+    {
+      "device": "Desktop",
+      "camera": "a",
+      "ratio": 1.7777777777777777,
+      "controlsContained": true,
+      "textOverflow": false
+    },
+    {
+      "device": "Desktop",
+      "camera": "b",
+      "ratio": 1.7777777777777777,
+      "controlsContained": true,
+      "textOverflow": false,
+      "fullscreen": true
+    },
+    {
+      "device": "S22",
+      "camera": "a",
+      "ratio": 1.7778283460386088,
+      "controlsContained": true,
+      "textOverflow": false
+    },
+    {
+      "device": "S22",
+      "camera": "b",
+      "ratio": 1.7778283460386088,
+      "controlsContained": true,
+      "textOverflow": false,
+      "fullscreen": true
+    },
+    {
+      "device": "iPad",
+      "camera": "a",
+      "ratio": 1.7777777777777777,
+      "controlsContained": true,
+      "textOverflow": false
+    },
+    {
+      "device": "iPad",
+      "camera": "b",
+      "ratio": 1.7777777777777777,
+      "controlsContained": true,
+      "textOverflow": false,
+      "fullscreen": true
+    }
+  ],
+  "ledger": {
+    "shots": 126,
+    "duration": 921.3,
+    "summons": 17,
+    "draws": 35,
+    "opening": [
+      8770,
+      20206,
+      22523,
+      13622,
+      22159
+    ],
+    "zero": {
+      "id": "R16",
+      "shot": 115,
+      "at": 789.5,
+      "source": "Hand",
+      "cards": [
+        22310
+      ],
+      "event": "E49",
+      "deck": 0,
+      "draws": 1
+    },
+    "scrap": {
+      "id": "R17",
+      "shot": 120,
+      "at": 830.4818181818181,
+      "source": "Deck",
+      "cards": [
+        21904
+      ],
+      "event": "E52",
+      "deck": 0,
+      "draws": 0
+    },
+    "failed": 836.3727272727272,
+    "defeat": 842.3249999999999
+  }
+}

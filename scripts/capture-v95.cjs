@@ -7,7 +7,7 @@ const jobs={
  B:{bench:'combo',shots:[[223.02,227.11,'b']]},
  C:{bench:'combo',shots:[[215.35,219.08,'a'],[215.35,219.08,'b']]},
  D:{bench:'combo',shots:[[222.97,226.51,'a'],[222.97,226.51,'b']]},
- E:{bench:'combo',shots:[[215.25,222.2,'a']]},
+ E:{bench:'activation',shots:[[208.22,213.3,'a']]},
  F:{bench:'battlefield',shots:[[103,127,'a']],panels:true},
  G:{bench:'battlefield',shots:[[103,127,'b']],panels:true},
  H:{bench:'battlefield',shots:[[105,107.4,'a'],[107.4,109.8,'b'],[109.8,112.2,'a'],[112.2,114.6,'b']]},
@@ -57,4 +57,5 @@ async function main(){
   fs.writeFileSync(path.join(output,'capture-manifest.json'),JSON.stringify({renderer:'Browser Canvas + WebGL2',fps,viewport,jobs},null,2)+'\n');
  }finally{await browser.close();}
 }
-main().catch(error=>{console.error(error);process.exitCode=1;});
+module.exports={jobs,fps,viewport};
+if(require.main===module)main().catch(error=>{console.error(error);process.exitCode=1;});

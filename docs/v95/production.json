@@ -1,0 +1,22 @@
+{
+  "milestone": "V9.5 Golden Reference QA",
+  "preV95Source": "9419a6f5deaecb88bcd6aac0d4313bc8856ea318",
+  "renderer": "V9.4 WebGL2 road and environment, Canvas 2D registered actor and hologram compositing",
+  "source": {
+    "artAndAnimation": ["build/hd2d/assets/v92/sprites.json", "build/hd2d/assets/v82/yukira-cutin.json", "build/hd2d/assets/v82/agoni-cutin.json", "build/hd2d/engine/left-hand.mjs"],
+    "scaleRegistry": "build/hd2d/data/v94-hologram-scales.json",
+    "battlefieldOverrides": "build/hd2d/data/v95-battlefield.json",
+    "authoritativeDuelLedger": "build/hd2d/data/episode01.json",
+    "ownerHolograms": "https://example.invalid/private-source"
+  },
+  "camera": ["A · First Player Front Three-Quarter Tracking", "B · Second Player Rear Three-Quarter Chase"],
+  "assets": [
+    {"cid":16386,"name":"Baronne de Fleur","path":"build/assets/CID_16386_READY_UNCHANGED.png","state":"preserved owner cutout"},
+    {"cid":8732,"name":"Trishula, Dragon of the Ice Barrier","path":"build/hd2d/assets/v91/holograms/8732.webp","state":"preserved V9.1 owner QA cutout"},
+    {"cid":21903,"name":"Crossroad Sonic Chick","path":"build/assets/CID_21903_Chick_V4_3_3_ACCEPTED.png","state":"preserved cutout"},
+    {"cid":21904,"name":"Scrap Synchron","path":"build/cards/21904.png","state":"verified card identity; card face provisionally matted for this fixture; owner RGBA pending"},
+    {"cid":22310,"name":"Junk Meister","path":"build/cards/22310.png","state":"verified card identity; card face provisionally matted for this fixture; owner RGBA pending"},
+    {"cid":11384,"name":"Herald of the Arc Light","path":"build/assets/CID_11384_Herald_V4_3_3_ACCEPTED.png","state":"preserved cutout"}
+  ],
+  "releaseGate": "Owner review of browser output and benchmarks A–L. Full 126-shot integration pending."
+}
