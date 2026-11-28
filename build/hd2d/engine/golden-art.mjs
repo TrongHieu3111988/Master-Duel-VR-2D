@@ -208,10 +208,9 @@ export function goldenHologram(renderer,actor,m,height) {
   c.strokeStyle=i%3===0?tint:'#94edff85';c.stroke();
  }
  c.restore();
- c.save();
- if(m.quality!=='low')c.filter=actor.f.owner==='y'?'saturate(.83)':'saturate(.9)';
+ // The ownership tint lives in the aura. A filter on every wing strip
+ // forces repeated offscreen compositing on the high-quality tier.
  renderer.monster(card.id,pos,m,height,.94);
- c.restore();
 }
 
 export function goldenDrawEffect(renderer,m){
