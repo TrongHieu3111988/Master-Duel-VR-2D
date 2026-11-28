@@ -4,12 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#041020">
-<title>Master Duel VR · V9.3 Dynamic Duel QA</title>
+<title>Master Duel VR · V9.4 Hybrid HD-2D QA</title>
 <link rel="stylesheet" href="golden.css">
 </head>
 <body>
 <main id="previz">
  <section id="stage" data-view="a" aria-label="Riding Duel Web Previz">
+  <div id="skyline" aria-hidden="true"></div>
+  <canvas id="highway" aria-hidden="true"></canvas>
   <canvas id="picture" width="1536" height="864" aria-label="Animated Riding Duel"></canvas>
   <p id="notice" role="status">Loading episode artwork…</p>
   <div id="menu" hidden>
@@ -18,14 +20,14 @@
    <button id="start" type="button">Play Episode</button>
    <button id="menu-replay" type="button">Replay</button>
    <a href="./">V9.1 episode archive</a>
-   <a href="review/v93/">Presentation benchmarks</a>
+   <a href="review/v94/">Hybrid rendering benchmarks</a>
   </div>
   <section id="hud" aria-label="Duel HUD" hidden>
    <header class="player yukira"><img src="assets/v92/portrait-y.webp" alt=""><div><b>Yukira Fuzinski</b><span>LP <strong id="lp-y">8000</strong></span></div></header>
    <header class="player agoni"><img src="assets/v92/portrait-a.webp" alt=""><div><b>Agoni</b><span>LP <strong id="lp-a">8000</strong></span></div></header>
    <header id="turn"><span id="brand" class="rear-only">MASTER DUEL VR.</span><div><b id="turn-number">TURN 01</b><b id="turn-owner">YUKIRA</b></div><strong id="phase">Main Phase 1</strong></header>
    <aside id="card-info" class="panel" aria-labelledby="card-heading">
-    <header><h2 id="card-heading">Card Information</h2><button data-panel="info" aria-label="Collapse Card Information">⌃</button></header>
+    <header><h2 id="card-heading">Card Information</h2><button data-panel="info" aria-label="Close Card Information">×</button></header>
     <div class="panel-scroll" id="card-body" tabindex="0"></div>
     <div id="cut-in" hidden><canvas id="cut-in-picture" width="396" height="670" aria-hidden="true"></canvas><div class="cut-in-label"><strong id="cut-in-owner"></strong><b id="cut-in-action"></b><span id="cut-in-card"></span><span id="cut-in-stats"></span></div></div>
    </aside>
@@ -56,10 +58,15 @@
   <nav id="transport" aria-label="Replay controls" hidden>
    <div class="playback"><button id="play" type="button" aria-label="Pause">Ⅱ</button><button id="replay" type="button" title="Replay" aria-label="Replay">↺</button><button id="home" type="button" title="Main menu" aria-label="Main menu">⌂</button></div>
    <output id="time"></output><input id="seek" type="range" aria-label="Episode time" step="0.01">
-   <div class="tools"><button data-panel="info" aria-controls="card-info">Card Info</button><button data-panel="history" aria-controls="duel-history">Duel Log</button><button id="hud-toggle" aria-pressed="true">HUD</button>
+   <div class="tools"><button data-panel="info" aria-controls="card-info" title="Close Card Information or focus the hand">Card Info</button><button data-panel="history" aria-controls="duel-history">Duel Log</button><button id="hud-toggle" aria-pressed="true">HUD</button>
    <label class="camera-label"><span class="accessible">Camera</span><select id="camera"><option value="a">Camera A</option><option value="b">Camera B</option></select></label>
-   <button id="mute" aria-label="Mute audio" aria-pressed="false">♪</button><button id="fullscreen" aria-label="Fullscreen" aria-pressed="false">⛶</button></div>
+   <button id="settings" aria-label="Settings" aria-controls="settings-panel" aria-expanded="false">⚙</button><button id="mute" aria-label="Mute audio" aria-pressed="false">♪</button><button id="fullscreen" aria-label="Fullscreen" aria-pressed="false">⛶</button></div>
   </nav>
+  <div id="settings-panel" hidden>
+   <label>Card Information timeout <select id="inspection-time" aria-label="Card Information inactivity timeout"><option value="3">3 seconds</option><option value="5" selected>5 seconds</option><option value="8">8 seconds</option><option value="12">12 seconds</option><option value="20">20 seconds</option></select></label>
+   <label>Highway resolution <select id="render-quality"><option value="high">1080p</option><option value="low">720p</option></select></label>
+   <p id="render-status" role="status"></p>
+  </div>
  </section>
 </main>
 <script type="module" src="golden.mjs"></script>

@@ -207,3 +207,12 @@ dialog::backdrop{background:#010511c9}
  #stage[data-playing="true"] #transport{position:absolute}
  #stage .panel{font-size:1.02cqw}
 }
+#skyline,#highway{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none}
+[data-hybrid="true"] #skyline,[data-hybrid="true"] #highway{display:block}
+#skyline{background:#0a1329 url(assets/v94/skyline-a.webp) center/100% 100% no-repeat}
+[data-view="b"] #skyline{background-image:url(assets/v94/skyline-b.webp)}
+#settings-panel{position:absolute;z-index:15;right:1.1%;bottom:7%;padding:.7em 1em;background:#071b2cf5;border:1px solid #4a9caf;border-radius:.3em;font-size:clamp(12px,1.12cqw,17px)}
+#settings-panel label{display:flex;gap:1em;align-items:center;justify-content:space-between}
+#settings-panel label+label{margin-top:.6em}
+#settings-panel select{font:inherit;padding:.28em}
+#render-status{color:#a6d4df;margin:.6em 0 0}

@@ -9,6 +9,8 @@ import {assignReveal,createFormation} from './engine/duel-formation.mjs';
 import {emergenceGeometry,ghostArc,impactPositions,paintCutIn} from './engine/duel-vfx.mjs';
 import {goldenRiderGeometry,goldenFieldHeight} from './engine/golden-art.mjs';
 import {projectRider,roadView,riderFormation} from './engine/race-space.mjs';
+import {highwayFrame} from './engine/highway-route.mjs';
+import {createCardInspection} from './engine/card-inspection.mjs';
 import {handtrapTrajectory} from './engine/handtrap-art.mjs';
 
 const $=id=>document.getElementById(id);
@@ -67,7 +69,21 @@ async function boot(){
  if(missing.length)throw Error('Missing benchmark artwork '+missing.join(', '));
  for(const [key,rect] of Object.entries({...poses,...motionAssets.poses}))registry.metadata.set(key,{rect});
  const clock=new Timeline(episode);
- const renderer=new Renderer(canvas.getContext('2d',{alpha:false}),registry,episode);
+ const renderer=new Renderer(canvas.getContext('2d'),registry,episode);
+ let highway;
+ if(params.get('renderer')!=='canvas'){
+  try{highway=await (await import('./engine/hybrid-highway.mjs')).createHybridHighway($('highway'));}
+  catch(error){console.warn('Hybrid highway unavailable',error);}
+ }
+ stage.dataset.hybrid=String(!!highway);
+ text($('render-status'),highway?'WebGL2 · hybrid highway':'Canvas · compatibility renderer');
+ const quality=$('render-quality');
+ quality.value=params.get('quality')==='low'||!params.has('quality')&&innerWidth<1350?'low':'high';
+ quality.disabled=!highway;
+ $('highway').addEventListener('webglcontextlost',()=>{
+  highway=null;stage.dataset.hybrid='false';quality.disabled=true;
+  text($('render-status'),'Canvas · WebGL context lost');dirty=true;
+ });
  const audio=new Audio(episode.audio.path);
  audio.preload='metadata';audio.volume=.65;
  renderer.opts={...renderer.opts,gameHud:true,subtitles:false,hud:true};
@@ -83,10 +99,21 @@ async function boot(){
   if(row)row.chain=chain;
  }
  const {start,end}=windowRange;
- const settings={camera:params.get('camera')==='b'?'b':'a',info:true,history:true,hud:true};
- let active=false,muted=false,follow=true,lastT=-1,dirty=true,state,model,selected=22159,shown=0,
+ const settings={camera:params.get('camera')==='b'?'b':'a',history:true,hud:true};
+ let active=false,muted=false,follow=true,lastT=-1,dirty=true,state,model,selected=null,shown=0,
   handKey='',infoKey='',controlsTimer;
  const exposed=new Set();
+ const inspection=createCardInspection();
+ const inspectionTime=$('inspection-time');
+ try{inspectionTime.value=localStorage.getItem('mdvr-inspection-seconds')||'5';}catch{}
+ inspection.seconds=Number(inspectionTime.value)||5;
+ inspectionTime.onchange=()=>{
+  inspection.seconds=Number(inspectionTime.value)||5;
+  inspection.touch(performance.now());
+  try{localStorage.setItem('mdvr-inspection-seconds',inspection.seconds);}catch{}
+ };
+ const canRead=()=>model&&inspection.update(model.presentation,model.sequence,exposed,performance.now());
+ quality.onchange=()=>{dirty=true;};
  const dialog=element('dialog');
  const close=element('button','Close');
  close.onclick=()=>dialog.close();
@@ -95,30 +122,24 @@ async function boot(){
 
  seek.min=start;seek.max=end;
  function chooseCard(cid){
-  if(!exposed.has(cid))return;
-  selected=cid;
-  settings.info=true;
-  refreshPanels();
-  dirty=true;
-  renderInfo();
+  if(exposed.has(cid)&&inspection.select(cid,performance.now()))renderHud();
  }
  function togglePanel(key){
-  settings[key]=!settings[key];
-  dirty=true;
-  refreshPanels();
+  if(key==='info'){
+   if(selected!=null)inspection.close();
+   else $('hand').querySelector('button')?.focus({preventScroll:true});
+  }else settings.history=!settings.history;
+  renderHud();
  }
  function refreshPanels(){
-  for(const [name,id] of [['info','card-info'],['history','duel-history']]){
-   const panel=$(id);
-   panel.hidden=!(settings[name]||name==='info'&&model?.presentation.cutIn);
-   for(const button of document.querySelectorAll(`[data-panel="${name}"]`)){
-    button.setAttribute('aria-expanded',String(settings[name]));
-   }
-  }
+  const historyVisible=settings.history&&!(model?.sequence&&model.t>=model.sequence.summon-.52&&model.t<model.sequence.end);
+  $('duel-history').hidden=!historyVisible;
+  for(const [name,visible] of [['history',historyVisible],['info',selected!=null]])
+   for(const button of document.querySelectorAll(`[data-panel="${name}"]`))
+    button.setAttribute('aria-expanded',String(visible));
  }
  function renderInfo(){
-  const pending=model?.presentation.state==='CARD_SELECTED'?model.presentation.highlight:null;
-  const id=exposed.has(pending)?pending:exposed.has(selected)?selected:exposed.has(22159)?22159:null;
+  const id=selected;
   if(infoKey===String(id))return;
   infoKey=String(id);
   if(dialog.open)dialog.close();
@@ -139,6 +160,7 @@ async function boot(){
   image.onclick=()=>{
    if(!exposed.has(id))return;
    dialog.querySelector('img')?.remove();
+   inspection.hold('dialog',performance.now());
    const enlarged=element('img');
    enlarged.src=card.front;enlarged.alt=card.name;dialog.append(enlarged);dialog.showModal();
   };
@@ -180,6 +202,7 @@ async function boot(){
   state=frame;
   exposed.clear();
   for(const cid of [...frame.hand,...frame.field,...frame.graveyard,...frame.banished,...frame.publicRows.map(row=>row.cid)])if(cid)exposed.add(cid);
+  selected=canRead();
   const changed=shown!==frame.publicRows.length;
   while(log.childElementCount>frame.publicRows.length)log.lastElementChild.remove();
   for(const row of frame.publicRows.slice(log.childElementCount))log.append(historyRow(row));
@@ -226,6 +249,7 @@ async function boot(){
   $('hud-toggle').setAttribute('aria-pressed',String(settings.hud));
   renderInfo();
   renderLeftPanel();
+  refreshPanels();
  }
  function switchCamera(camera){
   const next=camera==='b'?'b':'a';
@@ -249,7 +273,7 @@ async function boot(){
   const panel=$('card-info'),cutNode=$('cut-in');
   panel.dataset.mode=cut?'cut-in':'info';
   panel.dataset.owner=cut?.owner??'';
-  panel.hidden=!cut&&!settings.info;
+  panel.hidden=!cut&&selected==null;
   info.hidden=!!cut;
   cutNode.hidden=!cut;
   text($('card-heading'),cut?'Character Cut-In':'Card Information');
@@ -267,6 +291,9 @@ async function boot(){
  function stageData(t,view){
   const m={...directedSample(episode,t,{...renderer.opts,perspective:view==='a'?'y':'a'}),golden:view,debug:guides};
   m.view=roadView(m);m.travel=travelClock(t);m.cityLayers=cityLayers;
+  m.hybrid=!!highway;
+  if(m.hybrid)m.view=highwayFrame(m.view,m.travel);
+  m.quality=quality.value;
   m.acceleration=(routeAt(episode,t+.08).speed-routeAt(episode,t-.08).speed)/.16;
   m.choreography=choreography;m.formationManager=formationManager;
   m.composition=layouts[view];m.formation=formationManager.sample(m);
@@ -290,6 +317,7 @@ async function boot(){
  function renderAt(t){
   model=stageData(t,settings.camera);
   stage.dataset.state=model.presentation.state;
+  if(model.hybrid)highway.render(model,quality.value);
   renderer.draw(model);
   renderHud();
   const caption=active&&settings.hud&&model.dialogue;
@@ -307,6 +335,7 @@ async function boot(){
   text($('play'),clock.playing?'Ⅱ':'▶');
  }
  function begin(t=start,play=true){
+  inspection.reset();
   active=true;dirty=true;stage.dataset.playing='true';
   $('menu').hidden=true;$('transport').hidden=false;$('hud').hidden=!settings.hud;
   clock.seek(clamp(t,start,end));
@@ -320,6 +349,7 @@ async function boot(){
    clock.tick(now);
    if(clock.time>=end&&clock.playing){clock.seek(end);clock.pause();syncAudio();playbackButton();}
    if(dirty||clock.time!==lastT)renderAt(clock.time);
+   else if(canRead()!==selected)renderHud();
   }
   requestAnimationFrame(frame);
  }
@@ -335,10 +365,18 @@ async function boot(){
   else{if(clock.time>=end)clock.seek(start);clock.play();}
   playbackButton();syncAudio(true);
  };
- seek.oninput=()=>{clock.seek(Number(seek.value));syncAudio(true);dirty=true;};
+ seek.oninput=()=>{inspection.reset();clock.seek(Number(seek.value));syncAudio(true);dirty=true;};
  $('hud-toggle').onclick=()=>{settings.hud=!settings.hud;dirty=true;};
  for(const button of document.querySelectorAll('[data-panel]'))button.onclick=()=>togglePanel(button.dataset.panel);
  for(const event of ['wheel','touchstart','pointerdown','keydown'])log.addEventListener(event,()=>follow=false,{passive:true});
+ for(const event of ['wheel','scroll','keydown','focusin'])info.addEventListener(event,()=>inspection.touch(performance.now()),{passive:true});
+ $('card-info').addEventListener('pointerdown',event=>inspection.hold(event.pointerId,performance.now()));
+ for(const event of ['pointerup','pointercancel'])window.addEventListener(event,e=>inspection.release(e.pointerId,performance.now()));
+ dialog.addEventListener('close',()=>inspection.release('dialog',performance.now()));
+ $('settings').onclick=()=>{
+  const panel=$('settings-panel');panel.hidden=!panel.hidden;
+  $('settings').setAttribute('aria-expanded',String(!panel.hidden));
+ };
  $('mute').onclick=()=>{muted=!muted;$('mute').setAttribute('aria-pressed',String(muted));syncAudio(true);};
  $('fullscreen').onclick=async ()=>{
   if(document.fullscreenElement){await document.exitFullscreen();return;}
@@ -364,13 +402,16 @@ async function boot(){
  $('notice').hidden=true;
  if(params.has('t'))begin(Number(params.get('t'))||start,false);
  else{
-  renderer.draw(stageData(start,settings.camera));
+  const initial=stageData(start,settings.camera);
+  if(initial.hybrid)highway.render(initial,quality.value);
+  renderer.draw(initial);
   $('menu').hidden=false;
  }
  window.MDVRGolden={
-  range:windowRange,benchmarks,diagnostics:()=>registry.check(),episode,
+  range:windowRange,benchmarks,renderStats:()=>highway?.stats()??null,diagnostics:()=>registry.check(),episode,
   renderAt:(t,camera=settings.camera)=>{
    switchCamera(camera);
+   if(active&&Math.abs(clock.time-t)>1)inspection.reset();
    if(!active)begin(t,false);
    else{clock.pause();clock.seek(clamp(t,start,end));renderAt(clock.time);playbackButton();}
    return {t:clock.time,camera:settings.camera,hand:state.hand,history:state.publicRows.length,deck:state.deck,
@@ -386,7 +427,11 @@ async function boot(){
    const {origin,target}=impactPositions(next,statsEvent);
    const presentation=next.presentation;
    return {
-    riders,safeZones:layout.riders,panel:layout.left,formation:riderFormation(next),reflows:formationManager.reflows,
+    riders,hybrid:next.hybrid?{
+     road:next.view.routeShape,
+     error:Math.max(...['y','a'].map(owner=>highway.compareProjection(next.view,projectRider(next,owner).world))),
+     points:[-75,-25,-9,9,25,75].map(z=>next.view.pointAt(0,z))
+    }:null,safeZones:layout.riders,panel:layout.left,formation:riderFormation(next),reflows:formationManager.reflows,
     flow:{distance:next.travel,speed:next.route.speed,direction:roadDirection(camera),
      near:roadProjection(camera,14,0),far:roadProjection(camera,88,0),
      nearAfter:roadProjection(camera,14-roadDirection(camera)*next.route.speed*.04,0),

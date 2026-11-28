@@ -46,6 +46,7 @@ const unit=(x,y,z)=>{const length=Math.hypot(x,y,z)||1;return [x/length,y/length
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 
 export function roadPoint(view,lane,distance,height=0){
+ if(view.pointAt)return view.pointAt(lane,distance,height);
  if(view.golden)return goldenRoadPoint(lane,distance,height);
  const scale=34, curve=view.curvature;
  const magnitude=Math.hypot(scale,distance);

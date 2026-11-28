@@ -35,7 +35,7 @@ export function persistentCards(episode,m){
 export class Renderer{
  constructor(ctx,registry,episode,makeSurface){this.makeSurface=makeSurface||((w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;});this.c=ctx;this.reg=registry;this.e=episode;this.frames=0;this.opts={hud:true,subtitles:true,quality:'high',camera:'auto'};this.lastObjects=[];}
  draw(model){
-  const c=this.c,m={environment:this.opts.environment,...model,view:roadView(model)};
+  const c=this.c,m={environment:this.opts.environment,...model,view:model.view??roadView(model)};
   if(!m.composition&&m.hudState&&m.t>66&&m.t-m.shot.start>.12&&!m.sequence){
    const previous=directedSample(this.e,m.t-.12,{camera:m.authoredCamera?'auto':m.camera,perspective:m.perspective});
    const view=roadView(previous);
@@ -44,6 +44,7 @@ export class Renderer{
   c.save();
   c.setTransform(c.canvas.width/W,0,0,c.canvas.height/H,0,0);
   c.imageSmoothingEnabled=true;
+  if(m.hybrid)c.clearRect(0,0,W,H);
   if(m.city){
    if(m.t>16.6){
     drawAtmosphere(this,m);
@@ -61,14 +62,16 @@ export class Renderer{
   }else if(m.t>=51.3&&m.t<66.3){
    this.teleport(m);
   }else{
-   drawAtmosphere(this,m);
+   if(!m.hybrid)drawAtmosphere(this,m);
    if(m.sequence&&m.t>m.sequence.from+.5&&m.t<m.sequence.end-.5){
     this.lastObjects=[];
    }else{
     c.save();
-    if(m.composition)drawRacingEnvironment(this,m);
-    else if(m.golden)drawGoldenRoad(this,m);
-    else {drawSkyline(this,m);renderRoad(this,m);}
+    if(!m.hybrid){
+     if(m.composition)drawRacingEnvironment(this,m);
+     else if(m.golden)drawGoldenRoad(this,m);
+     else {drawSkyline(this,m);renderRoad(this,m);}
+    }
     if(m.ending&&m.t>=this.e.shots[124].start&&this.reg.image('yukira-sunrise')){
      this.dawnClose(m);
     }else{
