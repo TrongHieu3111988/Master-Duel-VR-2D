@@ -22,9 +22,9 @@ async function archive(browser){
  await page.close();
  return time;
 }
-async function performanceRun(browser,quality){
+async function performanceRun(browser,quality,baselineDirectory){
  const dims=quality==='high'?{width:1920,height:1080}:{width:1280,height:720};
- const {page}=await open(browser,{bench:'race',camera:'b',t:'105',quality},dims);
+ const {page}=await open(browser,{bench:'race',camera:'b',t:'105',quality},dims,baselineDirectory);
  await page.locator('#mute').evaluate(button=>button.click());
  const result=await page.evaluate(async()=>{
   const times=[],cpu=[],calls=[],app=document.querySelector('#stage');
@@ -33,7 +33,7 @@ async function performanceRun(browser,quality){
   return new Promise(resolve=>{
    function sample(now){
     times.push(now);
-    const s=MDVRGolden.renderStats();
+    const s=MDVRGolden.renderStats?.();
     if(s){cpu.push(s.renderMs);calls.push(s.drawCalls);}
     if(now-start<5390)requestAnimationFrame(sample);
     else{
@@ -41,17 +41,18 @@ async function performanceRun(browser,quality){
      const diffs=times.slice(1).map((t,i)=>t-times[i]).sort((a,b)=>a-b);
      const quantile=(values,p)=>values[Math.floor((values.length-1)*p)];
      const sorted=cpu.sort((a,b)=>a-b);
-     resolve({renderer:MDVRGolden.renderStats()?.renderer,width:document.querySelector('#highway').width,
-      height:document.querySelector('#highway').height,frames:times.length,meanFps:1000*(times.length-1)/(times.at(-1)-times[0]),
-      medianFrameMs:quantile(diffs,.5),p95FrameMs:quantile(diffs,.95),medianSubmitMs:quantile(sorted,.5),
-      maxDrawCalls:Math.max(...calls),triangles:MDVRGolden.renderStats()?.triangles,
-      textures:MDVRGolden.renderStats()?.textures,hybrid:app.dataset.hybrid});
+     const road=document.querySelector('#highway'),s=MDVRGolden.renderStats?.();
+     resolve({renderer:s?.renderer??'Canvas 2D compatibility baseline',width:road?.width??app.clientWidth,
+      height:road?.height??app.clientHeight,frames:times.length,meanFps:1000*(times.length-1)/(times.at(-1)-times[0]),
+      medianFrameMs:quantile(diffs,.5),p95FrameMs:quantile(diffs,.95),medianSubmitMs:quantile(sorted,.5)??null,
+      maxDrawCalls:s?Math.max(...calls):null,triangles:s?.triangles??null,
+      textures:s?.textures??null,hybrid:app.dataset.hybrid==='true'});
     }
    }
    requestAnimationFrame(sample);
   });
  });
- assert.equal(result.hybrid,'true');
+ assert.equal(result.hybrid,!baselineDirectory);
  await page.close();
  return result;
 }
@@ -62,6 +63,9 @@ async function main(){
   if(process.argv.includes('--performance')){
    const metrics=[];
    for(const q of ['high','low'])metrics.push(await performanceRun(b,q));
+   const baseline=process.env.MDVR_V93_BUILD??(process.env.MDVR_V93_EVIDENCE?
+    path.resolve(process.env.MDVR_V93_EVIDENCE,'../baseline/build'):null);
+   if(baseline&&fs.existsSync(baseline))metrics.push(await performanceRun(b,'high',baseline));
    fs.writeFileSync(path.join(out,'performance.json'),JSON.stringify(metrics,null,2)+'\n');
    console.log(metrics);return;
   }

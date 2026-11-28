@@ -15,10 +15,12 @@ The hybrid prototype is a two-camera review build. The full 921.3-second Episode
 | Episode data | Byte-identical authoritative JSON against Site v9. 126 shots, 17 Special Summons, 35 successful opponent draws, verified opening hand and zero after Junk Meister. Scrap Synchron at 13:50.482, failed draw at 13:56.373, Deck Out at 14:02.325. |
 | Simulated devices | 1920 × 1080 desktop, 960 × 432 Galaxy S22 Ultra landscape simulation and 1366 × 1024 iPad Pro 2018 simulation. Chromium was used for all viewports. No physical phone, tablet or hardware GPU was available. |
 
+Card Information uses neutral rule summaries for Regina and Baronne, linked to [Regina’s official card entry](https://www.db.yugioh-card.com/yugiohdb/card_search.action?cid=22523&ope=2&request_locale=en) and [Baronne’s official card entry](https://www.db.yugioh-card.com/yugiohdb/card_search.action?cid=16386&ope=2&request_locale=en).
+
 ## Visual review
 
 - Matching V9.3 and V9.4 racing clips use the same camera, scripted speed, formation, resolution and time samples. The camera stays fixed relative to the riders. Guardrails and lane markings visibly advance in world depth, and geometry passes the camera independently of the skyline.
-- Matching 03:39.50 stills preserve rider scale and HUD placement. The new city uses some repeated frontage modules and reads darker and less luminous than Golden Reference, particularly in A. The bridge silhouette and distant skyline coverage differ. The physical road vanishing point changes beyond the calibrated rider volume.
+- Matching 03:39.50 stills preserve rider scale and HUD placement. The new city uses some repeated frontage modules and reads darker and less luminous than Golden Reference, particularly in A. The bridge silhouette and distant skyline coverage differ. The physical road vanishing point changes beyond the calibrated rider volume. After an early capture exposed a longitudinal spline fold, the corrected build passed 199,200 adjacent-sample checks and the circuit was recaptured.
 - A larger hologram may sit partially behind the top HUD or at the frame edge. Larger persistent placement remains a tradeoff across both views. The 20 m scale study is marked as a visual measurement fixture.
 - Registered upper-body in-betweens reduce jumps and keep the bike artwork independent. The asset still uses individual cels. Rear Agoni pose changes and grip attachment need closer animator review. The current Cut-In uses the prior face and voice cels.
 - Baronne hero framing targets 82% of the logical overlay height before aspect and cockpit masking. The hero shrinks and travels into its world-relative slot over the same timeline. The overlay displays name, Level, ATK and DEF.

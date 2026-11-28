@@ -38,9 +38,10 @@ const portrait=owner=>`${cdn}portrait-${owner}.webp`;
 const rules={
  22159:'Your center Main Monster Zone monster is protected from destruction by card effects. Once per turn, send a monster from your hand or field to the GY to Special Summon an “Elfnote” monster of a different original Attribute from your Deck in Defense Position. For the rest of the turn, Synchro Monsters are the only monsters you can Special Summon from the Extra Deck.',
  11708:'Once per turn, when a monster on the field uses an effect, or an already face-up Spell or Trap uses an effect, send Ghost Ogre from your hand or field to the GY as a Quick Effect. Destroy the card that used its effect while it is on the field.',
- 22523:'In this sequence, Regina’s field effect is activated to bring out Elfnote Lucina. Ghost Ogre destroys Regina on the field. Regina’s effect still resolves.'
+ 22523:'As a Quick Effect, you may send another Elfnote card from your hand or face-up field to the GY to Special Summon Regina from your hand. Summoning Regina to the center Main Monster Zone lets you Special Summon a different Elfnote monster from your Deck. If used as Synchro Material and sent to the GY, Regina can return to your hand. Each effect is usable once per turn.',
+ 16386:'Once per turn, Baronne can target and destroy a card on the field. Once while face-up, Baronne can respond to an activation by negating it and destroying the card. During the Standby Phase, Baronne can return to the Extra Deck to Special Summon a Level 9 or lower monster targeted in your GY.'
 };
-const ruleSources=new Set([22159,11708,22523]);
+const ruleSources=new Set([22159,11708,22523,16386]);
 const chainByShot={'V4-022':1,'V4-024':2,'V4-026':3,'V4-030':1,'V4-031':2,'V4-033':1,'V4-034':2};
 
 async function boot(){
@@ -368,7 +369,7 @@ async function boot(){
  $('camera').onchange=()=>switchCamera($('camera').value);
  $('start').onclick=$('menu-replay').onclick=$('replay').onclick=()=>begin();
  $('home').onclick=()=>{
-  active=false;clock.pause();syncAudio();stage.dataset.playing='false';
+  active=false;$('settings-panel').hidden=true;$('settings').setAttribute('aria-expanded','false');clock.pause();syncAudio();stage.dataset.playing='false';
   $('menu').hidden=false;$('hud').hidden=true;$('transport').hidden=true;$('captions').hidden=true;
   if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
  };

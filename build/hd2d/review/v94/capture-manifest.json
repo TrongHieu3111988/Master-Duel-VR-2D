@@ -1,0 +1,114 @@
+{
+  "Benchmark-A.mp4": {
+    "duration": 8.5,
+    "width": 960,
+    "height": 540,
+    "fps": 24,
+    "audio": true,
+    "bytes": 2837703
+  },
+  "Benchmark-B.mp4": {
+    "duration": 8.5,
+    "width": 960,
+    "height": 540,
+    "fps": 24,
+    "audio": true,
+    "bytes": 3313356
+  },
+  "Benchmark-C.mp4": {
+    "duration": 7.0,
+    "width": 960,
+    "height": 540,
+    "fps": 24,
+    "audio": false,
+    "bytes": 2651348
+  },
+  "Benchmark-D.mp4": {
+    "duration": 8.0,
+    "width": 960,
+    "height": 540,
+    "fps": 24,
+    "audio": true,
+    "bytes": 2574234
+  },
+  "Benchmark-E.mp4": {
+    "duration": 17.0833,
+    "width": 960,
+    "height": 540,
+    "fps": 24,
+    "audio": false,
+    "bytes": 2605091
+  },
+  "Benchmark-F.mp4": {
+    "duration": 6.0,
+    "width": 960,
+    "height": 540,
+    "fps": 24,
+    "audio": false,
+    "bytes": 1027650
+  },
+  "Benchmark-G.mp4": {
+    "duration": 11.0,
+    "width": 960,
+    "height": 540,
+    "fps": 24,
+    "audio": true,
+    "bytes": 1844823
+  },
+  "Benchmark-H.mp4": {
+    "duration": 7.2083,
+    "width": 960,
+    "height": 540,
+    "fps": 24,
+    "audio": true,
+    "bytes": 2238046
+  },
+  "Benchmark-I-A.mp4": {
+    "duration": 11.2083,
+    "width": 960,
+    "height": 540,
+    "fps": 24,
+    "audio": true,
+    "bytes": 3598578
+  },
+  "Benchmark-I-B.mp4": {
+    "duration": 11.2083,
+    "width": 960,
+    "height": 540,
+    "fps": 24,
+    "audio": true,
+    "bytes": 3889383
+  },
+  "Benchmark-J.mp4": {
+    "duration": 20.3333,
+    "width": 960,
+    "height": 540,
+    "fps": 24,
+    "audio": true,
+    "bytes": 3488175
+  },
+  "Compare-A.mp4": {
+    "duration": 8.5,
+    "width": 1280,
+    "height": 388,
+    "fps": 24,
+    "audio": true,
+    "bytes": 912834
+  },
+  "Compare-B.mp4": {
+    "duration": 8.5,
+    "width": 1280,
+    "height": 388,
+    "fps": 24,
+    "audio": true,
+    "bytes": 966089
+  },
+  "Compare-Ogre.mp4": {
+    "duration": 11.2083,
+    "width": 1280,
+    "height": 772,
+    "fps": 24,
+    "audio": true,
+    "bytes": 2074031
+  }
+}
