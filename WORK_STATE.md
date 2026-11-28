@@ -13,3 +13,5 @@ The interrupted workspace had local commits `636f0d9`, `0770358`, `857ef85` and 
 - `scripts/qa-v94.cjs` checks UI, projection, formation and continuity. Use `--performance` for an isolated frame pacing run.
 - `scripts/capture-v94.cjs` records the visual benchmarks. The baseline capture takes `MDVR_CAPTURE_BASELINE=1` and the Site v9 tree in `MDVR_V93_BUILD`.
 - Deployment evidence and status are in `build/hd2d/review/v94/`. The full episode is available through its preserved V9.1 entry. Wait for owner visual approval before applying the hybrid architecture to all 126 shots.
+
+The pre-V9.4 checkpoint is persisted on `checkpoint/mdvr-v93-site9`. The V9.4 implementation, protected-zone screenshots and initial comparison record were pushed through `2080715` before formal packaging. The release package includes hosted-size copies of some V9.2/V9.3 review clips. Original encodes are recoverable at `6c57ea9`.

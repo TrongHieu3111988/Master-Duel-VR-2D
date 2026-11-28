@@ -169,7 +169,7 @@ function signTexture(label,accent){
  const texture=new T.CanvasTexture(c);texture.colorSpace=T.SRGBColorSpace;return texture;
 }
 
-export async function createHybridHighway(canvas){
+export async function createHybridHighway(canvas,outputWidth){
  const gl=new T.WebGLRenderer({canvas,alpha:true,antialias:false,powerPreference:'high-performance'});
  gl.setClearColor(0x000000,0);
  const context=gl.getContext(),ext=context.getExtension('WEBGL_debug_renderer_info');
@@ -208,7 +208,8 @@ export async function createHybridHighway(canvas){
   const tick=performance.now();
   if(mode!==quality){
    mode=quality;
-   gl.setSize(quality==='low'?1280:1920,quality==='low'?720:1080,false);
+   const width=outputWidth??(quality==='low'?1280:1920);
+   gl.setSize(width,Math.round(width*9/16),false);
   }
   const {pointAt:at}=m.view,distance=m.travel, direction=m.golden==='a'?-1:1;
   setHybridCamera(camera,m.view);

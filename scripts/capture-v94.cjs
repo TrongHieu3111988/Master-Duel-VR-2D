@@ -3,14 +3,14 @@ const {launch,open,set}=require('./qa-v94-browser.cjs');
 const out=path.resolve(process.env.MDVR_QA_OUTPUT??'build/hd2d/review/v94');
 const fps=24,viewport={width:960,height:540};
 const jobs=[
- {name:'A',bench:'race',camera:'a',from:103,to:115.5},
- {name:'B',bench:'race',camera:'b',from:103,to:115.5},
+ {name:'A',bench:'race',camera:'a',from:103,to:111.5},
+ {name:'B',bench:'race',camera:'b',from:103,to:111.5},
  {name:'C',bench:'roadstudy',camera:'b',segments:[[104.5,107],[109.8,112.3],[123,125]]},
- {name:'D',bench:'activation',camera:'b',from:201.2,to:213.2},
+ {name:'D',bench:'activation',camera:'b',from:204,to:212},
  {name:'E',bench:'duel',camera:'a',from:219.5,to:228.4,inspection:true},
  {name:'F',bench:'scales',camera:'a',from:219.5,to:225.5},
  {name:'G',bench:'synchro',camera:'a',from:293.25,to:304.25},
- {name:'H',bench:'formation',camera:'a',from:201.0,to:213.2},
+ {name:'H',bench:'formation',camera:'a',from:205.4,to:212.6},
  {name:'I-A',bench:'ogre',camera:'a',from:223.2,to:234.4},
  {name:'I-B',bench:'ogre',camera:'b',from:223.2,to:234.4},
  {name:'J',bench:'synchro',camera:'b',from:283.25,to:303.6},
@@ -34,7 +34,7 @@ function encoder(file,job,baseline){
 }
 async function capture(browser,job,baseline=false){
  const root=baseline?process.env.MDVR_V93_BUILD:undefined;
- const {page,errors}=await open(browser,{camera:job.camera,bench:job.bench,quality:'low',t:String(job.from??job.segments[0][0])},viewport,root);
+ const {page,errors}=await open(browser,{camera:job.camera,bench:job.bench,quality:'low',capture:'1',t:String(job.from??job.segments[0][0])},viewport,root);
  const cdp=await page.context().newCDPSession(page),name=baseline?'V93-'+job.name:'Benchmark-'+job.name;
  const enc=encoder(path.join(out,name+'.mp4'),job,baseline);
  let frame=0,previousTime=-1,previousPanel='none',still;

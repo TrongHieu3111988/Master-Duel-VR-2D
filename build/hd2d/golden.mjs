@@ -81,7 +81,7 @@ async function boot(){
  const renderer=new Renderer(canvas.getContext('2d'),registry,episode);
  let highway;
  if(params.get('renderer')!=='canvas'){
-  try{highway=await (await import('./engine/hybrid-highway.mjs')).createHybridHighway($('highway'));}
+  try{highway=await (await import('./engine/hybrid-highway.mjs')).createHybridHighway($('highway'),params.get('capture')==='1'?Math.min(1280,Math.round(stage.clientWidth)):undefined);}
   catch(error){console.warn('Hybrid highway unavailable',error);}
  }
  stage.dataset.hybrid=String(!!highway);

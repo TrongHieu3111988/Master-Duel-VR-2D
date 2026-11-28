@@ -8,7 +8,7 @@ The hybrid prototype is a two-camera review build. The full 921.3-second Episode
 | --- | --- |
 | Camera and layering | 579 sampled frames per camera. Maximum WebGL/Canvas rider-point error 1.14 × 10⁻¹³ px in the shared logical stage. No reveal or persistent artwork intersections with the tested protected silhouettes. |
 | Rider formation | Yukira stays at road position 0 m and Agoni at −8.167 m when views change. |
-| Physical roadside flow | At 01:46 over 40 ms, a visible near lane point moved 66.0 vs 7.0 px for a mid-distance lane point in A, and 108.5 vs 2.6 px in B. The near point recedes in A and approaches in B. |
+| Physical roadside flow | At 01:46 over 40 ms, a visible near lane point moved 66.0 vs 3.8 px for a mid-distance lane point in A, and 108.5 vs 0.6 px in B. The near point recedes in A and approaches in B. |
 | Ghost Ogre | Projection increases from 64.6 to 128.2 px/m in A and falls from 157.5 to 44.4 px/m in B. Spawn origin matches the card artwork center in both views. The log records Regina's destruction after the authoritative resolution. Seeking earlier removes that entry. |
 | Formation | Owner and CID preserved for all sampled field items. Power Patron reflows from 03:27.430 to 03:28.590 before Regina. |
 | Playback | Pointer inspection, collapse, five-second inactivity, scroll resets, activation suppression, Replay/Pause/Resume, reverse Seek, log toggle and Fullscreen checked in the QA entry. Settings and held-pointer timeout suppression passed a separate interactive check. Legacy playback advanced from 02:12 through 02:17.166. |
