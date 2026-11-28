@@ -12,7 +12,7 @@ for(let i=1;i<count;i++){
  const s=first+(i-.5)*step, a=heading(s);
  route[i*3]=route[(i-1)*3]+Math.sin(a)*step;
  route[i*3+1]=.76*Math.sin(s*TAU/620)+.24*Math.sin(s*TAU/275);
- route[i*3+2]=route[(i-1)*3]+Math.cos(a)*step;
+ route[i*3+2]=route[(i-1)*3+2]+Math.cos(a)*step;
 }
 function point(s){
  const index=Math.max(0,Math.min(count-1.0001,(s-first)/step)), i=Math.floor(index)*3,u=index%1;
