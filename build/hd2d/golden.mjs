@@ -3,14 +3,18 @@ import {AssetRegistry} from './engine/registry.mjs';
 import {Renderer} from './engine/render.mjs';
 import {Timeline,routeAt,stateAt,clamp} from './engine/timeline.mjs';
 import {directedSample,buildDuelHistory,visibleDuelState,names} from './engine/presentation.mjs';
-import {benchmarks,benchmarkLimit,createChoreography,presentationAt} from './engine/duel-choreography.mjs';
-import {applyComposition,createComposition,overlap} from './engine/duel-composition.mjs';
+import {benchmarks,benchmarkLimit,createChoreography,presentationAt,artworkRect} from './engine/duel-choreography.mjs';
+import {applyComposition,createComposition,overlap,center,rect,fitCard} from './engine/duel-composition.mjs';
 import {assignReveal,createFormation} from './engine/duel-formation.mjs';
-import {emergenceGeometry,ghostArc,impactPositions,paintCutIn} from './engine/duel-vfx.mjs';
+import {emergenceGeometry,ghostArc,impactPositions} from './engine/duel-vfx.mjs';
 import {goldenRiderGeometry,goldenFieldHeight} from './engine/golden-art.mjs';
 import {projectRoad,projectRider,roadView,riderFormation} from './engine/race-space.mjs';
 import {highwayFrame} from './engine/highway-route.mjs';
 import {createCardInspection} from './engine/card-inspection.mjs';
+import {leftHandPose,armGuards} from './engine/left-hand.mjs';
+import {cutInActing} from './engine/cinematic-cut-in.mjs';
+import {W,H} from './engine/canvas-art.mjs';
+import {mix,smooth} from './engine/timeline.mjs';
 import {handtrapTrajectory} from './engine/handtrap-art.mjs';
 
 const $=id=>document.getElementById(id);
@@ -279,24 +283,30 @@ async function boot(){
   controlsTimer=setTimeout(()=>stage.dataset.controls='false',1900);
  }
  function renderLeftPanel(){
-  const cut=model.presentation.cutIn;
-  const panel=$('card-info'),cutNode=$('cut-in');
-  panel.dataset.mode=cut?'cut-in':'info';
-  panel.dataset.owner=cut?.owner??'';
-  panel.hidden=!cut&&selected==null;
-  info.hidden=!!cut;
-  cutNode.hidden=!cut;
-  text($('card-heading'),cut?'Character Cut-In':'Card Information');
-  if(!cut)return;
-  if(dialog.open)dialog.close();
-  const card=registry.resolve(cut.cid);
-  text($('cut-in-owner'),names[cut.owner]);
-  text($('cut-in-action'),cut.sequence?'Synchro Chant':cut.kind==='handtrap'?'Handtrap Activation':
-   cut.arrival?'Summon':'Activate Effect');
-  text($('cut-in-card'),card.name);
-  const stats=card.stats;
-  text($('cut-in-stats'),stats.level==null?'':`LV ${stats.level}  ·  ATK ${stats.atk}  /  DEF ${stats.def}`);
-  paintCutIn($('cut-in-picture'),renderer,model);
+  $('card-info').hidden=selected==null;
+  if(model.presentation.cutIn&&dialog.open)dialog.close();
+ }
+ function registerLeftHand(m){
+  const track=m.presentation.track;
+  m.hands={};
+  if(!track)return;
+  const g=goldenRiderGeometry(renderer,m,track.owner,projectRider(m,track.owner));
+  const arm=leftHandPose(m,track.owner,g);
+  if(arm)m.hands[track.owner]=arm;
+  const release=leftHandPose({...m,t:track.sequence?.reveal??track.revealAt},track.owner,g);
+  const start=release?.point;
+  if(!start)return;
+  m.release=start;
+  const reveal=m.presentation.reveal;
+  if(!reveal)return;
+  const age=m.t-track.revealAt;
+  const travel=smooth(0,.45,age);
+  const destination=center(reveal.face);
+  const x=mix(start.x/W,destination.x,travel),y=mix(start.y/H,destination.y,travel)-Math.sin(Math.PI*travel)*.026;
+  const cardSize=mix(.12,1,travel);
+  const face=rect(x-reveal.face.w*cardSize/2,y-reveal.face.h*cardSize/2,reveal.face.w*cardSize,reveal.face.h*cardSize);
+  m.presentation.reveal={...reveal,face,art:artworkRect(track.cid,face),release:start,
+   alpha:m.t<track.revealAt+.1?smooth(0,.10,age)*.95:reveal.alpha,transit:travel};
  }
  function stageData(t,view){
   const m={...directedSample(episode,t,{...renderer.opts,perspective:view==='a'?'y':'a'}),golden:view,debug:guides};
@@ -321,6 +331,7 @@ async function boot(){
    m.revealRect=revealSlots.get(key);
    m.presentation=presentationAt(choreography,t,{...m.composition,reveal:m.revealRect},registry);
   }
+  registerLeftHand(m);
   const reflow=m.formation.some(item=>item.animation==='reflow');
   if(reflow&&m.presentation.state==='RIDING_IDLE')m.presentation.state='FORMATION_REFLOW';
   return m;
@@ -456,6 +467,7 @@ async function boot(){
      nearAfter:roadProjection(camera,14-roadDirection(camera)*next.route.speed*.04,0),
      farAfter:roadProjection(camera,88-roadDirection(camera)*next.route.speed*.04,0)},
     scaleRegistry, motionAssets:extraPoses,phase:presentation.state,cutIn:presentation.cutIn?.owner??null,
+    hand:next.hands,release:next.release,acting:cutInActing(next),armGuards:armGuards(next.hands),
     reveal:presentation.reveal,manifestation:emergenceGeometry(next,presentation)??null,
     revealOverlap:presentation.reveal?Object.values(layout.riders).map(r=>overlap(r,presentation.reveal.face)):[0,0],
     roster:formationManager.roster(next.t).map(({card,owner,kind})=>({cid:card.id,owner,kind})),

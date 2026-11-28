@@ -1,7 +1,7 @@
 import {smooth} from './timeline.mjs';
 
 function motion(m,owner){
- const action=m.presentation?.gesture;
+ const action=m.hands?null:m.presentation?.gesture;
  if(action&&(action.owner==null||action.owner===owner)){
   const weight=action.power??action.weight??0;
   if(action.chant&&owner==='y')return ['idle','chant',weight];

@@ -3,6 +3,7 @@ import {smooth} from './timeline.mjs';
 import {goldenCameras} from './golden-space.mjs';
 import {riderAction} from './rider-art.mjs';
 import {formationHeight} from './summon-art.mjs';
+import {drawLeftHand} from './left-hand.mjs';
 import {ridingCel} from './riding-transition.mjs';
 
 const staticRigs={
@@ -79,7 +80,7 @@ export function goldenRider(renderer,m,owner,pos){
  }else{
   const pose=ridingCel(renderer,m,owner,g.key);
   c.drawImage(sprite,left,top,width,height);
-  if(pose.image&&pose.rect){
+  if(!drawLeftHand(renderer,g,m.hands?.[owner])&&pose.image&&pose.rect){
    const k=height/sprite.height,[x,y,w,h]=pose.rect;
    const drift=k*Math.sin(step*.32+owner.charCodeAt(0))*1.52*vehicleSpeed;
    c.drawImage(pose.image,...(pose.crop??[0,0,pose.image.width,pose.image.height]),

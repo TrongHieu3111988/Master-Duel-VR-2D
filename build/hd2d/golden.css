@@ -183,18 +183,6 @@ dialog::backdrop{background:#010511c9}
 #duel-history .thumb{width:1.28cqw}
 #duel-history .history-row div{min-width:0;overflow-wrap:anywhere}
 #card-body .card-class{overflow-wrap:anywhere}
-#cut-in{position:relative;min-height:0;flex:1;overflow:hidden;margin:.35cqw .45cqw .50cqw;clip-path:inset(0 round .21cqw)}
-#cut-in-picture{display:block;width:100%;height:100%;object-fit:cover;object-position:center 35%}
-.cut-in-label{position:absolute;inset:auto .46cqw .5cqw;display:grid;gap:.3cqw;color:#e9faff;
- padding:.66cqw;background:linear-gradient(115deg,#051725f5,#0a1539f1);border-left:.18cqw solid #87f7f7;
- line-height:1.16;overflow-wrap:anywhere}
-#card-info[data-owner="a"]::before{background:#bb6ede}
-#card-info[data-owner="a"] .cut-in-label{border-color:#d08dff}
-.cut-in-label strong{font-size:1.19cqw;text-transform:uppercase}
-.cut-in-label b{font-size:.75cqw;text-transform:uppercase;color:#9debf3;letter-spacing:.075em}
-#cut-in-card{font-size:1.1cqw;font-weight:750}
-#cut-in-stats{font-size:.73cqw;color:#b7c8e1}
-#card-info[data-mode="cut-in"] header button{visibility:hidden}
 .hand button[data-script="true"]{border-color:#fff3bb;box-shadow:0 0 .75cqw #f3c262,0 0 .22cqw #fff8d9}
 #stage[data-racing="true"] .zones,#stage[data-racing="true"] #phase-strip,#stage[data-racing="true"] #card-info,
 #stage[data-racing="true"] #duel-history,#stage[data-racing="true"] .hand{visibility:hidden}

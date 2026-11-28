@@ -3,7 +3,6 @@ import {center,framePoint} from './duel-composition.mjs';
 import {manifestationProgress} from './duel-choreography.mjs';
 import {handtrapTrajectory} from './handtrap-art.mjs';
 import {mix,smooth,clamp} from './timeline.mjs';
-import {agoniMood,speakingFrame} from './portrait-art.mjs';
 import {projectRider,screenPoint,viewPoint} from './race-space.mjs';
 
 const palette={y:'#7afaff',a:'#daa0ff'};
@@ -160,59 +159,6 @@ export function drawDuelPresentation(renderer,m){
  drawGhostFlight(renderer,m);
  protectRiders(c,m.composition,()=>{
   drawEmergence(renderer,m,p);
-  if(p.reveal){
-   const age=m.t-p.track.revealAt;
-   if(age<.83){
-    const from=projectRider(m,p.track.owner,0,.92,1.31);
-    const middle=center(p.reveal.face);
-    const to=framePoint(middle.x,middle.y),alpha=(1-smooth(.18,.83,age))*.64;
-    if(from.visible){
-     c.save();c.globalAlpha=alpha;
-     path(c,[[from.x,from.y],[mix(from.x,to.x,.52),mix(from.y,to.y,.54)-10],[to.x,to.y]],palette[p.track.owner],1.8);
-     c.restore();
-    }
-   }
-   drawReveal(renderer,m,p.reveal);
-  }
+  if(p.reveal)drawReveal(renderer,m,p.reveal);
  });
-}
-
-export function paintCutIn(canvas,renderer,m){
- const track=m.presentation.cutIn,ctx=canvas.getContext('2d');
- const {width:w,height:h}=canvas;
- ctx.clearRect(0,0,w,h);
- if(!track)return;
- const {owner,age}=track,who=owner==='y'?'YUKIRA':'AGONI';
- const hue=palette[owner];
- const reg=renderer.reg;
- const line=m.dialogue?.speaker.toUpperCase()===who?m.dialogue:null;
- const asset=owner==='y'?'yukira-cutin':'agoni-cutin';
- const mood=owner==='a'?agoniMood(m):'focused';
- const lip=speakingFrame(line,m.t,owner==='y'?[0,1,2,5]:[0,1,2,4]);
- const blink=!line&&age%2.9>2.76&&owner==='y';
- const alternate=owner==='a'&&(['fear','anxiety','realization','defeat'].includes(mood)||(!line&&track.kind==='handtrap'))||
-  owner==='y'&&track.sequence&&lip===0;
- const cut=alternate?'acting-cels':asset;
- const index=alternate?owner==='a'?(['fear','anxiety','realization','defeat'].includes(mood)?5:age<.64?3:4):2:blink?4:lip;
- const sheet=reg.image(cut),f=reg.metadata.get(cut)?.frames[index]?.frame;
- if(!sheet||!f)return;
- const fade=Math.max(.08,smooth(0,.18,age))*(1-smooth(track.cutEnd-track.at-.22,track.cutEnd-track.at,age));
- const gradient=ctx.createLinearGradient(0,0,w,h);
- gradient.addColorStop(0,owner==='y'?'#163c58':'#291f4d');gradient.addColorStop(.65,'#101e39');
- gradient.addColorStop(1,'#040c1a');
- ctx.fillStyle=gradient;ctx.fillRect(0,0,w,h);
- ctx.save();ctx.globalAlpha=fade;
- for(let i=0;i<12;i++){
-  const x=((i*57+age*45)% (w+160))-130;
-  path(ctx,[[x+59,0],[x-117,h]],i%3===0?hue+'56':hue+'24',i%3===0?5:2);
- }
- const fit=Math.max(w/f.w,h*.84/f.h);
- const x=(w-f.w*fit)*.51+Math.sin(age*3.4)*1.7;
- const y=h*.08+(1-smooth(0,.43,age))*7;
- ctx.drawImage(sheet,f.x,f.y,f.w,f.h,x,y,f.w*fit,f.h*fit);
- const veil=ctx.createLinearGradient(0,h*.65,0,h);
- veil.addColorStop(0,'#06101c00');veil.addColorStop(1,'#06101cf4');ctx.fillStyle=veil;ctx.fillRect(0,h*.65,w,h*.35);
- ctx.restore();
- canvas.dataset.pose=String(index);
- canvas.dataset.mood=mood;
 }

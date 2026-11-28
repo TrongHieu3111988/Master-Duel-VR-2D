@@ -198,7 +198,10 @@ export function drawSynchro(renderer,m){
   c.restore();
  }
  const cardAlpha=smooth(s.reveal,s.reveal+.28,m.t)*(1-smooth(s.summon-.38,s.summon+.57,m.t));
- const cardY=433,cardH=424,cardX=800;
+ const handTravel=m.release?smooth(s.reveal,s.reveal+.49,m.t):1;
+ const cardY=mix(m.release?.y??433,433,handTravel);
+ const cardH=mix(28,424,handTravel);
+ const cardX=mix(m.release?.x??800,800,handTravel);
  const front=renderer.reg.front(s.id),cardW=cardH*(front?front.width/front.height:59/86);
  const artwork=m.composition?center(artworkRect(s.id,{x:cardX-cardW/2,y:cardY-cardH/2,w:cardW,h:cardH})):
   {x:cardX,y:cardY-cardH*.087};

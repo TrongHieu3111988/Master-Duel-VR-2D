@@ -1,3 +1,5 @@
+import {drawCinematicCutIn} from './cinematic-cut-in.mjs';
+import {drawHandGuides} from './left-hand.mjs';
 import {drawRacingEnvironment} from './road-flow.mjs';
 import {drawDuelPresentation,protectRiders} from './duel-vfx.mjs';
 import {drawCompositionGuides} from './duel-composition.mjs';
@@ -85,10 +87,11 @@ export class Renderer{
    else if(m.composition)drawDuelPresentation(this,m);
    if(!m.composition&&m.hud!==false&&this.opts.hud&&(!m.gameHud||m.cold||m.hudState?.stage==='grid'||m.t<this.e.shots[13].start+1.08))this.hud(m);
   }
+  if(m.composition&&m.hands)drawCinematicCutIn(this,m);
   this.vignette();
   if(m.debug&&!m.golden&&!m.city&&!m.login&&!m.sequence&&m.t>=66.3)projectionDebug(c,m,traceRoad);
   if(!m.composition&&(m.hud!==false&&this.opts.hud||m.gameHud))drawPortrait(this,m);
-  if(m.composition&&m.debug)drawCompositionGuides(c,m);
+  if(m.composition&&m.debug){drawCompositionGuides(c,m);drawHandGuides(c,m.hands);}
   if(m.subtitles!==false&&this.opts.subtitles&&m.dialogue&&!m.city)this.subtitle(m);
   c.restore();
   this.frames++;

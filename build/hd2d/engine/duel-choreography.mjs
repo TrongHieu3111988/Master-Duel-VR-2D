@@ -11,7 +11,9 @@ export const benchmarks=Object.freeze({
  race:Object.freeze({start:99.5,end:122}),
  roadstudy:Object.freeze({start:94,end:125}),
  scales:Object.freeze({start:219.5,end:226.5}),
- synchro:Object.freeze({start:269,end:305.5})
+ synchro:Object.freeze({start:269,end:305.5}),
+ battlefield:Object.freeze({start:103,end:127}),
+ combo:Object.freeze({start:209,end:251})
 });
 export const benchmarkLimit=Math.max(...Object.values(benchmarks).map(window=>window.end));
 const kinds=new Set(['spell','trap','handtrap','effect','level','normal','special','synchro']);
