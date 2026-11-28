@@ -1,0 +1,114 @@
+{
+  "a-y": {
+    "bounds": [
+      -6,
+      -141,
+      822,
+      584
+    ],
+    "cell": [
+      403,
+      286
+    ],
+    "frames": [
+      0.18,
+      0.36,
+      0.58,
+      0.79
+    ],
+    "rows": {
+      "idle:prep": 0,
+      "idle:chant": 1,
+      "idle:reaction": 2,
+      "idle:accel": 3,
+      "idle:brake": 4,
+      "idle:bank-left": 5,
+      "idle:bank-right": 6,
+      "prep:gesture": 7
+    }
+  },
+  "a-a": {
+    "bounds": [
+      -6,
+      -127,
+      796,
+      579
+    ],
+    "cell": [
+      390,
+      284
+    ],
+    "frames": [
+      0.18,
+      0.36,
+      0.58,
+      0.79
+    ],
+    "rows": {
+      "idle:prep": 0,
+      "idle:reaction": 1,
+      "idle:talk": 2,
+      "idle:accel": 3,
+      "idle:brake": 4,
+      "idle:bank-left": 5,
+      "idle:bank-right": 6,
+      "prep:gesture": 7
+    }
+  },
+  "b-y": {
+    "bounds": [
+      -33,
+      -71,
+      771,
+      463
+    ],
+    "cell": [
+      378,
+      227
+    ],
+    "frames": [
+      0.18,
+      0.36,
+      0.58,
+      0.79
+    ],
+    "rows": {
+      "idle:prep": 0,
+      "idle:chant": 1,
+      "idle:reaction": 2,
+      "idle:accel": 3,
+      "idle:brake": 4,
+      "idle:bank-left": 5,
+      "idle:bank-right": 6,
+      "prep:gesture": 7
+    }
+  },
+  "b-a": {
+    "bounds": [
+      -6,
+      -122,
+      846,
+      566
+    ],
+    "cell": [
+      415,
+      277
+    ],
+    "frames": [
+      0.18,
+      0.36,
+      0.58,
+      0.79
+    ],
+    "rows": {
+      "idle:prep": 0,
+      "idle:reaction": 1,
+      "idle:talk": 2,
+      "idle:accel": 3,
+      "idle:brake": 4,
+      "idle:bank-left": 5,
+      "idle:bank-right": 6,
+      "prep:gesture": 7
+    }
+  }
+}

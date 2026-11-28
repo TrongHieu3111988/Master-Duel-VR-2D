@@ -44,8 +44,8 @@ const ruleSources=new Set([22159,11708,22523]);
 const chainByShot={'V4-022':1,'V4-024':2,'V4-026':3,'V4-030':1,'V4-031':2,'V4-033':1,'V4-034':2};
 
 async function boot(){
- const [episode,data,metadata,{poses},motionAssets,cityLayers,scaleRegistry]=await Promise.all([
-  read('data/episode01.json'),read('data/registry.json'),read('data/card-metadata.json'),read(cdn+'sprites.json'),read('assets/v93/riding-poses.json'),read('assets/v93/city-depth.json'),read('data/v94-hologram-scales.json')
+ const [episode,data,metadata,{poses},motionAssets,cityLayers,scaleRegistry,transitions]=await Promise.all([
+  read('data/episode01.json'),read('data/registry.json'),read('data/card-metadata.json'),read(cdn+'sprites.json'),read('assets/v93/riding-poses.json'),read('assets/v93/city-depth.json'),read('data/v94-hologram-scales.json'),read('assets/v94/transitions.json')
  ]);
  const keys=['city-a','city-b','a-y','a-a','b-y','b-a'];
  data.assets.push(...[...keys,...Object.keys(poses)].map(key=>({key,path:cdn+key+'.webp'})));
@@ -58,8 +58,10 @@ async function boot(){
    card.alphaBounds=card.cinematicScale.alphaBounds??card.alphaBounds;
   }
  }
+ const transitionKeys=Object.keys(transitions).map(key=>key+'-transitions');
+ data.assets.push(...transitionKeys.map(key=>({key,path:'assets/v94/'+key+'.webp'})));
  const registry=new AssetRegistry(data);
- const activeAssets=new Set([...keys,...roadAssets,...extraPoses,...Object.keys(poses),'acting-cels','yukira-cutin','agoni-cutin','card-back']);
+ const activeAssets=new Set([...keys,...roadAssets,...extraPoses,...transitionKeys,...Object.keys(poses),'acting-cels','yukira-cutin','agoni-cutin','card-back']);
  const activeCards=new Set([21903,22523,13868,...episode.openingHand,...episode.cues.filter(c=>c.at<=benchmarkLimit).map(c=>c.cid),
   ...episode.events.filter(e=>e.at<=benchmarkLimit).flatMap(e=>e.cards)]);
  const include=key=>activeAssets.has(key)||activeCards.has(Number(key.split(':')[1]));
@@ -74,6 +76,7 @@ async function boot(){
  const missing=[...keys,...roadAssets].filter(key=>!registry.image(key));
  if(missing.length)throw Error('Missing benchmark artwork '+missing.join(', '));
  for(const [key,rect] of Object.entries({...poses,...motionAssets.poses}))registry.metadata.set(key,{rect});
+ for(const [key,meta] of Object.entries(transitions))registry.metadata.set(key+'-transitions',meta);
  const clock=new Timeline(episode);
  const renderer=new Renderer(canvas.getContext('2d'),registry,episode);
  let highway;
