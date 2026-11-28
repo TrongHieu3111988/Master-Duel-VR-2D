@@ -49,14 +49,42 @@ export function goldenRider(renderer,m,owner,pos){
   path(c,[[x,y],[x+sign*height*(.06+n*.21),y-sign*height*.053]],color,1+height*.004*n);
  }
  c.restore();
- const fallback=m.presentation?null:riderAction(renderer.e,m,owner);
- const pose=ridingCel(renderer,m,owner,g.key,fallback);
- c.drawImage(sprite,left,top,width,height);
- if(pose.image&&pose.rect){
-  const k=height/sprite.height,[x,y,w,h]=pose.rect;
-  const drift=k*Math.sin(step*.32+owner.charCodeAt(0))*1.52*vehicleSpeed;
-  c.drawImage(pose.image,...(pose.crop??[0,0,pose.image.width,pose.image.height]),
-   left+x*k,top+y*k+drift,w*k,h*k);
+ if(!m.composition){
+  const action=m.presentation?m.presentation.gesture:riderAction(renderer.e,m,owner);
+  let phase='idle';
+  if(!m.presentation||action?.owner===owner){
+   const weight=action?.power??action?.weight??0;
+   phase=weight>.65?(action.chant?'chant':'gesture'):weight>.16?'prep':'idle';
+  }else if(m.presentation.resolving?.cue.cid===11708&&owner==='y'){
+   phase='reaction';
+  }else if(owner==='a'&&m.t>=238.28&&m.t<239.48){
+   phase='reaction';
+  }else if(m.t<130){
+   if(m.acceleration>.80)phase='accel';
+   else if(m.acceleration<-.70)phase='brake';
+   else if(m.route.curve>.24)phase='bank-left';
+   else if(m.route.curve<-.24)phase='bank-right';
+  }else if(owner==='a'&&m.dialogue?.speaker==='AGONI'){
+   phase='talk';
+  }
+  const desired=g.key+'-'+phase;
+  const key=renderer.reg.image(desired)?desired:g.key+(phase==='chant'?'-gesture':'-idle');
+  const cel=renderer.reg.image(key),pose=renderer.reg.metadata.get(key)?.rect;
+  c.drawImage(sprite,left,top,width,height);
+  if(cel&&pose){
+   const k=height/sprite.height,[x,y,w,h]=pose;
+   c.drawImage(cel,left+x*k,top+y*k,w*k,h*k);
+   if(phase==='idle')drawHair(c,m,{...g,sprite:cel});
+  }
+ }else{
+  const pose=ridingCel(renderer,m,owner,g.key);
+  c.drawImage(sprite,left,top,width,height);
+  if(pose.image&&pose.rect){
+   const k=height/sprite.height,[x,y,w,h]=pose.rect;
+   const drift=k*Math.sin(step*.32+owner.charCodeAt(0))*1.52*vehicleSpeed;
+   c.drawImage(pose.image,...(pose.crop??[0,0,pose.image.width,pose.image.height]),
+    left+x*k,top+y*k+drift,w*k,h*k);
+  }
  }
  c.save();c.globalCompositeOperation='screen';
  renderer.light(rear.x,rear.y-height*.16,height*.22,color,(.12+.23*vehicleSpeed)*pulse);
@@ -70,6 +98,18 @@ export function goldenRider(renderer,m,owner,pos){
   path(c,[[front.x,front.y],[rear.x,rear.y]],color,2);
   for(const p of [front,rear])oval(c,p.x,p.y,4,4,'#edffff');
  }
+}
+
+function drawHair(c,m,{sprite,left,top,width,height,g}){
+ const [u,v,w,h]=g.hair;
+ const {width:sw,height:sh}=sprite;
+ const dx=left+u*width,dy=top+v*height,dw=w*width,dh=h*height;
+ const wind=Math.sin((m.travel??m.route.distance)*.37)*height*.009*smooth(0,38,m.route.speed);
+ c.save();
+ c.globalAlpha=.66;
+ c.beginPath();c.ellipse(dx+dw*.55,dy+dh*.52,dw*.47,dh*.45,0,0,Math.PI*2);c.clip();
+ c.drawImage(sprite,u*sw,v*sh,w*sw,h*sh,dx,dy+wind,dw,dh);
+ c.restore();
 }
 
 function surface(c,view){

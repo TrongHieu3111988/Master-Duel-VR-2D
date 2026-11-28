@@ -1,7 +1,7 @@
 import {smooth} from './timeline.mjs';
 
-function motion(m,owner,fallback){
- const action=m.presentation?.gesture??fallback;
+function motion(m,owner){
+ const action=m.presentation?.gesture;
  if(action&&(action.owner==null||action.owner===owner)){
   const weight=action.power??action.weight??0;
   if(action.chant&&owner==='y')return ['idle','chant',weight];
@@ -30,8 +30,8 @@ function motion(m,owner,fallback){
  return ['idle','idle',0];
 }
 
-export function ridingCel(renderer,m,owner,key,fallback){
- const [start,end,weight]=motion(m,owner,fallback);
+export function ridingCel(renderer,m,owner,key){
+ const [start,end,weight]=motion(m,owner);
  const sheet=renderer.reg.image(key+'-transitions'),metadata=renderer.reg.metadata.get(key+'-transitions');
  const column=metadata?.frames.findIndex((t,i)=>weight<(t+(metadata.frames[i+1]??.99))*.5);
  const row=metadata?.rows[start+':'+end];

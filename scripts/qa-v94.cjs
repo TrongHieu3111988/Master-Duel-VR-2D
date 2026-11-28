@@ -5,7 +5,6 @@ const at=(page,t)=>page.locator('#seek').evaluate((input,t)=>{input.value=t;inpu
 const png=(page,name)=>page.screenshot({path:path.join(out,name+'.jpg'),type:'jpeg',quality:90});
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const closeEnough=(a,b,n=.001)=>Math.abs(a-b)<n;
-const notes=[];
 async function archive(browser){
  const page=await browser.newPage({viewport:{width:1024,height:576}});
  await page.route('http://mdvr-episode.local/**',r=>{

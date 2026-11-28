@@ -200,12 +200,13 @@ export function drawSynchro(renderer,m){
  const cardAlpha=smooth(s.reveal,s.reveal+.28,m.t)*(1-smooth(s.summon-.38,s.summon+.57,m.t));
  const cardY=433,cardH=424,cardX=800;
  const front=renderer.reg.front(s.id),cardW=cardH*(front?front.width/front.height:59/86);
- const artwork=center(artworkRect(s.id,{x:cardX-cardW/2,y:cardY-cardH/2,w:cardW,h:cardH}));
+ const artwork=m.composition?center(artworkRect(s.id,{x:cardX-cardW/2,y:cardY-cardH/2,w:cardW,h:cardH})):
+  {x:cardX,y:cardY-cardH*.087};
  const landing=m.composition?m.formationManager.lookup(m,s.id,'y','monster',s.end+.01):null;
  const depart=landing?smooth(s.end-1.62,s.end,m.t):0;
  if(cardAlpha>.01){
   const spin=Math.PI*(1-smooth(s.reveal,s.reveal+.78,m.t));
-  renderer.light(artwork.x,artwork.y,181,accent,.61*smooth(s.reveal+.8,s.summon-.3,m.t));
+  renderer.light(artwork.x,m.composition?artwork.y:cardY-42,181,accent,.61*smooth(s.reveal+.8,s.summon-.3,m.t));
   renderer.card(s.id,cardX,cardY,cardH,Math.cos(spin),spin>Math.PI/2,cardAlpha,smooth(s.summon-.82,s.summon-.23,m.t));
  }
  if(hero>0){
@@ -232,11 +233,11 @@ export function drawSynchro(renderer,m){
   c.restore();
   const im=renderer.reg.hologram(s.id),b=card.alphaBounds??(im?[0,0,im.width,im.height]:null);
   const aspect=b?(b[2]-b[0])/(b[3]-b[1]):1;
-  const tall=(card.cinematicScale?.heroHeightFraction??.82)*H;
-  const heroHeight=mix(13,Math.min(tall,1410/aspect),hero);
+  const tall=m.composition?(card.cinematicScale?.heroHeightFraction??.82)*H:728;
+  const heroHeight=mix(m.composition?13:50,Math.min(tall,1410/aspect),hero);
   const height=mix(heroHeight,landing?.height??heroHeight,depart);
   const heroX=mix(mix(artwork.x,810,hero),landing?.pos.x??810,depart);
-  const heroY=mix(mix(artwork.y+heroHeight*.52,767,hero),landing?.pos.y??767,depart);
+  const heroY=mix(mix(artwork.y+heroHeight*(m.composition?.52:.56),767,hero),landing?.pos.y??767,depart);
   bossAura(renderer,m,s.motif,accent,hero,false);
   c.save();
   if(hero<.78){
