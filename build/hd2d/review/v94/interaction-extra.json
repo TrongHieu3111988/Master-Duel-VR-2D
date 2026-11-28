@@ -1,0 +1,25 @@
+{
+  "menuStart": true,
+  "threeSecondSetting": true,
+  "activePointerHeld": true,
+  "artworkOrigin": {
+    "a": {
+      "origin": {
+        "x": 935.2961022636567,
+        "y": 383.2719405261152
+      },
+      "elapsed": 0,
+      "initialHeight": 23.99246359130766,
+      "nextHeight": 33.80908996900024
+    },
+    "b": {
+      "origin": {
+        "x": 712.4264367732707,
+        "y": 439.2721158978269
+      },
+      "elapsed": 0,
+      "initialHeight": 36.53046069386199,
+      "nextHeight": 61.29655134592043
+    }
+  }
+}

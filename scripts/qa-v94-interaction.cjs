@@ -16,8 +16,8 @@ async function main(){
   const panel=page.locator('#card-info');
   await page.locator('#hand button').first().click();
   assert.equal(await panel.isVisible(),true);
-  const point=await page.locator('#card-body').boundingBox();
-  await page.mouse.move(point.x+20,point.y+25);await page.mouse.down();
+  const point=await page.locator('#card-heading').boundingBox();
+  await page.mouse.move(point.x+point.width*.35,point.y+point.height*.5);await page.mouse.down();
   await page.waitForTimeout(3400);
   assert.equal(await panel.isVisible(),true);
   await page.mouse.up();
