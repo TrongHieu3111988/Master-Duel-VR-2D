@@ -1,0 +1,485 @@
+{
+  "schema": 2,
+  "states": [
+    "Reference",
+    "Candidate",
+    "Rejected",
+    "QA Passed",
+    "Owner Approved",
+    "Production"
+  ],
+  "records": [
+    {
+      "asset": "yukira-front",
+      "state": "Reference",
+      "prior": "owner identity reference",
+      "sha256": "834787bad90ceb001742aafcd6a9bb9bd4af3538643dc84f1eaf7e841e4d0315",
+      "production_path": null,
+      "rights": "Owner-supplied identity reference for project QA. Training clearance pending.",
+      "scenario_asset_id": null
+    },
+    {
+      "asset": "yukira-profile-left",
+      "state": "Reference",
+      "prior": "owner identity reference",
+      "sha256": "8ce3c3fc530720b4b13a634284a992f395bc3770f5102c6ad32229052e081657",
+      "production_path": null,
+      "rights": "Owner-supplied identity reference for project QA. Training clearance pending.",
+      "scenario_asset_id": null
+    },
+    {
+      "asset": "yukira-profile-right",
+      "state": "Reference",
+      "prior": "owner identity reference",
+      "sha256": "78a5e9a00e16867ea742923a4889fcf8665473f12996697aa51c3b0c28555dbb",
+      "production_path": null,
+      "rights": "Owner-supplied identity reference for project QA. Training clearance pending.",
+      "scenario_asset_id": null
+    },
+    {
+      "asset": "yukira-back",
+      "state": "Reference",
+      "prior": "owner identity reference",
+      "sha256": "9d86d11009a9ccb8b3b66101324eabc9f9cd7742db64e2122eb4e88dcdb3de5b",
+      "production_path": null,
+      "rights": "Owner-supplied identity reference for project QA. Training clearance pending.",
+      "scenario_asset_id": null
+    },
+    {
+      "asset": "yukira-design-sheet",
+      "state": "Reference",
+      "prior": "owner identity reference",
+      "sha256": "c0b880a830dc41895ff17452e0d26f090d353ebf2f6e75d9cd917ba766eaa573",
+      "production_path": null,
+      "rights": "Owner-supplied identity reference for project QA. Training clearance pending.",
+      "scenario_asset_id": null
+    },
+    {
+      "asset": "agoni-front",
+      "state": "Reference",
+      "prior": "owner identity reference",
+      "sha256": "3c69939e5828314c4d7f2bfe28d3f2c43b20f1f3c8896e14d338d39efef5bdbd",
+      "production_path": null,
+      "rights": "Owner-supplied identity reference for project QA. Training clearance pending.",
+      "scenario_asset_id": null
+    },
+    {
+      "asset": "agoni-back",
+      "state": "Reference",
+      "prior": "owner identity reference",
+      "sha256": "9939d34fda9e30da066e7a7c0c17d66484afef46fc89f463b85817e880a64d3e",
+      "production_path": null,
+      "rights": "Owner-supplied identity reference for project QA. Training clearance pending.",
+      "scenario_asset_id": null
+    },
+    {
+      "asset": "sport-bike-front",
+      "state": "Reference",
+      "prior": "owner identity reference",
+      "sha256": "bc4c1c148c7473003c99be24f75ca0f1b9955960bc253d8353fdbdf348b2d477",
+      "production_path": null,
+      "rights": "Owner-supplied identity reference for project QA. Training clearance pending.",
+      "scenario_asset_id": null
+    },
+    {
+      "asset": "hell-cat-design",
+      "state": "Reference",
+      "prior": "owner identity reference",
+      "sha256": "f1bf6856c1274bf59ef2301a15a52bbf5c714e2c1324a982cbcbfffdfae3bdc1",
+      "production_path": null,
+      "rights": "Owner-supplied identity reference for project QA. Training clearance pending.",
+      "scenario_asset_id": null
+    },
+    {
+      "asset": "golden-camera-A",
+      "state": "Reference",
+      "prior": "owner composition lock",
+      "sha256": "f7f97128f593e78f2358d007ffca5c54a2fa402e091903dfb25572c421801a06",
+      "production_path": null,
+      "rights": "Existing private project QA use. Training and other reuse require rights clearance.",
+      "scenario_asset_id": null
+    },
+    {
+      "asset": "golden-camera-B",
+      "state": "Reference",
+      "prior": "owner composition lock",
+      "sha256": "1698c7c2000cacc934f498adddda406e438b49aa3df537ddeec2b1bb193d84fb",
+      "production_path": null,
+      "rights": "Existing private project QA use. Training and other reuse require rights clearance.",
+      "scenario_asset_id": null
+    },
+    {
+      "asset": "a-y-bike-plate",
+      "state": "Production",
+      "prior": "V9.5 production baseline",
+      "sha256": "7ac824fd0f7b6f717ea198880e487139d27a3121acf37602c59c0ea889cd3b57",
+      "production_path": "build/hd2d/assets/v92/a-y.webp",
+      "rights": "Existing private project QA use. Training and other reuse require rights clearance.",
+      "scenario_asset_id": null
+    },
+    {
+      "asset": "a-y-rider-idle-cel",
+      "state": "Production",
+      "prior": "V9.5 production baseline",
+      "sha256": "1eefd069b24d2e414f57a9800971bcb98839b84e06983c71e8ea3f2cc11f6167",
+      "production_path": "build/hd2d/assets/v92/a-y-idle.webp",
+      "rights": "Existing private project QA use. Training and other reuse require rights clearance.",
+      "scenario_asset_id": null
+    },
+    {
+      "asset": "a-a-bike-plate",
+      "state": "Production",
+      "prior": "V9.5 production baseline",
+      "sha256": "672fe035d2739c32f938687aa4a3aa4fd0c4e4a5693655c17b4af36e7584b9c9",
+      "production_path": "build/hd2d/assets/v92/a-a.webp",
+      "rights": "Existing private project QA use. Training and other reuse require rights clearance.",
+      "scenario_asset_id": null
+    },
+    {
+      "asset": "a-a-rider-idle-cel",
+      "state": "Production",
+      "prior": "V9.5 production baseline",
+      "sha256": "d400b4516110899989f6de7c0664b0e2f523f57749eaec3a73192d34a2d0deff",
+      "production_path": "build/hd2d/assets/v92/a-a-idle.webp",
+      "rights": "Existing private project QA use. Training and other reuse require rights clearance.",
+      "scenario_asset_id": null
+    },
+    {
+      "asset": "b-y-bike-plate",
+      "state": "Production",
+      "prior": "V9.5 production baseline",
+      "sha256": "692fa1d7e1f7690d4955f59a33a44d0e96740a73dcf353e15d44ea3e768023a1",
+      "production_path": "build/hd2d/assets/v92/b-y.webp",
+      "rights": "Existing private project QA use. Training and other reuse require rights clearance.",
+      "scenario_asset_id": null
+    },
+    {
+      "asset": "b-y-rider-idle-cel",
+      "state": "Production",
+      "prior": "V9.5 production baseline",
+      "sha256": "3cc88b1cb5d271131e9d810936781cb993b7987180f1067c3626ea607c5507ac",
+      "production_path": "build/hd2d/assets/v92/b-y-idle.webp",
+      "rights": "Existing private project QA use. Training and other reuse require rights clearance.",
+      "scenario_asset_id": null
+    },
+    {
+      "asset": "b-a-bike-plate",
+      "state": "Production",
+      "prior": "V9.5 production baseline",
+      "sha256": "a4687dab921677180a4d10450687fd8c6d7142780528754ce4c2e9b87a07372a",
+      "production_path": "build/hd2d/assets/v92/b-a.webp",
+      "rights": "Existing private project QA use. Training and other reuse require rights clearance.",
+      "scenario_asset_id": null
+    },
+    {
+      "asset": "b-a-rider-idle-cel",
+      "state": "Production",
+      "prior": "V9.5 production baseline",
+      "sha256": "9a383afa5942d19475569213701307de22e40ebf7e6a90cf9d18253f22422ab8",
+      "production_path": "build/hd2d/assets/v92/b-a-idle.webp",
+      "rights": "Existing private project QA use. Training and other reuse require rights clearance.",
+      "scenario_asset_id": null
+    },
+    {
+      "asset": "yukira-cutin",
+      "state": "Production",
+      "prior": "V9.5 runtime cel; no training promotion",
+      "sha256": "75475d8374a691f1a0baef1349c00dab5375e0525a056fce3fb0cd849f576dc2",
+      "production_path": "build/hd2d/assets/v82/yukira-cutin.webp",
+      "rights": "Existing private project QA use. Training and other reuse require rights clearance.",
+      "scenario_asset_id": null
+    },
+    {
+      "asset": "agoni-cutin",
+      "state": "Production",
+      "prior": "V9.5 runtime cel; no training promotion",
+      "sha256": "5adfa3ff07298cce003de50e3efc5354436be853f36468c6ea35fcd8f2a36765",
+      "production_path": "build/hd2d/assets/v82/agoni-cutin.webp",
+      "rights": "Existing private project QA use. Training and other reuse require rights clearance.",
+      "scenario_asset_id": null
+    },
+    {
+      "asset": "acting-cels",
+      "state": "Production",
+      "prior": "V9.5 runtime cel; no training promotion",
+      "sha256": "f2ba53214d5aa8f4f1a444158f376ea9c3076ce7ad3b0d16cb833b9ce30f8d4c",
+      "production_path": "build/hd2d/assets/v84/acting-cels.webp",
+      "rights": "Existing private project QA use. Training and other reuse require rights clearance.",
+      "scenario_asset_id": null
+    },
+    {
+      "asset": "Yukira_v8",
+      "state": "Reference",
+      "prior": "provisional or workshop reference",
+      "sha256": "7616a90a4da58d015a63d4c3acacc597d696177063fe92f7c479d0fd5079ad09",
+      "production_path": null,
+      "rights": "Existing private project QA use. Training and other reuse require rights clearance.",
+      "scenario_asset_id": null
+    },
+    {
+      "asset": "Yukira Fuzinski Facial Animation Data Sheet",
+      "state": "Reference",
+      "prior": "provisional or workshop reference",
+      "sha256": "d5a65ba6b52a4924846a4d35afe56b500c10190720717b78ce69374effaccd1b",
+      "production_path": null,
+      "rights": "Existing private project QA use. Training and other reuse require rights clearance.",
+      "scenario_asset_id": null
+    },
+    {
+      "asset": "Yukira Fuzinski D-Wheel Activation Sheet",
+      "state": "Reference",
+      "prior": "provisional or workshop reference",
+      "sha256": "bbc8a24c4a9e6c31bf336539e0fb471bb20cd9584c7eb0683238ecfd37af7fc1",
+      "production_path": null,
+      "rights": "Existing private project QA use. Training and other reuse require rights clearance.",
+      "scenario_asset_id": null
+    },
+    {
+      "asset": "Yukira Fuzinski Animation Spec Sheet",
+      "state": "Reference",
+      "prior": "provisional or workshop reference",
+      "sha256": "67b084eeecb56f899620797d7e54d06ad2ae0d88cacf010821c5a9470bf1bd8e",
+      "production_path": null,
+      "rights": "Existing private project QA use. Training and other reuse require rights clearance.",
+      "scenario_asset_id": null
+    },
+    {
+      "asset": "Yukira Fuzinski Idle Loop Reference",
+      "state": "Reference",
+      "prior": "provisional or workshop reference",
+      "sha256": "f1eb2c7f681efd45d33ee91bb150c17a4bad373250eedc242ba9b293cb88988e",
+      "production_path": null,
+      "rights": "Existing private project QA use. Training and other reuse require rights clearance.",
+      "scenario_asset_id": null
+    },
+    {
+      "asset": "MDVR_Agony_Facial_Expressions",
+      "state": "Reference",
+      "prior": "provisional or workshop reference",
+      "sha256": "d278035037bd990d5ab0d49114badf7876a77c1e130dc13a33cfcef4b8fe4164",
+      "production_path": null,
+      "rights": "Existing private project QA use. Training and other reuse require rights clearance.",
+      "scenario_asset_id": null
+    },
+    {
+      "asset": "MDVR_Agony_Acting_Arc",
+      "state": "Reference",
+      "prior": "provisional or workshop reference",
+      "sha256": "fb86d670b6286a54d6ed62accc5bc5f5a408a3f542f20cd2c1900753cc5f7b82",
+      "production_path": null,
+      "rights": "Existing private project QA use. Training and other reuse require rights clearance.",
+      "scenario_asset_id": null
+    },
+    {
+      "asset": "MDVR_Yukira_Lets_Duel",
+      "state": "Reference",
+      "prior": "provisional or workshop reference",
+      "sha256": "1ef06df32051c84ccf739aae9308230ec9c8f88666354d0faf0b09f22599158f",
+      "production_path": null,
+      "rights": "Existing private project QA use. Training and other reuse require rights clearance.",
+      "scenario_asset_id": null
+    },
+    {
+      "asset": "Agoni v\u00e0 Hell Cat: sprite s\u00e1u g\u00f3c",
+      "state": "Reference",
+      "prior": "provisional or workshop reference",
+      "sha256": "70b8e3ab6f3648a8f80fde551828d0649a3b11b2a0148bbc38e87a203b1aacf1",
+      "production_path": null,
+      "rights": "Existing private project QA use. Training and other reuse require rights clearance.",
+      "scenario_asset_id": null
+    },
+    {
+      "asset": "B\u1ea3n thi\u1ebft k\u1ebf m\u0169 c\u01b0\u1ee1i R\u1ed3ng Sao Yukira",
+      "state": "Reference",
+      "prior": "provisional or workshop reference",
+      "sha256": "d4b6cd2c0354e487b48b099cc4591eea22f1f18a32264f99d6f8a06c83c0d050",
+      "production_path": null,
+      "rights": "Existing private project QA use. Training and other reuse require rights clearance.",
+      "scenario_asset_id": null
+    },
+    {
+      "asset": "card-21904",
+      "state": "Reference",
+      "prior": "verified CID; authorized cutout pending",
+      "sha256": "ecf654085e21e3684c264a99894c7c8a278dca52d062135d77f84c219ee8f038",
+      "production_path": "build/cards/21904.png",
+      "rights": "Inherited card front in private QA. Artwork processing and external upload authorization unconfirmed.",
+      "scenario_asset_id": null
+    },
+    {
+      "asset": "card-22310",
+      "state": "Reference",
+      "prior": "verified CID; authorized cutout pending",
+      "sha256": "d7c0ec8badfed08131f301afc537c22d0a9b98b9ea5e8c0ba65f663c4ba3f5bf",
+      "production_path": "build/cards/22310.png",
+      "rights": "Inherited card front in private QA. Artwork processing and external upload authorization unconfirmed.",
+      "scenario_asset_id": null
+    },
+    {
+      "asset": "scenario-riding-idle-wheel-plate-source",
+      "state": "Rejected",
+      "prior": "rejected source framing; bike plate without rider torso",
+      "sha256": "2e9b4fd1244bbf5eaca26a1d674024d4912e8bef83dbf4f9e6ec6633ac07c7ef",
+      "production_path": null,
+      "rights": "Existing private project QA use. Training and other reuse require rights clearance.",
+      "scenario_asset_id": "REDACTED_PRIVATE_ID"
+    },
+    {
+      "asset": "scenario-riding-idle-wheel-plate",
+      "state": "Rejected",
+      "prior": "rejected; model reconstructs missing rider torso",
+      "sha256": "095b3c23bdc61829c4a440c200ebd6865027e0b9562213704122114ec4c4c38b",
+      "production_path": null,
+      "rights": "Internal Scenario pilot reference. Pilot asset remains outside runtime and training.",
+      "scenario_asset_id": "REDACTED_PRIVATE_ID"
+    },
+    {
+      "asset": "scenario-riding-idle-complete-source",
+      "state": "Reference",
+      "prior": "verified complete V9.5 plate for reference-only I2V",
+      "sha256": "b01fd7adca62b1c2775f48b7352de55b19d14eb7ebde2a27570e229496755192",
+      "production_path": null,
+      "rights": "Existing private project QA use. Training and other reuse require rights clearance.",
+      "scenario_asset_id": "REDACTED_PRIVATE_ID"
+    },
+    {
+      "asset": "scenario-riding-idle-complete",
+      "state": "Reference",
+      "prior": "reference only; opaque first/last mismatch and no independent layer registration",
+      "sha256": "82c082cf874018d0c05e4d42071339a57dd5b4dfd74f0c63e48abbea37bd8f8a",
+      "production_path": null,
+      "rights": "Internal Scenario pilot reference. Pilot asset remains outside runtime and training.",
+      "scenario_asset_id": "REDACTED_PRIVATE_ID"
+    },
+    {
+      "asset": "acting-pilot",
+      "state": "Candidate",
+      "prior": "runtime pilot; owner visual approval pending",
+      "sha256": "9ee8ba967d49d81252e5a1318a0e44310a60e770f8b3e13d41e01104e2eecb01",
+      "production_path": null,
+      "rights": "Existing private project QA use. Training and other reuse require rights clearance.",
+      "scenario_asset_id": null
+    },
+    {
+      "asset": "cinematic-cut-in",
+      "state": "Candidate",
+      "prior": "runtime pilot; owner visual approval pending",
+      "sha256": "8cf287c8ee764c82246f4e5c179990b6f3ece73db2ab2b3790cdbc3fb052bec6",
+      "production_path": null,
+      "rights": "Existing private project QA use. Training and other reuse require rights clearance.",
+      "scenario_asset_id": null
+    },
+    {
+      "asset": "face-bases",
+      "state": "QA Passed",
+      "sha256": "a93d67dad26eda759b990079543567a9e3aa1f871a995c12fc6f5a47ecedda1a",
+      "production_path": null,
+      "rights": "Private project QA only; owner review pending.",
+      "description": "Local derivative of original cels. Opt-in pilot only."
+    },
+    {
+      "asset": "scenario-idle-alpha-atlas",
+      "state": "Candidate",
+      "sha256": "edcb44f59ceff757b7fbbbf1636f29c1f6673ea5b178a58e1b56846590191c26",
+      "production_path": null,
+      "rights": "Private project QA only; owner review pending.",
+      "description": "Reference video derivative for art review, coupled to the original vehicle."
+    },
+    {
+      "asset": "a-y-activation",
+      "state": "Candidate",
+      "sha256": "9f0ec81d37cb7b6402507b1d40f497a04b422a20544cd4cb07ec5692d4c44e13",
+      "production_path": null,
+      "rights": "V9.5 derived art, private V9.6.1 review only.",
+      "camera": "a"
+    },
+    {
+      "asset": "a-y-locked-bike",
+      "state": "QA Passed",
+      "sha256": "d371e9dc301e591d1e4438d58f9bbd6d1c9c5cbfc9ec2a4e00da6dff87d1f9f3",
+      "production_path": null,
+      "rights": "V9.5 derived art, private V9.6.1 review only.",
+      "camera": "a"
+    },
+    {
+      "asset": "a-y-lower-body",
+      "state": "QA Passed",
+      "sha256": "55b39215c06a3495db00f854ae1d85d1e1c8ccf6f022d183c690d39962d01d1f",
+      "production_path": null,
+      "rights": "V9.5 derived art, private V9.6.1 review only.",
+      "camera": "a"
+    },
+    {
+      "asset": "a-a-activation",
+      "state": "Candidate",
+      "sha256": "88faf38e2a04e1e8237b7947e57706083ce1ab2e74eaa6f9a486883c64ee17e4",
+      "production_path": null,
+      "rights": "V9.5 derived art, private V9.6.1 review only.",
+      "camera": "a"
+    },
+    {
+      "asset": "a-a-locked-bike",
+      "state": "QA Passed",
+      "sha256": "9bd144a2cd55ca75c62fe0ee4f4abc897863c38c2d0258318f985f31a59b1184",
+      "production_path": null,
+      "rights": "V9.5 derived art, private V9.6.1 review only.",
+      "camera": "a"
+    },
+    {
+      "asset": "a-a-lower-body",
+      "state": "QA Passed",
+      "sha256": "a9c8608fc3a64278901487e43689598477bb635826fc7c7836e6f19eb73fd246",
+      "production_path": null,
+      "rights": "V9.5 derived art, private V9.6.1 review only.",
+      "camera": "a"
+    },
+    {
+      "asset": "b-y-activation",
+      "state": "Candidate",
+      "sha256": "ab85e35b1b9b20c1287aa1d9da46e83d8e520adfb7d7d7b28da5462a796a221b",
+      "production_path": null,
+      "rights": "V9.5 derived art, private V9.6.1 review only.",
+      "camera": "b"
+    },
+    {
+      "asset": "b-y-locked-bike",
+      "state": "QA Passed",
+      "sha256": "0b3f4048cfc9139d3739572f2b027bc430c9357df2afce61bd8bb477667459e9",
+      "production_path": null,
+      "rights": "V9.5 derived art, private V9.6.1 review only.",
+      "camera": "b"
+    },
+    {
+      "asset": "b-y-lower-body",
+      "state": "QA Passed",
+      "sha256": "105c146969d2da649134677b4cebc236a1a1fc2cce3ef8cc281e76af8bca6f4a",
+      "production_path": null,
+      "rights": "V9.5 derived art, private V9.6.1 review only.",
+      "camera": "b"
+    },
+    {
+      "asset": "b-a-activation",
+      "state": "Candidate",
+      "sha256": "d87b3b3863d0437064942e720282097aafbade72d5efd890e4a2f76c5643f578",
+      "production_path": null,
+      "rights": "V9.5 derived art, private V9.6.1 review only.",
+      "camera": "b"
+    },
+    {
+      "asset": "b-a-locked-bike",
+      "state": "QA Passed",
+      "sha256": "5f30540cc201254434f86e8fff01cbc4009336c882c36cce4d76d624b1abe149",
+      "production_path": null,
+      "rights": "V9.5 derived art, private V9.6.1 review only.",
+      "camera": "b"
+    },
+    {
+      "asset": "b-a-lower-body",
+      "state": "QA Passed",
+      "sha256": "509a70251912e715bbf4496ae7cffe11bd24cefa07099b6db9e2dc2c033fc7d5",
+      "production_path": null,
+      "rights": "V9.5 derived art, private V9.6.1 review only.",
+      "camera": "b"
+    }
+  ]
+}

@@ -3,6 +3,8 @@ import {agoniMood,speakingFrame} from './portrait-art.mjs';
 import {smooth} from './timeline.mjs';
 import {armGuards} from './left-hand.mjs';
 import {openingActing,pilotCutInFrame} from './acting-pilot.mjs';
+import {layeredFace,visemeTrack} from './layered-face.mjs';
+import {vehicleGeometry} from './rider-art.mjs';
 
 const faces={
  y:{asset:'yukira-cutin',mouth:[0,1,2,5],color:'#78efff',accent:'#ff3e62'},
@@ -23,7 +25,10 @@ export function cutInActing(m){
  const frame=pilot?.frame??(expression?5:blink?4:lip);
  const heroFade=track.sequence?1-smooth(track.sequence.summon-.16,track.sequence.summon+.19,m.t):1;
  const opacity=heroFade*smooth(0,.22,age)*(1-smooth(track.cutEnd-track.at-.34,track.cutEnd-track.at,age));
- return {...design,asset,frame,opacity,owner,age,mood,line:!!line,action:m.hands?.[owner]?.weight??0,...(pilot?{expression:pilot.expression}:{})};
+ const faceMode=m.layeredPilot&&pilot?(owner==='y'?(line?'yukira':null):
+  ['fear','defeat'].includes(pilot.expression)?pilot.expression:null):null;
+ return {...design,asset,frame,opacity,owner,age,mood,line:!!line,action:m.hands?.[owner]?.weight??0,
+  ...(pilot?{expression:pilot.expression}:{}),...(faceMode?{faceMode,viseme:visemeTrack(m.t,faceMode,line)}:{})};
 }
 
 export function drawOpeningCutIn(renderer,m){
@@ -35,7 +40,9 @@ export function drawOpeningCutIn(renderer,m){
  const layer=renderer.openingCutInLayer??=renderer.makeSurface(512,512);
  const ctx=layer.getContext('2d');
  ctx.clearRect(0,0,512,512);
- ctx.drawImage(atlas,f.x,f.y,f.w,f.h,0,0,512,512);
+ const stable=m.layeredPilot?layeredFace(renderer,'opening',m.t):null;
+ if(stable)ctx.drawImage(stable,0,0);
+ else ctx.drawImage(atlas,f.x,f.y,f.w,f.h,0,0,512,512);
  ctx.save();
  ctx.globalCompositeOperation='destination-in';
  const conceal=ctx.createLinearGradient(395,208,420,465);
@@ -58,6 +65,47 @@ export function drawOpeningCutIn(renderer,m){
  c.globalAlpha*=acting.opacity;
  c.drawImage(layer,-35,102,530,530);
  c.restore();
+ return true;
+}
+
+export function drawArchiveAgoni(renderer,m){
+ if(!m.layeredPilot||m.composition||m.dialogue?.speaker!=='AGONI')return false;
+ const mood=agoniMood(m);
+ if(!['fear','realization','defeat'].includes(mood))return false;
+ const mode=mood==='defeat'?'defeat':'fear';
+ const face=layeredFace(renderer,mode,m.t,m.dialogue);
+ if(!face)return false;
+ const age=m.t-m.dialogue.at;
+ const opacity=smooth(0,.19,age)*(1-smooth(m.dialogue.end-.24,m.dialogue.end,m.t));
+ const layer=renderer.archiveActingLayer??=renderer.makeSurface(512,512);
+ const c=layer.getContext('2d');
+ c.clearRect(0,0,512,512);c.drawImage(face,0,0);
+ c.save();c.globalCompositeOperation='destination-in';
+ const fade=c.createLinearGradient(0,295,0,503);
+ fade.addColorStop(0,'#000');fade.addColorStop(1,'transparent');
+ c.fillStyle=fade;c.fillRect(0,0,512,512);c.restore();
+ const stage=renderer.archiveFrameless??=renderer.makeSurface(800,450);
+ const s=stage.getContext('2d');
+ s.clearRect(0,0,stage.width,stage.height);
+ s.save();s.scale(stage.width/W,stage.height/H);
+ s.save();s.translate(1390,270);
+ s.rotate(.007*Math.sin(age*4.3));
+ s.drawImage(layer,-256,-160,498,498);
+ s.restore();
+ s.globalCompositeOperation='destination-out';
+ for(const rider of renderer.lastObjects.filter(item=>item.type==='rider')){
+  const geometry=vehicleGeometry(renderer,m,rider.owner,rider.pos);
+  if(!geometry)continue;
+  const {pin,pivot,scale,key,data}=geometry;
+  const x=pin.x-pivot[0]*scale,y=pin.y-pivot[1]*scale;
+  const sprite=renderer.reg.image(key),f=data.frame;
+  if(sprite)s.drawImage(sprite,f.x,f.y,f.w,f.h,x-3,y-3,f.w*scale+6,f.h*scale+6);
+ }
+ s.restore();
+ renderer.c.save();
+ renderer.c.globalAlpha*=opacity;
+ renderer.c.drawImage(stage,0,0,W,H);
+ renderer.c.restore();
  return true;
 }
 
@@ -93,7 +141,12 @@ export function drawCinematicCutIn(renderer,m){
  c.translate(-w*.52,-h*.39);
  // A specimen keeps the face in a single cel. The outer strips carry hair drag,
  // shoulder lift and collar movement without blending duplicate faces.
- for(let i=0;i<7;i++){
+ const stable=acting.faceMode?layeredFace(renderer,acting.faceMode,m.t,m.dialogue):null;
+ if(stable){
+  const seam=312,body=(Math.sin(age*2.9)*1.25+action*4)*fit;
+  c.drawImage(stable,0,0,512,seam,0,0,w,seam*fit);
+  c.drawImage(stable,0,seam,512,512-seam,0,seam*fit,w,(512-seam)*fit+body);
+ }else for(let i=0;i<7;i++){
   const q=(i+.5)/7,outer=Math.max(0,1-q/.45);
   const wind=Math.sin(age*6.7+q*4)*outer*6,shoulder=action*5*Math.abs(q-.48);
   c.drawImage(atlas,f.x+f.w*i/7,f.y,f.w/7,f.h,w*i/7,wind,w/7+.44,h+shoulder);

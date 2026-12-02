@@ -1,0 +1,586 @@
+{
+  "Yukira": {
+    "identity_reference_count": 4,
+    "candidate_count": 7,
+    "images": [
+      {
+        "file": "identity_references/01-standing-front.png",
+        "caption": "standing front",
+        "source_size": [
+          753,
+          1536
+        ],
+        "file_sha256": "436214c3b1e6f8511be67909bdf6be24380b7657337db84075ec1be5c967cdc1",
+        "source": [
+          {
+            "path": "build/hd2d/assets/originals/133.webp",
+            "sha256": "834787bad90ceb001742aafcd6a9bb9bd4af3538643dc84f1eaf7e841e4d0315"
+          }
+        ],
+        "approval": "Reference",
+        "approval_basis": "existing identity direction",
+        "usage_rights": "private project review only. Training clearance unconfirmed.",
+        "crop": null,
+        "pose": null,
+        "train_ready": false
+      },
+      {
+        "file": "identity_references/02-standing-left-profile.png",
+        "caption": "standing left profile",
+        "source_size": [
+          513,
+          1536
+        ],
+        "file_sha256": "06a64fbebe3842a043e67588714941cf1c4d4010b0f06f21ee09da4e729cddb1",
+        "source": [
+          {
+            "path": "build/hd2d/assets/originals/132.webp",
+            "sha256": "8ce3c3fc530720b4b13a634284a992f395bc3770f5102c6ad32229052e081657"
+          }
+        ],
+        "approval": "Reference",
+        "approval_basis": "existing identity direction",
+        "usage_rights": "private project review only. Training clearance unconfirmed.",
+        "crop": null,
+        "pose": null,
+        "train_ready": false
+      },
+      {
+        "file": "identity_references/03-standing-right-profile.png",
+        "caption": "standing right profile",
+        "source_size": [
+          753,
+          1536
+        ],
+        "file_sha256": "9a66f2adebdc6392c3974776c9d0631adb9f73fad7258e9eac5964b320ecec14",
+        "source": [
+          {
+            "path": "build/hd2d/assets/originals/134.webp",
+            "sha256": "78a5e9a00e16867ea742923a4889fcf8665473f12996697aa51c3b0c28555dbb"
+          }
+        ],
+        "approval": "Reference",
+        "approval_basis": "existing identity direction",
+        "usage_rights": "private project review only. Training clearance unconfirmed.",
+        "crop": null,
+        "pose": null,
+        "train_ready": false
+      },
+      {
+        "file": "identity_references/04-standing-back.png",
+        "caption": "standing back",
+        "source_size": [
+          726,
+          1536
+        ],
+        "file_sha256": "f8c85a712a34d6cf67027dee4ccbdcefd454611e25169ecfc559effc813b990c",
+        "source": [
+          {
+            "path": "build/hd2d/assets/originals/130.webp",
+            "sha256": "9d86d11009a9ccb8b3b66101324eabc9f9cd7742db64e2122eb4e88dcdb3de5b"
+          }
+        ],
+        "approval": "Reference",
+        "approval_basis": "existing identity direction",
+        "usage_rights": "private project review only. Training clearance unconfirmed.",
+        "crop": null,
+        "pose": null,
+        "train_ready": false
+      },
+      {
+        "file": "review_candidates/05-riding-front-three-quarter.png",
+        "caption": "riding front three-quarter",
+        "source_size": [
+          810,
+          882
+        ],
+        "file_sha256": "101c4db978c22040f02b7e84acbffd854c3f16da7a27be4c0ecf5549fb9e6ee6",
+        "source": [
+          {
+            "path": "build/hd2d/assets/v92/a-y.webp",
+            "sha256": "7ac824fd0f7b6f717ea198880e487139d27a3121acf37602c59c0ea889cd3b57"
+          },
+          {
+            "path": "build/hd2d/assets/v92/a-y-idle.webp",
+            "sha256": "1eefd069b24d2e414f57a9800971bcb98839b84e06983c71e8ea3f2cc11f6167"
+          }
+        ],
+        "approval": "Candidate",
+        "approval_basis": "derived existing production/QA cels",
+        "usage_rights": "private project review only. Training clearance unconfirmed.",
+        "crop": null,
+        "pose": null,
+        "train_ready": false
+      },
+      {
+        "file": "review_candidates/06-left-hand-activation-front-three-quarter.png",
+        "caption": "left hand activation front three-quarter",
+        "source_size": [
+          810,
+          882
+        ],
+        "file_sha256": "d5ce873bae0d8fb39e0772bb05340c549d23e02618d3c390e4616eab11e2ba57",
+        "source": [
+          {
+            "path": "build/hd2d/assets/v92/a-y-idle.webp",
+            "sha256": "1eefd069b24d2e414f57a9800971bcb98839b84e06983c71e8ea3f2cc11f6167"
+          },
+          {
+            "path": "build/hd2d/engine/left-hand.mjs",
+            "sha256": "4f6b2628f323d83a15d0a115b82150a81156f4893dd2cc23214d8c001af6372b"
+          },
+          {
+            "path": "build/hd2d/engine/layered-rider.mjs",
+            "sha256": "551e566df7b1fa0fcc0893b838141c4444a133d4255519b39c9b887b19bb1f06"
+          },
+          {
+            "path": "build/hd2d/engine/acting-pilot.mjs",
+            "sha256": "9ee8ba967d49d81252e5a1318a0e44310a60e770f8b3e13d41e01104e2eecb01"
+          }
+        ],
+        "approval": "Candidate",
+        "approval_basis": "derived existing production/QA cels",
+        "usage_rights": "private project review only. Training clearance unconfirmed.",
+        "crop": null,
+        "pose": {
+          "runtime_time": 216.19,
+          "source_png_sha256": "9f0ec81d37cb7b6402507b1d40f497a04b422a20544cd4cb07ec5692d4c44e13",
+          "camera": "A"
+        },
+        "train_ready": false
+      },
+      {
+        "file": "review_candidates/07-riding-rear-three-quarter.png",
+        "caption": "riding rear three-quarter",
+        "source_size": [
+          637,
+          878
+        ],
+        "file_sha256": "2aa27e6fce8e888c3e82a75cf9478d9ab88ec24a3da9f5821fdb7942cf208a3f",
+        "source": [
+          {
+            "path": "build/hd2d/assets/v92/b-y.webp",
+            "sha256": "692fa1d7e1f7690d4955f59a33a44d0e96740a73dcf353e15d44ea3e768023a1"
+          },
+          {
+            "path": "build/hd2d/assets/v92/b-y-idle.webp",
+            "sha256": "3cc88b1cb5d271131e9d810936781cb993b7987180f1067c3626ea607c5507ac"
+          }
+        ],
+        "approval": "Candidate",
+        "approval_basis": "derived existing production/QA cels",
+        "usage_rights": "private project review only. Training clearance unconfirmed.",
+        "crop": null,
+        "pose": null,
+        "train_ready": false
+      },
+      {
+        "file": "review_candidates/08-left-hand-activation-rear-three-quarter.png",
+        "caption": "left hand activation rear three-quarter",
+        "source_size": [
+          637,
+          878
+        ],
+        "file_sha256": "e4e70c2b6126d6fe1a5e79c52ca64f66da479cb3b272c0e7666da2738d28d6d1",
+        "source": [
+          {
+            "path": "build/hd2d/assets/v92/b-y-idle.webp",
+            "sha256": "3cc88b1cb5d271131e9d810936781cb993b7987180f1067c3626ea607c5507ac"
+          },
+          {
+            "path": "build/hd2d/engine/left-hand.mjs",
+            "sha256": "4f6b2628f323d83a15d0a115b82150a81156f4893dd2cc23214d8c001af6372b"
+          },
+          {
+            "path": "build/hd2d/engine/layered-rider.mjs",
+            "sha256": "551e566df7b1fa0fcc0893b838141c4444a133d4255519b39c9b887b19bb1f06"
+          },
+          {
+            "path": "build/hd2d/engine/acting-pilot.mjs",
+            "sha256": "9ee8ba967d49d81252e5a1318a0e44310a60e770f8b3e13d41e01104e2eecb01"
+          },
+          {
+            "path": "build/hd2d/assets/v92/a-y-idle.webp",
+            "sha256": "1eefd069b24d2e414f57a9800971bcb98839b84e06983c71e8ea3f2cc11f6167"
+          }
+        ],
+        "approval": "Candidate",
+        "approval_basis": "derived existing production/QA cels",
+        "usage_rights": "private project review only. Training clearance unconfirmed.",
+        "crop": null,
+        "pose": {
+          "runtime_time": 216.19,
+          "source_png_sha256": "ab85e35b1b9b20c1287aa1d9da46e83d8e520adfb7d7d7b28da5462a796a221b",
+          "camera": "B"
+        },
+        "train_ready": false
+      },
+      {
+        "file": "review_candidates/09-facial-neutral.png",
+        "caption": "facial neutral",
+        "source_size": [
+          512,
+          512
+        ],
+        "file_sha256": "624facd398b52918eb99c03ef6a31815ae738ea4fa5bcb4d5897c4668b293480",
+        "source": [
+          {
+            "path": "build/hd2d/assets/v82/yukira-cutin.webp",
+            "sha256": "75475d8374a691f1a0baef1349c00dab5375e0525a056fce3fb0cd849f576dc2"
+          }
+        ],
+        "approval": "Candidate",
+        "approval_basis": "derived existing production/QA cels",
+        "usage_rights": "private project review only. Training clearance unconfirmed.",
+        "crop": [
+          0,
+          0,
+          512,
+          512
+        ],
+        "pose": null,
+        "train_ready": false
+      },
+      {
+        "file": "review_candidates/10-facial-open-declaration.png",
+        "caption": "facial open declaration",
+        "source_size": [
+          512,
+          512
+        ],
+        "file_sha256": "afe33ee1d5e960a729c452ed6783ce1d30ed1a47e95d2a0752c11e48f04a829c",
+        "source": [
+          {
+            "path": "build/hd2d/assets/v82/yukira-cutin.webp",
+            "sha256": "75475d8374a691f1a0baef1349c00dab5375e0525a056fce3fb0cd849f576dc2"
+          }
+        ],
+        "approval": "Candidate",
+        "approval_basis": "derived existing production/QA cels",
+        "usage_rights": "private project review only. Training clearance unconfirmed.",
+        "crop": [
+          1024,
+          0,
+          1536,
+          512
+        ],
+        "pose": null,
+        "train_ready": false
+      },
+      {
+        "file": "review_candidates/11-facial-eyes-closed.png",
+        "caption": "facial eyes closed",
+        "source_size": [
+          512,
+          512
+        ],
+        "file_sha256": "cfd60a549a6d720fa23a29fb25d4f3a433d66e7dc8742060b96891ed4b7a0d5d",
+        "source": [
+          {
+            "path": "build/hd2d/assets/v82/yukira-cutin.webp",
+            "sha256": "75475d8374a691f1a0baef1349c00dab5375e0525a056fce3fb0cd849f576dc2"
+          }
+        ],
+        "approval": "Candidate",
+        "approval_basis": "derived existing production/QA cels",
+        "usage_rights": "private project review only. Training clearance unconfirmed.",
+        "crop": [
+          512,
+          512,
+          1024,
+          1024
+        ],
+        "pose": null,
+        "train_ready": false
+      }
+    ],
+    "coverage_to_resolve": [
+      "Approved independent 3/4 standing views",
+      "independent facial expressions",
+      "independent activation plates"
+    ],
+    "train_ready": false
+  },
+  "Agoni": {
+    "identity_reference_count": 2,
+    "candidate_count": 8,
+    "images": [
+      {
+        "file": "identity_references/01-standing-front.png",
+        "caption": "standing front",
+        "source_size": [
+          878,
+          1792
+        ],
+        "file_sha256": "e7c7e208ff52a0c4d056fa1c1927592c6aefbe16c83cf0152f7c76e358ddac01",
+        "source": [
+          {
+            "path": "build/hd2d/assets/originals/agoni-front.png",
+            "sha256": "3c69939e5828314c4d7f2bfe28d3f2c43b20f1f3c8896e14d338d39efef5bdbd"
+          }
+        ],
+        "approval": "Reference",
+        "approval_basis": "existing identity direction",
+        "usage_rights": "private project review only. Training clearance unconfirmed.",
+        "crop": null,
+        "pose": null,
+        "train_ready": false
+      },
+      {
+        "file": "identity_references/02-standing-back.png",
+        "caption": "standing back",
+        "source_size": [
+          878,
+          1792
+        ],
+        "file_sha256": "f11ed093286602b4e69630802833353591b1a6d8e10f308770dfc1b2d5431f57",
+        "source": [
+          {
+            "path": "build/hd2d/assets/originals/agoni-back.png",
+            "sha256": "9939d34fda9e30da066e7a7c0c17d66484afef46fc89f463b85817e880a64d3e"
+          }
+        ],
+        "approval": "Reference",
+        "approval_basis": "existing identity direction",
+        "usage_rights": "private project review only. Training clearance unconfirmed.",
+        "crop": null,
+        "pose": null,
+        "train_ready": false
+      },
+      {
+        "file": "review_candidates/03-riding-front-three-quarter.png",
+        "caption": "riding front three-quarter",
+        "source_size": [
+          756,
+          879
+        ],
+        "file_sha256": "ed5668701a2b4e3b5c48d736bc8261579cb1527415e9e8f3464515b738bbd929",
+        "source": [
+          {
+            "path": "build/hd2d/assets/v92/a-a.webp",
+            "sha256": "672fe035d2739c32f938687aa4a3aa4fd0c4e4a5693655c17b4af36e7584b9c9"
+          },
+          {
+            "path": "build/hd2d/assets/v92/a-a-idle.webp",
+            "sha256": "d400b4516110899989f6de7c0664b0e2f523f57749eaec3a73192d34a2d0deff"
+          }
+        ],
+        "approval": "Candidate",
+        "approval_basis": "derived existing production/QA cels",
+        "usage_rights": "private project review only. Training clearance unconfirmed.",
+        "crop": null,
+        "pose": null,
+        "train_ready": false
+      },
+      {
+        "file": "review_candidates/04-left-hand-activation-front-three-quarter.png",
+        "caption": "left hand activation front three-quarter",
+        "source_size": [
+          756,
+          879
+        ],
+        "file_sha256": "dc7cd5470d81f5a87300f19c0294fc51a8374e6468798f159264c16264560af7",
+        "source": [
+          {
+            "path": "build/hd2d/assets/v92/a-a-idle.webp",
+            "sha256": "d400b4516110899989f6de7c0664b0e2f523f57749eaec3a73192d34a2d0deff"
+          },
+          {
+            "path": "build/hd2d/engine/left-hand.mjs",
+            "sha256": "4f6b2628f323d83a15d0a115b82150a81156f4893dd2cc23214d8c001af6372b"
+          },
+          {
+            "path": "build/hd2d/engine/layered-rider.mjs",
+            "sha256": "551e566df7b1fa0fcc0893b838141c4444a133d4255519b39c9b887b19bb1f06"
+          },
+          {
+            "path": "build/hd2d/engine/acting-pilot.mjs",
+            "sha256": "9ee8ba967d49d81252e5a1318a0e44310a60e770f8b3e13d41e01104e2eecb01"
+          }
+        ],
+        "approval": "Candidate",
+        "approval_basis": "derived existing production/QA cels",
+        "usage_rights": "private project review only. Training clearance unconfirmed.",
+        "crop": null,
+        "pose": {
+          "runtime_time": 223.69,
+          "source_png_sha256": "88faf38e2a04e1e8237b7947e57706083ce1ab2e74eaa6f9a486883c64ee17e4",
+          "camera": "A"
+        },
+        "train_ready": false
+      },
+      {
+        "file": "review_candidates/05-riding-rear-three-quarter.png",
+        "caption": "riding rear three-quarter",
+        "source_size": [
+          827,
+          884
+        ],
+        "file_sha256": "786ce27a46884fbdbcdad850f44eacb07eea813c8b44a221d80bad7c539cfbea",
+        "source": [
+          {
+            "path": "build/hd2d/assets/v92/b-a.webp",
+            "sha256": "a4687dab921677180a4d10450687fd8c6d7142780528754ce4c2e9b87a07372a"
+          },
+          {
+            "path": "build/hd2d/assets/v92/b-a-idle.webp",
+            "sha256": "9a383afa5942d19475569213701307de22e40ebf7e6a90cf9d18253f22422ab8"
+          }
+        ],
+        "approval": "Candidate",
+        "approval_basis": "derived existing production/QA cels",
+        "usage_rights": "private project review only. Training clearance unconfirmed.",
+        "crop": null,
+        "pose": null,
+        "train_ready": false
+      },
+      {
+        "file": "review_candidates/06-left-hand-activation-rear-three-quarter.png",
+        "caption": "left hand activation rear three-quarter",
+        "source_size": [
+          827,
+          884
+        ],
+        "file_sha256": "f8e34d3cec641d433d81081f8e1729949d1201873c74d97210ef14325e5b5b8f",
+        "source": [
+          {
+            "path": "build/hd2d/assets/v92/b-a-idle.webp",
+            "sha256": "9a383afa5942d19475569213701307de22e40ebf7e6a90cf9d18253f22422ab8"
+          },
+          {
+            "path": "build/hd2d/engine/left-hand.mjs",
+            "sha256": "4f6b2628f323d83a15d0a115b82150a81156f4893dd2cc23214d8c001af6372b"
+          },
+          {
+            "path": "build/hd2d/engine/layered-rider.mjs",
+            "sha256": "551e566df7b1fa0fcc0893b838141c4444a133d4255519b39c9b887b19bb1f06"
+          },
+          {
+            "path": "build/hd2d/engine/acting-pilot.mjs",
+            "sha256": "9ee8ba967d49d81252e5a1318a0e44310a60e770f8b3e13d41e01104e2eecb01"
+          }
+        ],
+        "approval": "Candidate",
+        "approval_basis": "derived existing production/QA cels",
+        "usage_rights": "private project review only. Training clearance unconfirmed.",
+        "crop": null,
+        "pose": {
+          "runtime_time": 223.69,
+          "source_png_sha256": "d87b3b3863d0437064942e720282097aafbade72d5efd890e4a2f76c5643f578",
+          "camera": "B"
+        },
+        "train_ready": false
+      },
+      {
+        "file": "review_candidates/07-facial-arrogance.png",
+        "caption": "facial arrogance",
+        "source_size": [
+          512,
+          512
+        ],
+        "file_sha256": "e5bcb25ca03830935b8109cdfbeae1d914034fbfc99fdb5986c67cdbc276fba6",
+        "source": [
+          {
+            "path": "build/hd2d/assets/v82/agoni-cutin.webp",
+            "sha256": "5adfa3ff07298cce003de50e3efc5354436be853f36468c6ea35fcd8f2a36765"
+          }
+        ],
+        "approval": "Candidate",
+        "approval_basis": "derived existing production/QA cels",
+        "usage_rights": "private project review only. Training clearance unconfirmed.",
+        "crop": [
+          0,
+          0,
+          512,
+          512
+        ],
+        "pose": null,
+        "train_ready": false
+      },
+      {
+        "file": "review_candidates/08-facial-anxiety.png",
+        "caption": "facial anxiety",
+        "source_size": [
+          512,
+          512
+        ],
+        "file_sha256": "fe0e2f879fec5f083a9489905a0f10441e668d3fb31f97fb79b41f8312d4c33c",
+        "source": [
+          {
+            "path": "build/hd2d/assets/v82/agoni-cutin.webp",
+            "sha256": "5adfa3ff07298cce003de50e3efc5354436be853f36468c6ea35fcd8f2a36765"
+          }
+        ],
+        "approval": "Candidate",
+        "approval_basis": "derived existing production/QA cels",
+        "usage_rights": "private project review only. Training clearance unconfirmed.",
+        "crop": [
+          1024,
+          0,
+          1536,
+          512
+        ],
+        "pose": null,
+        "train_ready": false
+      },
+      {
+        "file": "review_candidates/09-facial-fear.png",
+        "caption": "facial fear",
+        "source_size": [
+          512,
+          512
+        ],
+        "file_sha256": "f7730bb2ae2379cb95b587efe9636503b1dad20f679c888d2a6cdefac11e1564",
+        "source": [
+          {
+            "path": "build/hd2d/assets/v82/agoni-cutin.webp",
+            "sha256": "5adfa3ff07298cce003de50e3efc5354436be853f36468c6ea35fcd8f2a36765"
+          }
+        ],
+        "approval": "Candidate",
+        "approval_basis": "derived existing production/QA cels",
+        "usage_rights": "private project review only. Training clearance unconfirmed.",
+        "crop": [
+          0,
+          512,
+          512,
+          1024
+        ],
+        "pose": null,
+        "train_ready": false
+      },
+      {
+        "file": "review_candidates/10-facial-defeat.png",
+        "caption": "facial defeat",
+        "source_size": [
+          512,
+          512
+        ],
+        "file_sha256": "c22d709cbe2dc2a0ad53547f2a5ade0f2e93ec7b905fc2e2bf6d1d370fa17518",
+        "source": [
+          {
+            "path": "build/hd2d/assets/v82/agoni-cutin.webp",
+            "sha256": "5adfa3ff07298cce003de50e3efc5354436be853f36468c6ea35fcd8f2a36765"
+          }
+        ],
+        "approval": "Candidate",
+        "approval_basis": "derived existing production/QA cels",
+        "usage_rights": "private project review only. Training clearance unconfirmed.",
+        "crop": [
+          1024,
+          512,
+          1536,
+          1024
+        ],
+        "pose": null,
+        "train_ready": false
+      }
+    ],
+    "coverage_to_resolve": [
+      "Approved left and right side views",
+      "front/rear standalone 3/4 views",
+      "independent activation and close-up plates"
+    ],
+    "train_ready": false
+  }
+}

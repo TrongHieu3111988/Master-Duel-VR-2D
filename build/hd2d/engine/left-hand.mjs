@@ -1,6 +1,7 @@
 import {W,H,oval,path} from './canvas-art.mjs';
 import {mix,smooth} from './timeline.mjs';
 import {pilotGesture} from './acting-pilot.mjs';
+import {drawLayeredUpper} from './layered-rider.mjs';
 
 // Native cel pixels. The front views show the left shoulder on screen-right.
 // In B, Yukira's far shoulder is obscured by her back and Agoni's is near us.
@@ -58,7 +59,12 @@ export function leftHandPose(m,owner,geometry){
  const tip=[w[0]+Math.cos(rotation)*d[0]-Math.sin(rotation)*d[1],w[1]+Math.sin(rotation)*d[0]+Math.cos(rotation)*d[1]];
  const k=geometry.height/geometry.sprite.height;
  const project=([x,y])=>({x:geometry.left+x*k,y:geometry.top+y*k});
- return {owner,animation:track.id,view:geometry.key[0],phase:recover>.01?'recovery':throwWeight>.98?'follow-through':throwWeight>0?'release':'selection',
+ const revealAt=track.sequence?.reveal??track.revealAt;
+ const phase=m.layeredPilot&&Math.abs(m.t-revealAt)<.001?'card-reveal':
+  recover>.01?'recovery':throwWeight>.98?'follow-through':throwWeight>0?'release':
+  m.layeredPilot&&m.t<track.select+.17?'left-hand release':
+  m.layeredPilot&&m.t>track.at-.22?'anticipation':'selection';
+ return {owner,animation:track.id,view:geometry.key[0],phase,
   weight,rotation,local:[shoulder,e,w,tip],point:project(tip),rightGrip:project(rig.right),
   arm:[project(shoulder),project(e),project(w),project(tip)],rightOccluded:!!rig.rightOccluded};
 }
@@ -100,7 +106,7 @@ function segment(c,image,sourceA,sourceB,a,b,stretch=true){
  c.drawImage(image.surface,image.x-sourceA[0],image.y-sourceA[1]);c.restore();
 }
 
-export function drawLeftHand(renderer,g,pose){
+export function drawLeftHand(renderer,g,pose,time){
  if(!pose||pose.weight<.001)return false;
  const {c}=renderer,k=g.height/g.sprite.height;
  renderer.leftHands??=new Map();
@@ -109,12 +115,13 @@ export function drawLeftHand(renderer,g,pose){
  if(!layers)return false;
  const rig=leftHandRigs[g.key],p=pose.local;
  c.save();c.translate(g.left,g.top);c.scale(k,k);
- if(!rig.behind)c.drawImage(layers.torso,0,0);
+ const drawTorso=()=>time==null?c.drawImage(layers.torso,0,0):drawLayeredUpper(c,layers.torso,g.key,time,1-pose.weight*.6);
+ if(!rig.behind)drawTorso();
  if(rig.behind)c.globalAlpha*=smooth(.07,.28,pose.weight);
  for(let i=0;i<3;i++)segment(c,layers.segments[i],layers.joints[i],layers.joints[i+1],p[i],p[i+1],i!==2);
- if(rig.behind){c.globalAlpha=1;c.drawImage(layers.torso,0,0);}
+ if(rig.behind){c.globalAlpha=1;drawTorso();}
  c.restore();
- if(pose.phase==='release'||pose.phase==='follow-through'){
+ if(pose.phase==='release'||pose.phase==='follow-through'||pose.phase==='card-reveal'){
   renderer.light(pose.point.x,pose.point.y,17,pose.owner==='y'?'#83faff':'#e6a4ff',.45*pose.weight);
  }
  return true;

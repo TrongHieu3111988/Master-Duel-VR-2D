@@ -1,4 +1,8 @@
-# Master Duel VR V9.6 pilot work state
+# Master Duel VR V9.6.1 pilot work state
+
+The V9.6.1 layered pilot runs with `pilot=layered` in this branch. See `docs/v961/` for source recovery, Scenario private workflow status, WebGL2 evidence, timing and device QA. Default Site v11 remains on the V9.5 branch.
+
+## V9.6 pilot checkpoint
 
 The V9.6 pilot branches from Site v11 at `fe36d25`. The canonical archive and default benchmark route still use V9.5 behavior. Open `build/hd2d/review/v96/` through the project's static preview to compare the optional acting pilot. The comparison page captures the same renderer at matching timecodes and runs camera, UI and Episode 01 regressions.
 

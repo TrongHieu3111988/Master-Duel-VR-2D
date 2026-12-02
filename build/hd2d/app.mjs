@@ -7,8 +7,11 @@ import {directedSample} from './engine/presentation.mjs';
 import {createViewerHud} from './engine/viewer-hud.mjs';
 import {inspectAtlas} from './engine/atlas-inspector.mjs';
 import {pilotDialogue} from './engine/acting-pilot.mjs';
+import {faceAsset} from './engine/layered-face.mjs';
 const $=id=>document.getElementById(id),read=async p=>{const r=await fetch(p);if(!r.ok)throw Error(p+' '+r.status);return r.json();};
 const [episode,data,driveInventory,cardMetadata]=await Promise.all([read('data/episode01.json'),read('data/registry.json'),read('data/drive-inventory.json').catch(()=>null),read('data/card-metadata.json').catch(()=>({}))]);
+const requestedPilot=new URLSearchParams(location.search).get('pilot');
+if(requestedPilot==='layered')data.assets.push(faceAsset);
 const registry=new AssetRegistry(data),clock=new Timeline(episode),canvas=$('screen'),ctx=canvas.getContext('2d',{alpha:false});
 async function loadImage(path,key){
  const image=new Image();
@@ -26,7 +29,8 @@ async function loadImage(path,key){
 try{await registry.load(loadImage,read);}catch(error){$('load-status').textContent=String(error);throw error;}
 const renderer=new Renderer(ctx,registry,episode),viewerHud=createViewerHud(episode,registry,cardMetadata);
 renderer.opts.gameHud=true;
-renderer.opts.actingPilot=new URLSearchParams(location.search).get('pilot')==='acting';
+renderer.opts.actingPilot=requestedPilot==='acting'||requestedPilot==='layered';
+renderer.opts.layeredPilot=requestedPilot==='layered';
 let overrides={};
 const isPortrait=matchMedia('(orientation: portrait)');
 let cinemaControlTimer;

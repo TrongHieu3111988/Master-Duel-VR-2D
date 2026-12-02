@@ -1,0 +1,23 @@
+{
+  "plan": "Free",
+  "project": "Master Duel VR",
+  "daily_window_utc": ["2026-12-02T00:00:00Z","2026-12-03T00:00:00Z"],
+  "daily_allowance_cu": 50,
+  "api_consumed_cu": 20,
+  "estimated_remaining_cu": 30,
+  "remaining_method": "Usage ledger 20, estimated against Free plan allowance. Member/project caps report null; tool does not expose direct remaining plan balance.",
+  "v961_consumed_cu": 0,
+  "training_launched": false,
+  "generation_jobs_launched": 0,
+  "publish_scope": "Owner approved private project publish and dry-runs only. Initial publish auto-review required that confirmation.",
+  "workflows": [
+    {"spec": "Riding Animation", "scenario_id": "REDACTED_PRIVATE_ID", "status": "ready", "privacy": "private", "approval_node": "approval1", "dry_run_cu": 10, "dry_run_ok": true, "executed_via_workflow": false, "production_validated": false},
+    {"spec": "Character Turnaround", "native_scope": "Character Reference upper-body study", "scenario_id": "REDACTED_PRIVATE_ID", "status": "ready", "privacy": "private", "approval_node": "approval1", "dry_run_cu": 2, "dry_run_ok": true, "executed_via_workflow": false, "production_validated": false},
+    {"spec": "Left-Hand Activation", "status": "documented; offline runtime QA passed"},
+    {"spec": "Facial Acting", "status": "documented; offline opening/fear/defeat pilot captured"},
+    {"spec": "Cinematic Cut-In", "status": "documented; offline runtime QA passed"},
+    {"spec": "Hologram Preparation", "status": "documented; authorized artwork pending"},
+    {"spec": "Environment Texture", "status": "documented"},
+    {"spec": "Asset Quality Gate", "status": "documented; local checks run, native Enterprise gate unavailable"}
+  ]
+}

@@ -18,12 +18,16 @@ import {fieldCueAt} from './engine/combo-cues.mjs';
 import {W,H} from './engine/canvas-art.mjs';
 import {mix,smooth} from './engine/timeline.mjs';
 import {handtrapTrajectory} from './engine/handtrap-art.mjs';
+import {anatomy,idleSample} from './engine/layered-rider.mjs';
+import {faceAsset} from './engine/layered-face.mjs';
 
 const $=id=>document.getElementById(id);
 const stage=$('stage'),canvas=$('picture'),params=new URLSearchParams(location.search);
-const actingPilot=params.get('pilot')==='acting'&&params.get('bench')!=='battlefield';
+const requestedPilot=params.get('pilot'),layeredPilot=requestedPilot==='layered';
+const actingPilot=(requestedPilot==='acting'||layeredPilot)&&params.get('bench')!=='battlefield';
 const workshop=params.get('bench')==='battlefield';
-const windowRange=benchmarks[params.get('bench')]??benchmarks.duel;
+const layeredIdleStudy=layeredPilot&&params.get('bench')==='idle-loop';
+const windowRange=layeredIdleStudy?{start:104,end:126}:benchmarks[params.get('bench')]??benchmarks.duel;
 const seek=$('seek'),log=$('log'),info=$('card-body');
 const read=async path=>{
  const response=await fetch(path);
@@ -74,8 +78,10 @@ async function boot(){
  }
  const transitionKeys=Object.keys(transitions).map(key=>key+'-transitions');
  data.assets.push(...transitionKeys.map(key=>({key,path:'assets/v94/'+key+'.webp'})));
+ if(layeredPilot)data.assets.push(faceAsset);
  const registry=new AssetRegistry(data);
  const activeAssets=new Set([...keys,...roadAssets,...extraPoses,...transitionKeys,...Object.keys(poses),'acting-cels','yukira-cutin','agoni-cutin','card-back']);
+ if(layeredPilot)activeAssets.add(faceAsset.key);
  const activeCards=new Set([21903,22523,13868,...episode.openingHand,...episode.cues.filter(c=>c.at<=benchmarkLimit).map(c=>c.cid),
   ...episode.events.filter(e=>e.at<=benchmarkLimit).flatMap(e=>e.cards)]);
  if(workshop)for(const {cid} of workshopManifest.cards)activeCards.add(cid);
@@ -358,6 +364,7 @@ async function boot(){
  function stageData(t,view){
   const m={...directedSample(episode,t,{...renderer.opts,perspective:view==='a'?'y':'a'}),golden:view,debug:guides};
   m.actingPilot=actingPilot;
+  m.layeredPilot=layeredPilot;m.layeredIdleStudy=layeredIdleStudy;
   m.view=roadView(m);m.travel=travelClock(t);m.cityLayers=cityLayers;
   m.hybrid=!!highway;
   if(m.hybrid)m.view=highwayFrame(m.view,m.travel);
@@ -514,7 +521,10 @@ async function boot(){
     nearAfter:projectRoad(nextView,lane,nearZ-delta),farAfter:projectRoad(nextView,lane,farZ-delta)}:null;
    const presentation=next.presentation;
    return {
-    riders,hybrid:next.hybrid?{
+    riders,...(layeredPilot?{layers:Object.fromEntries(['y','a'].map(owner=>{
+     const key=camera+'-'+owner;
+     return [owner,{...anatomy(key),idle:idleSample(t,key)}];
+    }))}:{}),hybrid:next.hybrid?{
      worldFlow,road:next.view.routeShape,
      error:Math.max(...['y','a'].map(owner=>highway.compareProjection(next.view,projectRider(next,owner).world))),
      points:[-75,-25,-9,9,25,75].map(z=>next.view.pointAt(0,z))

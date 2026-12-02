@@ -1,6 +1,7 @@
 import {smooth} from './timeline.mjs';
 
 function motion(m,owner){
+ if(m.layeredIdleStudy)return ['idle','idle',0];
  const action=m.hands?null:m.presentation?.gesture;
  if(action&&(action.owner==null||action.owner===owner)){
   const weight=action.power??action.weight??0;

@@ -1,0 +1,415 @@
+{
+  "backend": {
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "contextLost": false,
+    "drawingBuffer": [
+      960,
+      540
+    ]
+  },
+  "idle": {
+    "a": [
+      {
+        "owner": "y",
+        "cycles": 5,
+        "seconds": 20,
+        "anchor": [
+          540,
+          378
+        ],
+        "foot": [
+          638,
+          596
+        ]
+      },
+      {
+        "owner": "a",
+        "cycles": 5,
+        "seconds": 20,
+        "anchor": [
+          537,
+          400
+        ],
+        "foot": [
+          489,
+          704
+        ]
+      }
+    ],
+    "b": [
+      {
+        "owner": "y",
+        "cycles": 5,
+        "seconds": 20,
+        "anchor": [
+          381,
+          323
+        ],
+        "foot": [
+          494,
+          586
+        ]
+      },
+      {
+        "owner": "a",
+        "cycles": 5,
+        "seconds": 20,
+        "anchor": [
+          335,
+          352
+        ],
+        "foot": [
+          192,
+          585
+        ]
+      }
+    ]
+  },
+  "hands": [
+    {
+      "owner": "y",
+      "camera": "a",
+      "palm": {
+        "x": 802.1779805500323,
+        "y": 311.0585980014332
+      },
+      "cardRelease": {
+        "x": 802.1779805500323,
+        "y": 311.0585980014332
+      },
+      "rightGrip": {
+        "x": 509.8722633775095,
+        "y": 350.1007833721592
+      },
+      "rightOccluded": false,
+      "parkedRevealOverlap": [
+        0,
+        0
+      ],
+      "roadProjectionError": 1.1368683772161603e-13
+    },
+    {
+      "owner": "a",
+      "camera": "a",
+      "palm": {
+        "x": 1092.2403579338284,
+        "y": 332.5653948065502
+      },
+      "cardRelease": {
+        "x": 1092.2403579338284,
+        "y": 332.5653948065502
+      },
+      "rightGrip": {
+        "x": 1034.397464652982,
+        "y": 328.9945016748145
+      },
+      "rightOccluded": false,
+      "parkedRevealOverlap": [
+        0,
+        0
+      ],
+      "roadProjectionError": 1.1368683772161603e-13
+    },
+    {
+      "owner": "y",
+      "camera": "b",
+      "palm": {
+        "x": 578.9250093392429,
+        "y": 305.17309204599513
+      },
+      "cardRelease": {
+        "x": 578.9250093392429,
+        "y": 305.17309204599513
+      },
+      "rightGrip": {
+        "x": 579.6647949121885,
+        "y": 326.97382426866375
+      },
+      "rightOccluded": false,
+      "parkedRevealOverlap": [
+        0,
+        0
+      ],
+      "roadProjectionError": 1.1368683772161603e-13
+    },
+    {
+      "owner": "a",
+      "camera": "b",
+      "palm": {
+        "x": 856.7262836786706,
+        "y": 332.3371172458325
+      },
+      "cardRelease": {
+        "x": 856.7262836786706,
+        "y": 332.3371172458325
+      },
+      "rightGrip": {
+        "x": 1133.9006951899391,
+        "y": 357.1718217975958
+      },
+      "rightOccluded": true,
+      "parkedRevealOverlap": [
+        0,
+        0
+      ],
+      "roadProjectionError": 1.1368683772161603e-13
+    }
+  ],
+  "field": {
+    "a": [
+      [
+        16386,
+        "y",
+        [
+          34,
+          3.5,
+          0.15
+        ]
+      ],
+      [
+        8732,
+        "y",
+        [
+          23.4,
+          -1,
+          0.84
+        ]
+      ],
+      [
+        21903,
+        "y",
+        [
+          3,
+          -5.5,
+          1.58
+        ]
+      ],
+      [
+        21904,
+        "y",
+        [
+          11,
+          -4.25,
+          2.5
+        ]
+      ],
+      [
+        22310,
+        "y",
+        [
+          17.2,
+          -1.75,
+          0.15
+        ]
+      ],
+      [
+        11384,
+        "y",
+        [
+          20.8,
+          -3.25,
+          3.34
+        ]
+      ]
+    ],
+    "b": [
+      [
+        16386,
+        "y",
+        [
+          34,
+          3.5,
+          0.15
+        ]
+      ],
+      [
+        8732,
+        "y",
+        [
+          23.4,
+          -1,
+          0.84
+        ]
+      ],
+      [
+        21903,
+        "y",
+        [
+          3,
+          -5.5,
+          1.58
+        ]
+      ],
+      [
+        21904,
+        "y",
+        [
+          11,
+          -4.25,
+          2.5
+        ]
+      ],
+      [
+        22310,
+        "y",
+        [
+          17.2,
+          -1.75,
+          0.15
+        ]
+      ],
+      [
+        11384,
+        "y",
+        [
+          20.8,
+          -3.25,
+          3.34
+        ]
+      ]
+    ]
+  },
+  "archive": {
+    "shots": 126,
+    "duration": 921.3,
+    "summons": 17,
+    "draws": 35,
+    "opening": [
+      8770,
+      20206,
+      22523,
+      13622,
+      22159
+    ],
+    "through": 136.5664000000001,
+    "lastTwo": [
+      {
+        "id": "R16",
+        "shot": 115,
+        "at": 789.5,
+        "source": "Hand",
+        "cards": [
+          22310
+        ],
+        "event": "E49",
+        "deck": 0,
+        "draws": 1
+      },
+      {
+        "id": "R17",
+        "shot": 120,
+        "at": 830.4818181818181,
+        "source": "Deck",
+        "cards": [
+          21904
+        ],
+        "event": "E52",
+        "deck": 0,
+        "draws": 0
+      }
+    ],
+    "failure": 836.3727272727272,
+    "beforeFailure": false,
+    "afterFailure": true,
+    "result": true
+  },
+  "viewports": [
+    {
+      "name": "Desktop",
+      "width": 1920,
+      "height": 1080,
+      "mobile": false,
+      "gl": {
+        "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "contextLost": false,
+        "drawingBuffer": [
+          1280,
+          720
+        ]
+      },
+      "samples": 50,
+      "meanMs": 185.326,
+      "fps": 5.395896959951653,
+      "p95Ms": 483.2999999999993,
+      "ratio": 1.7777777777777777,
+      "controlsFit": true,
+      "renderStats": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "profile": "low",
+        "width": 1280,
+        "height": 720,
+        "drawCalls": 9,
+        "triangles": 5094,
+        "textures": 3,
+        "renderMs": 2.1000000000931323,
+        "route": "left"
+      }
+    },
+    {
+      "name": "S22 viewport",
+      "width": 915,
+      "height": 412,
+      "mobile": true,
+      "gl": {
+        "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "contextLost": false,
+        "drawingBuffer": [
+          732,
+          412
+        ]
+      },
+      "samples": 50,
+      "meanMs": 119.994,
+      "fps": 8.333750020834374,
+      "p95Ms": 300,
+      "ratio": 1.7766990291262137,
+      "controlsFit": true,
+      "renderStats": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "profile": "low",
+        "width": 732,
+        "height": 412,
+        "drawCalls": 9,
+        "triangles": 5106,
+        "textures": 3,
+        "renderMs": 2.3000000002793968,
+        "route": "left"
+      }
+    },
+    {
+      "name": "iPad viewport",
+      "width": 1366,
+      "height": 1024,
+      "mobile": true,
+      "gl": {
+        "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "contextLost": false,
+        "drawingBuffer": [
+          1280,
+          720
+        ]
+      },
+      "samples": 50,
+      "meanMs": 127.992,
+      "fps": 7.812988311769486,
+      "p95Ms": 349.90000000000055,
+      "ratio": 1.7786458333333333,
+      "controlsFit": true,
+      "renderStats": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "profile": "low",
+        "width": 1280,
+        "height": 720,
+        "drawCalls": 9,
+        "triangles": 5106,
+        "textures": 3,
+        "renderMs": 2,
+        "route": "left"
+      }
+    }
+  ]
+}
