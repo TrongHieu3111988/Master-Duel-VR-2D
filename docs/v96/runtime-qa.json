@@ -1,0 +1,148 @@
+{
+  "camera": {
+    "a": {
+      "samples": [
+        {
+          "owner": "y",
+          "t": 216.19,
+          "palm": {
+            "x": 802.1779805500323,
+            "y": 311.0585980014332
+          },
+          "release": {
+            "x": 802.1779805500323,
+            "y": 311.0585980014332
+          },
+          "rightGrip": {
+            "x": 509.8722633775095,
+            "y": 350.1007833721592
+          },
+          "rightGripOccluded": false,
+          "overlap": [
+            0,
+            0
+          ],
+          "acting": "speaking"
+        },
+        {
+          "owner": "a",
+          "t": 223.69,
+          "palm": {
+            "x": 1092.2403579338284,
+            "y": 332.5653948065502
+          },
+          "release": {
+            "x": 1092.2403579338284,
+            "y": 332.5653948065502
+          },
+          "rightGrip": {
+            "x": 1034.397464652982,
+            "y": 328.9945016748145
+          },
+          "rightGripOccluded": false,
+          "overlap": [
+            0,
+            0
+          ],
+          "acting": "aggressive"
+        }
+      ],
+      "artworkOrigin": {
+        "x": 935.2961022636567,
+        "y": 383.2719405261152
+      },
+      "hybridError": null
+    },
+    "b": {
+      "samples": [
+        {
+          "owner": "y",
+          "t": 216.19,
+          "palm": {
+            "x": 578.9250093392429,
+            "y": 305.17309204599513
+          },
+          "release": {
+            "x": 578.9250093392429,
+            "y": 305.17309204599513
+          },
+          "rightGrip": {
+            "x": 579.6647949121885,
+            "y": 326.97382426866375
+          },
+          "rightGripOccluded": false,
+          "overlap": [
+            0,
+            0
+          ],
+          "acting": "speaking"
+        },
+        {
+          "owner": "a",
+          "t": 223.69,
+          "palm": {
+            "x": 856.7262836786706,
+            "y": 332.3371172458325
+          },
+          "release": {
+            "x": 856.7262836786706,
+            "y": 332.3371172458325
+          },
+          "rightGrip": {
+            "x": 1133.9006951899391,
+            "y": 357.1718217975958
+          },
+          "rightGripOccluded": true,
+          "overlap": [
+            0,
+            0
+          ],
+          "acting": "aggressive"
+        }
+      ],
+      "artworkOrigin": {
+        "x": 712.4264367732707,
+        "y": 439.2721158978269
+      },
+      "hybridError": null
+    }
+  },
+  "checks": [
+    "Camera A/B, left-palm release, right-grip and wheel projection, deterministic seeking, artwork origin, contextual inspection and duel history",
+    "Synchro Chant in A/B and six-monster workshop formation",
+    "Canonical Deck Out and live archive playback across 02:14 in both variants"
+  ],
+  "archive": {
+    "baseline": {
+      "shots": 126,
+      "duration": 921.3,
+      "summons": 17,
+      "draws": 35,
+      "meister": 789.5,
+      "scrap": 830.4818181818181,
+      "failureAt": 836.3727272727272,
+      "resultAt": 842.3249999999999,
+      "playback": {
+        "from": 132,
+        "to": 136.2157000000003,
+        "errors": []
+      }
+    },
+    "pilot": {
+      "shots": 126,
+      "duration": 921.3,
+      "summons": 17,
+      "draws": 35,
+      "meister": 789.5,
+      "scrap": 830.4818181818181,
+      "failureAt": 836.3727272727272,
+      "resultAt": 842.3249999999999,
+      "playback": {
+        "from": 132,
+        "to": 136.0158000000002,
+        "errors": []
+      }
+    }
+  },
+  "renderer": "Canvas compatibility"
+}

@@ -1,6 +1,7 @@
 import {labelBattlefield} from './battlefield.mjs';
 import {drawFieldCue} from './combo-cues.mjs';
-import {drawCinematicCutIn} from './cinematic-cut-in.mjs';
+import {drawCinematicCutIn,drawOpeningCutIn} from './cinematic-cut-in.mjs';
+import {pilotDialogue} from './acting-pilot.mjs';
 import {drawHandGuides} from './left-hand.mjs';
 import {drawRacingEnvironment} from './road-flow.mjs';
 import {drawDuelPresentation,protectRiders} from './duel-vfx.mjs';
@@ -39,7 +40,8 @@ export function persistentCards(episode,m){
 export class Renderer{
  constructor(ctx,registry,episode,makeSurface){this.makeSurface=makeSurface||((w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;});this.c=ctx;this.reg=registry;this.e=episode;this.frames=0;this.opts={hud:true,subtitles:true,quality:'high',camera:'auto'};this.lastObjects=[];}
  draw(model){
-  const c=this.c,m={environment:this.opts.environment,...model,view:model.view??roadView(model)};
+  const c=this.c,m={environment:this.opts.environment,actingPilot:this.opts.actingPilot,...model,view:model.view??roadView(model)};
+  if(m.actingPilot)m.dialogue=pilotDialogue(m.t,m.dialogue);
   if(!m.composition&&m.hudState&&m.t>66&&m.t-m.shot.start>.12&&!m.sequence){
    const previous=directedSample(this.e,m.t-.12,{camera:m.authoredCamera?'auto':m.camera,perspective:m.perspective});
    const view=roadView(previous);
@@ -90,9 +92,10 @@ export class Renderer{
    if(!m.composition&&m.hud!==false&&this.opts.hud&&(!m.gameHud||m.cold||m.hudState?.stage==='grid'||m.t<this.e.shots[13].start+1.08))this.hud(m);
   }
   if(m.composition&&m.hands)drawCinematicCutIn(this,m);
+  if(m.actingPilot)drawOpeningCutIn(this,m);
   this.vignette();
   if(m.debug&&!m.golden&&!m.city&&!m.login&&!m.sequence&&m.t>=66.3)projectionDebug(c,m,traceRoad);
-  if(!m.composition&&(m.hud!==false&&this.opts.hud||m.gameHud))drawPortrait(this,m);
+  if(!m.composition&&(m.hud!==false&&this.opts.hud||m.gameHud)&&!(m.actingPilot&&m.dialogue?.text==="Let's Duel."))drawPortrait(this,m);
   if(m.composition&&m.debug){drawCompositionGuides(c,m);drawHandGuides(c,m.hands);if(m.workshop)labelBattlefield(c,m);}
   if(m.subtitles!==false&&this.opts.subtitles&&m.dialogue&&!m.city)this.subtitle(m);
   c.restore();

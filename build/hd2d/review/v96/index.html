@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Master Duel VR · V9.6 Animation Pilot</title>
+<link rel="stylesheet" href="../../../review.css">
+<style>
+.review-tools{display:flex;flex-wrap:wrap;gap:.6rem;margin:.8rem 0}
+.review-tools button{font:inherit;color:inherit;background:#17344d;border:1px solid #356a80;border-radius:.35rem;padding:.55rem .8rem}
+.review-tools button:disabled{opacity:.5}
+#status{min-height:1.6em}
+#capture-preview{display:block;width:100%;height:auto;background:#050b14}
+#renders{position:fixed;left:-5000px;top:0;pointer-events:none}
+#renders iframe{border:0;width:768px;height:432px}
+</style>
+</head>
+<body>
+<header>
+<h1>V9.6 Animation Pilot</h1>
+<p>So sánh V9.5 và pilot trên cùng timecode. Playback QA dùng rig và cels của Master Duel VR.</p>
+<a class="launch" href="../../golden.html?bench=combo&amp;camera=a&amp;t=214.8&amp;pilot=acting">Camera A</a>
+<a class="launch" href="../../golden.html?bench=combo&amp;camera=b&amp;t=214.8&amp;pilot=acting">Camera B</a>
+<a class="launch" href="../../?t=51.75&amp;pilot=acting">Mở cảnh “Let’s Duel”</a>
+</header>
+<main>
+<section aria-labelledby="runtime-title">
+<h2 id="runtime-title">So sánh runtime</h2>
+<div class="review-tools">
+<button type="button" data-job="A">Render clip Camera A</button>
+<button type="button" data-job="B">Render clip Camera B</button>
+<button type="button" data-job="Opening">Render clip “Let’s Duel”</button>
+<button type="button" data-job="QA">Chạy hồi quy</button>
+</div>
+<p id="status" role="status">Sẵn sàng.</p>
+<a id="download" hidden>Tải kết quả</a>
+<canvas id="capture-preview" width="1536" height="464" aria-label="V9.5 ở trái, V9.6 ở phải"></canvas>
+</section>
+</main>
+<div id="renders" aria-hidden="true"></div>
+<script type="module" src="runtime-review.mjs"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "fps": 18,
+  "riding": [
+    {"bench":"combo","from":214.55,"to":218.62,"label":"Riding idle · Left-hand selection · Activation · Recovery"},
+    {"bench":"combo","from":222.43,"to":226.16,"label":"Chain activation · Frameless Cut-In · Recovery"},
+    {"bench":"combo","from":232.45,"to":233.42,"label":"Ghost Ogre resolves · Yukira reacts"},
+    {"bench":"synchro","from":283.36,"to":286.69,"label":"Baronne · Synchro Chant"},
+    {"bench":"synchro","from":292.86,"to":295.31,"label":"Baronne · Reveal and Synchro Summon"}
+  ],
+  "opening": [
+    {"from":51.42,"to":52.64,"label":"Teleport · Let’s Duel"}
+  ]
+}

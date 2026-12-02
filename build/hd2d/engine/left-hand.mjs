@@ -1,5 +1,6 @@
 import {W,H,oval,path} from './canvas-art.mjs';
 import {mix,smooth} from './timeline.mjs';
+import {pilotGesture} from './acting-pilot.mjs';
 
 // Native cel pixels. The front views show the left shoulder on screen-right.
 // In B, Yukira's far shoulder is obscured by her back and Agoni's is near us.
@@ -40,17 +41,18 @@ export function leftHandPose(m,owner,geometry){
  if(track?.owner!==owner||m.t<track.select||m.t>track.poseEnd)return null;
  const rig=leftHandRigs[geometry.key];
  const [shoulder,elbow,wrist,palm]=rig.joints;
+ const pilot=m.actingPilot?pilotGesture(track,m.t,rig):null;
  const select=smooth(track.select,track.at-.13,m.t);
- const throwWeight=smooth(track.at-.11,track.at+.33,m.t);
+ const throwWeight=pilot?.extension??smooth(track.at-.11,track.at+.33,m.t);
  const follow=smooth(track.at+.36,track.at+.98,m.t);
- const recover=smooth(track.poseEnd-.78,track.poseEnd,m.t);
- const weight=select*(1-recover);
+ const recover=pilot?.recovery??smooth(track.poseEnd-.78,track.poseEnd,m.t);
+ const weight=pilot?.weight??select*(1-recover);
  const [elbowTarget,wristTarget]=track.sequence?rig.chant:rig.reach;
  const anticipation=rig.anticipation;
  const releasedElbow=arc(anticipation[0],elbowTarget,throwWeight,13);
  const releasedWrist=arc(anticipation[1],wristTarget,throwWeight,24);
- const e=mixPoint(elbow,[releasedElbow[0],releasedElbow[1]+9*follow],weight);
- const w=mixPoint(wrist,[releasedWrist[0],releasedWrist[1]+14*follow],weight);
+ const e=mixPoint(elbow,pilot?.points[0]??[releasedElbow[0],releasedElbow[1]+9*follow],weight);
+ const w=mixPoint(wrist,pilot?.points[1]??[releasedWrist[0],releasedWrist[1]+14*follow],weight);
  const rotation=(angle(e,w)-angle(elbow,wrist))*weight;
  const d=[palm[0]-wrist[0],palm[1]-wrist[1]];
  const tip=[w[0]+Math.cos(rotation)*d[0]-Math.sin(rotation)*d[1],w[1]+Math.sin(rotation)*d[0]+Math.cos(rotation)*d[1]];

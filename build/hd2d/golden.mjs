@@ -21,6 +21,7 @@ import {handtrapTrajectory} from './engine/handtrap-art.mjs';
 
 const $=id=>document.getElementById(id);
 const stage=$('stage'),canvas=$('picture'),params=new URLSearchParams(location.search);
+const actingPilot=params.get('pilot')==='acting'&&params.get('bench')!=='battlefield';
 const workshop=params.get('bench')==='battlefield';
 const windowRange=benchmarks[params.get('bench')]??benchmarks.duel;
 const seek=$('seek'),log=$('log'),info=$('card-body');
@@ -356,6 +357,7 @@ async function boot(){
  }
  function stageData(t,view){
   const m={...directedSample(episode,t,{...renderer.opts,perspective:view==='a'?'y':'a'}),golden:view,debug:guides};
+  m.actingPilot=actingPilot;
   m.view=roadView(m);m.travel=travelClock(t);m.cityLayers=cityLayers;
   m.hybrid=!!highway;
   if(m.hybrid)m.view=highwayFrame(m.view,m.travel);

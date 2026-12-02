@@ -1,4 +1,10 @@
-# Master Duel VR V9.5 work state
+# Master Duel VR V9.6 pilot work state
+
+The V9.6 pilot branches from Site v11 at `fe36d25`. The canonical archive and default benchmark route still use V9.5 behavior. Open `build/hd2d/review/v96/` through the project's static preview to compare the optional acting pilot. The comparison page captures the same renderer at matching timecodes and runs camera, UI and Episode 01 regressions.
+
+The pilot's report, Scenario workflow draft, asset registry and recorded QA are in `docs/v96/`. Both Scenario videos are outside the runtime asset path. Browser QA captured the Canvas compatibility renderer. WebGL2 device testing and owner visual approval are pending.
+
+## V9.5 baseline
 
 The active milestone is the two-camera V9.5 QA build. The full Episode 01 is served by its preserved archive entry pending owner review of these benchmarks.
 

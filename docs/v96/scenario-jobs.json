@@ -1,0 +1,37 @@
+{
+  "project_name": "Master Duel VR",
+  "plan": "Free",
+  "draft_workflow_id": "REDACTED_PRIVATE_ID",
+  "collection_id": "REDACTED_PRIVATE_ID",
+  "billed_cu": 20,
+  "prompt": "Locked camera matched to the supplied original anime rodeo-racing still. Original female rider Yukira, black high ponytail with red streaks, asymmetric red white black suit with cyan armor, on the same white red cyan motorcycle. Five seconds of subtle seated riding idle only: slight breathing under the armor, tiny ponytail-tip movement. Both gloves remain fixed in contact with their existing individual grips. Keep the exact same view, rider proportions, costume, fixed wheel centers, swingarm, body panels, and hard-surface silhouette. No camera move, no zoom, no change in framing, no wheel or body deformation, no effects, no text, solid navy background, silent if supported.",
+  "runs": [
+    {
+      "key": "scenario-riding-idle-wheel-plate",
+      "input_file": "mdvr-yukira-camera-a-reference.jpg",
+      "source": "build/hd2d/assets/v92/a-y.webp",
+      "source_status": "rejected source framing; bike plate without rider torso",
+      "output_file": "scenario-riding-idle.mp4",
+      "input_id": "REDACTED_PRIVATE_ID",
+      "output_id": "REDACTED_PRIVATE_ID",
+      "job_id": "REDACTED_PRIVATE_ID",
+      "status": "rejected; model reconstructs missing rider torso",
+      "anchors": null
+    },
+    {
+      "key": "scenario-riding-idle-complete",
+      "input_file": "MDVR_Yukira_Camera_A_Complete_Reference.jpg",
+      "source": "build/hd2d/assets/v92/a-y.webp and a-y-idle.webp composited unmirrored",
+      "source_status": "verified complete V9.5 plate for reference-only I2V",
+      "output_file": "scenario-riding-idle-complete.mp4",
+      "input_id": "REDACTED_PRIVATE_ID",
+      "output_id": "REDACTED_PRIVATE_ID",
+      "job_id": "REDACTED_PRIVATE_ID",
+      "status": "reference only; opaque first/last mismatch and no independent layer registration",
+      "anchors": {
+        "measurement": "scenario-motion-metrics.json",
+        "matched_reference": "decoded frame 0"
+      }
+    }
+  ]
+}

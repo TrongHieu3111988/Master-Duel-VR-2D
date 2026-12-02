@@ -1,0 +1,170 @@
+{
+  "name": "MDVR Riding Animation · Motion Reference",
+  "description": "One locked-camera 480p video, with an owner review gate for reference use. V9.6 draft.",
+  "editor_info": {
+    "nodes": [
+      {
+        "id": "image1",
+        "type": "asset",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "data": {
+          "title": "Approved rider plate",
+          "type": "image",
+          "isInput": true,
+          "isRequired": true,
+          "outputHandles": [
+            {
+              "id": "image1-target-output",
+              "name": "output",
+              "label": "Rider plate",
+              "type": "image"
+            }
+          ]
+        }
+      },
+      {
+        "id": "text1",
+        "type": "text",
+        "position": {
+          "x": 0,
+          "y": 270
+        },
+        "data": {
+          "title": "Motion prompt",
+          "value": "Locked camera matched to the supplied original anime rodeo-racing still. Original female rider Yukira, black high ponytail with red streaks, asymmetric red white black suit with cyan armor, on the same white red cyan motorcycle. Five seconds of subtle seated riding idle only: slight breathing under the armor, tiny ponytail-tip movement. Both gloves remain fixed in contact with their existing individual grips. Keep the exact same view, rider proportions, costume, fixed wheel centers, swingarm, body panels, and hard-surface silhouette. No camera move, no zoom, no change in framing, no wheel or body deformation, no effects, no text, solid navy background, silent if supported.",
+          "isInput": true,
+          "outputHandles": [
+            {
+              "id": "text1-target-output",
+              "name": "output",
+              "label": "Prompt",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      {
+        "id": "model1",
+        "type": "model",
+        "position": {
+          "x": 400,
+          "y": 0
+        },
+        "data": {
+          "title": "Five-second motion reference",
+          "modelId": "model_pruna-p-video-2-pro",
+          "isOutput": true,
+          "form": {
+            "duration": 5,
+            "resolution": "480p",
+            "mode": "cost",
+            "promptUpsampler": "off",
+            "aspectRatio": "16:9",
+            "seed": 9601
+          },
+          "inputHandles": [
+            {
+              "id": "model1-source-prompt",
+              "name": "prompt",
+              "label": "Prompt",
+              "type": "prompt"
+            },
+            {
+              "id": "model1-source-image",
+              "name": "image",
+              "label": "Start image",
+              "type": "image"
+            }
+          ],
+          "outputHandles": [
+            {
+              "id": "model1-target-output",
+              "name": "output",
+              "label": "Video",
+              "type": "video"
+            },
+            {
+              "id": "model1-target-approval",
+              "name": "approval",
+              "label": "Approval",
+              "type": "approval"
+            }
+          ]
+        }
+      },
+      {
+        "id": "approval1",
+        "type": "approval",
+        "position": {
+          "x": 810,
+          "y": 0
+        },
+        "data": {
+          "title": "Owner motion review",
+          "message": "Check rider identity, costume sides, hands, wheel centers and frame-to-frame registration. Approve only as motion reference. Runtime promotion requires separate owner review.",
+          "inputHandles": [
+            {
+              "id": "approval1-source-approval",
+              "name": "approval",
+              "label": "Producer approval",
+              "type": "approval"
+            }
+          ]
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e1",
+        "source": "model1",
+        "sourceHandle": "model1-source-image",
+        "target": "image1",
+        "targetHandle": "image1-target-output"
+      },
+      {
+        "id": "e2",
+        "source": "model1",
+        "sourceHandle": "model1-source-prompt",
+        "target": "text1",
+        "targetHandle": "text1-target-output"
+      },
+      {
+        "id": "e3",
+        "source": "approval1",
+        "sourceHandle": "approval1-source-approval",
+        "target": "model1",
+        "targetHandle": "model1-target-approval"
+      }
+    ],
+    "inputKeys": [
+      "image1",
+      "text1"
+    ]
+  },
+  "inputs_definition": [
+    {
+      "name": "image1",
+      "type": "file",
+      "kind": "image",
+      "label": "Approved rider plate",
+      "description": "Use the complete registered rider and vehicle plate.",
+      "required": {
+        "always": true
+      }
+    },
+    {
+      "name": "text1",
+      "type": "string",
+      "label": "Motion prompt",
+      "description": "One action, one camera.",
+      "required": {
+        "always": true
+      },
+      "prompt": true,
+      "default": "Locked camera matched to the supplied original anime rodeo-racing still. Original female rider Yukira, black high ponytail with red streaks, asymmetric red white black suit with cyan armor, on the same white red cyan motorcycle. Five seconds of subtle seated riding idle only: slight breathing under the armor, tiny ponytail-tip movement. Both gloves remain fixed in contact with their existing individual grips. Keep the exact same view, rider proportions, costume, fixed wheel centers, swingarm, body panels, and hard-surface silhouette. No camera move, no zoom, no change in framing, no wheel or body deformation, no effects, no text, solid navy background, silent if supported."
+    }
+  ]
+}

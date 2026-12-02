@@ -1,0 +1,36 @@
+# Master Duel VR · Scenario workflows
+
+Every recipe takes a source from the asset registry and writes candidates to the V9.6 pilot collection or local review folder. The export stage verifies the owner decision, hash, permissions, and target path. The renderer reads approved local assets. Generation, API authentication and upload are authoring operations.
+
+| Workflow | Input and graph | Human decision and output |
+| --- | --- | --- |
+| Character Turnaround | One approved subject per job. Feed the source and a separate pose silhouette to GPT Image 2.5 Sunburst through `referenceImages`. On a plan with dedicated pose/depth inputs, use the selected model's conditioning field. Output one view per run. Compare front, back and both profiles beside the candidate. | Check facial landmarks, hairstyle, which side carries each armor patch, color, shoulder width and body height. Approve each independent still before adding it to a training set. Reserve two independent holdouts per character. |
+| Riding Animation | Composite the verified bike base and aligned idle cel at matching dimensions. Confirm anatomy and both handles in the reference image. Use P-Video 2 Pro I2V, 480p, 5 s, cost mode, prompt upsampler off, fixed seed, one action. Extract candidate frames locally with source timestamps. | Native motion-reference workflow includes a human approval node. Check start and end continuity, wrists, tire centers and silhouette. Record reference-only or reject. Hand-register approved paint-over cels on the V9.5 plates and compare both angles. |
+| Left-Hand Activation | Reuse the four per-rider/per-camera rigs in `left-hand.mjs`. Make pose map and intermediate cels for selection, release, follow-through and recovery. Render the motorcycle as a rigid plate and keep the far arm's authored occlusion. Optional I2V is for gesture study in a separate run. | Match the anatomical left hand in A/B and keep the right hand on the fixed grip. Confirm the center of Card Reveal matches the registered palm at release. Reject mirrored images, pasted fingers and unsafe resting positions. |
+| Facial Acting | Start with one identity-locked head pose per character. Pair brow/gaze and mouth cels with tracks aligned to the archived mix. Use close-up references one at a time. Preserve a stable jaw silhouette and follow the mouth with local overlays. | Check calm, confidence, focus, speaking and declaration for Yukira. Check arrogance, smirk, aggressive declaration, irritation, anxiety, fear and defeat for Agoni. Compare mute and audio, slow and normal playback. Hold the dawn face reveal. |
+| Cinematic Cut-In | Use validated character cels with alpha, dialogue timing and the same deterministic gesture data as Card Reveal. Render the existing diagonal fade and use the V9.5 rider, moving-arm, card and essential HUD masks. | Review A/B with Card Information and Duel History. Require a frameless silhouette, no nameplate, and no interference with either rider, Card Reveal or critical HUD. |
+| Hologram Preparation | First check exact CID, source image and usage approval. Candidate pipeline is background removal (Birefnet), artwork mask (SAM 3.1 if needed), hand edge cleanup and exact upscale (Bria) only when source resolution requires it. Separate verified parts, store alpha bounds, artwork anchor and base pivot. | Compare original artwork against the silhouette and every moving layer. Confirm monster identity and no hallucinated mechanics, limbs or card-frame pixels. Current targets are Scrap Synchron 21904 and Junk Meister 22310. Leave these queues at source intake until authorized files are available. |
+| Environment Texture | Start with a sanctioned surface reference. Reuse the texture and material pipeline already in V9.5. Generate a seamless candidate only when a material gap requires it. Export albedo and optional PBR maps with color space and tiling metadata. | Test 3×3 tiling, roughness, normal direction, day/night lighting and mobile texture budget. The project imports static approved maps. |
+| Asset Quality Gate | Validate hash, source and provenance, file readability, alpha envelope, coordinate bounds, no frame geometry jumps and runtime app invariants. Native Enterprise image Quality Gate is optional if later available. A Free-plan local script and manual overlay review cover the pilot. | The owner approves visually after the automated checks. Unapproved output stays in pilot storage and has an empty production path. Freeze a validated hash before creating a production registry entry. |
+
+## Reusable authoring rules
+
+- An approved asset is eligible for reuse before any generation. Keep per-camera photographs or drawings distinct. Keep a stable body/vehicle plate and align candidates in its native coordinates.
+- Separate identity, pose, and art direction references. Label mirrored copies and keep them out of both training and production.
+- Use a single image or I2V job at a time for the first comparison. Price the actual asset IDs and model parameters with a dry run before submitting. A video is reviewed as a motion reference even if the still frames look good.
+- Local sprites use a fixed canvas, trimmed alpha bounds in metadata, original orientation, pivot, frame duration and joint coordinates. Group face, hair and hand layers only when they are independently registered.
+- Keep private Scenario asset IDs in the authoring registry. The Web Previz needs only deterministic local assets and no Scenario credentials. A file hash identifies the exact evidence that was reviewed.
+
+## Native pilot draft
+
+**MDVR Riding Animation · Motion Reference** in the **Master Duel VR** Scenario project. Pinned image and prompt inputs feed P-Video 2 Pro and its owner approval node. The editable graph is `scenario-riding-workflow.json`. Draft status means compilation and execution through the workflow are pending. The two reported test jobs used the verified model schema directly.
+
+## Owner review checklist
+
+| Check | Method | Rejection condition |
+| --- | --- | --- |
+| Identity, proportions, left/right | Compare face landmarks, height/shoulder ratio, hair and asymmetric patches with the nearest approved plate. Use separate A and B views. | Identity, costume side or silhouette changes. |
+| Grip and wheels | Overlay two wheel centers, right grip, pelvis and left wrist/palm at full size. Keep wheel-center and right-grip drift below 2 px at native plate scale for idle. Account for documented occlusion. | Geometry or unoccluded grip drift, apparent extra fingers or added parts. |
+| Frame sequence | Compare first/last and adjacent frames, by registered landmarks. Inspect holds, expected acceleration, unintended pixels and alpha changes across time. | Flicker, unplanned motion, duplicate limbs, background movement or obvious loop seam. |
+| Registration and alpha | Check image dimensions, all anchors in frame, alpha bounding rectangle, near-opacity on core body and no art-fringe pixels on a checkerboard. | Clipped limb, embedded background, opaque outer bleed or unstable pivot. |
+| Card and Cut-In | Compare the exact CID and card look. Verify palm release and artwork origin within 0.001 scene px in the renderer, zero rested overlap on rider safe zones, and no covered controls. | Wrong card, invented details, moving rider occlusion or collision with Card Information. |

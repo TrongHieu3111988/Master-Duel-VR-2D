@@ -1,0 +1,23 @@
+{
+  "tracked_assets": 40,
+  "verified_production_files": [
+    "a-y-bike-plate",
+    "a-y-rider-idle-cel",
+    "a-a-bike-plate",
+    "a-a-rider-idle-cel",
+    "b-y-bike-plate",
+    "b-y-rider-idle-cel",
+    "b-a-bike-plate",
+    "b-a-rider-idle-cel",
+    "yukira-cutin",
+    "agoni-cutin",
+    "acting-cels",
+    "card-21904",
+    "card-22310"
+  ],
+  "ledger_sha256": "39a6d01aa0712727ce91c5ff5b2a4bfdc9919c12b5a984823f62cc0417075343",
+  "scenario_output": "reference only",
+  "rigid_i2v_regions_tested": 5,
+  "runtime_renderer": "Canvas compatibility",
+  "visual_owner_decision": "pending"
+}

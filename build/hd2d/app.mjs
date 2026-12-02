@@ -6,6 +6,7 @@ import {Renderer} from './engine/render.mjs';
 import {directedSample} from './engine/presentation.mjs';
 import {createViewerHud} from './engine/viewer-hud.mjs';
 import {inspectAtlas} from './engine/atlas-inspector.mjs';
+import {pilotDialogue} from './engine/acting-pilot.mjs';
 const $=id=>document.getElementById(id),read=async p=>{const r=await fetch(p);if(!r.ok)throw Error(p+' '+r.status);return r.json();};
 const [episode,data,driveInventory,cardMetadata]=await Promise.all([read('data/episode01.json'),read('data/registry.json'),read('data/drive-inventory.json').catch(()=>null),read('data/card-metadata.json').catch(()=>({}))]);
 const registry=new AssetRegistry(data),clock=new Timeline(episode),canvas=$('screen'),ctx=canvas.getContext('2d',{alpha:false});
@@ -25,6 +26,7 @@ async function loadImage(path,key){
 try{await registry.load(loadImage,read);}catch(error){$('load-status').textContent=String(error);throw error;}
 const renderer=new Renderer(ctx,registry,episode),viewerHud=createViewerHud(episode,registry,cardMetadata);
 renderer.opts.gameHud=true;
+renderer.opts.actingPilot=new URLSearchParams(location.search).get('pilot')==='acting';
 let overrides={};
 const isPortrait=matchMedia('(orientation: portrait)');
 let cinemaControlTimer;
@@ -217,7 +219,8 @@ function frame(now){
   model=directedSample(episode,current,{...renderer.opts,perspective,hud:hud&&!cameraCinema,subtitles:subtitles&&!isMobileCaption});
   viewerHud.update(model,{active:!title&&!studio,cameraCinema,hud});
   const hudCaption=uiCaption&&hud&&!cameraCinema&&!model.trimHud&&!model.ending&&['race','checkpoint','selection','pilot','duel'].includes(model.hudState.stage);
-  const caption=isMobileCaption||hudCaption?model.dialogue:null;
+  const dialogue=renderer.opts.actingPilot?pilotDialogue(current,model.dialogue):model.dialogue;
+  const caption=isMobileCaption||hudCaption?dialogue:null;
   model.subtitles=subtitles&&!caption;
   $('game').dataset.captionHud=String(hudCaption);
   $('mobile-caption').hidden=!caption;

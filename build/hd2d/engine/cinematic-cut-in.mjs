@@ -2,6 +2,7 @@ import {W,H,path,random} from './canvas-art.mjs';
 import {agoniMood,speakingFrame} from './portrait-art.mjs';
 import {smooth} from './timeline.mjs';
 import {armGuards} from './left-hand.mjs';
+import {openingActing,pilotCutInFrame} from './acting-pilot.mjs';
 
 const faces={
  y:{asset:'yukira-cutin',mouth:[0,1,2,5],color:'#78efff',accent:'#ff3e62'},
@@ -17,11 +18,47 @@ export function cutInActing(m){
  const blink=owner==='y'&&((age+.97)%2.81)>2.68;
  const expression=owner==='a'&&['fear','anxiety','realization','defeat'].includes(mood);
  const lip=speakingFrame(line,m.t,design.mouth);
- const asset=expression?'acting-cels':design.asset;
- const frame=expression?5:blink?4:lip;
+ const pilot=m.actingPilot?pilotCutInFrame(track,mood,line,m.t,blink,lip):null;
+ const asset=expression&&!pilot?'acting-cels':design.asset;
+ const frame=pilot?.frame??(expression?5:blink?4:lip);
  const heroFade=track.sequence?1-smooth(track.sequence.summon-.16,track.sequence.summon+.19,m.t):1;
  const opacity=heroFade*smooth(0,.22,age)*(1-smooth(track.cutEnd-track.at-.34,track.cutEnd-track.at,age));
- return {...design,asset,frame,opacity,owner,age,mood,line:!!line,action:m.hands?.[owner]?.weight??0};
+ return {...design,asset,frame,opacity,owner,age,mood,line:!!line,action:m.hands?.[owner]?.weight??0,...(pilot?{expression:pilot.expression}:{})};
+}
+
+export function drawOpeningCutIn(renderer,m){
+ const acting=openingActing(m.t);
+ if(!acting||acting.opacity<=0)return false;
+ const asset='yukira-cutin';
+ const atlas=renderer.reg.image(asset),f=renderer.reg.metadata.get(asset)?.frames[acting.frame]?.frame;
+ if(!atlas||!f)return false;
+ const layer=renderer.openingCutInLayer??=renderer.makeSurface(512,512);
+ const ctx=layer.getContext('2d');
+ ctx.clearRect(0,0,512,512);
+ ctx.drawImage(atlas,f.x,f.y,f.w,f.h,0,0,512,512);
+ ctx.save();
+ ctx.globalCompositeOperation='destination-in';
+ const conceal=ctx.createLinearGradient(395,208,420,465);
+ conceal.addColorStop(0,'transparent');
+ conceal.addColorStop(.065,'transparent');
+ conceal.addColorStop(.155,'#000');
+ conceal.addColorStop(.48,'#000');
+ conceal.addColorStop(1,'transparent');
+ ctx.fillStyle=conceal;
+ ctx.fillRect(0,0,512,512);
+ const silhouette=ctx.createRadialGradient(397,249,55,370,267,348);
+ silhouette.addColorStop(0,'#000');
+ silhouette.addColorStop(.64,'#000b');
+ silhouette.addColorStop(1,'transparent');
+ ctx.fillStyle=silhouette;
+ ctx.fillRect(0,0,512,512);
+ ctx.restore();
+ const c=renderer.c;
+ c.save();
+ c.globalAlpha*=acting.opacity;
+ c.drawImage(layer,-35,102,530,530);
+ c.restore();
+ return true;
 }
 
 export function drawCinematicCutIn(renderer,m){

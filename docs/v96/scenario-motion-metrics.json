@@ -1,0 +1,90 @@
+{
+  "resolution_px": [
+    832,
+    480
+  ],
+  "frames": 124,
+  "template_px": 37,
+  "search_radius_px": 16,
+  "reference": "decoded frame 0",
+  "regions": {
+    "front_wheel": {
+      "region_center_xy": [
+        285,
+        384
+      ],
+      "max_drift_px": 0.0,
+      "p95_drift_px": 0.0,
+      "min_correlation": 0.982,
+      "final_dx_dy_px": [
+        0,
+        0
+      ]
+    },
+    "rear_wheel": {
+      "region_center_xy": [
+        573,
+        325
+      ],
+      "max_drift_px": 0.0,
+      "p95_drift_px": 0.0,
+      "min_correlation": 0.9486,
+      "final_dx_dy_px": [
+        0,
+        0
+      ]
+    },
+    "right_glove": {
+      "region_center_xy": [
+        267,
+        173
+      ],
+      "max_drift_px": 0.0,
+      "p95_drift_px": 0.0,
+      "min_correlation": 0.9911,
+      "final_dx_dy_px": [
+        0,
+        0
+      ]
+    },
+    "fork": {
+      "region_center_xy": [
+        320,
+        333
+      ],
+      "max_drift_px": 0.0,
+      "p95_drift_px": 0.0,
+      "min_correlation": 0.9907,
+      "final_dx_dy_px": [
+        0,
+        0
+      ]
+    },
+    "left_glove": {
+      "region_center_xy": [
+        467,
+        199
+      ],
+      "max_drift_px": 0.0,
+      "p95_drift_px": 0.0,
+      "min_correlation": 0.988,
+      "final_dx_dy_px": [
+        0,
+        0
+      ]
+    },
+    "hair_tips": {
+      "region_center_xy": [
+        588,
+        54
+      ],
+      "max_drift_px": 22.627,
+      "p95_drift_px": 18.287,
+      "min_correlation": 0.1579,
+      "final_dx_dy_px": [
+        14,
+        -9
+      ]
+    }
+  }
+}
