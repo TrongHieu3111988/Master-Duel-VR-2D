@@ -2,7 +2,7 @@ import {activationPerformance} from './character-performance.mjs';
 import {W,H,oval,path} from './canvas-art.mjs';
 import {mix,smooth} from './timeline.mjs';
 import {pilotGesture} from './acting-pilot.mjs';
-import {drawLayeredUpper} from './layered-rider.mjs';
+import {drawLayeredUpper,drawTorsoPose} from './layered-rider.mjs';
 
 // Native cel pixels. The front views show the left shoulder on screen-right.
 // In B, Yukira's far shoulder is obscured by her back and Agoni's is near us.
@@ -43,7 +43,7 @@ export function leftHandPose(m,owner,geometry){
  if(track?.owner!==owner||m.t<track.select||m.t>track.poseEnd)return null;
  const rig=leftHandRigs[geometry.key];
  const [shoulder,elbow,wrist,palm]=rig.joints;
- const candidate=m.v10?activationPerformance(track,m.t,rig):null;
+ const candidate=m.v10?activationPerformance(track,m.t,rig,m.v102):null;
  const pilot=m.actingPilot&&!candidate?pilotGesture(track,m.t,rig):null;
  const select=smooth(track.select,track.at-.13,m.t);
  const throwWeight=candidate?.extension??pilot?.extension??smooth(track.at-.11,track.at+.33,m.t);
@@ -66,10 +66,11 @@ export function leftHandPose(m,owner,geometry){
   recover>.01?'recovery':throwWeight>.98?'follow-through':throwWeight>0?'release':
   m.layeredPilot&&m.t<track.select+.17?'left-hand release':
   m.layeredPilot&&m.t>track.at-.22?'anticipation':'selection';
- return {owner,animation:track.id,view:geometry.key[0],phase:candidate?.phase??phase,anatomicalHand:'left',
+ const pivot=candidate?.pivot??shoulder;
+ return {owner,animation:track.id,view:geometry.key[0],phase:candidate?.phase??phase,anatomicalHand:'left',body:candidate?.body,
   ...(candidate?{ik:{upperLength:candidate.upperLength,lowerLength:candidate.lowerLength,unreachable:candidate.unreachable}}:{}),
-  weight,rotation,local:[shoulder,e,w,tip],point:project(tip),rightGrip:project(rig.right),
-  arm:[project(shoulder),project(e),project(w),project(tip)],rightOccluded:!!rig.rightOccluded};
+  weight,rotation,local:[pivot,e,w,tip],point:project(tip),rightGrip:project(rig.right),
+  arm:[project(pivot),project(e),project(w),project(tip)],rightOccluded:!!rig.rightOccluded};
 }
 
 function region(c,vertices){
@@ -118,7 +119,11 @@ export function drawLeftHand(renderer,g,pose,time,model){
  if(!layers)return false;
  const rig=leftHandRigs[g.key],p=pose.local;
  c.save();c.translate(g.left,g.top);c.scale(k,k);
- const drawTorso=()=>time==null?c.drawImage(layers.torso,0,0):drawLayeredUpper(c,layers.torso,g.key,time,1-pose.weight*.6,model);
+ const drawTorso=()=>{
+  if(pose.body&&drawTorsoPose(renderer,layers.torso,pose,rig))return;
+  if(time==null)c.drawImage(layers.torso,0,0);
+  else drawLayeredUpper(c,layers.torso,g.key,time,1-pose.weight*.6,model);
+ };
  if(!rig.behind)drawTorso();
  if(rig.behind)c.globalAlpha*=smooth(.07,.28,pose.weight);
  for(let i=0;i<3;i++)segment(c,layers.segments[i],layers.joints[i],layers.joints[i+1],p[i],p[i+1],i!==2);

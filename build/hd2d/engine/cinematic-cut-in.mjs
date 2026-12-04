@@ -81,7 +81,7 @@ export function drawArchiveAgoni(renderer,m){
  const mood=agoniMood(m);
  if(!['fear','realization','defeat'].includes(mood))return false;
  const mode=mood==='defeat'?'defeat':'fear';
- const face=layeredFace(renderer,mode,m.t,m.dialogue,m.v10);
+ const face=layeredFace(renderer,mode,m.t,m.dialogue,m.v10,m.v102);
  if(!face)return false;
  const age=m.t-m.dialogue.at;
  const opacity=smooth(0,.19,age)*(1-smooth(m.dialogue.end-.24,m.dialogue.end,m.t));
@@ -149,7 +149,7 @@ export function drawCinematicCutIn(renderer,m){
  c.translate(-w*.52,-h*.39);
  // A specimen keeps the face in a single cel. The outer strips carry hair drag,
  // shoulder lift and collar movement without blending duplicate faces.
- const stable=acting.faceMode?layeredFace(renderer,acting.faceMode,m.t,m.dialogue,m.v10):null;
+ const stable=acting.faceMode?layeredFace(renderer,acting.faceMode,m.t,m.dialogue,m.v10,m.v102):null;
  if(stable){
   const seam=312,body=(Math.sin(age*2.9)*1.25+action*4)*fit;
   c.drawImage(stable,0,0,512,seam,0,0,w,seam*fit);

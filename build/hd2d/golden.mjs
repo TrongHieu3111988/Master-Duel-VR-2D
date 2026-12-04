@@ -393,7 +393,7 @@ async function boot(){
  }
  function stageData(t,view){
   const sampled=replay?.sample(t,view,renderer.opts)??directedSample(episode,t,{...renderer.opts,perspective:view==='a'?'y':'a'});
-  const m={...sampled,golden:view,debug:guides||!!studio?.guides,v10:fullEpisode};
+  const m={...sampled,golden:view,debug:guides||!!studio?.guides,v10:fullEpisode,v102:fullEpisode};
   if(m.replay?.narrative){
    delete m.golden;
    m.actingPilot=true;m.layeredPilot=true;
@@ -448,7 +448,9 @@ async function boot(){
   const sequence=model.sequence;
   const insideOverlay=sequence&&t>=sequence.from+.48&&t<=sequence.end-.76;
   if(model.hybrid&&!insideOverlay)highway.render(model,quality.value);
-  if(studio?.standing)renderer.standingStatus=drawStandingReview(renderer,studio.standing,t,studio.guides);
+  if(studio?.standing)renderer.standingStatus=drawStandingReview(renderer,studio.standing,t,{
+   guides:studio.guides,reference:studio.reference,silhouette:studio.silhouette
+  });
   else renderer.draw(model);
   renderHud();
   if(studio?.standing)$('hud').hidden=true;
@@ -564,6 +566,7 @@ async function boot(){
   document.title='Master Duel VR · Character Animation Studio';
   document.body.dataset.studio='true';
   studio=mountAnimationStudio({episode,clock,stage,render:renderAt,readFrame:()=>model,
+   readPoses:()=>({standing:renderer.standingStatus,face:renderer.facePoseStatus}),
    onSeek:t=>{inspection.reset();clock.seek(t);syncAudio(true);renderAt(clock.time);},
    onTransport:playbackButton});
   begin(104,false);studio.start();
@@ -576,6 +579,7 @@ async function boot(){
  }
  window.MDVRGolden={
   range,benchmarks,standingPose:()=>renderer.standingStatus??null,facePose:()=>renderer.facePoseStatus??null,renderStats:()=>highway?.stats()??null,diagnostics:()=>registry.check(),episode,
+  renderedFrame:()=>model?{t:model.t,shot:model.shot.id,scene:model.shot.scene,camera:settings.camera}:null,
   renderAt:(t,camera=settings.camera)=>{
    switchCamera(camera);
    if(active&&Math.abs(clock.time-t)>1)inspection.reset();

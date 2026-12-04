@@ -1,5 +1,6 @@
 import {ridingPerformance} from './character-performance.mjs';
 import {smooth} from './timeline.mjs';
+import {createPoseSurface} from './pose-surface.mjs';
 
 export const idlePeriod=4;
 const rigs={
@@ -23,39 +24,39 @@ export function anatomy(key){
  return {seat,pelvis:[seat[0],seat[1]-23],feet,attachment:'stationary on original V9.5 plate'};
 }
 
-function trace(ctx,polygon){
- ctx.beginPath();
- polygon.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
- ctx.closePath();
-}
-
-function separated(renderer,key,sprite){
- renderer.layeredVehicles??=new Map();
- if(!renderer.layeredVehicles.has(key)){
-  const bike=renderer.makeSurface(sprite.width,sprite.height);
-  const lower=renderer.makeSurface(sprite.width,sprite.height);
-  const b=bike.getContext('2d'),l=lower.getContext('2d');
-  // Pixel-aligned binary mask prevents a semitransparent seam when the two
-  // locked layers are composited against a moving road.
-  const m=renderer.makeSurface(sprite.width,sprite.height);
-  const mask=m.getContext('2d',{willReadFrequently:true});
-  trace(mask,rigs[key].leg);mask.fill();
-  const pixels=mask.getImageData(0,0,m.width,m.height);
-  for(let i=3;i<pixels.data.length;i+=4)pixels.data[i]=pixels.data[i]>=128?255:0;
-  mask.putImageData(pixels,0,0);
-  l.drawImage(sprite,0,0);l.globalCompositeOperation='destination-in';l.drawImage(m,0,0);
-  b.drawImage(sprite,0,0);b.globalCompositeOperation='destination-out';b.drawImage(m,0,0);
-  const combined=renderer.makeSurface(sprite.width,sprite.height);
-  const c=combined.getContext('2d');
-  c.drawImage(bike,0,0);c.drawImage(lower,0,0);
-  renderer.layeredVehicles.set(key,{bike,lower,combined});
- }
- return renderer.layeredVehicles.get(key);
-}
-
 export function drawLockedLayers(renderer,g){
- const {combined}=separated(renderer,g.key,g.sprite);
- renderer.c.drawImage(combined,g.left,g.top,g.width,g.height);
+ renderer.c.drawImage(g.sprite,g.left,g.top,g.width,g.height);
+}
+
+const bodyShader=`
+ uniform vec2 size, shoulder, grip, shift;
+ uniform float head;
+ vec2 pose(vec2 uv){
+  vec2 p=uv*size;
+  float torso=1.-smoothstep(8.,146.,distance(p,shoulder));
+  float locked=smoothstep(17.,74.,distance(p,grip));
+  float neck=1.-smoothstep(shoulder.y-65.,shoulder.y-12.,p.y);
+  vec2 lean=shift*torso+vec2(shift.x*.22,head)*neck;
+  return uv-lean*locked/size;
+ }
+`;
+
+export function drawTorsoPose(renderer,image,pose,rig){
+ if(renderer.riderTorsoSurface===undefined){
+  try{
+   renderer.riderTorsoSurface=createPoseSurface(renderer.makeSurface,640,320,bodyShader,
+    ['size','shoulder','grip','shift','head']);
+  }catch(error){
+   console.warn('Shoulder pose surface unavailable:',error.message);
+   renderer.riderTorsoSurface=null;
+  }
+ }
+ const surface=renderer.riderTorsoSurface?.render(image,[
+  [image.width,image.height],pose.local[0],rig.right,pose.body.shift,pose.body.head
+ ]);
+ if(!surface)return false;
+ renderer.c.drawImage(surface,0,0,image.width,image.height);
+ return true;
 }
 
 export function drawLayeredUpper(ctx,image,key,time,amplitude=1,model){

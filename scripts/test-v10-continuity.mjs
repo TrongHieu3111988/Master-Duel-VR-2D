@@ -66,12 +66,13 @@ test('Left arm lengths and the registered grip are stable at 120 Hz throughout e
    const key=camera+'-'+track.owner, rig=leftHandRigs[key];
    const geometry={key,height:900,sprite:{height:900},left:0,top:0};
    for(let time=track.select;time<track.poseEnd;time+=1/120){
-    const pose=leftHandPose({v10:true,t:time,presentation:{track}},track.owner,geometry);
+    const pose=leftHandPose({v10:true,v102:true,t:time,presentation:{track}},track.owner,geometry);
     const [s,e,w]=pose.local;
     assert.equal(pose.anatomicalHand,'left');
     assert.ok(Math.abs(Math.hypot(e[0]-s[0],e[1]-s[1])-pose.ik.upperLength)<1e-8);
     assert.ok(Math.abs(Math.hypot(w[0]-e[0],w[1]-e[1])-pose.ik.lowerLength)<1e-8);
     assert.deepEqual(pose.rightGrip,{x:rig.right[0],y:rig.right[1]});
+    assert.ok(pose.body&&Math.hypot(...pose.body.shift)<19);
     samples++;
    }
   }

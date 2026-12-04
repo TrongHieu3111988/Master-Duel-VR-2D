@@ -1,6 +1,8 @@
+import {standingRigs} from './standing-poses.mjs';
+
 // The studio samples the Episode renderer. Its loop bounds and review controls
 // are viewer state and never modify the screenplay or Duel Ledger.
-export function mountAnimationStudio({episode, clock, stage, render, readFrame, onSeek, onTransport}) {
+export function mountAnimationStudio({episode, clock, stage, render, readFrame, readPoses, onSeek, onTransport}) {
  const panel = document.createElement('section');
  panel.id = 'animation-studio';
  panel.setAttribute('aria-label','Character Animation Studio');
@@ -15,8 +17,10 @@ export function mountAnimationStudio({episode, clock, stage, render, readFrame, 
   {name:'Agoni · fear and realization',from:803.5,to:808},
   {name:'Agoni · Deck Out',from:episode.failureAt-1,to:episode.resultAt+6},
   {name:'Yukira · seated sunrise',from:880.3,to:898.3},
-  {name:'Yukira · standing idle study',from:0,to:4,standing:'Yukira'},
-  {name:'Agoni · standing idle study',from:0,to:4,standing:'Agoni'}
+  ...Object.entries(standingRigs).map(([standing,rig])=>({
+   name:standing+' · standing idle',from:0,to:rig.duration,standing
+  })),
+  {name:'Yukira · final dialogue',from:861.3,to:867.3}
  ];
  function control(label, element){
   const container = document.createElement('label');
@@ -33,25 +37,62 @@ export function mountAnimationStudio({episode, clock, stage, render, readFrame, 
  }
  const clip = control('Animation',document.createElement('select'));
  for(const [index,{name}] of clips.entries())clip.add(new Option(name,String(index)));
+ const mode=control('View',document.createElement('select'));
+ for(const [title,key] of [['Animation Review','review'],['Reference','reference'],['Rig Inspection','rig'],['Production Playback','production']]){
+  mode.add(new Option(title,key));
+ }
+ const timeline=control('Clip timeline',document.createElement('input'));
+ timeline.type='range';timeline.min='0';timeline.step='any';
+ const rate=control('Speed',document.createElement('select'));
+ for(const value of ['0.25','0.5','1','2'])rate.add(new Option(value+'×',value));
+ rate.value='1';
  const loop = control('Loop',document.createElement('input'));
  loop.type='checkbox';loop.checked=true;
  const anchors = control('Contact and palm guides',document.createElement('input'));
  anchors.type='checkbox';
+ const silhouette=control('Silhouette',document.createElement('input'));
+ silhouette.type='checkbox';
  const frame = document.createElement('output');
  const note = document.createElement('p');
- note.textContent='Standing studies use recovered front reference artwork. Pose and grip approvals remain pending.';
- const selected=()=>clips[Number(clip.value)];
+ note.textContent='Standing pose candidates. A-pose artwork is available in Reference view.';
+ const chosen=()=>clips[Number(clip.value)];
+ const selected=()=>mode.value==='production'?{name:'Episode 01',from:0,to:episode.duration}:chosen();
  function seek(t){
   const {from,to}=selected();
   clock.pause();
   onSeek(Math.min(to,Math.max(from,t)));
   onTransport();
  }
- clip.onchange=()=>seek(selected().from);
+ clip.onchange=()=>{
+  if(mode.value==='reference'&&!chosen().standing)mode.value='review';
+  seek(selected().from);
+ };
+ mode.onchange=()=>{
+  if(mode.value==='reference'&&!chosen().standing)clip.value='10';
+  seek(mode.value==='production'?Math.max(chosen().from,clock.time):selected().from);
+ };
+ timeline.oninput=()=>seek(selected().from+Number(timeline.value));
+ rate.onchange=()=>{
+  const speed=document.getElementById('speed');
+  if(![...speed.options].some(option=>Number(option.value)===Number(rate.value)))speed.add(new Option(rate.value+'×',rate.value));
+  speed.value=[...speed.options].find(option=>Number(option.value)===Number(rate.value)).value;
+  speed.dispatchEvent(new Event('change'));
+ };
  anchors.onchange=()=>render(clock.time);
+ silhouette.onchange=()=>render(clock.time);
  button('Restart clip',()=>seek(selected().from));
  button('Previous frame',()=>seek(clock.time-1/30));
  button('Next frame',()=>seek(clock.time+1/30));
+ function poseStep(direction){
+  const {standing,from,to}=selected();
+  const track=readFrame()?.presentation?.track;
+  const times=standing?standingRigs[standing].keys.map(key=>key[1]):
+   track?[track.select,track.at,track.sequence?.reveal??track.revealAt,track.poseEnd].filter(time=>time>=from&&time<=to):[from,to];
+  const next=direction>0?times.find(time=>time>clock.time+.002):times.findLast(time=>time<clock.time-.002);
+  if(next!=null)seek(next);
+ }
+ button('Previous key pose',()=>poseStep(-1));
+ button('Next key pose',()=>poseStep(1));
  const baseline = document.createElement('a');
  baseline.href='review/v96/';
  baseline.textContent='V9.6 baseline review';
@@ -60,15 +101,24 @@ export function mountAnimationStudio({episode, clock, stage, render, readFrame, 
  function update(){
   const data=readFrame(),clipTime=clock.time-selected().from;
   const palm=data?.hands?.y??data?.hands?.a;
+  const {standing:standingStatus,face}=readPoses();
+  timeline.max=String(selected().to-selected().from);
+  timeline.value=String(Math.max(0,clipTime));
+  note.hidden=mode.value==='production';
+  silhouette.disabled=!selected().standing;
   frame.textContent=`${selected().name} · ${Math.max(0,clipTime).toFixed(3)} s / ${(selected().to-selected().from).toFixed(2)} s · ${data?.shot.id??''}`+
-   (palm?` · ${palm.phase} · left palm ${palm.point.x.toFixed(1)}, ${palm.point.y.toFixed(1)} · right grip ${palm.rightOccluded?'occluded':'registered'}`:'');
+   (palm?` · ${palm.phase} · left palm ${palm.point.x.toFixed(1)}, ${palm.point.y.toFixed(1)} · right grip ${palm.rightOccluded?'occluded':'registered'}`:'')+
+   (standingStatus?.pose?` · ${standingStatus.pose.key} · ${standingStatus.backend}`:'')+
+   (face?` · ${face.mode} · viseme ${face.viseme}`:'');
  }
  return {
-  get guides(){return anchors.checked;},
+  get guides(){return anchors.checked||mode.value==='rig';},
   get standing(){return selected().standing;},
+  get reference(){return mode.value==='reference';},
+  get silhouette(){return !!selected().standing&&silhouette.checked;},
   tick(){
    const {from,to}=selected();
-   if(!clock.playing)return;
+   if(!clock.playing||mode.value==='production')return;
    if(clock.time<from || clock.time>=to){
     if(loop.checked)onSeek(from);
     else seek(to);

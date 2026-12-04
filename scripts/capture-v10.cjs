@@ -30,6 +30,21 @@ const sample = [
  ['Corner',109,115,'b'],['Ghost Ogre',222.5,226.5,'b'],
  ['Baronne',282,287,'a'],['Critical draw',834,842,'b']
 ];
+const poses=[
+ ['Yukira standing idle',0,4.8,'a',10],['Agoni standing idle',0,5.6,'a',11],
+ ["Let's Duel",51.34,52.74,'a'],
+ ['Yukira anatomical left-hand activation',215.3,218.4,'a'],
+ ['Agoni anatomical left-hand activation',222.95,226.25,'b'],
+ ['Agoni realization',803.8,806.2,'b'],
+ ['Yukira final dialogue',861.3,867.3,'a']
+];
+const sequence=[
+ ['Launch and riding',94,107,'a'],
+ ['Checkpoint',125,136,'b'],
+ ['Regina to Ghost Ogre',214.9,234.1,'b'],
+ ['Baronne and recovery',288,299,'a'],
+ ['Deck Out',829,845,'b']
+];
 const directory = path.resolve(process.env.MDVR_CAPTURE_BUILD || build);
 const fps = Number(process.env.MDVR_CAPTURE_FPS || 12);
 
@@ -50,8 +65,11 @@ async function render(browser, name, segments, out) {
  const records=[];
  try{
   if(studio)await page.addStyleTag({content:'body[data-studio="true"] #stage{width:960px;flex:none}'});
+  if(process.env.MDVR_CAPTURE_HISTORY==='1'){
+   await page.locator('#transport [data-panel="history"]').evaluate(button=>button.click());
+  }
   for(const [label,start,end,camera,standing] of segments){
-   if(studio)await page.locator('#animation-studio select').selectOption(String(standing??0));
+   if(studio)await page.locator('#animation-studio select').first().selectOption(String(standing??0));
    const id=String(records.length).padStart(2,'0');
    const frames=Math.round((end-start)*fps);
    const clipFolder=path.join(out,'frames-'+id);
@@ -70,7 +88,7 @@ async function render(browser, name, segments, out) {
    const dur=frames/fps;
    await ffmpeg(['-framerate',String(fps),'-i',path.join(clipFolder,'%05d.jpg'),
     ...audio,
-    '-t',dur.toFixed(6),'-map','0:v','-map','1:a','-c:v','libx264','-preset','fast','-crf','19',
+    '-t',dur.toFixed(6),'-map','0:v','-map','1:a','-c:v','libx264','-preset','fast','-crf',process.env.MDVR_CAPTURE_CRF||'19',
     '-threads','3','-pix_fmt','yuv420p','-c:a','aac','-ar','48000','-ac','2','-af','apad','-movflags','+faststart',path.join(out,clipFile)]);
    const evidence=path.join(out,id+'.jpg');
    await fs.copyFile(path.join(clipFolder,String(Math.floor(frames/2)).padStart(5,'0')+'.jpg'),evidence);
@@ -91,9 +109,13 @@ async function render(browser, name, segments, out) {
  const out=path.resolve(outPath||'../v10-runtime-evidence');
  await fs.mkdir(out,{recursive:true});
  const sets={showcase:['MDVR_V10_Gameplay_Showcase',showcase],acting:['MDVR_V10_Animation_Review',acting],
-  baseline:['MDVR_V10_Baseline_Runtime',sample],compare:['MDVR_V10_Candidate_Runtime',sample]};
- if(!sets[mode]||fps<8||fps>30)throw Error('Choose baseline, compare, acting, or showcase at 8–30 fps.');
+  baseline:['MDVR_V10_Baseline_Runtime',sample],compare:['MDVR_V10_Candidate_Runtime',sample],
+  poses:['MDVR_V102_Pose_Review',poses],sequence:['MDVR_V102_Gameplay',sequence]};
+ if(!sets[mode]||!Number.isInteger(fps)||fps<8||fps>60)throw Error('Choose a capture mode at 8–60 fps.');
+ const [name,segments]=sets[mode];
+ const selected=process.env.MDVR_CAPTURE_CLIPS?process.env.MDVR_CAPTURE_CLIPS.split(',').map(i=>segments[Number(i)]):segments;
+ if(selected.some(segment=>!segment))throw Error('Select valid zero-based clip indices.');
  const browser=await launch();
- try {await render(browser,...sets[mode],out);}
+ try {await render(browser,name,selected,out);}
  finally {await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

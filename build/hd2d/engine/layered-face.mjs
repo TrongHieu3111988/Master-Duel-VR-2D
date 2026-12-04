@@ -22,10 +22,10 @@ const groups={
  er:'r',r:'r',ow:'round',uw:'round',uh:'round',oy:'round',w:'round'
 };
 const poses={
- opening:{cel:0,center:[402,241],tilt:.29,scale:[.95,.92]},
- yukira:{cel:0,center:[402,241],tilt:.29,scale:[1.04,1.04]},
- fear:{cel:1,center:[231,192],tilt:-.23,scale:[1.73,1.45]},
- defeat:{cel:2,center:[233,226],tilt:.075,scale:[1.28,.82]}
+ opening:{cel:0,center:[402,241],tilt:.29,scale:[.95,.92],eyes:[[397,175],[427,202]]},
+ yukira:{cel:0,center:[402,241],tilt:.29,scale:[1.04,1.04],eyes:[[397,175],[427,202]]},
+ fear:{cel:1,center:[231,192],tilt:-.23,scale:[1.73,1.45],eyes:[[191,150],[237,124]]},
+ defeat:{cel:2,center:[233,226],tilt:.075,scale:[1.28,.82],eyes:[[203,190],[254,173]]}
 };
 const openingTrack=[
  [.735,'pau'],[.773,'l'],[.854,'eh'],[.9,'t'],[.944,'s'],[.984,'pau'],
@@ -93,26 +93,35 @@ function drawMouth(c,pose,viseme,mode,premium=false){
 }
 
 const faceWarp=`
- uniform vec2 center;
+ uniform vec2 center, eyeNear, eyeFar, lids;
  uniform float jaw;
  uniform float cheek;
+ uniform float brow;
+ vec2 eyeMove(vec2 px,vec2 eye){
+  vec2 e=px-eye;
+  float pupil=1.-smoothstep(.26,1.,length(e/vec2(14.,8.)));
+  float browMask=1.-smoothstep(.33,1.,length((e+vec2(0.,17.))/vec2(17.,8.)));
+  return vec2(lids.x*pupil,lids.y*e.y*pupil+brow*browMask);
+ }
  vec2 pose(vec2 p){
   vec2 q=(p-center)*512.0;
   float jawMask=(1.0-smoothstep(13.,34.,abs(q.x)))*smoothstep(-2.,11.,q.y)*(1.0-smoothstep(16.,37.,q.y));
   float cheekMask=(1.0-smoothstep(8.,17.,abs(abs(q.x)-17.)))*(1.0-smoothstep(3.,16.,abs(q.y+6.)));
-  return p-vec2(sign(q.x)*cheek*cheekMask,jaw*jawMask)/512.0;
+  vec2 shift=vec2(sign(q.x)*cheek*cheekMask,jaw*jawMask);
+  vec2 px=p*512.;
+  return p-(shift+eyeMove(px,eyeNear)+eyeMove(px,eyeFar))/512.0;
  }
 `;
 
 function faceSurface(renderer){
  if(renderer.poseFace===undefined){
-  try{renderer.poseFace=createPoseSurface(renderer.makeSurface,512,512,faceWarp,['center','jaw','cheek']);}
+  try{renderer.poseFace=createPoseSurface(renderer.makeSurface,512,512,faceWarp,['center','jaw','cheek','eyeNear','eyeFar','lids','brow']);}
   catch(error){console.warn('Face pose surface unavailable:',error.message);renderer.poseFace=null;}
  }
  return renderer.poseFace;
 }
 
-export function layeredFace(renderer,mode,t,line,premium=false){
+export function layeredFace(renderer,mode,t,line,premium=false,eyeActing=false){
  const atlas=renderer.reg.image(faceAsset.key);
  if(!atlas)return null;
  const pose=poses[mode],canvas=renderer.layeredFaceSurface??=renderer.makeSurface(512,512);
@@ -128,10 +137,16 @@ export function layeredFace(renderer,mode,t,line,premium=false){
    renderer.facePlates.set(pose.cel,plate);
   }
   const [width,,down]=coordinates(viseme);
+  const age=t-(line?.at??t);
+  const saccade=eyeActing&&mode!=='opening'?smooth(.21,.29,age)*(1-smooth(.72,.82,age)):0;
+  const brief=eyeActing&&mode!=='opening'?smooth(1.04,1.095,age)*(1-smooth(1.12,1.20,age)):0;
+  const brow=eyeActing&&mode!=='opening'?(mode==='fear'?-1.9:1)*saccade:0;
   source=faceSurface(renderer)?.render(renderer.facePlates.get(pose.cel),[
-   pose.center.map(value=>value/512),down*.29*pose.scale[1],(width-9)*.18
+   pose.center.map(value=>value/512),down*.29*pose.scale[1],(width-9)*.18,
+   ...pose.eyes,[saccade*(mode==='fear'?-1.9:1.7),brief*-.71],brow
   ]);
-  renderer.facePoseStatus={mode,time:t,backend:source?'WebGL2':'Canvas',viseme:viseme.shape,jaw:down};
+  renderer.facePoseStatus={mode,time:t,backend:source?'WebGL2':'Canvas',viseme:viseme.shape,jaw:down,
+   eye:{saccade,lid:brief,brow}};
  }
  if(source)ctx.drawImage(source,0,0);
  else ctx.drawImage(atlas,pose.cel*512,0,512,512,0,0,512,512);

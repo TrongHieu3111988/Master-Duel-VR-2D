@@ -1,37 +1,11 @@
-import {createPoseSurface} from './pose-surface.mjs';
+import {createPoseMesh} from './pose-mesh.mjs';
+import {standingPose,standingRigs} from './standing-poses.mjs';
 import {W,H,oval,label} from './canvas-art.mjs';
 
-export const standingAssets=['Yukira','Agoni'].map(name=>({
- key:'standing-'+name,path:'assets/v10-standing/'+name+'-front.png'
-}));
-
-const traits={
- Yukira:{breath:5.7,sway:3.2,coat:1.75,accent:'#7afbff',width:753,height:1536},
- Agoni:{breath:7.4,sway:4.5,coat:3.2,accent:'#dd82ff',width:878,height:1792}
-};
-const standingWarp=`
- uniform vec2 chest;
- uniform vec2 movement;
- uniform float cloth;
- vec2 pose(vec2 p){
-  float upper=(1.0-smoothstep(0.37,0.58,p.y));
-  float torso=(1.0-smoothstep(.025,.23,abs(p.y-chest.y)));
-  float ribs=1.0-smoothstep(.065,.37,abs(p.x-chest.x));
-  float coat=smoothstep(.08,.22,abs(p.x-.5))*smoothstep(.34,.46,p.y)*(1.0-smoothstep(.53,.76,p.y));
-  float x=movement.x*upper+(p.x-.5)*movement.y*torso*.47+cloth*coat;
-  float y=-movement.y*torso*ribs;
-  return p-vec2(x,y);
- }
-`;
-
-export function standingPose(time,name){
- const spec=traits[name],a=2*Math.PI*(((time%4)+4)%4)/4;
- return {
-  move:[spec.sway*(Math.sin(a-.58)+.21*Math.sin(a*2+.32))/spec.width,
-   spec.breath*Math.sin(a-.18)/spec.height],
-  cloth:spec.coat*Math.sin(a-.86)/spec.width
- };
-}
+export const standingAssets=Object.entries(standingRigs).flatMap(([name,rig])=>[
+ {key:'standing-ref-'+name,path:'assets/v10-standing/'+name+'-front.png'},
+ {key:'standing-'+name,path:'assets/v102/'+rig.file}
+]);
 
 function matte(makeSurface,image){
  const c=makeSurface(image.width,image.height),ctx=c.getContext('2d',{willReadFrequently:true});
@@ -57,42 +31,50 @@ function matte(makeSurface,image){
  return c;
 }
 
-export function drawStandingReview(renderer,name,t,guides) {
- const art=renderer.reg.image('standing-'+name),s=traits[name],c=renderer.c;
+export function drawStandingReview(renderer,name,t,{guides=false,reference=false,silhouette=false}={}){
+ const rig=standingRigs[name],c=renderer.c;
+ const art=renderer.reg.image((reference?'standing-ref-':'standing-')+name);
  c.save();
  c.setTransform(c.canvas.width/W,0,0,c.canvas.height/H,0,0);
  c.clearRect(0,0,W,H);
  const g=c.createRadialGradient(W*.5,H*.48,38,W*.5,H*.49,660);
  g.addColorStop(0,'#172739');g.addColorStop(1,'#05090f');
  c.fillStyle=g;c.fillRect(0,0,W,H);
- if(!art){label(c,'Standing reference unavailable',W/2,H/2,24,'#eaf2ff','center');c.restore();return null;}
- renderer.standingPlates??=new Map();
- if(!renderer.standingPlates.has(name))renderer.standingPlates.set(name,matte(renderer.makeSurface,art));
- const plate=renderer.standingPlates.get(name);
- if(renderer.standingSurface===undefined){
-  try{renderer.standingSurface=createPoseSurface(renderer.makeSurface,512,1024,standingWarp,['chest','movement','cloth']);}
-  catch(error){console.warn('Standing pose surface unavailable:',error.message);renderer.standingSurface=null;}
+ if(!art){
+  label(c,reference?'Reference unavailable':'Standing pose unavailable',W/2,H/2,24,'#eaf2ff','center');
+  c.restore();
+  return null;
  }
- const pose=standingPose(t,name);
- const frame=renderer.standingSurface?.render(plate,[[.5,.264],pose.move,pose.cloth]);
- const h=706,w=h*art.width/art.height,x=(W-w)/2,y=82;
- oval(c,W/2,y+h-7,w*.34,15,'#0009');
- if(frame)c.drawImage(frame,x,y,w,h);
- else{
-  // Canvas fallback moves the upper body in adjacent samples, leaving both
-  // feet in their original pixels. It is deliberately kept small.
-  for(let row=0;row<art.height;row+=18){
-   const slice=Math.min(18,art.height-row),p=row/art.height;
-   const weight=Math.max(0,1-p/.57)**2;
-   const next=Math.max(0,1-(p+slice/art.height)/.57)**2;
-   c.drawImage(plate,0,row,art.width,slice,x+pose.move[0]*w*weight,
-    y+p*h-pose.move[1]*h*weight,w,slice/art.height*h+(weight-next)*pose.move[1]*h);
+ renderer.standingReferences??=new Map();
+ renderer.standingMeshes??=new Map();
+ const pose=reference?null:standingPose(t,name);
+ let frame;
+ if(reference){
+  if(!renderer.standingReferences.has(name))renderer.standingReferences.set(name,matte(renderer.makeSurface,art));
+  frame=renderer.standingReferences.get(name);
+ }else{
+  if(!renderer.standingMeshes.has(name)){
+   let mesh=null;
+   try{mesh=createPoseMesh(renderer.makeSurface,art,rig);}
+   catch(error){console.warn('Standing mesh unavailable:',error.message);}
+   renderer.standingMeshes.set(name,mesh);
   }
+  frame=renderer.standingMeshes.get(name)?.render(pose);
  }
- if(guides){
-  for(const pin of [[.28,.985],[.73,.985]])oval(c,x+w*pin[0],y+h*pin[1],5,5,s.accent);
-  c.fillStyle=s.accent;c.fillRect(x+w*.5-2,y+h*.264-2,4,4);
+ const h=700,w=h*art.width/art.height,x=(W-w)/2,y=88;
+ if(reference)oval(c,W/2,y+h,w*.34,12,'#0008');
+ else for(const [px,py] of rig.footprints)oval(c,x+w*px/1024,y+h*py/1536+4,w*.16,10,'#0008');
+ if(silhouette)c.filter='brightness(0) invert(1)';
+ c.drawImage(frame??art,x,y,w,h);
+ c.filter='none';
+ if(guides&&pose){
+  for(const [i,[px,py]] of pose.joints.entries()){
+   const tx=x+w*px/1024,ty=y+h*py/1536;
+   oval(c,tx,ty,5,5,rig.accent);
+   label(c,rig.joints[i][0],tx+11,ty+3,14,'#eaf2ff','left');
+  }
+  for(const [px,py] of rig.footprints)oval(c,x+w*px/1024,y+h*py/1536,7,7,rig.accent,2);
  }
  c.restore();
- return {name,time:t,backend:frame?'WebGL2':'Canvas',pose};
+ return {name,time:t,backend:reference?'Reference':frame?'WebGL2':'Canvas still',pose};
 }

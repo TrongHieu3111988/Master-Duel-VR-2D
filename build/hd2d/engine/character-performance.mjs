@@ -46,7 +46,32 @@ export function solveArm(shoulder, target, upperLength, lowerLength, bend) {
  };
 }
 
-export function activationPerformance(track, time, rig) {
+// Normalized action time, shoulder load, shoulder lift, wrist lead, chin.
+// The release and recovery timestamps still come from the existing cue.
+export const activationKeys={
+ y:[
+  [0,0,0,0,0],[.24,-1,1,2,-1],[.53,-4,3,1,2],
+  [.72,6,-4,11,-4],[1,9,-4,0,-5],[1.24,6,0,3,-2],[1.72,2,1,0,0]
+ ],
+ a:[
+  [0,0,0,0,0],[.19,-3,2,3,-2],[.5,-7,6,0,4],
+  [.72,8,-8,20,-6],[1,13,-7,0,-8],[1.2,9,1,10,-3],[1.65,4,2,0,0]
+ ]
+};
+
+function bodyAction(track,time,rig,release,recovery){
+ const keys=activationKeys[track.owner];
+ const phase=time<=release?clamp((time-track.select)/Math.max(.001,release-track.select)):
+  1+clamp((time-release)/.9,0,.72);
+ const next=keys.findIndex(key=>key[0]>phase);
+ const [a,b]=next>0?[keys[next-1],keys[next]]:[keys.at(-1),keys.at(-1)];
+ const progress=smooth(a[0],b[0]+.000001,phase);
+ const direction=Math.sign((track.sequence?rig.chant:rig.reach)[1][0]-rig.joints[0][0]);
+ const [x,y,lead,head]=a.slice(1).map((v,i)=>mix(v,b[i+1],progress)*(1-recovery));
+ return {shift:[direction*x,y],lead,head};
+}
+
+export function activationPerformance(track, time, rig, authored=false) {
  const [shoulder, elbow, wrist] = rig.joints;
  const style = styles[track.owner];
  const anticipation = Math.max(track.select+.05,track.at-.22);
@@ -58,7 +83,8 @@ export function activationPerformance(track, time, rig) {
  const weight = engagement*(1-recovery);
  const prep = rig.anticipation[1];
  const target = (track.sequence ? rig.chant : rig.reach)[1];
- const arc = (track.owner==='a' ? 17 : 11)*Math.sin(Math.PI*extension);
+ const body=authored?bodyAction(track,time,rig,release,recovery):null;
+ const arc = (track.owner==='a' ? 17 : 11)*Math.sin(Math.PI*extension)+(body?.lead??0);
  const follow = smooth(release+.12,release+.57,time);
  const requested = [
   mix(wrist[0],mix(prep[0],target[0],extension),weight),
@@ -68,7 +94,8 @@ export function activationPerformance(track, time, rig) {
  const lowerLength = Math.hypot(wrist[0]-elbow[0],wrist[1]-elbow[1]);
  const bend = (wrist[0]-shoulder[0])*(elbow[1]-shoulder[1])-
   (wrist[1]-shoulder[1])*(elbow[0]-shoulder[0]);
- const solved = solveArm(shoulder,requested,upperLength,lowerLength,bend);
+ const pivot=body?[shoulder[0]+body.shift[0],shoulder[1]+body.shift[1]]:shoulder;
+ const solved = solveArm(pivot,requested,upperLength,lowerLength,bend);
  let phase = 'intent';
  if(recovery > 0)phase = 'recovery';
  else if(time > release+.25)phase = 'follow-through';
@@ -77,5 +104,5 @@ export function activationPerformance(track, time, rig) {
  else if(time >= anticipation)phase = 'anticipation';
  else if(engagement > .58)phase = 'selection';
  else if(engagement > .05)phase = 'left-hand release';
- return {...solved,weight,extension,recovery,phase,upperLength,lowerLength};
+ return {...solved,weight,extension,recovery,phase,upperLength,lowerLength,pivot,body};
 }
