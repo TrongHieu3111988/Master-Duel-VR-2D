@@ -1,0 +1,17 @@
+# Recovered media belongs in authorized private storage.
+# Existing tracked files are unaffected.
+/build/**/*.png
+/build/**/*.jpg
+/build/**/*.jpeg
+/build/**/*.webp
+/build/**/*.gif
+/build/**/*.mp4
+/build/**/*.webm
+/build/**/*.m4a
+/build/**/*.mp3
+/build/**/*.wav
+/build/**/*.ogg
+/build/**/*.glb
+/build/**/*.fbx
+/dist/
+/offline-recovery/
