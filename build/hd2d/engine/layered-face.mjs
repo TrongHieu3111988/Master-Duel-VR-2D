@@ -1,6 +1,7 @@
 import {smooth,mix} from './timeline.mjs';
 import {createPoseSurface} from './pose-surface.mjs';
 import {sampleSpeech,speechTrack} from './speech-performance.mjs';
+import {drawMouthCel,mouthAsset} from './mouth-cels.mjs';
 
 export const faceAsset={key:'v961-face-bases',path:'assets/v961/face-bases.webp'};
 
@@ -130,6 +131,8 @@ export function layeredFace(renderer,mode,t,line,premium=false,eyeActing=false,e
  }
  if(source)ctx.drawImage(source,0,0);
  else ctx.drawImage(atlas,pose.cel*512,0,512,512,0,0,512,512);
- drawMouth(ctx,pose,viseme,mode,premium);
+ const mouth=renderer.reg.image(mouthAsset.key);
+ if(mouth)drawMouthCel(ctx,mouth,pose,viseme,mode);
+ else drawMouth(ctx,pose,viseme,mode,premium);
  return canvas;
 }

@@ -1,16 +1,17 @@
 import {standingRigs} from './standing-poses.mjs';
 import {handKeyTimes} from './hand-performance.mjs';
 import {studioPerformance} from './studio-performance.mjs';
+import {gridKeyTimes} from './starting-grid-cels.mjs';
 
 // The studio samples the Episode renderer. Its loop bounds and review controls
 // are viewer state and never modify the screenplay or Duel Ledger.
-export function mountAnimationStudio({episode, clock, stage, render, readFrame, readPoses, onSeek, onTransport,waveforms=[]}) {
+export function mountAnimationStudio({episode, clock, stage, render, readFrame, readPoses, onSeek, onTransport,waveforms=[],handAtlas}) {
  const panel = document.createElement('section');
  panel.id = 'animation-studio';
  panel.setAttribute('aria-label','Character Animation Studio');
  const clips = [
   {name:'Yukira and Agoni · riding loop',from:104,to:108},
-  {name:'Starting Grid to launch',from:91.3,to:103},
+  {name:'Starting Grid to launch',from:episode.shots[9].start,to:103,grid:true},
   {name:'Corner and checkpoint',from:120,to:136.8},
   {name:"Yukira · Let's Duel",from:51.34,to:52.72},
   {name:'Yukira · Regina activation',from:214.98,to:219},
@@ -101,10 +102,11 @@ export function mountAnimationStudio({episode, clock, stage, render, readFrame, 
  button('Previous frame',()=>seek(clock.time-1/30));
  button('Next frame',()=>seek(clock.time+1/30));
  function poseStep(direction){
-  const {standing,from,to}=selected();
+  const {standing,from,to,grid}=selected();
   const data=readFrame();
   const track=data?.presentation?.track??data?.choreography?.tracks.find(item=>item.select<to&&item.poseEnd>=from);
   const times=standing?standingRigs[standing].keys.map(key=>key[1]):
+   grid?gridKeyTimes(episode).filter(time=>time>=from&&time<=to):
    track?[...new Set([track.select,track.at,...handKeyTimes(track),track.sequence?.reveal??track.revealAt,track.poseEnd])].sort((a,b)=>a-b).filter(time=>time>=from&&time<=to):[from,to];
   const next=direction>0?times.find(time=>time>clock.time+.002):times.findLast(time=>time<clock.time-.002);
   if(next!=null)seek(next);
@@ -112,10 +114,10 @@ export function mountAnimationStudio({episode, clock, stage, render, readFrame, 
  button('Previous key pose',()=>poseStep(-1));
  button('Next key pose',()=>poseStep(1));
  const baseline = document.createElement('a');
- baseline.href='golden.html?episode=1&studio=1&motion=v102';
- baseline.textContent='Compare V10.2 motion';
+ baseline.href='golden.html?episode=1&studio=1&art=v103';
+ baseline.textContent='Compare V10.3 artwork';
  panel.append(baseline,frame,note);
- const inspect=studioPerformance(panel,episode,waveforms);
+ const inspect=studioPerformance(panel,episode,waveforms,handAtlas);
  stage.after(panel);
  function update(){
   const data=readFrame(),clipTime=clock.time-selected().from;

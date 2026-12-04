@@ -56,6 +56,26 @@ const v103=[
  ['Scrap Synchron and Deck Out',829,851,'b'],
  ['Seated ending',880,886,'a']
 ];
+const v104=[
+ ['Concealed-face declaration',51.3,53.8,'a'],
+ ['Starting Grid, load, and release onto pegs',90.8,103.8,'a'],
+ ['Acceleration and traffic merge',104,114.5,'b'],
+ ['Corner and braking',117.2,135.2,'a'],
+ ['Yukira left hand and Card Reveal',214.8,218.8,'a'],
+ ['Regina to Ghost Ogre, continuous camera B',214.8,235.8,'b'],
+ ['Baronne Synchro and field arrival',286.6,302.6,'a'],
+ ['Cornering with established holograms',410,421,'b'],
+ ['Agoni fear and realization',801.6,809.6,'b'],
+ ['Draw attempt and Deck Out',828.5,851.5,'b'],
+ ['Seated sunrise',880.2,887.2,'a']
+];
+const artworkCompare=[
+ ['Starting Grid through takeoff',94.25,98.75,'a'],
+ ['Yukira HUD selection and release',215.17,218.17,'a'],
+ ['Agoni HUD selection and release',222.85,225.85,'b'],
+ ["Let's Duel",51.47,52.64,'a'],
+ ['Agoni fear and loss of composure',803.2,806.7,'b']
+];
 const directory = path.resolve(process.env.MDVR_CAPTURE_BUILD || build);
 const fps = Number(process.env.MDVR_CAPTURE_FPS || 12);
 
@@ -69,7 +89,8 @@ async function ffmpeg(args){
 
 async function render(browser, name, segments, out) {
  const studio=segments.some(segment=>segment.length>4);
- const params={episode:1,capture:1,quality:'low',t:104,[studio?'studio':'showcase']:1};
+ const params={episode:1,capture:1,quality:'low',t:104,[studio?'studio':'showcase']:1,
+  ...(process.env.MDVR_CAPTURE_ART?{art:process.env.MDVR_CAPTURE_ART}:{})};
  const {page,errors}=await open(browser,params,{width:960,height:540},directory);
  const episode=await page.evaluate(()=>MDVRGolden.episode);
  const backend=await assertWebGL(page);
@@ -121,7 +142,8 @@ async function render(browser, name, segments, out) {
  await fs.mkdir(out,{recursive:true});
  const sets={showcase:['MDVR_V10_Gameplay_Showcase',showcase],acting:['MDVR_V10_Animation_Review',acting],
   baseline:['MDVR_V10_Baseline_Runtime',sample],compare:['MDVR_V10_Candidate_Runtime',sample],
-  poses:['MDVR_V102_Pose_Review',poses],sequence:['MDVR_V102_Gameplay',sequence],v103:['MDVR_V103_Gameplay',v103]};
+  poses:['MDVR_V102_Pose_Review',poses],sequence:['MDVR_V102_Gameplay',sequence],v103:['MDVR_V103_Gameplay',v103],
+  v104:['MDVR_V104_Gameplay',v104],artwork:['MDVR_Art_Comparison',artworkCompare]};
  if(!sets[mode]||!Number.isInteger(fps)||fps<8||fps>60)throw Error('Choose a capture mode at 8–60 fps.');
  const [name,segments]=sets[mode];
  const selected=process.env.MDVR_CAPTURE_CLIPS?process.env.MDVR_CAPTURE_CLIPS.split(',').map(i=>segments[Number(i)]):segments;

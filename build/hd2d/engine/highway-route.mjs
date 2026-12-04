@@ -1,4 +1,4 @@
-import {goldenRoadPoint} from './golden-space.mjs';
+import {goldenRoadBasis} from './golden-space.mjs';
 import {mix,smooth} from './timeline.mjs';
 
 const TAU=Math.PI*2;
@@ -21,16 +21,29 @@ function point(s){
 
 export function highwayFrame(view,distance){
  const center=point(distance),a=heading(distance),ca=Math.cos(a),sa=Math.sin(a);
+ const stations=new Map();
  function pointAt(lane,z,height=0){
-  // Cut-ins, both bikes and all regular field slots share the calibrated near corridor.
-  if(Math.abs(z)<=17)return goldenRoadPoint(lane,z,height);
-  const s=distance+z, [x,y,d]=point(s), b=heading(s)-a;
-  const bank=(heading(s+9)-heading(s-9))*.22;
-  const u=smooth(17,110,Math.abs(z)), edge=goldenRoadPoint(lane,z,height);
+  // The ribbons, barriers and fixtures visit many lanes at the same station.
+  // Compute the original route basis once per station, for this frame only.
+  let row=stations.get(z);
+  if(!row){
+   const [localX,localCos,localSin]=goldenRoadBasis(z);
+   if(Math.abs(z)<=17)row={localX,localCos,localSin};
+   else{
+    const s=distance+z,[x,y,d]=point(s),b=heading(s)-a;
+    row={localX,localCos,localSin,x:(x-center[0])*ca-(d-center[2])*sa,
+     y:y-center[1],z:(d-center[2])*ca+(x-center[0])*sa,
+     cosine:Math.cos(b),sine:Math.sin(b),bank:(heading(s+9)-heading(s-9))*.22,
+     blend:smooth(17,110,Math.abs(z))};
+   }
+   stations.set(z,row);
+  }
+  const localX=row.localX+lane*row.localCos,localZ=z-lane*row.localSin;
+  if(row.blend===undefined)return [localX,height,localZ];
   return [
-   mix(edge[0],(x-center[0])*ca-(d-center[2])*sa+lane*Math.cos(b),u),
-   mix(edge[1],y-center[1]+height+lane*bank,u),
-   mix(edge[2],(d-center[2])*ca+(x-center[0])*sa-lane*Math.sin(b),u)
+   mix(localX,row.x+lane*row.cosine,row.blend),
+   mix(height,row.y+height+lane*row.bank,row.blend),
+   mix(localZ,row.z-lane*row.sine,row.blend)
   ];
  }
  const curve=heading(distance+34)-heading(distance-34);

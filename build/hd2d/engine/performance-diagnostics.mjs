@@ -1,6 +1,6 @@
 import {poseSurfaceMetrics} from './pose-surface.mjs';
 
-export function performanceDiagnostics(stage,canvas,road,backend,configuration){
+export function performanceDiagnostics(stage,canvas,road,backend,configuration,readRuntime){
  const panel=document.createElement('section');
  panel.className='mdvr-diagnostics';
  panel.setAttribute('aria-label','Runtime performance diagnostics');
@@ -9,7 +9,9 @@ export function performanceDiagnostics(stage,canvas,road,backend,configuration){
  const metrics=document.createElement('pre');
  const note=document.createElement('p');
  note.textContent='Benchmark: 03:35–03:50 at 1× in each camera. CPU timings measure frame submission. GPU timing, when available, covers the highway pass.';
- panel.append(title,metrics,note);
+ const download=document.createElement('button');
+ download.type='button';download.textContent='Download benchmark JSON';
+ panel.append(title,metrics,note,download);
  stage.after(panel);
  const gl=backend?road.getContext('webgl2'):null;
  const renderer=gl?.getExtension('WEBGL_debug_renderer_info');
@@ -37,6 +39,8 @@ export function performanceDiagnostics(stage,canvas,road,backend,configuration){
  function snapshot(last){
   const intervals=frames.map(frame=>frame.interval).filter(value=>value>0).sort((a,b)=>a-b);
   const total=intervals.reduce((a,b)=>a+b,0);
+  const slow=intervals.slice(-Math.max(1,Math.ceil(intervals.length*.01)));
+  const slowMs=slow.reduce((sum,ms)=>sum+ms,0);
   return {
    backend:backend?'WebGL2 + Canvas 2D':'Canvas 2D',device,
    software:/swiftshader|llvmpipe|software/i.test(device),
@@ -44,12 +48,25 @@ export function performanceDiagnostics(stage,canvas,road,backend,configuration){
    dpr:devicePixelRatio,viewport:[innerWidth,innerHeight],quality:configuration(),
    samples:frames.length,fps:total?1000*intervals.length/total:null,
    p95Ms:intervals[Math.floor((intervals.length-1)*.95)]??null,
+   p99Ms:intervals[Math.floor((intervals.length-1)*.99)]??null,
+   onePercentLowFps:intervals.length>=100?1000*slow.length/slowMs:null,
+   intervalsMs:intervals.map(ms=>Math.round(ms*10)/10),
+   intervalsAbove33ms:intervals.filter(ms=>ms>1000/30).length,
    cpu:{state:average('state'),highway:average('road'),composite:average('canvas'),hud:average('hud'),total:average('total')},
-   gpuHighwayMs:gpuMs,drawCalls:last?.drawCalls??null,roadTextures:last?.textures??null,
+   gpuHighwayMs:gpuMs,drawCalls:last?.drawCalls??null,triangles:last?.triangles??null,roadTextures:last?.textures??null,
    pose:poseSurfaceMetrics(),heapBytes:performance.memory?.usedJSHeapSize??null
   };
  }
+ let lastHighway;
+ download.onclick=()=>{
+  const report={browser:navigator.userAgent,capturedAt:new Date().toISOString(),
+   ...snapshot(lastHighway),...readRuntime?.()};
+  const file=new Blob([JSON.stringify(report,null,2)+'\n'],{type:'application/json'});
+  const link=Object.assign(document.createElement('a'),{href:URL.createObjectURL(file),download:'MDVR-device-benchmark.json'});
+  link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+ };
  function push(phases,highway,playing){
+  lastHighway=highway;
   const now=performance.now(),interval=playing&&previous?now-previous:0;
   previous=playing?now:0;
   frames.push({...phases,interval});
@@ -60,7 +77,7 @@ export function performanceDiagnostics(stage,canvas,road,backend,configuration){
    metrics.textContent=[
     v.device, v.backend+' | '+v.quality,
     'Highway '+v.highway.join(' × ')+' | composite '+v.composite.join(' × ')+' | DPR '+v.dpr,
-    'FPS '+fmt(v.fps)+' | p95 '+fmt(v.p95Ms)+' ms | samples '+v.samples,
+    'FPS '+fmt(v.fps)+' | p95 '+fmt(v.p95Ms)+' ms | 1% low '+fmt(v.onePercentLowFps)+' | samples '+v.samples,
     'CPU '+fmt(v.cpu.total)+' ms | state '+fmt(v.cpu.state)+' | highway '+fmt(v.cpu.highway)+' | composite '+fmt(v.cpu.composite)+' | HUD '+fmt(v.cpu.hud),
     'Highway GPU '+fmt(v.gpuHighwayMs)+' ms | draw calls '+(v.drawCalls??'unavailable'),
     'Pose uploads '+v.pose.uploads+' | resident '+(v.pose.residentBytes/1048576).toFixed(1)+' MiB'

@@ -1,0 +1,90 @@
+{
+  "fixture": "Isolated Battlefield Workshop. All six pieces belong to Yukira. No Duel Ledger events are generated.",
+  "coordinates": [
+    "ownerLateralMeters",
+    "ownerLongitudinalMeters",
+    "flightHeightMeters"
+  ],
+  "cards": [
+    {
+      "cid": 16386,
+      "height": 6.2,
+      "slot": [
+        36.57,
+        6.27,
+        0.15
+      ],
+      "motion": "regal",
+      "short": "Baronne"
+    },
+    {
+      "cid": 8732,
+      "height": 7.4,
+      "slot": [
+        24.78,
+        0.01,
+        0.87
+      ],
+      "motion": "ice",
+      "short": "Trishula"
+    },
+    {
+      "cid": 21903,
+      "height": 1.28,
+      "slot": [
+        3,
+        -5.5,
+        1.58
+      ],
+      "motion": "creature",
+      "short": "Sonic Chick"
+    },
+    {
+      "cid": 21904,
+      "height": 2,
+      "slot": [
+        11,
+        -4.25,
+        2.5
+      ],
+      "motion": "machine",
+      "short": "Scrap Synchron",
+      "provisional": true
+    },
+    {
+      "cid": 22310,
+      "height": 3.55,
+      "slot": [
+        15.22,
+        -2.43,
+        0.15
+      ],
+      "motion": "meister",
+      "short": "Junk Meister",
+      "provisional": true
+    },
+    {
+      "cid": 11384,
+      "height": 3.77,
+      "slot": [
+        20.77,
+        -5.8,
+        4.1
+      ],
+      "motion": "halo",
+      "short": "Herald"
+    }
+  ],
+  "reflow": {
+    "cid": 21903,
+    "offset": [
+      0.26,
+      -0.42,
+      0.91
+    ],
+    "from": 114.22,
+    "arrive": 115.1,
+    "release": 118.1,
+    "recover": 119.12
+  }
+}

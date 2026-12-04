@@ -42,8 +42,13 @@ export function goldenView(camera) {
  };
 }
 
-export function goldenRoadPoint(lane,z,height) {
+export function goldenRoadBasis(z) {
  const magnitude=Math.hypot(34,z),curve=.59602;
  const angle=Math.atan2(curve*z,magnitude);
- return [curve*(magnitude-34)+lane*Math.cos(angle),height,z-lane*Math.sin(angle)];
+ return [curve*(magnitude-34),Math.cos(angle),Math.sin(angle)];
+}
+
+export function goldenRoadPoint(lane,z,height) {
+ const [x,cosine,sine]=goldenRoadBasis(z);
+ return [x+lane*cosine,height,z-lane*sine];
 }

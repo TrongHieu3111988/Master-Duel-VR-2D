@@ -1,7 +1,7 @@
 import {drawArticulatedHand} from './hand-performance.mjs';
 import {sampleSpeech,speechTrack} from './speech-performance.mjs';
 
-export function studioPerformance(panel,episode,waveforms){
+export function studioPerformance(panel,episode,waveforms,handAtlas){
  const section=document.createElement('section');
  section.className='animation-detail';
  const hand=document.createElement('canvas');
@@ -20,11 +20,12 @@ export function studioPerformance(panel,episode,waveforms){
   const points=[rig.wrist,rig.palm,...rig.digits.flatMap(digit=>digit.world)];
   const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
   const x=Math.min(...xs),y=Math.min(...ys),w=Math.max(...xs)-x,h=Math.max(...ys)-y;
-  const scale=Math.min(224/(w+15),115/(h+15));
+  const padding=rig.cel?45:15;
+  const scale=Math.min(224/(w+padding),115/(h+padding));
   c.save();c.translate(130-(x+w/2)*scale,74-(y+h/2)*scale);c.scale(scale,scale);
-  drawArticulatedHand(c,rig,pose.owner);
+  drawArticulatedHand(c,rig,pose.owner,handAtlas?.(pose.owner));
   c.restore();
-  hand.setAttribute('aria-label','Left hand · '+rig.pose.name);
+  hand.setAttribute('aria-label','Left hand · '+(rig.cel?.name??rig.pose.name));
  }
 
  function drawSound(wave,time){

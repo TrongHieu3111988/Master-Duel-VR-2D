@@ -1,4 +1,5 @@
 import {clamp,mix,smooth} from './timeline.mjs';
+import {drawWristCel} from './wrist-cels.mjs';
 
 const shape=(thumb,index,middle,ring,little,spread)=>({curl:[thumb,index,middle,ring,little],spread});
 
@@ -75,7 +76,8 @@ const glove={
  a:{dark:'#16121e',mid:'#3c314b',light:'#766087',trim:'#84718f',accent:'#893bd2',skin:'#775765',litSkin:'#c58a80'}
 };
 
-export function drawArticulatedHand(ctx,hand,owner){
+export function drawArticulatedHand(ctx,hand,owner,atlas){
+ if(hand.cel&&atlas){drawWristCel(ctx,hand,atlas);return;}
  const colors=glove[owner];
  ctx.save();
  ctx.translate(...hand.wrist);

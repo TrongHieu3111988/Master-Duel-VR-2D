@@ -26,11 +26,15 @@ import {pilotDialogue} from './engine/acting-pilot.mjs';
 import {faceAsset} from './engine/layered-face.mjs';
 import {bodyPerformance,createEmotionClock} from './engine/rider-performance.mjs';
 import {performanceDiagnostics} from './engine/performance-diagnostics.mjs';
+import {wristAssets} from './engine/wrist-cels.mjs';
+import {mouthAsset} from './engine/mouth-cels.mjs';
+import {firstLaunchInsert,gridAssets,startingGridCel} from './engine/starting-grid-cels.mjs';
 
 const $=id=>document.getElementById(id);
 const stage=$('stage'),canvas=$('picture'),params=new URLSearchParams(location.search);
 const fullEpisode=params.get('episode')==='1'&&!params.has('bench');
 const v103=fullEpisode&&params.get('motion')!=='v102';
+const v104=v103&&params.get('art')!=='v103';
 const requestedPilot=params.get('pilot'),layeredPilot=fullEpisode||requestedPilot==='layered';
 const actingPilot=(requestedPilot==='acting'||layeredPilot)&&params.get('bench')!=='battlefield';
 const studioMode=fullEpisode&&params.get('studio')==='1';
@@ -72,7 +76,7 @@ async function boot(){
   stage.dataset.episode='true';
  }
  const [episode,data,metadata,{poses},motionAssets,cityLayers,scaleRegistry,transitions,workshopManifest]=await Promise.all([
-  read('data/episode01.json'),read('data/registry.json'),read('data/card-metadata.json'),read(cdn+'sprites.json'),read('assets/v93/riding-poses.json'),read('assets/v93/city-depth.json'),read('data/v94-hologram-scales.json'),read('assets/v94/transitions.json'),read('data/v95-battlefield.json')
+  read('data/episode01.json'),read('data/registry.json'),read('data/card-metadata.json'),read(cdn+'sprites.json'),read('assets/v93/riding-poses.json'),read('assets/v93/city-depth.json'),read('data/v94-hologram-scales.json'),read('assets/v94/transitions.json'),read(workshop&&params.get('art')!=='v103'?'data/v104-battlefield.json':'data/v95-battlefield.json')
  ]);
  if(workshop)for(const entry of workshopManifest.cards){
   const card=data.cards.find(c=>c.id===entry.cid);
@@ -97,6 +101,7 @@ async function boot(){
  data.assets.push(...transitionKeys.map(key=>({key,path:'assets/v94/'+key+'.webp'})));
  if(layeredPilot)data.assets.push(faceAsset);
  if(studioMode)data.assets.push(...standingAssets);
+ if(v104)data.assets.push(...wristAssets,mouthAsset,...gridAssets);
  const registry=new AssetRegistry(data);
  const activeAssets=new Set([...keys,...roadAssets,...extraPoses,...transitionKeys,...Object.keys(poses),'acting-cels','yukira-cutin','agoni-cutin','card-back']);
  if(layeredPilot)activeAssets.add(faceAsset.key);
@@ -130,7 +135,10 @@ async function boot(){
  const quality=$('render-quality');
  quality.value=params.get('quality')==='low'||!params.has('quality')&&innerWidth<1350?'low':'high';
  quality.disabled=!highway;
- const diagnostics=params.get('perf')==='1'?performanceDiagnostics(stage,canvas,$('highway'),highway,()=>quality.value):null;
+ const diagnostics=params.get('perf')==='1'?performanceDiagnostics(stage,canvas,$('highway'),highway,()=>quality.value,()=>({
+  frame:window.MDVRGolden?.renderedFrame(),audio:window.MDVRGolden?.audioSnapshot(),
+  assetFailures:registry.check().failures,contextLost:!highway
+ })):null;
  $('highway').addEventListener('webglcontextlost',()=>{
   highway=null;stage.dataset.hybrid='false';quality.disabled=true;
   text($('render-status'),'Canvas · WebGL context lost');dirty=true;
@@ -399,9 +407,11 @@ async function boot(){
  }
  function stageData(t,view){
   const sampled=replay?.sample(t,view,renderer.opts)??directedSample(episode,t,{...renderer.opts,perspective:view==='a'?'y':'a'});
-  const m={...sampled,golden:view,debug:guides||!!studio?.guides,v10:fullEpisode,v102:fullEpisode,v103};
+  const m={...sampled,golden:view,debug:guides||!!studio?.guides,v10:fullEpisode,v102:fullEpisode,v103,v104};
   if(v103)m.emotion=emotionClock(t);
-  if(m.replay?.narrative){
+  const launchInsert=v104&&firstLaunchInsert(episode,t);
+  if(m.replay?.narrative||launchInsert){
+   if(launchInsert)m.replay={...m.replay,narrative:true};
    delete m.golden;
    m.actingPilot=true;m.layeredPilot=true;
    m.quality=quality.value;m.hud=settings.hud;
@@ -586,7 +596,7 @@ async function boot(){
   document.title='Master Duel VR · Character Animation Studio';
   document.body.dataset.studio='true';
   const {waveforms=[]}=await read('data/v103-dialogue-waveforms.json').catch(()=>({}));
-  studio=mountAnimationStudio({episode,clock,stage,render:renderAt,readFrame:()=>model,
+  studio=mountAnimationStudio({episode,clock,stage,render:renderAt,readFrame:()=>model,handAtlas:owner=>registry.image('v104-'+owner+'-hand'),
    waveforms,
    readPoses:()=>({standing:renderer.standingStatus,face:renderer.facePoseStatus}),
    onSeek:t=>{inspection.reset();clock.seek(t);syncAudio(true);renderAt(clock.time);},
@@ -601,6 +611,7 @@ async function boot(){
  }
  window.MDVRGolden={
   range,benchmarks,standingPose:()=>renderer.standingStatus??null,facePose:()=>renderer.facePoseStatus??null,renderStats:()=>highway?.stats()??null,diagnostics:()=>registry.check(),episode,
+  gridCels:t=>Object.fromEntries(['y','a'].map(owner=>[owner,v104?startingGridCel(episode,t,owner):null])),
   renderedFrame:()=>model?{t:model.t,shot:model.shot.id,scene:model.shot.scene,camera:settings.camera}:null,
   performanceSnapshot:diagnostics?()=>diagnostics.snapshot(highway?.stats()):undefined,
   clearPerformance:diagnostics?()=>diagnostics.clear():undefined,

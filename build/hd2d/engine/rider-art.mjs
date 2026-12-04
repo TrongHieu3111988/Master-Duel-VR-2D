@@ -2,6 +2,7 @@ import {path,oval} from './canvas-art.mjs';
 import {clamp,smooth} from './timeline.mjs';
 import {projectPolygon,projectWheels,riderOrientation,wheelbase} from './race-space.mjs';
 import {canonicalRig,resolveDirectionalSprite,standardPlates} from './directional-sprites.mjs';
+import {firstLaunchInsert,gridReadyTime,raceLaunch,startingGridCel} from './starting-grid-cels.mjs';
 
 const actorMasks={
  y:[[0,0],[512,0],[512,164],[359,163],[329,174],[287,184],[270,207],[246,237],[191,235],[166,212],[135,201],[0,190]],
@@ -28,13 +29,16 @@ export function riderAction(episode,m,owner){
 
 export function vehicleGeometry(renderer,m,owner,pos){
  const heading=riderOrientation(m,owner),{rear,front}=projectWheels(m,owner);
- const start=m.t>=59.3&&!m.cold&&m.t<renderer.e.shots[13].start&&heading.angle<100;
+ const start=m.t>=59.3&&!m.cold&&heading.angle<100&&
+  (m.t<raceLaunch(renderer.e)||m.v104&&firstLaunchInsert(renderer.e,m.t));
  const action=riderAction(renderer.e,m,owner);
  const prior=m.directionProbe?riderOrientation(m.directionProbe,owner).spriteAzimuth:undefined;
  const ref=resolveDirectionalSprite(owner,{azimuth:heading.spriteAzimuth,elevation:heading.elevation,
   previousAzimuth:prior,profile:m.view.profile,bank:m.route.curve,action:action.kind,posePhase:action.phase});
  const gridIndex=(owner==='y'?0:2)+(front.x>rear.x?1:0);
- const [key,index]=start?['starting-grid-poses',gridIndex]:[ref.key,ref.index];
+ const gridCel=m.v104&&start?startingGridCel(renderer.e,m.t,owner):null;
+ const gridKey=gridCel&&renderer.reg.image(gridCel)?gridCel:'starting-grid-poses';
+ const [key,index]=start?[gridKey,gridIndex]:[ref.key,ref.index];
  const data=renderer.reg.metadata.get(key)?.frames[index];
  if(!data)return null;
  const contacts=start?[data.rearContact,data.frontContact]:ref.contacts??[data.rearContact,data.frontContact];
@@ -126,7 +130,7 @@ function drawContactShadow(c,m,anchor){
 }
 
 export function readyAt(episode,owner){
- return episode.shots[owner==='a'?9:10].start+.92;
+ return gridReadyTime(episode,owner);
 }
 
 function drawReady(renderer,m,owner,tint){

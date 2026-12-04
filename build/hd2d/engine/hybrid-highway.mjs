@@ -21,10 +21,11 @@ export function setHybridCamera(camera,v){
 
 const ribbonVertex=`
  attribute vec2 roadUV;
+ uniform float worldTravel;
  varying vec2 road;
  varying float depth;
  void main(){
-  road=roadUV;
+  road=vec2(roadUV.x,roadUV.y+worldTravel);
   vec4 p=modelViewMatrix*vec4(position,1.);
   depth=p.z;
   gl_Position=projectionMatrix*p;
@@ -39,6 +40,7 @@ const atmosphere=`
   return fract((q.x+q.y)*q.z);
  }
  float pulse(float x,float w){return clamp(1.-abs(x)/w,0.,1.);}
+ float fourth(float x){float square=x*x;return square*square;}
 `;
 const asphaltFragment=`
  varying vec2 road; varying float depth;
@@ -54,12 +56,13 @@ const asphaltFragment=`
   vec3 col=vec3(.095,.112,.199)+vec3(.04,.05,.082)*grain;
   float blur=smoothstep(0.,50.,speed)*(1.-smoothstep(4.,60.,depth));
   col*=.85+.15*sin(p.x*2.1-.4)*sin(p.x*.64);
-  float wet=pow(hash(floor(p*vec2(34.,.22))),4.);
+  float wet=fourth(hash(floor(p*vec2(34.,.22))));
+  float lamp=fourth(max(0.,1.-abs(fract(p.y/30.)-.5)*2.));
   for(int side=0;side<2;side++){
    float a=float(side)*2.-1., lane=p.x*a;
    float local=p.y+float(side)*12.;
    float block=floor(local/31.);
-   float streak=pow(max(0.,1.-abs(fract(local/31.)-.5)*(2.12-.86*blur)),4.);
+   float streak=fourth(max(0.,1.-abs(fract(local/31.)-.5)*(2.12-.86*blur)));
    float lateral=pulse(lane-4.83-(hash(vec2(block,5.))-.5)*2.85,4.1);
    vec3 glow=side==0?vec3(.19,.67,1.):vec3(.99,.125,.71);
    if(hash(vec2(block,1.))>.74)glow=vec3(1.,.52,.15);
@@ -77,7 +80,6 @@ const asphaltFragment=`
     col+=band*seam*(glow*.20+skyTint*.10)*(.53+.47*sheet)*detail;
     col+=glow*edgeReflection*.11*(.52+.48*seam);
    }
-   float lamp=pow(max(0.,1.-abs(fract(p.y/30.)-.5)*2.),4.);
    col+=vec3(1.,.57,.25)*lamp*pulse(lane-6.6,3.7)*(.10+wet*.63);
   }
   float lane=abs(p.x);
@@ -143,17 +145,20 @@ function ribbon(material,keys){
   const v=row*columns+col;
   idx.push(v,v+1,v+columns,v+1,v+columns+1,v+columns);
  }
+ for(let row=0;row<sections;row++)for(let col=0;col<columns;col++){
+  const offset=(row*columns+col)*2;
+  uv[offset]=keys[col][2];uv[offset+1]=start+row*3;
+ }
  geom.setAttribute('position',new T.BufferAttribute(pos,3).setUsage(T.DynamicDrawUsage));
- geom.setAttribute('roadUV',new T.BufferAttribute(uv,2).setUsage(T.DynamicDrawUsage));
+ geom.setAttribute('roadUV',new T.BufferAttribute(uv,2));
  geom.setIndex(idx);
  const mesh=new T.Mesh(geom,material);mesh.frustumCulled=false;
- function update(at,distance){
+ function update(at){
   for(let i=0;i<sections;i++){
    const z=start+i*3;
    for(let j=0;j<columns;j++){
-    const [x,y,u]=keys[j], k=i*columns+j;
+    const [x,y]=keys[j],k=i*columns+j;
     pos.set(at(x,z,y),k*3);
-    uv[k*2]=u;uv[k*2+1]=z+distance;
    }
   }
   geom.attributes.position.needsUpdate=true;geom.attributes.roadUV.needsUpdate=true;
@@ -196,8 +201,8 @@ export async function createHybridHighway(canvas,outputWidth){
  const atlas=await new T.TextureLoader().loadAsync(new URL('../assets/v94/facades.webp',import.meta.url).href);
  atlas.minFilter=T.LinearMipmapLinearFilter;atlas.anisotropy=Math.min(4,gl.capabilities.getMaxAnisotropy());
  const roadMat=new T.ShaderMaterial({vertexShader:ribbonVertex,fragmentShader:asphaltFragment,side:T.DoubleSide,
-  uniforms:{speed:{value:0},detail:{value:1},finish:{value:0}}});
- const railMat=new T.ShaderMaterial({vertexShader:ribbonVertex,fragmentShader:railFragment,side:T.DoubleSide});
+  uniforms:{worldTravel:{value:0},speed:{value:0},detail:{value:1},finish:{value:0}}});
+ const railMat=new T.ShaderMaterial({vertexShader:ribbonVertex,fragmentShader:railFragment,side:T.DoubleSide,uniforms:{worldTravel:{value:0}}});
  const surfaces=[ribbon(roadMat,[[-width,0,-width],[0,0,0],[width,0,width]])];
  for(const side of [-1,1]){
   const u=side<0?0:1;
@@ -230,7 +235,9 @@ export async function createHybridHighway(canvas,outputWidth){
   }
   const {pointAt:at}=m.view,distance=m.travel, direction=m.golden==='a'?-1:1;
   setHybridCamera(camera,m.view);
-  surfaces.forEach(piece=>piece.update(at,distance));
+  surfaces.forEach(piece=>piece.update(at));
+  roadMat.uniforms.worldTravel.value=distance;
+  railMat.uniforms.worldTravel.value=distance;
   roadMat.uniforms.speed.value=m.route.speed;
   roadMat.uniforms.finish.value=m.v10?1:0;
   roadMat.uniforms.detail.value=quality==='low'?.89:1.11;
