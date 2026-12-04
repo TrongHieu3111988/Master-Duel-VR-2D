@@ -1,0 +1,73 @@
+import {poseSurfaceMetrics} from './pose-surface.mjs';
+
+export function performanceDiagnostics(stage,canvas,road,backend,configuration){
+ const panel=document.createElement('section');
+ panel.className='mdvr-diagnostics';
+ panel.setAttribute('aria-label','Runtime performance diagnostics');
+ const title=document.createElement('h2');
+ title.textContent='Replay performance';
+ const metrics=document.createElement('pre');
+ const note=document.createElement('p');
+ note.textContent='Benchmark: 03:35–03:50 at 1× in each camera. CPU timings measure frame submission. GPU timing, when available, covers the highway pass.';
+ panel.append(title,metrics,note);
+ stage.after(panel);
+ const gl=backend?road.getContext('webgl2'):null;
+ const renderer=gl?.getExtension('WEBGL_debug_renderer_info');
+ const device=renderer?gl.getParameter(renderer.UNMASKED_RENDERER_WEBGL):backend?'WebGL2 renderer not disclosed':'Canvas 2D';
+ const timer=gl?.getExtension('EXT_disjoint_timer_query_webgl2');
+ const frames=[];
+ let previous=0,lastText=0,query=null,measuring=false,gpuMs=null;
+ function startRoad(){
+  if(!timer||gl.isContextLost())return;
+  if(query&&gl.getQueryParameter(query,gl.QUERY_RESULT_AVAILABLE)){
+   if(!gl.getParameter(timer.GPU_DISJOINT_EXT))gpuMs=gl.getQueryParameter(query,gl.QUERY_RESULT)/1e6;
+   gl.deleteQuery(query);query=null;
+  }
+  if(!query){
+   query=gl.createQuery();gl.beginQuery(timer.TIME_ELAPSED_EXT,query);measuring=true;
+  }
+ }
+ function stopRoad(){
+  if(!measuring)return;
+  gl.endQuery(timer.TIME_ELAPSED_EXT);measuring=false;
+ }
+ function average(key){
+  return frames.reduce((sum,frame)=>sum+(frame[key]??0),0)/Math.max(1,frames.length);
+ }
+ function snapshot(last){
+  const intervals=frames.map(frame=>frame.interval).filter(value=>value>0).sort((a,b)=>a-b);
+  const total=intervals.reduce((a,b)=>a+b,0);
+  return {
+   backend:backend?'WebGL2 + Canvas 2D':'Canvas 2D',device,
+   software:/swiftshader|llvmpipe|software/i.test(device),
+   highway:[road.width,road.height],composite:[canvas.width,canvas.height],
+   dpr:devicePixelRatio,viewport:[innerWidth,innerHeight],quality:configuration(),
+   samples:frames.length,fps:total?1000*intervals.length/total:null,
+   p95Ms:intervals[Math.floor((intervals.length-1)*.95)]??null,
+   cpu:{state:average('state'),highway:average('road'),composite:average('canvas'),hud:average('hud'),total:average('total')},
+   gpuHighwayMs:gpuMs,drawCalls:last?.drawCalls??null,roadTextures:last?.textures??null,
+   pose:poseSurfaceMetrics(),heapBytes:performance.memory?.usedJSHeapSize??null
+  };
+ }
+ function push(phases,highway,playing){
+  const now=performance.now(),interval=playing&&previous?now-previous:0;
+  previous=playing?now:0;
+  frames.push({...phases,interval});
+  if(frames.length>150)frames.shift();
+  if(now-lastText>750){
+   const v=snapshot(highway);
+   const fmt=x=>x==null?'unavailable':x.toFixed(2);
+   metrics.textContent=[
+    v.device, v.backend+' | '+v.quality,
+    'Highway '+v.highway.join(' × ')+' | composite '+v.composite.join(' × ')+' | DPR '+v.dpr,
+    'FPS '+fmt(v.fps)+' | p95 '+fmt(v.p95Ms)+' ms | samples '+v.samples,
+    'CPU '+fmt(v.cpu.total)+' ms | state '+fmt(v.cpu.state)+' | highway '+fmt(v.cpu.highway)+' | composite '+fmt(v.cpu.composite)+' | HUD '+fmt(v.cpu.hud),
+    'Highway GPU '+fmt(v.gpuHighwayMs)+' ms | draw calls '+(v.drawCalls??'unavailable'),
+    'Pose uploads '+v.pose.uploads+' | resident '+(v.pose.residentBytes/1048576).toFixed(1)+' MiB'
+   ].join('\n');
+   lastText=now;
+  }
+ }
+ function clear(){frames.length=0;previous=0;lastText=0;}
+ return {startRoad,stopRoad,push,snapshot,clear};
+}

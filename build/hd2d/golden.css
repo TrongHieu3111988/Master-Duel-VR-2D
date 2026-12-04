@@ -234,3 +234,15 @@ body[data-studio="true"] #stage{width:min(100vw,149dvh)}
 #animation-studio :is(p,output){width:100%;margin:0}
 #animation-studio p{color:#b1c9d3}
 #animation-studio a{color:#81f0ff}
+
+.animation-detail,.mdvr-diagnostics {
+ padding: .75rem 1rem;
+ color: #d6ecf4;
+ background: #101924;
+}
+.animation-detail { flex: 1 1 100%; }
+.animation-detail[hidden] { display:none; }
+.animation-detail canvas { max-width:100%; height:auto; background:#172533; margin:.15rem .5rem .4rem 0; }
+.animation-detail output { display:block; }
+#animation-studio select { max-width:min(18rem,82vw); }
+.mdvr-diagnostics pre { white-space:pre-wrap; line-height:1.45; }

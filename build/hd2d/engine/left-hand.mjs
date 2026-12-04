@@ -3,6 +3,7 @@ import {W,H,oval,path} from './canvas-art.mjs';
 import {mix,smooth} from './timeline.mjs';
 import {pilotGesture} from './acting-pilot.mjs';
 import {drawLayeredUpper,drawTorsoPose} from './layered-rider.mjs';
+import {sampleHand,handGeometry,drawArticulatedHand} from './hand-performance.mjs';
 
 // Native cel pixels. The front views show the left shoulder on screen-right.
 // In B, Yukira's far shoulder is obscured by her back and Agoni's is near us.
@@ -67,9 +68,11 @@ export function leftHandPose(m,owner,geometry){
   m.layeredPilot&&m.t<track.select+.17?'left-hand release':
   m.layeredPilot&&m.t>track.at-.22?'anticipation':'selection';
  const pivot=candidate?.pivot??shoulder;
+ const fingers=m.v103?handGeometry(sampleHand(track,m.t,weight,m.emotion?.tension),w,tip,geometry.key):null;
  return {owner,animation:track.id,view:geometry.key[0],phase:candidate?.phase??phase,anatomicalHand:'left',body:candidate?.body,
   ...(candidate?{ik:{upperLength:candidate.upperLength,lowerLength:candidate.lowerLength,unreachable:candidate.unreachable}}:{}),
-  weight,rotation,local:[pivot,e,w,tip],point:project(tip),rightGrip:project(rig.right),
+  weight,extension:throwWeight,rotation,local:[pivot,e,w,tip],point:project(tip),rightGrip:project(rig.right),
+  fingers,tips:fingers?.digits.map(d=>project(d.world.at(-1))),
   arm:[project(pivot),project(e),project(w),project(tip)],rightOccluded:!!rig.rightOccluded};
 }
 
@@ -120,13 +123,15 @@ export function drawLeftHand(renderer,g,pose,time,model){
  const rig=leftHandRigs[g.key],p=pose.local;
  c.save();c.translate(g.left,g.top);c.scale(k,k);
  const drawTorso=()=>{
-  if(pose.body&&drawTorsoPose(renderer,layers.torso,pose,rig))return;
+  if(pose.body&&drawTorsoPose(renderer,layers.torso,pose,rig,model.riderPerformance?.[pose.owner]))return;
   if(time==null)c.drawImage(layers.torso,0,0);
   else drawLayeredUpper(c,layers.torso,g.key,time,1-pose.weight*.6,model);
  };
  if(!rig.behind)drawTorso();
  if(rig.behind)c.globalAlpha*=smooth(.07,.28,pose.weight);
- for(let i=0;i<3;i++)segment(c,layers.segments[i],layers.joints[i],layers.joints[i+1],p[i],p[i+1],i!==2);
+ for(let i=0;i<2;i++)segment(c,layers.segments[i],layers.joints[i],layers.joints[i+1],p[i],p[i+1]);
+ if(pose.fingers&&pose.weight>.095)drawArticulatedHand(c,pose.fingers,pose.owner);
+ else segment(c,layers.segments[2],layers.joints[2],layers.joints[3],p[2],p[3],false);
  if(rig.behind){c.globalAlpha=1;drawTorso();}
  c.restore();
  if(pose.phase==='release'||pose.phase==='follow-through'||pose.phase==='card-reveal'){
@@ -141,13 +146,16 @@ export function drawHandGuides(c,hands){
   path(c,hand.arm.map(p=>[p.x,p.y]),color,2);
   oval(c,hand.point.x,hand.point.y,7,7,color,2);
   oval(c,hand.rightGrip.x,hand.rightGrip.y,5,5,'#f7faff',2);
+  for(const tip of hand.tips??[])oval(c,tip.x,tip.y,2,2,'#fff',1);
  }
 }
 
 // A collision guard spans the visible sleeve and fingertips instead of clipping the actor.
 export function armGuards(hands){
- return Object.values(hands??{}).flatMap(h=>h.arm.slice(1).map((p,i)=>{
-  const a=h.arm[i],pad=15;
+ return Object.values(hands??{}).flatMap(h=>[
+  ...h.arm.slice(1).map((p,i)=>[h.arm[i],p,15]),
+  ...(h.weight>.095?(h.tips??[]).map(p=>[h.point,p,9]):[])
+ ].map(([a,p,pad])=>{
   return {x:(Math.min(a.x,p.x)-pad)/W,y:(Math.min(a.y,p.y)-pad)/H,
    w:(Math.abs(a.x-p.x)+2*pad)/W,h:(Math.abs(a.y-p.y)+2*pad)/H};
  }));

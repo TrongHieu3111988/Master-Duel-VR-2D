@@ -28,6 +28,10 @@ export function speakingFrame(line,t,frames){
 export function agoniMood(m){
  if(m.state.result)return 'defeat';
  if(m.state.failed||m.state.deck===0)return 'realization';
+ if(m.emotion&&!m.cold){
+  const mode=m.emotion.amount>.5?m.emotion.name:m.emotion.from;
+  return mode==='amusement'?'enjoyment':mode;
+ }
  if(m.cold||m.state.deck<4)return 'fear';
  if(m.state.deck<9)return 'anxiety';
  if(m.state.deck<15)return 'doubt';

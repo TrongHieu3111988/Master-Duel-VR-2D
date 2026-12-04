@@ -1,6 +1,6 @@
 import {smooth,mix} from './timeline.mjs';
 import {createPoseSurface} from './pose-surface.mjs';
-import {voicePoses} from './voice-poses.mjs';
+import {sampleSpeech,speechTrack} from './speech-performance.mjs';
 
 export const faceAsset={key:'v961-face-bases',path:'assets/v961/face-bases.webp'};
 
@@ -13,36 +13,14 @@ const shapes={
  narrow:[11,2.5,5.1,.65,.65,.2],open:[11,3.8,10.6,1,.42,.48],
  round:[6.1,4.2,7.9,.15,.18,.38],r:[7.5,3.15,5.2,.38,.4,.18]
 };
-const groups={
- pau:'rest',m:'seal',b:'seal',p:'seal',f:'bite',v:'bite',th:'dental',dh:'dental',
- s:'hiss',z:'hiss',sh:'hiss',zh:'hiss',ch:'hiss',jh:'hiss',l:'tip',
- d:'tip',t:'tip',n:'tip',k:'narrow',g:'narrow',ng:'narrow',y:'narrow',
- ih:'narrow',iy:'narrow',eh:'narrow',ey:'narrow',ax:'narrow',
- aa:'open',ae:'open',ah:'open',ao:'open',aw:'open',ay:'open',hh:'open',
- er:'r',r:'r',ow:'round',uw:'round',uh:'round',oy:'round',w:'round'
-};
 const poses={
  opening:{cel:0,center:[402,241],tilt:.29,scale:[.95,.92],eyes:[[397,175],[427,202]]},
  yukira:{cel:0,center:[402,241],tilt:.29,scale:[1.04,1.04],eyes:[[397,175],[427,202]]},
  fear:{cel:1,center:[231,192],tilt:-.23,scale:[1.73,1.45],eyes:[[191,150],[237,124]]},
  defeat:{cel:2,center:[233,226],tilt:.075,scale:[1.28,.82],eyes:[[203,190],[254,173]]}
 };
-const openingTrack=[
- [.735,'pau'],[.773,'l'],[.854,'eh'],[.9,'t'],[.944,'s'],[.984,'pau'],
- [1.028,'d'],[1.178,'uw'],[1.245,'ah'],[1.323,'l'],[1.47,'pau']
-];
-
 export function visemeTrack(t,mode,line){
- const track=mode==='opening'?openingTrack:line&&voicePoses.get(Math.round(line.at*1000));
- const relative=mode==='opening'?t-51:t-(line?.at??0);
- if(!track||relative<0)return {shape:'rest',next:'rest',amount:0};
- const index=track.findIndex(([end])=>end>relative);
- if(index<0)return {shape:'rest',next:'rest',amount:0};
- const [end,phoneme]=track[index],name=groups[phoneme]??'narrow';
- const next=groups[track[index+1]?.[1]]??'rest';
- const start=track[index-1]?.[0]??0;
- const lead=Math.min((end-start)*.43,next==='seal' ? .024 : .042);
- return {shape:name,next,amount:smooth(end-lead,end,relative)};
+ return sampleSpeech(speechTrack(line,mode==='opening'),t);
 }
 
 function mouthPath(c,x,up,down,lift){
@@ -121,7 +99,7 @@ function faceSurface(renderer){
  return renderer.poseFace;
 }
 
-export function layeredFace(renderer,mode,t,line,premium=false,eyeActing=false){
+export function layeredFace(renderer,mode,t,line,premium=false,eyeActing=false,emotion=null){
  const atlas=renderer.reg.image(faceAsset.key);
  if(!atlas)return null;
  const pose=poses[mode],canvas=renderer.layeredFaceSurface??=renderer.makeSurface(512,512);
@@ -139,8 +117,10 @@ export function layeredFace(renderer,mode,t,line,premium=false,eyeActing=false){
   const [width,,down]=coordinates(viseme);
   const age=t-(line?.at??t);
   const saccade=eyeActing&&mode!=='opening'?smooth(.21,.29,age)*(1-smooth(.72,.82,age)):0;
-  const brief=eyeActing&&mode!=='opening'?smooth(1.04,1.095,age)*(1-smooth(1.12,1.20,age)):0;
-  const brow=eyeActing&&mode!=='opening'?(mode==='fear'?-1.9:1)*saccade:0;
+  const pressure=emotion?.tension??0;
+  const lead=pressure*.25;
+  const brief=eyeActing&&mode!=='opening'?smooth(1.04-lead,1.095-lead,age)*(1-smooth(1.12-lead,1.20-lead,age)):0;
+  const brow=eyeActing&&mode!=='opening'?(mode==='fear'?-1.9-pressure*.85:1)*saccade:0;
   source=faceSurface(renderer)?.render(renderer.facePlates.get(pose.cel),[
    pose.center.map(value=>value/512),down*.29*pose.scale[1],(width-9)*.18,
    ...pose.eyes,[saccade*(mode==='fear'?-1.9:1.7),brief*-.71],brow

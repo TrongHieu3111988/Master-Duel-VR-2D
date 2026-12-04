@@ -45,6 +45,17 @@ const sequence=[
  ['Baronne and recovery',288,299,'a'],
  ['Deck Out',829,845,'b']
 ];
+const v103=[
+ ['Starting Grid, launch and load on the pegs',91.3,107.3,'a'],
+ ['Cornering and Checkpoint braking',112,133,'a'],
+ ['Yukira selects and presents her left palm',214.5,219,'a'],
+ ['Agoni responds with Ghost Ogre',221.7,234.2,'b'],
+ ['Synchro Baronne and field recovery',284,297,'a'],
+ ['Physical right bank under active holograms',406,417,'b'],
+ ['Agoni realizes the Deck is empty',803,816,'b'],
+ ['Scrap Synchron and Deck Out',829,851,'b'],
+ ['Seated ending',880,886,'a']
+];
 const directory = path.resolve(process.env.MDVR_CAPTURE_BUILD || build);
 const fps = Number(process.env.MDVR_CAPTURE_FPS || 12);
 
@@ -110,7 +121,7 @@ async function render(browser, name, segments, out) {
  await fs.mkdir(out,{recursive:true});
  const sets={showcase:['MDVR_V10_Gameplay_Showcase',showcase],acting:['MDVR_V10_Animation_Review',acting],
   baseline:['MDVR_V10_Baseline_Runtime',sample],compare:['MDVR_V10_Candidate_Runtime',sample],
-  poses:['MDVR_V102_Pose_Review',poses],sequence:['MDVR_V102_Gameplay',sequence]};
+  poses:['MDVR_V102_Pose_Review',poses],sequence:['MDVR_V102_Gameplay',sequence],v103:['MDVR_V103_Gameplay',v103]};
  if(!sets[mode]||!Number.isInteger(fps)||fps<8||fps>60)throw Error('Choose a capture mode at 8–60 fps.');
  const [name,segments]=sets[mode];
  const selected=process.env.MDVR_CAPTURE_CLIPS?process.env.MDVR_CAPTURE_CLIPS.split(',').map(i=>segments[Number(i)]):segments;

@@ -3,9 +3,9 @@ import {smooth} from './timeline.mjs';
 import {goldenCameras} from './golden-space.mjs';
 import {riderAction} from './rider-art.mjs';
 import {formationHeight} from './summon-art.mjs';
-import {drawLeftHand} from './left-hand.mjs';
+import {drawLeftHand,leftHandRigs} from './left-hand.mjs';
 import {ridingCel} from './riding-transition.mjs';
-import {drawLayeredUpper,drawLockedLayers} from './layered-rider.mjs';
+import {drawCoordinatedUpper,drawLayeredUpper,drawLockedLayers} from './layered-rider.mjs';
 
 const staticRigs={
  a:{
@@ -80,14 +80,15 @@ export function goldenRider(renderer,m,owner,pos){
   }
  }else{
   const pose=ridingCel(renderer,m,owner,g.key);
-  if(m.layeredPilot)drawLockedLayers(renderer,g);
+  const drive=m.riderPerformance?.[owner];
+  if(m.layeredPilot)drawLockedLayers(renderer,g,drive);
   else c.drawImage(sprite,left,top,width,height);
   if(!drawLeftHand(renderer,g,m.hands?.[owner],m.layeredPilot?m.t:undefined,m)&&pose.image&&pose.rect){
    const k=height/sprite.height,[x,y,w,h]=pose.rect;
    const drift=k*Math.sin(step*.32+owner.charCodeAt(0))*1.52*vehicleSpeed;
    if(m.layeredPilot&&pose.pose==='idle'){
     c.save();c.translate(left,top);c.scale(k,k);
-    drawLayeredUpper(c,pose.image,g.key,m.t,1,m);
+    if(!drive||!drawCoordinatedUpper(renderer,pose.image,g.key,leftHandRigs[g.key],drive))drawLayeredUpper(c,pose.image,g.key,m.t,1,m);
     c.restore();
    }else c.drawImage(pose.image,...(pose.crop??[0,0,pose.image.width,pose.image.height]),
     left+x*k,top+y*k+(m.layeredPilot?0:drift),w*k,h*k);

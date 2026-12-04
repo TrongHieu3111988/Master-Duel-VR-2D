@@ -1,8 +1,10 @@
 import {standingRigs} from './standing-poses.mjs';
+import {handKeyTimes} from './hand-performance.mjs';
+import {studioPerformance} from './studio-performance.mjs';
 
 // The studio samples the Episode renderer. Its loop bounds and review controls
 // are viewer state and never modify the screenplay or Duel Ledger.
-export function mountAnimationStudio({episode, clock, stage, render, readFrame, readPoses, onSeek, onTransport}) {
+export function mountAnimationStudio({episode, clock, stage, render, readFrame, readPoses, onSeek, onTransport,waveforms=[]}) {
  const panel = document.createElement('section');
  panel.id = 'animation-studio';
  panel.setAttribute('aria-label','Character Animation Studio');
@@ -41,6 +43,9 @@ export function mountAnimationStudio({episode, clock, stage, render, readFrame, 
  for(const [title,key] of [['Animation Review','review'],['Reference','reference'],['Rig Inspection','rig'],['Production Playback','production']]){
   mode.add(new Option(title,key));
  }
+ const dialogue=control('Dialogue',document.createElement('select'));
+ dialogue.add(new Option('Follow timeline',''));
+ for(const [i,line] of episode.lines.entries())dialogue.add(new Option(line.speaker+' · '+line.text.slice(0,43),String(i)));
  const timeline=control('Clip timeline',document.createElement('input'));
  timeline.type='range';timeline.min='0';timeline.step='any';
  const rate=control('Speed',document.createElement('select'));
@@ -56,7 +61,13 @@ export function mountAnimationStudio({episode, clock, stage, render, readFrame, 
  const note = document.createElement('p');
  note.textContent='Standing pose candidates. A-pose artwork is available in Reference view.';
  const chosen=()=>clips[Number(clip.value)];
- const selected=()=>mode.value==='production'?{name:'Episode 01',from:0,to:episode.duration}:chosen();
+ const selected=()=>{
+  if(mode.value==='production')return {name:'Episode 01',from:0,to:episode.duration};
+  if(dialogue.value==='')return chosen();
+  const line=episode.lines[Number(dialogue.value)];
+  const opening=line.speaker==='YUKIRA'&&line.text==="Let's Duel.";
+  return {name:line.speaker,from:opening?51.57:line.at,to:opening?52.47:line.end,line,opening};
+ };
  function seek(t){
   const {from,to}=selected();
   clock.pause();
@@ -64,12 +75,18 @@ export function mountAnimationStudio({episode, clock, stage, render, readFrame, 
   onTransport();
  }
  clip.onchange=()=>{
+  dialogue.value='';
   if(mode.value==='reference'&&!chosen().standing)mode.value='review';
   seek(selected().from);
  };
  mode.onchange=()=>{
+  if(mode.value==='reference')dialogue.value='';
   if(mode.value==='reference'&&!chosen().standing)clip.value='10';
   seek(mode.value==='production'?Math.max(chosen().from,clock.time):selected().from);
+ };
+ dialogue.onchange=()=>{
+  if(dialogue.value!=='')mode.value='review';
+  seek(selected().from);
  };
  timeline.oninput=()=>seek(selected().from+Number(timeline.value));
  rate.onchange=()=>{
@@ -85,9 +102,10 @@ export function mountAnimationStudio({episode, clock, stage, render, readFrame, 
  button('Next frame',()=>seek(clock.time+1/30));
  function poseStep(direction){
   const {standing,from,to}=selected();
-  const track=readFrame()?.presentation?.track;
+  const data=readFrame();
+  const track=data?.presentation?.track??data?.choreography?.tracks.find(item=>item.select<to&&item.poseEnd>=from);
   const times=standing?standingRigs[standing].keys.map(key=>key[1]):
-   track?[track.select,track.at,track.sequence?.reveal??track.revealAt,track.poseEnd].filter(time=>time>=from&&time<=to):[from,to];
+   track?[...new Set([track.select,track.at,...handKeyTimes(track),track.sequence?.reveal??track.revealAt,track.poseEnd])].sort((a,b)=>a-b).filter(time=>time>=from&&time<=to):[from,to];
   const next=direction>0?times.find(time=>time>clock.time+.002):times.findLast(time=>time<clock.time-.002);
   if(next!=null)seek(next);
  }
@@ -97,6 +115,7 @@ export function mountAnimationStudio({episode, clock, stage, render, readFrame, 
  baseline.href='review/v96/';
  baseline.textContent='V9.6 baseline review';
  panel.append(baseline,frame,note);
+ const inspect=studioPerformance(panel,episode,waveforms);
  stage.after(panel);
  function update(){
   const data=readFrame(),clipTime=clock.time-selected().from;
@@ -109,7 +128,13 @@ export function mountAnimationStudio({episode, clock, stage, render, readFrame, 
   frame.textContent=`${selected().name} · ${Math.max(0,clipTime).toFixed(3)} s / ${(selected().to-selected().from).toFixed(2)} s · ${data?.shot.id??''}`+
    (palm?` · ${palm.phase} · left palm ${palm.point.x.toFixed(1)}, ${palm.point.y.toFixed(1)} · right grip ${palm.rightOccluded?'occluded':'registered'}`:'')+
    (standingStatus?.pose?` · ${standingStatus.pose.key} · ${standingStatus.backend}`:'')+
-   (face?` · ${face.mode} · viseme ${face.viseme}`:'');
+   (face?` · ${face.mode} · viseme ${face.viseme}`:'')+
+   (data?.riderPerformance?` · Yukira ${data.riderPerformance.y.state} · Agoni ${data.riderPerformance.a.state}`:'')+
+   (data?.emotion?` · Agoni ${data.emotion.name} ${Math.round(data.emotion.amount*100)}%`:'');
+  const clip=selected();
+  const opening=!!clip.opening||face?.mode==='opening';
+  const line=clip.line??(opening?episode.lines.find(l=>l.text==="Let's Duel."):data?.dialogue);
+  inspect(palm,line,clock.time,opening,mode.value==='rig');
  }
  return {
   get guides(){return anchors.checked||mode.value==='rig';},

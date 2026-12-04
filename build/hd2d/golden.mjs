@@ -4,7 +4,7 @@ import {createEpisodeReplay} from './engine/episode-replay.mjs';
 import {buildTravelClock,roadProjection,roadDirection} from './engine/road-flow.mjs';
 import {AssetRegistry} from './engine/registry.mjs';
 import {Renderer} from './engine/render.mjs';
-import {Timeline,routeAt,stateAt,clamp} from './engine/timeline.mjs';
+import {Timeline,routeAt,clamp} from './engine/timeline.mjs';
 import {directedSample,buildDuelHistory,visibleDuelState,names} from './engine/presentation.mjs';
 import {benchmarks,benchmarkLimit,createChoreography,presentationAt,artworkRect} from './engine/duel-choreography.mjs';
 import {applyComposition,createComposition,overlap,center,rect,fitCard} from './engine/duel-composition.mjs';
@@ -24,10 +24,13 @@ import {handtrapTrajectory} from './engine/handtrap-art.mjs';
 import {anatomy,idleSample} from './engine/layered-rider.mjs';
 import {pilotDialogue} from './engine/acting-pilot.mjs';
 import {faceAsset} from './engine/layered-face.mjs';
+import {bodyPerformance,createEmotionClock} from './engine/rider-performance.mjs';
+import {performanceDiagnostics} from './engine/performance-diagnostics.mjs';
 
 const $=id=>document.getElementById(id);
 const stage=$('stage'),canvas=$('picture'),params=new URLSearchParams(location.search);
 const fullEpisode=params.get('episode')==='1'&&!params.has('bench');
+const v103=fullEpisode&&params.get('motion')!=='v102';
 const requestedPilot=params.get('pilot'),layeredPilot=fullEpisode||requestedPilot==='layered';
 const actingPilot=(requestedPilot==='acting'||layeredPilot)&&params.get('bench')!=='battlefield';
 const studioMode=fullEpisode&&params.get('studio')==='1';
@@ -114,7 +117,9 @@ async function boot(){
  for(const [key,rect] of Object.entries({...poses,...motionAssets.poses}))registry.metadata.set(key,{rect});
  for(const [key,meta] of Object.entries(transitions))registry.metadata.set(key+'-transitions',meta);
  const clock=new Timeline(episode);
+ const emotionClock=createEmotionClock(episode);
  const renderer=new Renderer(canvas.getContext('2d'),registry,episode);
+ renderer.poseTextureLimit=v103&&params.get('texture-cache')!=='single'?6:1;
  let highway;
  if(params.get('renderer')!=='canvas'){
   try{highway=await (await import('./engine/hybrid-highway.mjs')).createHybridHighway($('highway'),params.get('capture')==='1'?Math.min(1280,Math.round(stage.clientWidth)):undefined);}
@@ -125,6 +130,7 @@ async function boot(){
  const quality=$('render-quality');
  quality.value=params.get('quality')==='low'||!params.has('quality')&&innerWidth<1350?'low':'high';
  quality.disabled=!highway;
+ const diagnostics=params.get('perf')==='1'?performanceDiagnostics(stage,canvas,$('highway'),highway,()=>quality.value):null;
  $('highway').addEventListener('webglcontextlost',()=>{
   highway=null;stage.dataset.hybrid='false';quality.disabled=true;
   text($('render-status'),'Canvas · WebGL context lost');dirty=true;
@@ -393,7 +399,8 @@ async function boot(){
  }
  function stageData(t,view){
   const sampled=replay?.sample(t,view,renderer.opts)??directedSample(episode,t,{...renderer.opts,perspective:view==='a'?'y':'a'});
-  const m={...sampled,golden:view,debug:guides||!!studio?.guides,v10:fullEpisode,v102:fullEpisode};
+  const m={...sampled,golden:view,debug:guides||!!studio?.guides,v10:fullEpisode,v102:fullEpisode,v103};
+  if(v103)m.emotion=emotionClock(t);
   if(m.replay?.narrative){
    delete m.golden;
    m.actingPilot=true;m.layeredPilot=true;
@@ -430,6 +437,7 @@ async function boot(){
    m.presentation=presentationAt(tracks,t,{...m.composition,reveal:m.revealRect},registry);
   }
   registerLeftHand(m);
+  if(v103)m.riderPerformance={y:bodyPerformance(m,'y'),a:bodyPerformance(m,'a')};
   m.presentation.cutIn??=agoniReactionTrack(m);
 
   m.fieldCue=fieldCueAt(m,history);
@@ -439,7 +447,9 @@ async function boot(){
   return m;
  }
  function renderAt(t){
+  const started=diagnostics?performance.now():0;
   model=stageData(t,settings.camera);
+  const afterState=diagnostics?performance.now():0;
   renderer.facePoseStatus=null;
   renderer.standingStatus=null;
   stage.dataset.standing=String(!!studio?.standing);
@@ -447,11 +457,17 @@ async function boot(){
   stage.dataset.hybrid=String(!!model.hybrid);
   const sequence=model.sequence;
   const insideOverlay=sequence&&t>=sequence.from+.48&&t<=sequence.end-.76;
-  if(model.hybrid&&!insideOverlay)highway.render(model,quality.value);
+  if(model.hybrid&&!insideOverlay){
+   diagnostics?.startRoad();
+   highway.render(model,quality.value);
+   diagnostics?.stopRoad();
+  }
+  const afterRoad=diagnostics?performance.now():0;
   if(studio?.standing)renderer.standingStatus=drawStandingReview(renderer,studio.standing,t,{
    guides:studio.guides,reference:studio.reference,silhouette:studio.silhouette
   });
   else renderer.draw(model);
+  const afterCanvas=diagnostics?performance.now():0;
   renderHud();
   if(studio?.standing)$('hud').hidden=true;
   const caption=active&&!studio?.standing&&settings.hud&&!model.scaleStudy&&(model.actingPilot?pilotDialogue(t,model.dialogue):model.dialogue);
@@ -462,7 +478,11 @@ async function boot(){
   text($('time'),clockLabel(clock.time)+' / '+clockLabel(episode.duration));
   lastT=t;dirty=false;
   studio?.update();
-  return stateAt(episode,t);
+  if(diagnostics){
+   const finish=performance.now();
+   diagnostics.push({state:afterState-started,road:afterRoad-afterState,canvas:afterCanvas-afterRoad,
+    hud:finish-afterCanvas,total:finish-started},highway?.stats(),clock.playing);
+  }
  }
  function playbackButton(){
   $('play').setAttribute('aria-label',clock.playing?'Pause':'Resume');
@@ -565,7 +585,9 @@ async function boot(){
  if(studioMode){
   document.title='Master Duel VR · Character Animation Studio';
   document.body.dataset.studio='true';
+  const {waveforms=[]}=await read('data/v103-dialogue-waveforms.json').catch(()=>({}));
   studio=mountAnimationStudio({episode,clock,stage,render:renderAt,readFrame:()=>model,
+   waveforms,
    readPoses:()=>({standing:renderer.standingStatus,face:renderer.facePoseStatus}),
    onSeek:t=>{inspection.reset();clock.seek(t);syncAudio(true);renderAt(clock.time);},
    onTransport:playbackButton});
@@ -580,6 +602,10 @@ async function boot(){
  window.MDVRGolden={
   range,benchmarks,standingPose:()=>renderer.standingStatus??null,facePose:()=>renderer.facePoseStatus??null,renderStats:()=>highway?.stats()??null,diagnostics:()=>registry.check(),episode,
   renderedFrame:()=>model?{t:model.t,shot:model.shot.id,scene:model.shot.scene,camera:settings.camera}:null,
+  performanceSnapshot:diagnostics?()=>diagnostics.snapshot(highway?.stats()):undefined,
+  clearPerformance:diagnostics?()=>diagnostics.clear():undefined,
+  audioSnapshot:()=>({paused:audio.paused,readyState:audio.readyState,sourceTime:audio.currentTime,
+   expected:Math.max(0,clock.time-episode.audio.shift),enabled:!muted,blocked:audioBlocked}),
   renderAt:(t,camera=settings.camera)=>{
    switchCamera(camera);
    if(active&&Math.abs(clock.time-t)>1)inspection.reset();
@@ -619,7 +645,7 @@ async function boot(){
      near:roadProjection(camera,14,0),far:roadProjection(camera,88,0),
      nearAfter:roadProjection(camera,14-roadDirection(camera)*next.route.speed*.04,0),
      farAfter:roadProjection(camera,88-roadDirection(camera)*next.route.speed*.04,0)},
-    scaleRegistry, motionAssets:extraPoses,phase:presentation.state,cutIn:presentation.cutIn?.owner??null,
+    scaleRegistry,motionAssets:extraPoses,performance:next.riderPerformance,emotion:next.emotion,phase:presentation.state,cutIn:presentation.cutIn?.owner??null,
     hand:next.hands,release:next.release,acting:cutInActing(next),armGuards:armGuards(next.hands),
     reveal:presentation.reveal,manifestation:emergenceGeometry(next,presentation)??null,
     revealOverlap:presentation.reveal?Object.values(layout.riders).map(r=>overlap(r,presentation.reveal.face)):[0,0],

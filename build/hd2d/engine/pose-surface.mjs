@@ -1,6 +1,9 @@
 // Small sprite compositor for localized animation. Canvas is still the
 // presentation surface and WebGL2 performs the actual texel deformation.
-export function createPoseSurface(makeSurface, width, height, effect, uniforms) {
+const metrics={draws:0,uploads:0,uploadedBytes:0,residentBytes:0};
+export const poseSurfaceMetrics=()=>({...metrics});
+
+export function createPoseSurface(makeSurface, width, height, effect, uniforms, capacity=1) {
  const canvas=makeSurface(width,height);
  const gl=canvas.getContext('webgl2',{alpha:true,antialias:false,premultipliedAlpha:false});
  if(!gl)return null;
@@ -38,26 +41,41 @@ export function createPoseSurface(makeSurface, width, height, effect, uniforms) 
  gl.deleteShader(fragment);
  gl.useProgram(program);
  gl.bindVertexArray(gl.createVertexArray());
- const texture=gl.createTexture();
- gl.bindTexture(gl.TEXTURE_2D,texture);
- gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
- gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
- gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
- gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
  const locations=uniforms.map(name=>gl.getUniformLocation(program,name));
- let uploaded=null;
+ const textures=new Map();
+ canvas.addEventListener?.('webglcontextlost',()=>{
+  for(const entry of textures.values())metrics.residentBytes-=entry.bytes;
+  textures.clear();
+ });
  return {
   render(sprite, args){
    if(gl.isContextLost())return null;
-   if(uploaded!==sprite){
+   let entry=textures.get(sprite);
+   if(!entry){
+    const texture=gl.createTexture(),bytes=sprite.width*sprite.height*4;
+    gl.bindTexture(gl.TEXTURE_2D,texture);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,sprite);
-    uploaded=sprite;
+    entry={texture,bytes};
+    metrics.uploads++;metrics.uploadedBytes+=bytes;metrics.residentBytes+=bytes;
+   }else{
+    textures.delete(sprite);
+    gl.bindTexture(gl.TEXTURE_2D,entry.texture);
+   }
+   textures.set(sprite,entry);
+   if(textures.size>capacity){
+    const [key,evicted]=textures.entries().next().value;
+    textures.delete(key);gl.deleteTexture(evicted.texture);metrics.residentBytes-=evicted.bytes;
    }
    args.forEach((v,index)=>{
     if(Array.isArray(v))gl.uniform2f(locations[index],...v);
     else gl.uniform1f(locations[index],v);
    });
    gl.drawArrays(gl.TRIANGLES,0,3);
+   metrics.draws++;
    return canvas;
   }
  };
