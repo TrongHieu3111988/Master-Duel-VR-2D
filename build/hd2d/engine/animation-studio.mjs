@@ -14,7 +14,9 @@ export function mountAnimationStudio({episode, clock, stage, render, readFrame, 
   {name:'Yukira · Baronne Synchro',from:episode.sequences[0].from-3.6,to:episode.sequences[0].end},
   {name:'Agoni · fear and realization',from:803.5,to:808},
   {name:'Agoni · Deck Out',from:episode.failureAt-1,to:episode.resultAt+6},
-  {name:'Yukira · seated sunrise',from:880.3,to:898.3}
+  {name:'Yukira · seated sunrise',from:880.3,to:898.3},
+  {name:'Yukira · standing idle study',from:0,to:4,standing:'Yukira'},
+  {name:'Agoni · standing idle study',from:0,to:4,standing:'Agoni'}
  ];
  function control(label, element){
   const container = document.createElement('label');
@@ -37,7 +39,7 @@ export function mountAnimationStudio({episode, clock, stage, render, readFrame, 
  anchors.type='checkbox';
  const frame = document.createElement('output');
  const note = document.createElement('p');
- note.textContent='V10 candidate · existing directional artwork. Standing idle and independently authored grip / facial layers remain pending.';
+ note.textContent='Standing studies use recovered front reference artwork. Pose and grip approvals remain pending.';
  const selected=()=>clips[Number(clip.value)];
  function seek(t){
   const {from,to}=selected();
@@ -63,6 +65,7 @@ export function mountAnimationStudio({episode, clock, stage, render, readFrame, 
  }
  return {
   get guides(){return anchors.checked;},
+  get standing(){return selected().standing;},
   tick(){
    const {from,to}=selected();
    if(!clock.playing)return;

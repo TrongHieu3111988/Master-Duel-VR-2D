@@ -1,0 +1,99 @@
+#!/usr/bin/env node
+const fs = require('node:fs/promises');
+const path = require('node:path');
+const {spawn} = require('node:child_process');
+const {launch, open, set, build} = require('./qa-v94-browser.cjs');
+const {assertWebGL} = require('./qa-v961-browser.cjs');
+
+const showcase = [
+ ['Starting Grid',90,103,'a'],
+ ['Acceleration and corner',103,118,'b'],
+ ['Checkpoint and Duel HUD',128,144,'a'],
+ ['Welcome Home and Fuwalos',151,163,'b'],
+ ['Regina and Ghost Ogre',214,234,'b'],
+ ['Baronne Synchro',279,296,'a'],
+ ['Late field and final draws',787,800,'b'],
+ ['Scrap Synchron and Deck Out',829,852,'a'],
+ ['Sunrise',881,890,'a']
+];
+const acting = [
+ ['Yukira standing idle study',0,4,'a',10],
+ ['Agoni standing idle study',0,4,'a',11],
+ ["Let's Duel",51.34,52.67,'a'],
+ ['Riding idle A',104,112,'a'],['Riding idle B',104,112,'b'],
+ ['Yukira reaches from the grip',214.9,219,'a'],
+ ['Agoni responds',222.5,229,'b'],
+ ['Fear',801,807,'b'],['Defeat',840,846,'a']
+];
+const sample = [
+ ["Let's Duel",51.34,52.67,'a'],['Starting Grid',95,100,'a'],
+ ['Corner',109,115,'b'],['Ghost Ogre',222.5,226.5,'b'],
+ ['Baronne',282,287,'a'],['Critical draw',834,842,'b']
+];
+const directory = path.resolve(process.env.MDVR_CAPTURE_BUILD || build);
+const fps = Number(process.env.MDVR_CAPTURE_FPS || 12);
+
+async function ffmpeg(args){
+ await new Promise((resolve,reject)=>{
+  const child=spawn('ffmpeg',['-loglevel','error','-y',...args],{stdio:['ignore','ignore','inherit']});
+  child.on('error',reject);
+  child.on('exit',code=>code===0?resolve():reject(Error('ffmpeg exited '+code)));
+ });
+}
+
+async function render(browser, name, segments, out) {
+ const studio=segments.some(segment=>segment.length>4);
+ const params={episode:1,capture:1,quality:'low',t:104,[studio?'studio':'showcase']:1};
+ const {page,errors}=await open(browser,params,{width:960,height:540},directory);
+ const episode=await page.evaluate(()=>MDVRGolden.episode);
+ const backend=await assertWebGL(page);
+ const records=[];
+ try{
+  if(studio)await page.addStyleTag({content:'body[data-studio="true"] #stage{width:960px;flex:none}'});
+  for(const [label,start,end,camera,standing] of segments){
+   if(studio)await page.locator('#animation-studio select').selectOption(String(standing??0));
+   const id=String(records.length).padStart(2,'0');
+   const frames=Math.round((end-start)*fps);
+   const clipFolder=path.join(out,'frames-'+id);
+   const clipFile=id+'.mp4';
+   await fs.mkdir(clipFolder,{recursive:true});
+   for(let i=0;i<frames;i++){
+    const frame=start+i/fps;
+    await set(page,frame,camera);
+    const options={path:path.join(clipFolder,String(i).padStart(5,'0')+'.jpg'),type:'jpeg',quality:84,animations:'disabled'};
+    if(studio)await page.locator('#stage').screenshot(options);
+    else await page.screenshot(options);
+   }
+   const audio=standing!==undefined
+    ? ['-f','lavfi','-i','anullsrc=r=48000:cl=stereo']
+    : ['-ss',String(start-episode.audio.shift),'-i',path.resolve(directory,'hd2d',episode.audio.path)];
+   const dur=frames/fps;
+   await ffmpeg(['-framerate',String(fps),'-i',path.join(clipFolder,'%05d.jpg'),
+    ...audio,
+    '-t',dur.toFixed(6),'-map','0:v','-map','1:a','-c:v','libx264','-preset','fast','-crf','19',
+    '-threads','3','-pix_fmt','yuv420p','-c:a','aac','-ar','48000','-ac','2','-af','apad','-movflags','+faststart',path.join(out,clipFile)]);
+   const evidence=path.join(out,id+'.jpg');
+   await fs.copyFile(path.join(clipFolder,String(Math.floor(frames/2)).padStart(5,'0')+'.jpg'),evidence);
+   await fs.rm(clipFolder,{recursive:true});
+   records.push({label,start,end:start+dur,camera,frames,clipFile,evidence:id+'.jpg',...(standing!==undefined&&{standing})});
+   await fs.writeFile(path.join(out,'manifest.json'),JSON.stringify({name,fps,backend,records,errors},null,2)+'\n');
+   console.log(label,frames,clipFile);
+  }
+ }finally{await page.close();}
+ if(errors.length)throw Error('Runtime errors: '+errors.join(' | '));
+ const list=path.join(out,'concat.txt');
+ await fs.writeFile(list,records.map(r=>"file '"+r.clipFile+"'").join('\n')+'\n');
+ await ffmpeg(['-f','concat','-safe','0','-i',list,'-c','copy','-movflags','+faststart',path.join(out,name+'.mp4')]);
+}
+
+(async()=>{
+ const [mode,outPath]=process.argv.slice(2);
+ const out=path.resolve(outPath||'../v10-runtime-evidence');
+ await fs.mkdir(out,{recursive:true});
+ const sets={showcase:['MDVR_V10_Gameplay_Showcase',showcase],acting:['MDVR_V10_Animation_Review',acting],
+  baseline:['MDVR_V10_Baseline_Runtime',sample],compare:['MDVR_V10_Candidate_Runtime',sample]};
+ if(!sets[mode]||fps<8||fps>30)throw Error('Choose baseline, compare, acting, or showcase at 8–30 fps.');
+ const browser=await launch();
+ try {await render(browser,...sets[mode],out);}
+ finally {await browser.close();}
+})().catch(error=>{console.error(error);process.exitCode=1;});

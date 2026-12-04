@@ -44,10 +44,13 @@ const asphaltFragment=`
  varying vec2 road; varying float depth;
  uniform float speed;
  uniform float detail;
+ uniform float finish;
  ${atmosphere}
  void main(){
   vec2 p=road;
-  float grain=hash(floor(p*vec2(58.,39.)));
+  vec2 footprint=fwidth(p);
+  float asphalt=hash(floor(p*vec2(58.,39.)));
+  float grain=mix(asphalt,mix(.5,asphalt,1.-smoothstep(.019,.12,max(footprint.x,footprint.y))),finish);
   vec3 col=vec3(.095,.112,.199)+vec3(.04,.05,.082)*grain;
   float blur=smoothstep(0.,50.,speed)*(1.-smoothstep(4.,60.,depth));
   col*=.85+.15*sin(p.x*2.1-.4)*sin(p.x*.64);
@@ -63,13 +66,27 @@ const asphaltFragment=`
    float ripple=.27+.73*hash(floor(vec2(lane*55.,p.y*1.2)));
    col+=glow*streak*lateral*(.10+.18*ripple+(1.01+.44*blur)*wet)*detail;
    col+=glow*.085*pulse(lane-6.85,2.3);
+   if(finish>0.5){
+    // World-registered light pools near the parapets. Soft lobes fade before
+    // the centerline so the rider and white lane marking remain readable.
+    float band=pow(pulse(lane-5.2,2.9),1.8);
+    float seam=pow(max(0.,1.-abs(fract((local+9.)/30.)-.5)*2.),1.75);
+    float sheet=.48+.32*sin(lane*13.+sin(local*.43))+.2*sin(lane*4.+local*.17);
+    float edgeReflection=pow(pulse(lane-6.86,.94),1.2);
+    vec3 skyTint=side==0?vec3(.38,.56,1.):vec3(.66,.28,1.);
+    col+=band*seam*(glow*.20+skyTint*.10)*(.53+.47*sheet)*detail;
+    col+=glow*edgeReflection*.11*(.52+.48*seam);
+   }
    float lamp=pow(max(0.,1.-abs(fract(p.y/30.)-.5)*2.),4.);
    col+=vec3(1.,.57,.25)*lamp*pulse(lane-6.6,3.7)*(.10+wet*.63);
   }
   float lane=abs(p.x);
   float divider=abs(lane-2.40);
   float aa=max(fwidth(p.x)*.68,.013);
-  float mark=(1.-smoothstep(.055,.060+aa,divider))*smoothstep(.31,.33,fract(p.y/9.));
+  float dash=fract(p.y/9.);
+  float dashAA=max(.016,min(.12,footprint.y/9.));
+  float mark=(1.-smoothstep(.055,.060+aa,divider))*mix(
+   smoothstep(.31,.33,dash),smoothstep(.31-dashAA,.31+dashAA,dash)*(1.-smoothstep(.975-dashAA,.975+dashAA,dash)),finish);
   float edge=1.-smoothstep(.052,.057+aa,abs(lane-6.96));
   col=mix(col,vec3(.80,.86,.96),max(mark,edge*.63)*(.82+.15*grain));
   gl_FragColor=vec4(haze(col,depth),1.);
@@ -179,7 +196,7 @@ export async function createHybridHighway(canvas,outputWidth){
  const atlas=await new T.TextureLoader().loadAsync(new URL('../assets/v94/facades.webp',import.meta.url).href);
  atlas.minFilter=T.LinearMipmapLinearFilter;atlas.anisotropy=Math.min(4,gl.capabilities.getMaxAnisotropy());
  const roadMat=new T.ShaderMaterial({vertexShader:ribbonVertex,fragmentShader:asphaltFragment,side:T.DoubleSide,
-  uniforms:{speed:{value:0},detail:{value:1}}});
+  uniforms:{speed:{value:0},detail:{value:1},finish:{value:0}}});
  const railMat=new T.ShaderMaterial({vertexShader:ribbonVertex,fragmentShader:railFragment,side:T.DoubleSide});
  const surfaces=[ribbon(roadMat,[[-width,0,-width],[0,0,0],[width,0,width]])];
  for(const side of [-1,1]){
@@ -215,6 +232,7 @@ export async function createHybridHighway(canvas,outputWidth){
   setHybridCamera(camera,m.view);
   surfaces.forEach(piece=>piece.update(at,distance));
   roadMat.uniforms.speed.value=m.route.speed;
+  roadMat.uniforms.finish.value=m.v10?1:0;
   roadMat.uniforms.detail.value=quality==='low'?.89:1.11;
   facadeMat.uniforms.smear.value.set(direction*Math.min(.054,m.route.speed*.0011),0);
   batches.forEach(b=>b.reset());

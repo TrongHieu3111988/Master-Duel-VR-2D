@@ -1,4 +1,5 @@
 import {smooth,mix} from './timeline.mjs';
+import {createPoseSurface} from './pose-surface.mjs';
 import {voicePoses} from './voice-poses.mjs';
 
 export const faceAsset={key:'v961-face-bases',path:'assets/v961/face-bases.webp'};
@@ -52,9 +53,21 @@ function mouthPath(c,x,up,down,lift){
  c.closePath();
 }
 
-function drawMouth(c,pose,viseme,mode){
+function coordinates(viseme){
  const from=shapes[viseme.shape],to=shapes[viseme.next];
- const [x,up,down,lift,teeth,tongue]=from.map((v,i)=>mix(v,to[i],viseme.amount));
+ return from.map((v,i)=>mix(v,to[i],viseme.amount));
+}
+
+function drawMouth(c,pose,viseme,mode,premium=false){
+ let [x,up,down,lift,teeth,tongue]=coordinates(viseme);
+ if(premium){
+  // Retain a lip line on closures. Ease tongue and teeth independently of
+  // jaw opening, with a softer cavity edge for the concealment close-up.
+  const stress=mode==='fear'?1.12:mode==='opening'?.89:1;
+  x*=stress;
+  down*=stress;
+  lift+=mode==='opening'?.31:mode==='fear'?-.67:0;
+ }
  c.save();c.translate(...pose.center);c.rotate(pose.tilt);c.scale(...pose.scale);
  mouthPath(c,x,up,down,lift);
  c.fillStyle=mode==='opening'||mode==='yukira'?'#673c3e':'#502e3a';c.fill();
@@ -79,13 +92,49 @@ function drawMouth(c,pose,viseme,mode){
  c.restore();
 }
 
-export function layeredFace(renderer,mode,t,line){
+const faceWarp=`
+ uniform vec2 center;
+ uniform float jaw;
+ uniform float cheek;
+ vec2 pose(vec2 p){
+  vec2 q=(p-center)*512.0;
+  float jawMask=(1.0-smoothstep(13.,34.,abs(q.x)))*smoothstep(-2.,11.,q.y)*(1.0-smoothstep(16.,37.,q.y));
+  float cheekMask=(1.0-smoothstep(8.,17.,abs(abs(q.x)-17.)))*(1.0-smoothstep(3.,16.,abs(q.y+6.)));
+  return p-vec2(sign(q.x)*cheek*cheekMask,jaw*jawMask)/512.0;
+ }
+`;
+
+function faceSurface(renderer){
+ if(renderer.poseFace===undefined){
+  try{renderer.poseFace=createPoseSurface(renderer.makeSurface,512,512,faceWarp,['center','jaw','cheek']);}
+  catch(error){console.warn('Face pose surface unavailable:',error.message);renderer.poseFace=null;}
+ }
+ return renderer.poseFace;
+}
+
+export function layeredFace(renderer,mode,t,line,premium=false){
  const atlas=renderer.reg.image(faceAsset.key);
  if(!atlas)return null;
  const pose=poses[mode],canvas=renderer.layeredFaceSurface??=renderer.makeSurface(512,512);
  const ctx=canvas.getContext('2d');
  ctx.clearRect(0,0,512,512);
- ctx.drawImage(atlas,pose.cel*512,0,512,512,0,0,512,512);
- drawMouth(ctx,pose,visemeTrack(t,mode,line),mode);
+ const viseme=visemeTrack(t,mode,line);
+ let source=null;
+ if(premium){
+  renderer.facePlates??=new Map();
+  if(!renderer.facePlates.has(pose.cel)){
+   const plate=renderer.makeSurface(512,512);
+   plate.getContext('2d').drawImage(atlas,pose.cel*512,0,512,512,0,0,512,512);
+   renderer.facePlates.set(pose.cel,plate);
+  }
+  const [width,,down]=coordinates(viseme);
+  source=faceSurface(renderer)?.render(renderer.facePlates.get(pose.cel),[
+   pose.center.map(value=>value/512),down*.29*pose.scale[1],(width-9)*.18
+  ]);
+  renderer.facePoseStatus={mode,time:t,backend:source?'WebGL2':'Canvas',viseme:viseme.shape,jaw:down};
+ }
+ if(source)ctx.drawImage(source,0,0);
+ else ctx.drawImage(atlas,pose.cel*512,0,512,512,0,0,512,512);
+ drawMouth(ctx,pose,viseme,mode,premium);
  return canvas;
 }

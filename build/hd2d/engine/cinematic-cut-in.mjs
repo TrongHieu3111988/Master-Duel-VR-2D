@@ -11,6 +11,13 @@ const faces={
  a:{asset:'agoni-cutin',mouth:[0,1,2,4],color:'#d481fe',accent:'#ef65cc'}
 };
 
+export function agoniReactionTrack(m){
+ const line=m.dialogue;
+ if(!m.v10||!m.composition||line?.speaker!=='AGONI'||m.sequence||
+    !['anxiety','fear','realization','defeat'].includes(agoniMood(m)))return null;
+ return {owner:'a',age:m.t-line.at,at:line.at,cutEnd:line.end,reaction:true};
+}
+
 export function cutInActing(m){
  const track=m.presentation.cutIn;
  if(!track)return null;
@@ -26,6 +33,7 @@ export function cutInActing(m){
  const heroFade=track.sequence?1-smooth(track.sequence.summon-.16,track.sequence.summon+.19,m.t):1;
  const opacity=heroFade*smooth(0,.22,age)*(1-smooth(track.cutEnd-track.at-.34,track.cutEnd-track.at,age));
  const faceMode=m.layeredPilot&&pilot?(owner==='y'?(line?'yukira':null):
+  m.v10&&track.reaction?(m.state.result||m.state.failed?'defeat':'fear'):
   ['fear','defeat'].includes(pilot.expression)?pilot.expression:null):null;
  return {...design,asset,frame,opacity,owner,age,mood,line:!!line,action:m.hands?.[owner]?.weight??0,
   ...(pilot?{expression:pilot.expression}:{}),...(faceMode?{faceMode,viseme:visemeTrack(m.t,faceMode,line)}:{})};
@@ -40,7 +48,7 @@ export function drawOpeningCutIn(renderer,m){
  const layer=renderer.openingCutInLayer??=renderer.makeSurface(512,512);
  const ctx=layer.getContext('2d');
  ctx.clearRect(0,0,512,512);
- const stable=m.layeredPilot?layeredFace(renderer,'opening',m.t):null;
+ const stable=m.layeredPilot?layeredFace(renderer,'opening',m.t,null,m.v10):null;
  if(stable)ctx.drawImage(stable,0,0);
  else ctx.drawImage(atlas,f.x,f.y,f.w,f.h,0,0,512,512);
  ctx.save();
@@ -73,7 +81,7 @@ export function drawArchiveAgoni(renderer,m){
  const mood=agoniMood(m);
  if(!['fear','realization','defeat'].includes(mood))return false;
  const mode=mood==='defeat'?'defeat':'fear';
- const face=layeredFace(renderer,mode,m.t,m.dialogue);
+ const face=layeredFace(renderer,mode,m.t,m.dialogue,m.v10);
  if(!face)return false;
  const age=m.t-m.dialogue.at;
  const opacity=smooth(0,.19,age)*(1-smooth(m.dialogue.end-.24,m.dialogue.end,m.t));
@@ -141,7 +149,7 @@ export function drawCinematicCutIn(renderer,m){
  c.translate(-w*.52,-h*.39);
  // A specimen keeps the face in a single cel. The outer strips carry hair drag,
  // shoulder lift and collar movement without blending duplicate faces.
- const stable=acting.faceMode?layeredFace(renderer,acting.faceMode,m.t,m.dialogue):null;
+ const stable=acting.faceMode?layeredFace(renderer,acting.faceMode,m.t,m.dialogue,m.v10):null;
  if(stable){
   const seam=312,body=(Math.sin(age*2.9)*1.25+action*4)*fit;
   c.drawImage(stable,0,0,512,seam,0,0,w,seam*fit);

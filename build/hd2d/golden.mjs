@@ -1,3 +1,4 @@
+import {drawStandingReview,standingAssets} from './engine/standing-idle.mjs';
 import {mountAnimationStudio} from './engine/animation-studio.mjs';
 import {createEpisodeReplay} from './engine/episode-replay.mjs';
 import {buildTravelClock,roadProjection,roadDirection} from './engine/road-flow.mjs';
@@ -14,7 +15,7 @@ import {projectRoad,projectRider,roadView,riderFormation} from './engine/race-sp
 import {highwayFrame} from './engine/highway-route.mjs';
 import {createCardInspection} from './engine/card-inspection.mjs';
 import {leftHandPose,armGuards} from './engine/left-hand.mjs';
-import {cutInActing} from './engine/cinematic-cut-in.mjs';
+import {agoniReactionTrack,cutInActing} from './engine/cinematic-cut-in.mjs';
 import {createBattlefield,fixtureTrack,measureBattlefield,pickHologram,refineBattlefield} from './engine/battlefield.mjs';
 import {fieldCueAt} from './engine/combo-cues.mjs';
 import {W,H} from './engine/canvas-art.mjs';
@@ -92,6 +93,7 @@ async function boot(){
  const transitionKeys=Object.keys(transitions).map(key=>key+'-transitions');
  data.assets.push(...transitionKeys.map(key=>({key,path:'assets/v94/'+key+'.webp'})));
  if(layeredPilot)data.assets.push(faceAsset);
+ if(studioMode)data.assets.push(...standingAssets);
  const registry=new AssetRegistry(data);
  const activeAssets=new Set([...keys,...roadAssets,...extraPoses,...transitionKeys,...Object.keys(poses),'acting-cels','yukira-cutin','agoni-cutin','card-back']);
  if(layeredPilot)activeAssets.add(faceAsset.key);
@@ -348,7 +350,7 @@ async function boot(){
  }
  function syncAudio(force=false){
   const t=clock.time;
-  if(workshop||!active||!clock.playing||muted||t<episode.audio.start||t>=episode.audio.end){audio.pause();return;}
+  if(workshop||studio?.standing||!active||!clock.playing||muted||t<episode.audio.start||t>=episode.audio.end){audio.pause();return;}
   const target=Math.max(0,t-episode.audio.shift);
   if(force||Math.abs(audio.currentTime-target)>.38)audio.currentTime=target;
   audio.playbackRate=clock.speed;
@@ -428,6 +430,8 @@ async function boot(){
    m.presentation=presentationAt(tracks,t,{...m.composition,reveal:m.revealRect},registry);
   }
   registerLeftHand(m);
+  m.presentation.cutIn??=agoniReactionTrack(m);
+
   m.fieldCue=fieldCueAt(m,history);
   if(!workshop&&(m.fieldCue||m.presentation.track?.reference))m.chainLabel={zone:rect(.35,.174,.30,.049)};
   const reflow=m.formation.some(item=>item.animation==='reflow');
@@ -436,14 +440,19 @@ async function boot(){
  }
  function renderAt(t){
   model=stageData(t,settings.camera);
+  renderer.facePoseStatus=null;
+  renderer.standingStatus=null;
+  stage.dataset.standing=String(!!studio?.standing);
   stage.dataset.state=model.presentation.state;
   stage.dataset.hybrid=String(!!model.hybrid);
   const sequence=model.sequence;
   const insideOverlay=sequence&&t>=sequence.from+.48&&t<=sequence.end-.76;
   if(model.hybrid&&!insideOverlay)highway.render(model,quality.value);
-  renderer.draw(model);
+  if(studio?.standing)renderer.standingStatus=drawStandingReview(renderer,studio.standing,t,studio.guides);
+  else renderer.draw(model);
   renderHud();
-  const caption=active&&settings.hud&&!model.scaleStudy&&(model.actingPilot?pilotDialogue(t,model.dialogue):model.dialogue);
+  if(studio?.standing)$('hud').hidden=true;
+  const caption=active&&!studio?.standing&&settings.hud&&!model.scaleStudy&&(model.actingPilot?pilotDialogue(t,model.dialogue):model.dialogue);
   $('captions').hidden=!caption;
   if(caption){text($('speaker'),caption.speaker);text($('line'),caption.text);}
   seek.value=clock.time;
@@ -566,7 +575,7 @@ async function boot(){
   $('menu').hidden=false;
  }
  window.MDVRGolden={
-  range,benchmarks,renderStats:()=>highway?.stats()??null,diagnostics:()=>registry.check(),episode,
+  range,benchmarks,standingPose:()=>renderer.standingStatus??null,facePose:()=>renderer.facePoseStatus??null,renderStats:()=>highway?.stats()??null,diagnostics:()=>registry.check(),episode,
   renderAt:(t,camera=settings.camera)=>{
    switchCamera(camera);
    if(active&&Math.abs(clock.time-t)>1)inspection.reset();
