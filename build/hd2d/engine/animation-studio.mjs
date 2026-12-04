@@ -112,8 +112,8 @@ export function mountAnimationStudio({episode, clock, stage, render, readFrame, 
  button('Previous key pose',()=>poseStep(-1));
  button('Next key pose',()=>poseStep(1));
  const baseline = document.createElement('a');
- baseline.href='review/v96/';
- baseline.textContent='V9.6 baseline review';
+ baseline.href='golden.html?episode=1&studio=1&motion=v102';
+ baseline.textContent='Compare V10.2 motion';
  panel.append(baseline,frame,note);
  const inspect=studioPerformance(panel,episode,waveforms);
  stage.after(panel);
@@ -132,7 +132,7 @@ export function mountAnimationStudio({episode, clock, stage, render, readFrame, 
    (data?.riderPerformance?` · Yukira ${data.riderPerformance.y.state} · Agoni ${data.riderPerformance.a.state}`:'')+
    (data?.emotion?` · Agoni ${data.emotion.name} ${Math.round(data.emotion.amount*100)}%`:'');
   const clip=selected();
-  const opening=!!clip.opening||face?.mode==='opening';
+  const opening=clip.line?clip.opening:face?.mode==='opening';
   const line=clip.line??(opening?episode.lines.find(l=>l.text==="Let's Duel."):data?.dialogue);
   inspect(palm,line,clock.time,opening,mode.value==='rig');
  }
