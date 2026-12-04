@@ -19,7 +19,8 @@
    <h1>THE THREE-DRAW<br><em>CURSE</em></h1>
    <button id="start" type="button">Play QA Scene</button>
    <button id="menu-replay" type="button">Replay QA Scene</button>
-   <a href="./">V9.1 episode archive</a>
+   <a href="golden.html?episode=1">Full Episode Replay</a>
+   <a href="./">Episode archive &amp; Workshops</a>
    <a href="?bench=battlefield&t=103">Battlefield Workshop</a>
    <a href="review/v95/">V9.5 benchmarks</a>
   </div>
@@ -63,11 +64,13 @@
    <output id="time"></output><input id="seek" type="range" aria-label="Episode time" step="0.01">
    <div class="tools"><button data-panel="info" aria-controls="card-info" title="Close Card Information or focus the hand">Card Info</button><button data-panel="history" aria-controls="duel-history">Duel Log</button><button id="hud-toggle" aria-pressed="true">HUD</button>
    <label class="camera-label"><span class="accessible">Camera</span><select id="camera"><option value="a">Camera A</option><option value="b">Camera B</option></select></label>
-   <button id="settings" aria-label="Settings" aria-controls="settings-panel" aria-expanded="false">⚙</button><button id="mute" aria-label="Mute audio" aria-pressed="false">♪</button><button id="fullscreen" aria-label="Fullscreen" aria-pressed="false">⛶</button></div>
+   <button id="showcase" type="button" aria-label="Showcase mode" aria-pressed="false">Showcase</button><button id="settings" aria-label="Settings" aria-controls="settings-panel" aria-expanded="false">⚙</button><button id="mute" aria-label="Mute audio" aria-pressed="false">♪</button><button id="fullscreen" aria-label="Fullscreen" aria-pressed="false">⛶</button></div>
   </nav>
   <div id="settings-panel" hidden>
    <label>Card Information timeout <select id="inspection-time" aria-label="Card Information inactivity timeout"><option value="3">3 seconds</option><option value="5" selected>5 seconds</option><option value="8">8 seconds</option><option value="12">12 seconds</option><option value="20">20 seconds</option></select></label>
    <label>Highway resolution <select id="render-quality"><option value="high">1080p</option><option value="low">720p</option></select></label>
+   <label class="episode-option">Playback speed <select id="speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
+   <label class="episode-option">Scene <select id="chapter"></select></label>
    <p id="render-status" role="status"></p>
   </div>
  </section>

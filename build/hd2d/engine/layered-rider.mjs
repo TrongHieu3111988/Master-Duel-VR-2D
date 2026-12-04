@@ -1,3 +1,4 @@
+import {ridingPerformance} from './character-performance.mjs';
 import {smooth} from './timeline.mjs';
 
 export const idlePeriod=4;
@@ -57,8 +58,11 @@ export function drawLockedLayers(renderer,g){
  renderer.c.drawImage(combined,g.left,g.top,g.width,g.height);
 }
 
-export function drawLayeredUpper(ctx,image,key,time,amplitude=1){
- const rig=rigs[key],m=idleSample(time,key),end=rig.headEnd+14;
+export function drawLayeredUpper(ctx,image,key,time,amplitude=1,model){
+ const rig=rigs[key];
+ const m=model?.v10?ridingPerformance(model,key.endsWith('y')?'y':'a'):idleSample(time,key);
+ // Keep the deformation above the grips and shoulder seams used by the arm rig.
+ const end=rig.headEnd+14;
  const cut=Math.min(end,image.height);
  // Both gloves lie below this deformation field. The lower torso, hip and
  // grips stay in their original native cel coordinates.
@@ -68,10 +72,11 @@ export function drawLayeredUpper(ctx,image,key,time,amplitude=1){
   const h=Math.min(12,cut-y);
   const head=(1-smooth(end*.46,end,y))*amplitude;
   const x=m.headX*head,dy=yShift(y),dh=yShift(y+h)-dy;
+  const yWind=model?.v10?m.hairY*head:0;
   const [left,mid,right]=[u,v-u,image.width-v];
   // Extend or contract only the outer hair region. Pin its inner edge to
   // the same transformed head to avoid drawing a duplicate silhouette.
-  const wind=m.hairX*head,outerLeft=key==='b-y';
+  const wind=(m.hairX+yWind*.25)*head,outerLeft=key==='b-y';
   const hairWidth=Math.max(1,mid+(outerLeft?-wind:wind));
   if(left)ctx.drawImage(image,0,y,left,h,x,y+dy,left,h+dh);
   if(mid)ctx.drawImage(image,u,y,mid,h,u+x+(outerLeft?wind:0),y+dy,hairWidth,h+dh);

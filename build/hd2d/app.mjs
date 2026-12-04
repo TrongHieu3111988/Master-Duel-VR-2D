@@ -170,6 +170,10 @@ function drawStudio(){const out=$('workshop-content');out.replaceChildren();
   }[studioTab];
   const row=el('div',undefined,'studio-row');out.append(row);
   if(studioTab==='environment')out.append(environmentPanel(renderer,registry,episode));
+  if(studioTab==='characters'){
+   const link=el('a','Open Character Animation Studio');
+   link.href='golden.html?episode=1&studio=1';out.append(link);
+  }
   else out.append(calibrationPanel(registry,episode));
   for(const [title,t] of samples){const b=el('button',title);b.onclick=()=>previewAt(t);row.append(b);}
   const gallery=el('div',undefined,'gallery');out.append(gallery);

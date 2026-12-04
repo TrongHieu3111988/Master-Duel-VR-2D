@@ -1,6 +1,9 @@
 import {smooth} from './timeline.mjs';
 
 function motion(m,owner){
+ // V10 drives routine riding, acceleration, cornering and reaction from
+ // one registered cel. Older independent action plates remain in their QA routes.
+ if(m.v10)return ['idle','idle',0];
  if(m.layeredIdleStudy)return ['idle','idle',0];
  const action=m.hands?null:m.presentation?.gesture;
  if(action&&(action.owner==null||action.owner===owner)){

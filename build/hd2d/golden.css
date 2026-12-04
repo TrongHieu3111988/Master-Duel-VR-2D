@@ -217,3 +217,20 @@ dialog::backdrop{background:#010511c9}
 #combo-event b{font-size:.69cqw;letter-spacing:.08em;color:#8defff}
 #combo-event[data-owner="a"]{border-color:#e9a4ff}
 #combo-event[data-owner="a"] b{color:#e9a4ff}
+
+/* Full episode uses the original Golden HUD with optional capture controls. */
+#stage:not([data-episode="true"]) :is(.episode-option,#showcase){display:none}
+#stage[data-showcase="true"] #transport{opacity:0;pointer-events:none}
+#stage[data-showcase="true"] #transport:focus-within,
+#stage[data-showcase="true"][data-controls="true"] #transport{opacity:1;pointer-events:auto}
+#stage[data-setup="true"] #turn strong{font-size:1.52cqw}
+#stage[data-result="true"] #phase{font-size:1.34cqw;color:#ffe7b5}
+
+body[data-studio="true"] #previz{display:flex;flex-direction:column;justify-content:center;min-height:100dvh}
+body[data-studio="true"] #stage{width:min(100vw,149dvh)}
+#animation-studio{display:flex;max-width:min(100vw,149dvh);flex-wrap:wrap;align-items:center;
+ gap:.55rem 1rem;padding:.65rem .85rem;background:#071c2b;color:#e2f8ff;font:14px system-ui}
+#animation-studio :is(label,output){display:flex;align-items:center;gap:.45rem}
+#animation-studio :is(p,output){width:100%;margin:0}
+#animation-studio p{color:#b1c9d3}
+#animation-studio a{color:#81f0ff}

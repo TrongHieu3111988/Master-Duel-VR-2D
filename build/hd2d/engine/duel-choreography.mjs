@@ -39,12 +39,12 @@ function activationTrack(cue,trap,arrival){
   poseEnd:start+2.54,cutEnd:start+2.85,reference:cue};
 }
 
-export function createChoreography(episode){
+export function createChoreography(episode,limit=benchmarkLimit){
  const traps=handtrapEvents(episode);
  const arrivals=[...episode.events,...episode.normalEvents]
-  .filter(e=>e.at<=benchmarkLimit&&!episode.sequences.some(s=>s.id===e.cards[0]))
+  .filter(e=>e.at<=limit&&!episode.sequences.some(s=>s.id===e.cards[0]))
   .flatMap(event=>event.cards.map(cid=>({cid,event})));
- const cues=episode.cues.filter(cue=>cue.at<=benchmarkLimit&&kinds.has(cue.kind));
+ const cues=episode.cues.filter(cue=>cue.at<=limit&&kinds.has(cue.kind));
  const tracks=cues.map(cue=>activationTrack(cue,traps.find(t=>t.cue===cue),
   arrivals.find(({cid,event})=>cid===cue.cid&&event.at>=cue.at-.25&&event.at-cue.at<4)));
  for(const arrival of arrivals){
@@ -58,13 +58,13 @@ export function createChoreography(episode){
    select:start-.42,at:start,revealAt:start+.20,manifestAt:event.at-.23,
    end:event.at+1.35,poseEnd:event.at+.52,cutEnd:event.at+.63,arrival,reference:previous});
  }
- for(const sequence of episode.sequences.filter(s=>s.from<=benchmarkLimit)){
+ for(const sequence of episode.sequences.filter(s=>s.from<=limit)){
   const start=sequence.from-3.10;
   tracks.push({id:'chant-'+sequence.id,cid:sequence.id,owner:'y',kind:'synchro-chant',
    select:start-.50,at:start,revealAt:Infinity,manifestAt:Infinity,cutEnd:sequence.summon+.9,
    poseEnd:sequence.summon+.7,end:sequence.end,sequence});
  }
- return {tracks:tracks.sort((a,b)=>a.select-b.select),traps,arrivals};
+ return {tracks:tracks.sort((a,b)=>a.select-b.select),traps,arrivals,limit};
 }
 
 export function presentationAt(choreography,t,composition,registry){

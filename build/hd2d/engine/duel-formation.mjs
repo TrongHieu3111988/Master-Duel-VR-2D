@@ -41,7 +41,7 @@ export function createFormation(renderer,layouts,choreography){
   ...episode.events.map(e=>e.at),...episode.normalEvents.map(e=>e.at),...episode.states.map(e=>e.at),
   episode.ogreAt,spellCue.at+2.5,statusCue.at,
   ...choreography.tracks.map(t=>t.select-.66)
- ].filter(at=>at<=benchmarkLimit);
+ ].filter(at=>at<=(choreography.limit??benchmarkLimit));
  const arrivals=choreography.arrivals;
  const atTimes=[...new Set(fieldCuts)].sort((a,b)=>a-b);
  const roster=t=>{

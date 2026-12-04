@@ -1,3 +1,5 @@
+import {mountAnimationStudio} from './engine/animation-studio.mjs';
+import {createEpisodeReplay} from './engine/episode-replay.mjs';
 import {buildTravelClock,roadProjection,roadDirection} from './engine/road-flow.mjs';
 import {AssetRegistry} from './engine/registry.mjs';
 import {Renderer} from './engine/render.mjs';
@@ -19,12 +21,15 @@ import {W,H} from './engine/canvas-art.mjs';
 import {mix,smooth} from './engine/timeline.mjs';
 import {handtrapTrajectory} from './engine/handtrap-art.mjs';
 import {anatomy,idleSample} from './engine/layered-rider.mjs';
+import {pilotDialogue} from './engine/acting-pilot.mjs';
 import {faceAsset} from './engine/layered-face.mjs';
 
 const $=id=>document.getElementById(id);
 const stage=$('stage'),canvas=$('picture'),params=new URLSearchParams(location.search);
-const requestedPilot=params.get('pilot'),layeredPilot=requestedPilot==='layered';
+const fullEpisode=params.get('episode')==='1'&&!params.has('bench');
+const requestedPilot=params.get('pilot'),layeredPilot=fullEpisode||requestedPilot==='layered';
 const actingPilot=(requestedPilot==='acting'||layeredPilot)&&params.get('bench')!=='battlefield';
+const studioMode=fullEpisode&&params.get('studio')==='1';
 const workshop=params.get('bench')==='battlefield';
 const layeredIdleStudy=layeredPilot&&params.get('bench')==='idle-loop';
 const windowRange=layeredIdleStudy?{start:104,end:126}:benchmarks[params.get('bench')]??benchmarks.duel;
@@ -57,6 +62,11 @@ const ruleSources=new Set([22159,11708,22523,16386,8732,21903,21904,22310,11384]
 const chainByShot={'V4-022':1,'V4-024':2,'V4-026':3,'V4-030':1,'V4-031':2,'V4-033':1,'V4-034':2};
 
 async function boot(){
+ if(fullEpisode){
+  document.title='Master Duel VR · Episode 01 Replay';
+  text($('start'),'Play Episode');text($('menu-replay'),'Replay Episode');
+  stage.dataset.episode='true';
+ }
  const [episode,data,metadata,{poses},motionAssets,cityLayers,scaleRegistry,transitions,workshopManifest]=await Promise.all([
   read('data/episode01.json'),read('data/registry.json'),read('data/card-metadata.json'),read(cdn+'sprites.json'),read('assets/v93/riding-poses.json'),read('assets/v93/city-depth.json'),read('data/v94-hologram-scales.json'),read('assets/v94/transitions.json'),read('data/v95-battlefield.json')
  ]);
@@ -65,6 +75,9 @@ async function boot(){
   card.workshopProfile=entry.motion;
   card.cinematicScale={...scaleRegistry.cards[entry.cid],fieldHeight:entry.height,worldHeight:entry.height};
  }
+ const range=fullEpisode?{start:0,end:episode.duration}:windowRange;
+ const limit=fullEpisode?episode.duration:benchmarkLimit;
+ const replay=fullEpisode?createEpisodeReplay(episode):null;
  const keys=['city-a','city-b','a-y','a-a','b-y','b-a'];
  data.assets.push(...[...keys,...Object.keys(poses)].map(key=>({key,path:cdn+key+'.webp'})));
  const roadAssets=['road-bed-a','road-bed-b',...Object.values(cityLayers).flat().map(layer=>layer.key)];
@@ -82,10 +95,10 @@ async function boot(){
  const registry=new AssetRegistry(data);
  const activeAssets=new Set([...keys,...roadAssets,...extraPoses,...transitionKeys,...Object.keys(poses),'acting-cels','yukira-cutin','agoni-cutin','card-back']);
  if(layeredPilot)activeAssets.add(faceAsset.key);
- const activeCards=new Set([21903,22523,13868,...episode.openingHand,...episode.cues.filter(c=>c.at<=benchmarkLimit).map(c=>c.cid),
-  ...episode.events.filter(e=>e.at<=benchmarkLimit).flatMap(e=>e.cards)]);
+ const activeCards=new Set([21903,22523,13868,...episode.openingHand,...episode.cues.filter(c=>c.at<=limit).map(c=>c.cid),
+  ...episode.events.filter(e=>e.at<=limit).flatMap(e=>e.cards)]);
  if(workshop)for(const {cid} of workshopManifest.cards)activeCards.add(cid);
- const include=key=>activeAssets.has(key)||activeCards.has(Number(key.split(':')[1]));
+ const include=key=>fullEpisode||activeAssets.has(key)||activeCards.has(Number(key.split(':')[1]));
  await registry.load(async (path,key)=>{
   const image=new Image();
   image.src=path;await image.decode();
@@ -117,11 +130,12 @@ async function boot(){
  const audio=new Audio(episode.audio.path);
  audio.preload='metadata';audio.volume=.65;
  renderer.opts={...renderer.opts,gameHud:true,subtitles:false,hud:true};
- const history=buildDuelHistory(episode),choreography=createChoreography(episode),layouts=createComposition(renderer);
+ const history=replay?.history??buildDuelHistory(episode);
+ const choreography=createChoreography(episode,limit),layouts=createComposition(renderer);
  const formationManager=createFormation(renderer,layouts,choreography);
  const battlefield=workshop?createBattlefield(renderer,workshopManifest):null;
  const fixture={tracks:[fixtureTrack],traps:[],arrivals:[]};
- const travelClock=buildTravelClock(episode,benchmarkLimit);
+ const travelClock=buildTravelClock(episode,limit);
  const statsEvent=choreography.traps.find(event=>event.cue.cid===11708),revealSlots=new Map();
  const guides=params.get('guides')==='1';
  for(const cue of episode.cues){
@@ -130,10 +144,11 @@ async function boot(){
   const row=history.find(entry=>entry.at===cue.at&&entry.cid===cue.cid);
   if(row)row.chain=chain;
  }
- const {start,end}=windowRange;
+ const {start,end}=range;
  const settings={camera:params.get('camera')==='b'?'b':'a',history:!workshop,hud:true};
  let active=false,muted=false,follow=true,lastT=-1,dirty=true,state,model,selected=null,shown=0,
-  handKey='',infoKey='',controlsTimer;
+  handKey='',infoKey='',controlsTimer,audioPending=false,audioBlocked=false;
+ let studio;
  const exposed=new Set();
  stage.dataset.workshop=String(workshop);
  $('fixture-label').hidden=!workshop;
@@ -261,7 +276,7 @@ async function boot(){
  }
  function renderHud(){
   if(!active)return;
-  const frame=visibleDuelState(episode,{...model,perspective:'y'},history);
+  const frame=model.replay?.zones??visibleDuelState(episode,{...model,perspective:'y'},history);
   state=frame;
   exposed.clear();
   for(const cid of [...frame.hand,...frame.field,...frame.graveyard,...frame.banished,...frame.publicRows.map(row=>row.cid)])if(cid)exposed.add(cid);
@@ -306,13 +321,20 @@ async function boot(){
   text($('banish-count'),frame.banished.length);
   text($('race-order'),settings.camera==='a'?'1 / 2':'2 / 2');
   const racing=!workshop&&['race','grid','checkpoint','selection'].includes(model.hudState.stage);
+  const narrative=model.replay?.narrative;
+  const setup=model.hudState.stage==='pilot';
+  stage.dataset.setup=String(setup);
   stage.dataset.racing=String(racing);
   text($('pilot-mode'),racing?'STANDBY':settings.camera==='a'?'ON':'ENGAGED');
   text($('turn-number'),workshop?'WORKSHOP':racing?'CHECKPOINT RACE':'TURN 01');
   text($('turn-owner'),workshop?'YUKIRA':racing?'NEO-TOKYO':settings.camera==='a'?'YUKIRA':'YUKIRA (1st)');
-  text($('phase'),workshop?'Battlefield study':racing?model.hudState.race.status:'Main Phase 1');
+  text($('phase'),workshop?'Battlefield study':racing?model.hudState.race.status:setup?(model.hudState.phase||'Auto Pilot'):'Main Phase 1');
   showComboIndicator(model);
-  $('hud').hidden=!settings.hud;
+  if(fullEpisode&&frame.failed&&!narrative){
+   text($('phase'),frame.result?'Yukira wins · Deck Out':'Mandatory draw failed');
+   stage.dataset.result='true';
+  }else stage.dataset.result='false';
+  $('hud').hidden=!settings.hud||!!narrative;
   $('hud-toggle').setAttribute('aria-pressed',String(settings.hud));
   renderInfo();
   renderLeftPanel();
@@ -325,10 +347,16 @@ async function boot(){
   applyComposition(stage,layouts[next]);
  }
  function syncAudio(force=false){
-  if(workshop||!active||!clock.playing||muted){audio.pause();return;}
-  if(force||Math.abs(audio.currentTime-(clock.time-episode.audio.shift))>.35)
-   audio.currentTime=Math.max(0,clock.time-episode.audio.shift);
-  audio.play().catch(()=>{});
+  const t=clock.time;
+  if(workshop||!active||!clock.playing||muted||t<episode.audio.start||t>=episode.audio.end){audio.pause();return;}
+  const target=Math.max(0,t-episode.audio.shift);
+  if(force||Math.abs(audio.currentTime-target)>.38)audio.currentTime=target;
+  audio.playbackRate=clock.speed;
+  if(force)audioBlocked=false;
+  if(audio.paused&&!audioPending&&!audioBlocked){
+   audioPending=true;
+   audio.play().catch(error=>{if(error.name!=='AbortError')audioBlocked=true;}).finally(()=>audioPending=false);
+  }
  }
  function showControls(){
   stage.dataset.controls='true';
@@ -362,7 +390,15 @@ async function boot(){
    alpha:m.t<track.revealAt+.1?smooth(0,.10,age)*.95:reveal.alpha,transit:travel};
  }
  function stageData(t,view){
-  const m={...directedSample(episode,t,{...renderer.opts,perspective:view==='a'?'y':'a'}),golden:view,debug:guides};
+  const sampled=replay?.sample(t,view,renderer.opts)??directedSample(episode,t,{...renderer.opts,perspective:view==='a'?'y':'a'});
+  const m={...sampled,golden:view,debug:guides||!!studio?.guides,v10:fullEpisode};
+  if(m.replay?.narrative){
+   delete m.golden;
+   m.actingPilot=true;m.layeredPilot=true;
+   m.quality=quality.value;m.hud=settings.hud;
+   m.presentation=presentationAt({tracks:[],traps:[]},t,null,registry);
+   return m;
+  }
   m.actingPilot=actingPilot;
   m.layeredPilot=layeredPilot;m.layeredIdleStudy=layeredIdleStudy;
   m.view=roadView(m);m.travel=travelClock(t);m.cityLayers=cityLayers;
@@ -401,18 +437,20 @@ async function boot(){
  function renderAt(t){
   model=stageData(t,settings.camera);
   stage.dataset.state=model.presentation.state;
+  stage.dataset.hybrid=String(!!model.hybrid);
   const sequence=model.sequence;
   const insideOverlay=sequence&&t>=sequence.from+.48&&t<=sequence.end-.76;
   if(model.hybrid&&!insideOverlay)highway.render(model,quality.value);
   renderer.draw(model);
   renderHud();
-  const caption=active&&settings.hud&&!model.scaleStudy&&model.dialogue;
+  const caption=active&&settings.hud&&!model.scaleStudy&&(model.actingPilot?pilotDialogue(t,model.dialogue):model.dialogue);
   $('captions').hidden=!caption;
   if(caption){text($('speaker'),caption.speaker);text($('line'),caption.text);}
   seek.value=clock.time;
   seek.setAttribute('aria-valuetext',clockLabel(clock.time));
   text($('time'),clockLabel(clock.time)+' / '+clockLabel(episode.duration));
   lastT=t;dirty=false;
+  studio?.update();
   return stateAt(episode,t);
  }
  function playbackButton(){
@@ -433,11 +471,37 @@ async function boot(){
  function frame(now){
   if(active){
    clock.tick(now);
-   if(clock.time>=end&&clock.playing){clock.seek(end);clock.pause();syncAudio();playbackButton();}
+   studio?.tick();
+   if(clock.time>=end){
+    if(clock.time!==end)clock.seek(end);
+    if(clock.playing)clock.pause();
+    playbackButton();
+   }
+   if(fullEpisode||!clock.playing)syncAudio();
    if(dirty||clock.time!==lastT)renderAt(clock.time);
    else if(canRead()!==selected)renderHud();
   }
   requestAnimationFrame(frame);
+ }
+ const showcase=$('showcase');
+ const setShowcase=enabled=>{
+  stage.dataset.showcase=String(enabled);
+  showcase.setAttribute('aria-pressed',String(enabled));
+  if(enabled){settings.hud=true;settings.history=false;inspection.reset();$('settings-panel').hidden=true;}
+  dirty=true;
+ };
+ if(fullEpisode&&params.get('showcase')==='1')setShowcase(true);
+ showcase.onclick=()=>setShowcase(stage.dataset.showcase!=='true');
+ $('speed').onchange=()=>{clock.speed=Number($('speed').value);syncAudio(true);};
+ $('chapter').onchange=()=>{
+  inspection.reset();clock.seek(Number($('chapter').value));dirty=true;syncAudio(true);
+ };
+ if(fullEpisode){
+  const chapterNames=['Cold Open','Login and Teleport','Starting Grid','Race and Checkpoint','Welcome Home','Regina and Ghost Ogre','Baronne','Power Patron and Ash','Junk Armor and Stardust','Rhapsodia and Strelitzia','Magnamhut and Ghost Belle','Junk Speeder','Crimson Dragon','Herald','Trishula','Faimena and Baronne','Deck Out','Sunrise'];
+  episode.scenes.forEach((scene,index)=>{
+   const option=element('option',chapterNames[index]??scene.id);
+   option.value=scene.start;$('chapter').append(option);
+  });
  }
  $('camera').onchange=()=>switchCamera($('camera').value);
  $('start').onclick=$('menu-replay').onclick=$('replay').onclick=()=>begin();
@@ -476,6 +540,7 @@ async function boot(){
  stage.addEventListener('pointermove',showControls);
  stage.addEventListener('pointerdown',showControls);
  document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&stage.dataset.showcase==='true'){setShowcase(false);return;}
   if(event.key==='Escape'&&stage.classList.contains('immersive')){
    stage.classList.remove('immersive');$('fullscreen').setAttribute('aria-pressed','false');
   }
@@ -486,7 +551,14 @@ async function boot(){
  switchCamera(settings.camera);
  refreshPanels();
  $('notice').hidden=true;
- if(params.has('t'))begin(Number(params.get('t'))||start,false);
+ if(studioMode){
+  document.title='Master Duel VR · Character Animation Studio';
+  document.body.dataset.studio='true';
+  studio=mountAnimationStudio({episode,clock,stage,render:renderAt,readFrame:()=>model,
+   onSeek:t=>{inspection.reset();clock.seek(t);syncAudio(true);renderAt(clock.time);},
+   onTransport:playbackButton});
+  begin(104,false);studio.start();
+ }else if(params.has('t'))begin(Number(params.get('t'))||start,false);
  else{
   const initial=stageData(start,settings.camera);
   if(initial.hybrid)highway.render(initial,quality.value);
@@ -494,19 +566,20 @@ async function boot(){
   $('menu').hidden=false;
  }
  window.MDVRGolden={
-  range:windowRange,benchmarks,renderStats:()=>highway?.stats()??null,diagnostics:()=>registry.check(),episode,
+  range,benchmarks,renderStats:()=>highway?.stats()??null,diagnostics:()=>registry.check(),episode,
   renderAt:(t,camera=settings.camera)=>{
    switchCamera(camera);
    if(active&&Math.abs(clock.time-t)>1)inspection.reset();
    if(!active)begin(t,false);
-   else{clock.pause();clock.seek(clamp(t,start,end));renderAt(clock.time);playbackButton();}
+   else{clock.pause();clock.seek(clamp(t,start,end));syncAudio();renderAt(clock.time);playbackButton();}
    return {t:clock.time,camera:settings.camera,hand:state.hand,history:state.publicRows.length,deck:state.deck,
-    state:model.presentation.state,inspection:selected};
+    state:model.presentation.state,inspection:selected,shot:model.shot.id,failed:state.failed,result:state.result};
   },
   refine:workshop&&guides?()=>refineBattlefield(renderer,[stageData(108,'a'),stageData(108,'b')]):null,
   visibility:workshop?(t,view,panels)=>measureBattlefield(renderer,stageData(t,view),panels):null,
   projection(t,camera){
    const next=stageData(t,camera),layout=next.composition;
+   if(!layout)return {narrative:true,shot:next.shot.id};
    const riders=Object.fromEntries(['y','a'].map(owner=>{
     const p=projectRider(next,owner);
     const {left,top,width,height,front,rear}=goldenRiderGeometry(renderer,next,owner,p);

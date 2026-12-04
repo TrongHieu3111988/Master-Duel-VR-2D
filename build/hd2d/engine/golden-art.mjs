@@ -82,12 +82,12 @@ export function goldenRider(renderer,m,owner,pos){
   const pose=ridingCel(renderer,m,owner,g.key);
   if(m.layeredPilot)drawLockedLayers(renderer,g);
   else c.drawImage(sprite,left,top,width,height);
-  if(!drawLeftHand(renderer,g,m.hands?.[owner],m.layeredPilot?m.t:undefined)&&pose.image&&pose.rect){
+  if(!drawLeftHand(renderer,g,m.hands?.[owner],m.layeredPilot?m.t:undefined,m)&&pose.image&&pose.rect){
    const k=height/sprite.height,[x,y,w,h]=pose.rect;
    const drift=k*Math.sin(step*.32+owner.charCodeAt(0))*1.52*vehicleSpeed;
    if(m.layeredPilot&&pose.pose==='idle'){
     c.save();c.translate(left,top);c.scale(k,k);
-    drawLayeredUpper(c,pose.image,g.key,m.t);
+    drawLayeredUpper(c,pose.image,g.key,m.t,1,m);
     c.restore();
    }else c.drawImage(pose.image,...(pose.crop??[0,0,pose.image.width,pose.image.height]),
     left+x*k,top+y*k+(m.layeredPilot?0:drift),w*k,h*k);

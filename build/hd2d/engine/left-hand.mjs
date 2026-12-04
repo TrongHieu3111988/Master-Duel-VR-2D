@@ -1,3 +1,4 @@
+import {activationPerformance} from './character-performance.mjs';
 import {W,H,oval,path} from './canvas-art.mjs';
 import {mix,smooth} from './timeline.mjs';
 import {pilotGesture} from './acting-pilot.mjs';
@@ -42,19 +43,20 @@ export function leftHandPose(m,owner,geometry){
  if(track?.owner!==owner||m.t<track.select||m.t>track.poseEnd)return null;
  const rig=leftHandRigs[geometry.key];
  const [shoulder,elbow,wrist,palm]=rig.joints;
- const pilot=m.actingPilot?pilotGesture(track,m.t,rig):null;
+ const candidate=m.v10?activationPerformance(track,m.t,rig):null;
+ const pilot=m.actingPilot&&!candidate?pilotGesture(track,m.t,rig):null;
  const select=smooth(track.select,track.at-.13,m.t);
- const throwWeight=pilot?.extension??smooth(track.at-.11,track.at+.33,m.t);
+ const throwWeight=candidate?.extension??pilot?.extension??smooth(track.at-.11,track.at+.33,m.t);
  const follow=smooth(track.at+.36,track.at+.98,m.t);
- const recover=pilot?.recovery??smooth(track.poseEnd-.78,track.poseEnd,m.t);
- const weight=pilot?.weight??select*(1-recover);
+ const recover=candidate?.recovery??pilot?.recovery??smooth(track.poseEnd-.78,track.poseEnd,m.t);
+ const weight=candidate?.weight??pilot?.weight??select*(1-recover);
  const [elbowTarget,wristTarget]=track.sequence?rig.chant:rig.reach;
  const anticipation=rig.anticipation;
  const releasedElbow=arc(anticipation[0],elbowTarget,throwWeight,13);
  const releasedWrist=arc(anticipation[1],wristTarget,throwWeight,24);
- const e=mixPoint(elbow,pilot?.points[0]??[releasedElbow[0],releasedElbow[1]+9*follow],weight);
- const w=mixPoint(wrist,pilot?.points[1]??[releasedWrist[0],releasedWrist[1]+14*follow],weight);
- const rotation=(angle(e,w)-angle(elbow,wrist))*weight;
+ const e=candidate?.elbow??mixPoint(elbow,pilot?.points[0]??[releasedElbow[0],releasedElbow[1]+9*follow],weight);
+ const w=candidate?.wrist??mixPoint(wrist,pilot?.points[1]??[releasedWrist[0],releasedWrist[1]+14*follow],weight);
+ const rotation=(angle(e,w)-angle(elbow,wrist))*(candidate?1:weight);
  const d=[palm[0]-wrist[0],palm[1]-wrist[1]];
  const tip=[w[0]+Math.cos(rotation)*d[0]-Math.sin(rotation)*d[1],w[1]+Math.sin(rotation)*d[0]+Math.cos(rotation)*d[1]];
  const k=geometry.height/geometry.sprite.height;
@@ -64,7 +66,8 @@ export function leftHandPose(m,owner,geometry){
   recover>.01?'recovery':throwWeight>.98?'follow-through':throwWeight>0?'release':
   m.layeredPilot&&m.t<track.select+.17?'left-hand release':
   m.layeredPilot&&m.t>track.at-.22?'anticipation':'selection';
- return {owner,animation:track.id,view:geometry.key[0],phase,
+ return {owner,animation:track.id,view:geometry.key[0],phase:candidate?.phase??phase,anatomicalHand:'left',
+  ...(candidate?{ik:{upperLength:candidate.upperLength,lowerLength:candidate.lowerLength,unreachable:candidate.unreachable}}:{}),
   weight,rotation,local:[shoulder,e,w,tip],point:project(tip),rightGrip:project(rig.right),
   arm:[project(shoulder),project(e),project(w),project(tip)],rightOccluded:!!rig.rightOccluded};
 }
@@ -106,7 +109,7 @@ function segment(c,image,sourceA,sourceB,a,b,stretch=true){
  c.drawImage(image.surface,image.x-sourceA[0],image.y-sourceA[1]);c.restore();
 }
 
-export function drawLeftHand(renderer,g,pose,time){
+export function drawLeftHand(renderer,g,pose,time,model){
  if(!pose||pose.weight<.001)return false;
  const {c}=renderer,k=g.height/g.sprite.height;
  renderer.leftHands??=new Map();
@@ -115,7 +118,7 @@ export function drawLeftHand(renderer,g,pose,time){
  if(!layers)return false;
  const rig=leftHandRigs[g.key],p=pose.local;
  c.save();c.translate(g.left,g.top);c.scale(k,k);
- const drawTorso=()=>time==null?c.drawImage(layers.torso,0,0):drawLayeredUpper(c,layers.torso,g.key,time,1-pose.weight*.6);
+ const drawTorso=()=>time==null?c.drawImage(layers.torso,0,0):drawLayeredUpper(c,layers.torso,g.key,time,1-pose.weight*.6,model);
  if(!rig.behind)drawTorso();
  if(rig.behind)c.globalAlpha*=smooth(.07,.28,pose.weight);
  for(let i=0;i<3;i++)segment(c,layers.segments[i],layers.joints[i],layers.joints[i+1],p[i],p[i+1],i!==2);
