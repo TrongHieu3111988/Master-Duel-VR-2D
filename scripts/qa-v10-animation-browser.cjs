@@ -88,8 +88,10 @@ async function checkStudio(browser){
  const {page,errors}=await open(browser,{...common,episode:1,studio:1},viewport);
  try{
   const standing=[];
+  const {standingRigs}=await import('../build/hd2d/engine/standing-poses.mjs');
+  const controls=page.locator('#animation-studio select');
   for(const [name,option] of [['Yukira','10'],['Agoni','11']]){
-   await page.locator('#animation-studio select').selectOption(option);
+   await controls.first().selectOption(option);
    const inspect=async time=>{
     await set(page,time,'a');
     const value=await surface(page,'standingPose');
@@ -100,13 +102,63 @@ async function checkStudio(browser){
    const start=await inspect(0);
    const middle=await inspect(1.25);
    assert.notDeepEqual(start,middle);
-   for(let i=1;i<=10;i++)assert.deepEqual(await inspect(i*4),start);
-   const before=await inspect(3.999),after=await inspect(.001);
-   assert.ok(Math.abs(before.move[1]-after.move[1])<.00003);
-   standing.push({name,start,middle,loops:10});
+   const rig=standingRigs[name];
+   const delta=(a,b)=>Math.max(...a.joints.map((joint,i)=>Math.hypot(joint[0]-b.joints[i][0],joint[1]-b.joints[i][1])));
+   for(let i=1;i<=10;i++)assert.ok(delta(await inspect(i*rig.duration),start)<1e-6);
+   const seam=delta(await inspect(rig.duration-.001),await inspect(.001));
+   assert.ok(seam<.001);
+   await controls.nth(1).selectOption('reference');
+   const reference=await surface(page,'standingPose');
+   assert.equal(reference.backend,'Reference');
+   assert.equal(reference.pose,null);
+   await controls.nth(1).selectOption('rig');
+   await page.getByRole('button',{name:'Next key pose'}).click();
+   assert.equal((await surface(page,'standingPose')).pose.key,rig.keys[1][0]);
+   await controls.nth(1).selectOption('review');
+   standing.push({name,start,middle,loops:10,duration:rig.duration,maximumSeamError:seam});
   }
   assert.deepEqual(errors,[]);
   return standing;
+ }finally{await page.close();}
+}
+
+async function checkSceneJoins(browser){
+ const {page,errors}=await open(browser,{...common,episode:1,t:0},viewport);
+ const target=process.env.MDVR_SCENE_EVIDENCE;
+ try{
+  if(target)await fs.mkdir(target,{recursive:true});
+  const episode=await page.evaluate(()=>MDVRGolden.episode),result=[];
+  for(const [i,scene] of episode.scenes.entries()){
+   const previous=episode.scenes[i-1]?.id??scene.id;
+   const camera=i%2?'b':'a',start=Math.max(0,scene.start-1);
+   const before=await set(page,start,camera);
+   assert.equal(episode.shots.find(shot=>shot.id===before.shot).scene,previous);
+   const join=await page.evaluate(({id,end})=>new Promise((resolve,reject)=>{
+    const play=document.querySelector('#play'),deadline=performance.now()+19000;
+    let first=null;
+    play.click();
+    function next(){
+     const frame=MDVRGolden.renderedFrame();
+     if(frame.scene===id)first??=frame;
+     if(first&&frame.t>=end){
+      play.click();
+      resolve({first,last:frame});
+     }else if(performance.now()>deadline){
+      play.click();
+      reject(Error('Unobserved scene '+id+' at '+frame.t));
+     }else requestAnimationFrame(next);
+    }
+    requestAnimationFrame(next);
+   }),{id:scene.id,end:scene.start+.55});
+   assert.equal(join.last.scene,scene.id);
+   if(target){
+    const frame=await page.locator('#picture').evaluate(canvas=>canvas.toDataURL('image/jpeg',.86));
+    await fs.writeFile(path.join(target,scene.id+'.jpg'),Buffer.from(frame.split(',')[1],'base64'));
+   }
+   result.push({previous,scene:scene.id,start,camera,...join});
+  }
+  assert.deepEqual(errors,[]);
+  return result;
  }finally{await page.close();}
 }
 
@@ -152,7 +204,8 @@ async function profile(browser){
 (async()=>{
  const browser=await launch();
  try{
-  const report=process.argv.includes('--performance')?{performance:await profile(browser)}:{
+ const report=process.argv.includes('--performance')?{performance:await profile(browser)}:
+  process.argv.includes('--scene-joins')?{joins:await checkSceneJoins(browser)}:{
    episode:await checkEpisode(browser),standing:await checkStudio(browser),field:await checkField(browser)
   };
   const json=JSON.stringify(report,null,2)+'\n';
