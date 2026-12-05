@@ -510,7 +510,8 @@ async function boot(){
   syncAudio(true,play);playbackButton();
   renderAt(clock.time);
  }
- function frame(now){
+ let lastFramePulse=performance.now(),recoveryFrames=0;
+ function advanceFrame(now){
   if(active){
    transport.tick(now);
    studio?.tick();
@@ -523,8 +524,22 @@ async function boot(){
    if(dirty||clock.time!==lastT)renderAt(clock.time);
    else if(canRead()!==selected)renderHud();
   }
-  requestAnimationFrame(frame);
+  lastFramePulse=performance.now();
  }
+ function frame(now){
+  requestAnimationFrame(frame);
+  advanceFrame(now);
+ }
+ // Some browsers withhold animation callbacks on a busy compositor even
+ // though audio and timers still run. Sample the same clock on the main
+ // thread after a missed deadline. A hidden tab still suspends both tracks.
+ setInterval(()=>{
+  const now=performance.now();
+  if(active&&clock.playing&&!document.hidden&&now-lastFramePulse>=240){
+   recoveryFrames++;
+   advanceFrame(now);
+  }
+ },120);
  const showcase=$('showcase');
  const setShowcase=enabled=>{
   stage.dataset.showcase=String(enabled);
@@ -617,7 +632,7 @@ async function boot(){
   renderedFrame:()=>model?{t:model.t,shot:model.shot.id,scene:model.shot.scene,camera:settings.camera}:null,
   performanceSnapshot:diagnostics?()=>diagnostics.snapshot(highway?.stats()):undefined,
   clearPerformance:diagnostics?()=>diagnostics.clear():undefined,
-  audioSnapshot:()=>transport.snapshot(model?.t),
+  audioSnapshot:()=>({...transport.snapshot(model?.t),recoveryFrames}),
   renderAt:(t,camera=settings.camera)=>{
    switchCamera(camera);
    if(active&&Math.abs(clock.time-t)>1)inspection.reset();

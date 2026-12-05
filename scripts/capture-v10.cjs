@@ -70,14 +70,11 @@ const v104=[
  ['Seated sunrise',880.2,887.2,'a']
 ];
 const v105=[
- ['Starting Grid and takeoff',90.8,106.8,'a'],
- ['Progressive left bank and exit',107.6,129.6,'a'],
+ ['Progressive left bank and exit',107.6,122.6,'a'],
  ['Yukira activation and Regina to Ghost Ogre',214.8,235.8,'b'],
- ['Baronne Synchro and battlefield',286.6,302.6,'a'],
- ['Progressive right bank and hologram motion',404.2,422.2,'b'],
- ['Realization, draw attempt and Deck Out',828.5,858.5,'b'],
- ['Yukira final line and sunrise',861.8,868,'a'],
- ['Seated sunrise and outro',880.3,888.3,'a']
+ ['Progressive right bank and hologram motion',406.7,417.7,'b'],
+ ['Realization, draw attempt and Deck Out',833.2,854.2,'b'],
+ ['Yukira final line',861.3,867.3,'a']
 ];
 const v105Comparison=[
  ['Left bank, both riders',110.5,115,'a'],

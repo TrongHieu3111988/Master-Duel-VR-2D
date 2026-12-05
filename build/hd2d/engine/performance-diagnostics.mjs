@@ -41,11 +41,14 @@ export function performanceDiagnostics(stage,canvas,road,backend,configuration,r
   const total=intervals.reduce((a,b)=>a+b,0);
   const slow=intervals.slice(-Math.max(1,Math.ceil(intervals.length*.01)));
   const slowMs=slow.reduce((sum,ms)=>sum+ms,0);
+  const audio=readRuntime?.().audio;
   return {
    backend:backend?'WebGL2 + Canvas 2D':'Canvas 2D',device,
    software:/swiftshader|llvmpipe|software/i.test(device),
    highway:[road.width,road.height],composite:[canvas.width,canvas.height],
+   browser:navigator.userAgent,
    dpr:devicePixelRatio,viewport:[innerWidth,innerHeight],quality:configuration(),
+   audioClock:audio?.source??null,pictureOffsetMs:audio?.pictureOffset==null?null:audio.pictureOffset*1000,
    samples:frames.length,fps:total?1000*intervals.length/total:null,
    p95Ms:intervals[Math.floor((intervals.length-1)*.95)]??null,
    p99Ms:intervals[Math.floor((intervals.length-1)*.99)]??null,
@@ -59,7 +62,7 @@ export function performanceDiagnostics(stage,canvas,road,backend,configuration,r
  }
  let lastHighway;
  download.onclick=()=>{
-  const report={browser:navigator.userAgent,capturedAt:new Date().toISOString(),
+  const report={capturedAt:new Date().toISOString(),
    ...snapshot(lastHighway),...readRuntime?.()};
   const file=new Blob([JSON.stringify(report,null,2)+'\n'],{type:'application/json'});
   const link=Object.assign(document.createElement('a'),{href:URL.createObjectURL(file),download:'MDVR-device-benchmark.json'});
@@ -80,7 +83,8 @@ export function performanceDiagnostics(stage,canvas,road,backend,configuration,r
     'FPS '+fmt(v.fps)+' | p95 '+fmt(v.p95Ms)+' ms | 1% low '+fmt(v.onePercentLowFps)+' | samples '+v.samples,
     'CPU '+fmt(v.cpu.total)+' ms | state '+fmt(v.cpu.state)+' | highway '+fmt(v.cpu.highway)+' | composite '+fmt(v.cpu.composite)+' | HUD '+fmt(v.cpu.hud),
     'Highway GPU '+fmt(v.gpuHighwayMs)+' ms | draw calls '+(v.drawCalls??'unavailable'),
-    'Pose uploads '+v.pose.uploads+' | resident '+(v.pose.residentBytes/1048576).toFixed(1)+' MiB'
+    'Pose uploads '+v.pose.uploads+' | resident '+(v.pose.residentBytes/1048576).toFixed(1)+' MiB',
+    'Audio '+(v.audioClock??'unavailable')+' | picture offset '+fmt(v.pictureOffsetMs)+' ms'
    ].join('\n');
    lastText=now;
   }
