@@ -48,6 +48,20 @@ export function cutInActing(m){
   painted:track.painted,...(pilot?{expression:pilot.expression}:{}),...(faceMode?{faceMode,viseme:visemeTrack(m.t,faceMode,line)}:{})};
 }
 
+function openingMasks(ctx){
+ const conceal=ctx.createLinearGradient(395,208,420,465);
+ conceal.addColorStop(0,'transparent');
+ conceal.addColorStop(.065,'transparent');
+ conceal.addColorStop(.155,'#000');
+ conceal.addColorStop(.48,'#000');
+ conceal.addColorStop(1,'transparent');
+ const silhouette=ctx.createRadialGradient(397,249,55,370,267,348);
+ silhouette.addColorStop(0,'#000');
+ silhouette.addColorStop(.64,'#000b');
+ silhouette.addColorStop(1,'transparent');
+ return [conceal,silhouette];
+}
+
 export function drawOpeningCutIn(renderer,m){
  const acting=openingActing(m.t);
  if(!acting||acting.opacity<=0)return false;
@@ -62,20 +76,11 @@ export function drawOpeningCutIn(renderer,m){
  else ctx.drawImage(atlas,f.x,f.y,f.w,f.h,0,0,512,512);
  ctx.save();
  ctx.globalCompositeOperation='destination-in';
- const conceal=ctx.createLinearGradient(395,208,420,465);
- conceal.addColorStop(0,'transparent');
- conceal.addColorStop(.065,'transparent');
- conceal.addColorStop(.155,'#000');
- conceal.addColorStop(.48,'#000');
- conceal.addColorStop(1,'transparent');
- ctx.fillStyle=conceal;
- ctx.fillRect(0,0,512,512);
- const silhouette=ctx.createRadialGradient(397,249,55,370,267,348);
- silhouette.addColorStop(0,'#000');
- silhouette.addColorStop(.64,'#000b');
- silhouette.addColorStop(1,'transparent');
- ctx.fillStyle=silhouette;
- ctx.fillRect(0,0,512,512);
+ const masks=renderer.openingMaskGradients??=openingMasks(ctx);
+ for(const mask of masks){
+  ctx.fillStyle=mask;
+  ctx.fillRect(0,0,512,512);
+ }
  ctx.restore();
  const c=renderer.c;
  c.save();

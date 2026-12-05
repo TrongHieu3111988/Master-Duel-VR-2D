@@ -79,7 +79,7 @@ async function full(browser,camera,directory,output){
   if(kind==='a'||kind==='b')return await full(browser,kind,build,output);
   const comparison=[];
   if(kind==='compare')comparison.push(await opening(browser,'V10.5',path.resolve(baseline),true));
-  comparison.push(await opening(browser,'V10.6',build,kind==='compare'));
+  comparison.push(await opening(browser,kind==='inject'?'V10.7':'V10.6',build,['compare','inject'].includes(kind)));
   await fs.writeFile(output,JSON.stringify(comparison,null,2)+'\n');
   for(const x of comparison)console.log(x.label,x.maxTimelineGap,x.state.frame.t,x.state.audio.gate,x.errors);
   const candidate=comparison.at(-1);
@@ -88,6 +88,8 @@ async function full(browser,camera,directory,output){
   assert.deepEqual(candidate.errors,[]);
   if(kind==='compare'){
    assert.ok(comparison[0].maxTimelineGap>15,'V10.5 skips the interval under the induced stall');
+  }
+  if(['compare','inject'].includes(kind)){
    assert.ok(candidate.presentation.events.some(e=>e.kind==='recovery'&&e.shot==='V4-007'&&e.elapsed>27000));
    assert.ok(candidate.presentation.coverage.a.shots.includes('V4-008'));
    assert.equal(candidate.state.audio.gate,'running');

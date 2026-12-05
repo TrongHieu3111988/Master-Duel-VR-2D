@@ -1,3 +1,4 @@
+import {layeredFace} from './engine/layered-face.mjs';
 import {drawStandingReview,standingAssets} from './engine/standing-idle.mjs';
 import {mountAnimationStudio} from './engine/animation-studio.mjs';
 import {createEpisodeReplay} from './engine/episode-replay.mjs';
@@ -134,11 +135,17 @@ async function boot(){
  const emotionClock=createEmotionClock(episode);
  const renderer=new Renderer(canvas.getContext('2d'),registry,episode);
  renderer.poseTextureLimit=v103&&params.get('texture-cache')!=='single'?6:1;
+ if(fullEpisode&&layeredPilot){
+  const begin=performance.now();
+  layeredFace(renderer,'opening',51.9,null,true);
+  telemetry.event('opening-face-prepared',{durationMs:performance.now()-begin});
+ }
  let highway;
  if(params.get('renderer')!=='canvas'){
   try{highway=await (await import('./engine/hybrid-highway.mjs')).createHybridHighway($('highway'),params.get('capture')==='1'?Math.min(1280,Math.round(stage.clientWidth)):undefined);}
   catch(error){console.warn('Hybrid highway unavailable',error);}
  }
+ if(highway)telemetry.event('highway-prepared',{durationMs:highway.preparationMs});
  stage.dataset.hybrid=String(!!highway);
  text($('render-status'),highway?'WebGL2 · hybrid highway':'Canvas · compatibility renderer');
  const quality=$('render-quality');
@@ -323,7 +330,10 @@ async function boot(){
   const frame=model.replay?.zones??visibleDuelState(episode,{...model,perspective:'y'},history);
   state=frame;
   exposed.clear();
-  for(const cid of [...frame.hand,...frame.field,...frame.graveyard,...frame.banished,...frame.publicRows.map(row=>row.cid)])if(cid)exposed.add(cid);
+  for(const zone of [frame.hand,frame.field,frame.graveyard,frame.banished]){
+   for(const cid of zone)if(cid)exposed.add(cid);
+  }
+  for(const row of frame.publicRows)if(row.cid)exposed.add(row.cid);
   if(workshop)for(const {cid} of battlefield.roster)exposed.add(cid);
   selected=canRead();
   if(!workshop){
@@ -360,8 +370,11 @@ async function boot(){
   const extraSize=episode.deckSizes?.yukiraExtra;
   text($('extra-count'),extraSize==null?'–':extraSize-frame.extra.length);
   $('extra-count').title=extraSize==null?`${frame.extra.length} Extra Deck summons in the verified timeline so far. Starting Extra Deck count is unrecorded.`:'Remaining Extra Deck cards';
-  const publicMoves=frame.publicRows.filter(row=>row.owner==='y'&&row.kind==='Sent to Graveyard').map(row=>row.cid);
-  text($('grave-count'),new Set(publicMoves.filter(cid=>frame.graveyard.includes(cid))).size);
+  const grave=new Set();
+  for(const row of frame.publicRows){
+   if(row.owner==='y'&&row.kind==='Sent to Graveyard'&&frame.graveyard.includes(row.cid))grave.add(row.cid);
+  }
+  text($('grave-count'),grave.size);
   text($('banish-count'),frame.banished.length);
   text($('race-order'),settings.camera==='a'?'1 / 2':'2 / 2');
   const racing=!workshop&&['race','grid','checkpoint','selection'].includes(model.hudState.stage);
@@ -453,7 +466,7 @@ async function boot(){
   if(m.hybrid)m.view=highwayFrame(m.view,m.travel);
   m.quality=quality.value;
   m.scaleStudy=params.get('bench')==='scales';
-  m.acceleration=(routeAt(episode,t+.08).speed-routeAt(episode,t-.08).speed)/.16;
+  m.acceleration??=(routeAt(episode,t+.08).speed-routeAt(episode,t-.08).speed)/.16;
   m.choreography=choreography;m.formationManager=formationManager;
   m.workshop=workshop;
   if(workshop){m.dialogue=null;m.sequence=null;}

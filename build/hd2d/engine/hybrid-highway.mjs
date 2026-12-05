@@ -178,8 +178,13 @@ function batch(scene,material,count,atlas=false){
   if(atlas)geo.attributes.tile.setXY(index,tile%4,Math.floor(tile/4));
   index++;
  },finish(){
-  mesh.count=index;mesh.instanceMatrix.needsUpdate=true;
-  if(atlas)geo.attributes.tile.needsUpdate=true;
+  mesh.count=index;
+  for(const attr of atlas?[mesh.instanceMatrix,geo.attributes.tile]:[mesh.instanceMatrix]){
+   if(!index)continue;
+   attr.clearUpdateRanges();
+   attr.addUpdateRange(0,index*attr.itemSize);
+   attr.needsUpdate=true;
+  }
  }};
 }
 function signTexture(label,accent){
@@ -225,6 +230,13 @@ export async function createHybridHighway(canvas,outputWidth){
  }
  const checkpoints=signs('CHECKPOINT','#8ef5ff',5), bridges=signs('NEO-TOKYO','#ff90f0',4);
 
+ // Initialize the limited set of road textures and programs while loading.
+ // The materials have no per-scene shader variants.
+ const prepStart=performance.now();
+ gl.initTexture(atlas);
+ for(const sign of [checkpoints[0],bridges[0]])gl.initTexture(sign.material.map);
+ await gl.compileAsync(scene,camera);
+ const preparationMs=performance.now()-prepStart;
  let mode,stats;
  function render(m,quality){
   const tick=performance.now();
@@ -303,5 +315,5 @@ export async function createHybridHighway(canvas,outputWidth){
   const actual=new T.Vector3(...world).project(camera),expected=screenPoint(view,viewPoint(view,world));
   return Math.hypot(expected.x-(actual.x+1)*W/2,expected.y-(1-actual.y)*H/2);
  }
- return {render,compareProjection,stats:()=>stats};
+ return {render,compareProjection,preparationMs,stats:()=>stats};
 }

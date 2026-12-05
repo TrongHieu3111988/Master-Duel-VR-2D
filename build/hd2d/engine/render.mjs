@@ -25,6 +25,10 @@ function poly(c,p,fill){c.beginPath();p.forEach(([x,y],i)=>i?c.lineTo(x,y):c.mov
 function text(c,s,x,y,size=22,color='#edfbff',align='left'){c.font=`600 ${size}px sans-serif`;c.textAlign=align;c.textBaseline='middle';c.fillStyle=color;c.fillText(s,x,y);}
 function ellipse(c,x,y,rx,ry,color,width=2){c.beginPath();c.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,TAU);c.strokeStyle=color;c.lineWidth=width;c.stroke();}
 const hash=n=>{n=Math.imul(n^0x9e3779b9,0x85ebca6b);n=Math.imul(n^(n>>>13),0xc2b2ae35);return ((n^(n>>>16))>>>0)/4294967296;};
+const tunnelRays=Array.from({length:60},(_,i)=>{
+ const a=hash(i*13)*TAU;
+ return [Math.cos(a),Math.sin(a),hash(i*71)*1000,i%3===0];
+});
 const welcomeHome=22159,rhapsodia=22173;
 
 export function persistentCards(episode,m){
@@ -59,7 +63,7 @@ export class Renderer{
     this.racing(m);
     c.globalAlpha=1-smooth(16.6,20.75,m.t);
    }
-   mapView(this,m);
+   if(c.globalAlpha>0)mapView(this,m);
    c.globalAlpha=1;
   }else if(m.login){
    this.login(m);
@@ -123,7 +127,7 @@ export class Renderer{
  }
  atlas(key,index,x,y,height,alpha=1,pivot){
   const im=this.reg.image(key),meta=this.reg.metadata.get(key);
-  if(!im||!meta||!meta.frames.length)return;
+  if(alpha===0||!im||!meta||!meta.frames.length)return;
   const entry=meta.frames[index%meta.frames.length],f=entry.frame,scale=height/f.h,c=this.c;
   const [px,py]=pivot??[f.w*.5,f.h];
   c.save();
@@ -486,17 +490,22 @@ export class Renderer{
    c.restore();
   }
   const x=800,y=449;
-  c.save();c.globalAlpha*=tunnel;
-  for(let i=0;i<60;i++){
-   const a=hash(i*13)*TAU,r=30+(hash(i*71)*1000+age*205)%1030;
-   line(c,[[x+Math.cos(a)*r*.64,y+Math.sin(a)*r*.55],[x+Math.cos(a)*r,y+Math.sin(a)*r*.86]],i%3?'#1f6f83':'#96ffea',i%3?1:2);
+  if(tunnel>0){
+   c.save();c.globalAlpha*=tunnel;
+   for(const [dx,dy,seed,bright] of tunnelRays){
+    const r=30+(seed+age*205)%1030;
+    const x0=x+dx*r*.64,y0=y+dy*r*.55,x1=x+dx*r,y1=y+dy*r*.86;
+    if(Math.max(x0,x1)<-2||Math.min(x0,x1)>W+2||Math.max(y0,y1)<-2||Math.min(y0,y1)>H+2)continue;
+    c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);
+    c.strokeStyle=bright?'#96ffea':'#1f6f83';c.lineWidth=bright?2:1;c.stroke();
+   }
+   for(let i=0;i<5;i++){
+    const u=(age*.24+i/5)%1,r=54+u*u*670;
+    c.globalAlpha=tunnel*Math.sin(u*Math.PI)*.75;
+    ellipse(c,x,y,r,r*.72,i%2?'#82ecd9':'#3494ac',1+4*u);
+   }
+   c.restore();
   }
-  for(let i=0;i<5;i++){
-   const u=(age*.24+i/5)%1,r=54+u*u*670;
-   c.globalAlpha=tunnel*Math.sin(u*Math.PI)*.75;
-   ellipse(c,x,y,r,r*.72,i%2?'#82ecd9':'#3494ac',1+4*u);
-  }
-  c.restore();
   const key=this.reg.image('yukira-login-rear-quarter')?'yukira-login-rear-quarter':'yukira-login-rear';
   const sole=this.reg.metadata.get(key)?.frames[0]?.sole??[222,419];
   this.light(x,y,360,'#7bffe6',tunnel*.66);
