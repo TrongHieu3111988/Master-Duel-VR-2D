@@ -159,7 +159,8 @@ async function render(browser, name, segments, out) {
  const sets={showcase:['MDVR_V10_Gameplay_Showcase',showcase],acting:['MDVR_V10_Animation_Review',acting],
   baseline:['MDVR_V10_Baseline_Runtime',sample],compare:['MDVR_V10_Candidate_Runtime',sample],
   poses:['MDVR_V102_Pose_Review',poses],sequence:['MDVR_V102_Gameplay',sequence],v103:['MDVR_V103_Gameplay',v103],
-  v104:['MDVR_V104_Gameplay',v104],v105:['MDVR_V105_Gameplay',v105],v105compare:['MDVR_V105_Cels',v105Comparison],artwork:['MDVR_Art_Comparison',artworkCompare]};
+  v104:['MDVR_V104_Gameplay',v104],v105:['MDVR_V105_Gameplay',v105],v105compare:['MDVR_V105_Cels',v105Comparison],
+  v105late:['MDVR_V105_Reaction',[v105Comparison[4],v105Comparison[5],v105[3]]],artwork:['MDVR_Art_Comparison',artworkCompare]};
  if(!sets[mode]||!Number.isInteger(fps)||fps<8||fps>60)throw Error('Choose a capture mode at 8–60 fps.');
  const [name,segments]=sets[mode];
  const selected=process.env.MDVR_CAPTURE_CLIPS?process.env.MDVR_CAPTURE_CLIPS.split(',').map(i=>segments[Number(i)]):segments;

@@ -126,6 +126,41 @@ export function drawArchiveAgoni(renderer,m){
  return true;
 }
 
+function drawPaintedReaction(renderer,m,acting,atlas){
+ const blockers=[...m.composition.idleHull,...m.composition.essential,
+  ...m.formation.map(item=>item.bounds).filter(Boolean)];
+ if(m.presentation.reveal)blockers.push(m.presentation.reveal.face);
+ if(m.chainLabel)blockers.push(m.chainLabel.zone);
+ const size=252;
+ const candidates=[[16,H*.535],[82,H*.525],[19,H*.562],[280,H*.504],[W*.54,H*.515]];
+ const position=candidates.find(([x,y])=>{
+  const head={x:(x+size*.27)/W,y:y/H,w:size*.58/W,h:size*.56/H};
+  return blockers.every(b=>{
+   const w=Math.max(0,Math.min(head.x+head.w,b.x+b.w)-Math.max(head.x,b.x));
+   const h=Math.max(0,Math.min(head.y+head.h,b.y+b.h)-Math.max(head.y,b.y));
+   return w*h<head.w*head.h*.04;
+  });
+ });
+ if(!position)return;
+ const canvas=renderer.paintedReactionLayer??=renderer.makeSurface(512,512);
+ const layer=canvas.getContext('2d');
+ layer.clearRect(0,0,512,512);
+ layer.drawImage(atlas,acting.painted*512,0,512,512,0,0,512,512);
+ layer.save();
+ layer.globalCompositeOperation='destination-in';
+ const fade=layer.createLinearGradient(0,313,0,492);
+ fade.addColorStop(0,'#000');
+ fade.addColorStop(1,'transparent');
+ layer.fillStyle=fade;
+ layer.fillRect(0,0,512,512);
+ layer.restore();
+ const c=renderer.c;
+ c.save();
+ c.globalAlpha*=acting.opacity*.95;
+ c.drawImage(canvas,...position,size,size);
+ c.restore();
+}
+
 export function drawCinematicCutIn(renderer,m){
  const acting=cutInActing(m);
  if(!acting||acting.opacity<.006)return;
@@ -133,6 +168,7 @@ export function drawCinematicCutIn(renderer,m){
  const atlas=renderer.reg.image(asset),f=renderer.reg.metadata.get(asset)?.frames[frame]?.frame;
  if(!atlas||!f)return;
  const painted=acting.painted==null?null:renderer.reg.image('v105-agoni-reaction');
+ if(painted){drawPaintedReaction(renderer,m,acting,painted);return;}
  const canvas=renderer.cutInLayer??=renderer.makeSurface(700,396);
  const c=canvas.getContext('2d'),sx=canvas.width/W,sy=canvas.height/H;
  c.clearRect(0,0,canvas.width,canvas.height);
@@ -159,10 +195,8 @@ export function drawCinematicCutIn(renderer,m){
  c.translate(-w*.52,-h*.39);
  // A specimen keeps the face in a single cel. The outer strips carry hair drag,
  // shoulder lift and collar movement without blending duplicate faces.
- const stable=!painted&&acting.faceMode?layeredFace(renderer,acting.faceMode,m.t,m.dialogue,m.v10,m.v102,owner==='a'?m.emotion:null):null;
- if(painted){
-  c.drawImage(painted,acting.painted*512,0,512,512,0,0,w,h);
- }else if(stable){
+ const stable=acting.faceMode?layeredFace(renderer,acting.faceMode,m.t,m.dialogue,m.v10,m.v102,owner==='a'?m.emotion:null):null;
+ if(stable){
   const seam=312,body=(Math.sin(age*2.9)*1.25+action*4)*fit;
   c.drawImage(stable,0,0,512,seam,0,0,w,seam*fit);
   c.drawImage(stable,0,seam,512,512-seam,0,seam*fit,w,(512-seam)*fit+body);
@@ -181,7 +215,6 @@ export function drawCinematicCutIn(renderer,m){
  c.fillStyle=diagonal;c.fillRect(0,0,W,H);
  const blockers=[...m.composition.idleHull,...m.composition.essential,...armGuards(m.hands)];
  if(m.presentation.reveal)blockers.push(m.presentation.reveal.face);
- if(painted)for(const item of m.formation)if(item.bounds)blockers.push(item.bounds);
  if(m.chainLabel)blockers.push(m.chainLabel.zone);
  c.fillStyle='#000';
  for(const b of blockers)c.fillRect(b.x*W,b.y*H,b.w*W,b.h*H);
