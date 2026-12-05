@@ -1,6 +1,7 @@
 import {W,H,path,oval,random} from './canvas-art.mjs';
 import {smooth} from './timeline.mjs';
 import {goldenCameras} from './golden-space.mjs';
+import {drawRidingCel} from './riding-cels.mjs';
 import {riderAction} from './rider-art.mjs';
 import {formationHeight} from './summon-art.mjs';
 import {drawLeftHand,leftHandRigs} from './left-hand.mjs';
@@ -78,10 +79,10 @@ export function goldenRider(renderer,m,owner,pos){
    c.drawImage(cel,left+x*k,top+y*k,w*k,h*k);
    if(phase==='idle')drawHair(c,m,{...g,sprite:cel});
   }
- }else{
+ }else if(!drawRidingCel(renderer,g,m.ridingCels?.[owner])){
   const pose=ridingCel(renderer,m,owner,g.key);
   const drive=m.riderPerformance?.[owner];
-  if(m.layeredPilot)drawLockedLayers(renderer,g,drive);
+  if(m.layeredPilot)drawLockedLayers(renderer,g,drive,m.v105);
   else c.drawImage(sprite,left,top,width,height);
   if(!drawLeftHand(renderer,g,m.hands?.[owner],m.layeredPilot?m.t:undefined,m)&&pose.image&&pose.rect){
    const k=height/sprite.height,[x,y,w,h]=pose.rect;

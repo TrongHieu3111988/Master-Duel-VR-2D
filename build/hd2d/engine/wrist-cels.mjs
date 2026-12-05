@@ -33,3 +33,27 @@ export function drawWristCel(ctx,hand,atlas) {
  ctx.drawImage(atlas,cel.column*256,cel.row*256,256,256,-cel.wrist[0],-cel.wrist[1],512,512);
  ctx.restore();
 }
+
+const joinedLandmarks={
+ y:[[112,204,184,191],[117,202,209,187],[116,204,187,199],[117,208,203,195]],
+ a:[[108,210,201,201],[117,204,217,184],[111,211,197,201],[113,204,213,182]]
+};
+
+export function drawJoinedWrist(ctx,hand,owner,atlas){
+ const phase=hand.pose.phase;
+ if(!atlas||!hand.cel||phase<.715||phase>1.48)return false;
+ const recovery=phase>(owner==='y'?1.13:1.23),dorsal=hand.side<0;
+ const column=(recovery?2:0)+(dorsal?1:0);
+ // A shows the left palm with the thumb below the finger axis; B
+ // observes the dorsal side. The bake registers both around the same palm.
+ const [wx,originalY,px,originalPalmY]=joinedLandmarks[owner][column];
+ const wy=383-originalY,py=383-originalPalmY;
+ const scale=Math.hypot(hand.palm[0]-hand.wrist[0],hand.palm[1]-hand.wrist[1])/Math.hypot(px-wx,py-wy);
+ ctx.save();
+ ctx.translate(...hand.wrist);
+ ctx.rotate(hand.angle-Math.atan2(py-wy,px-wx));
+ ctx.scale(scale,scale);
+ ctx.drawImage(atlas,column*384,0,384,384,-wx,-wy,384,384);
+ ctx.restore();
+ return true;
+}

@@ -161,7 +161,7 @@ function ribbon(material,keys){
     pos.set(at(x,z,y),k*3);
    }
   }
-  geom.attributes.position.needsUpdate=true;geom.attributes.roadUV.needsUpdate=true;
+  geom.attributes.position.needsUpdate=true;
  }
  return {mesh,update};
 }

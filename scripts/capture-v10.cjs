@@ -69,6 +69,25 @@ const v104=[
  ['Draw attempt and Deck Out',828.5,851.5,'b'],
  ['Seated sunrise',880.2,887.2,'a']
 ];
+const v105=[
+ ['Starting Grid and takeoff',90.8,106.8,'a'],
+ ['Progressive left bank and exit',107.6,129.6,'a'],
+ ['Yukira activation and Regina to Ghost Ogre',214.8,235.8,'b'],
+ ['Baronne Synchro and battlefield',286.6,302.6,'a'],
+ ['Progressive right bank and hologram motion',404.2,422.2,'b'],
+ ['Realization, draw attempt and Deck Out',828.5,858.5,'b'],
+ ['Yukira final line and sunrise',861.8,868,'a'],
+ ['Seated sunrise and outro',880.3,888.3,'a']
+];
+const v105Comparison=[
+ ['Left bank, both riders',110.5,115,'a'],
+ ['Right bank, both riders',410.5,414.5,'b'],
+ ['Yukira wrist at Regina',215.3,218.3,'a'],
+ ['Agoni wrist at Ghost Ogre',222.9,225.9,'b'],
+ ['Failed draw and realization',835.6,839.6,'b'],
+ ['Deck Out and defeat',842.45,847.45,'b'],
+ ['Yukira final composure',861.3,865.3,'a']
+];
 const artworkCompare=[
  ['Starting Grid through takeoff',94.25,98.75,'a'],
  ['Yukira HUD selection and release',215.17,218.17,'a'],
@@ -143,7 +162,7 @@ async function render(browser, name, segments, out) {
  const sets={showcase:['MDVR_V10_Gameplay_Showcase',showcase],acting:['MDVR_V10_Animation_Review',acting],
   baseline:['MDVR_V10_Baseline_Runtime',sample],compare:['MDVR_V10_Candidate_Runtime',sample],
   poses:['MDVR_V102_Pose_Review',poses],sequence:['MDVR_V102_Gameplay',sequence],v103:['MDVR_V103_Gameplay',v103],
-  v104:['MDVR_V104_Gameplay',v104],artwork:['MDVR_Art_Comparison',artworkCompare]};
+  v104:['MDVR_V104_Gameplay',v104],v105:['MDVR_V105_Gameplay',v105],v105compare:['MDVR_V105_Cels',v105Comparison],artwork:['MDVR_Art_Comparison',artworkCompare]};
  if(!sets[mode]||!Number.isInteger(fps)||fps<8||fps>60)throw Error('Choose a capture mode at 8–60 fps.');
  const [name,segments]=sets[mode];
  const selected=process.env.MDVR_CAPTURE_CLIPS?process.env.MDVR_CAPTURE_CLIPS.split(',').map(i=>segments[Number(i)]):segments;

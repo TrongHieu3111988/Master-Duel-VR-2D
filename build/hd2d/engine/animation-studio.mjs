@@ -12,7 +12,7 @@ export function mountAnimationStudio({episode, clock, stage, render, readFrame, 
  const clips = [
   {name:'Yukira and Agoni · riding loop',from:104,to:108},
   {name:'Starting Grid to launch',from:episode.shots[9].start,to:103,grid:true},
-  {name:'Corner and checkpoint',from:120,to:136.8},
+  {name:'Left bank · entry to checkpoint',from:105,to:132},
   {name:"Yukira · Let's Duel",from:51.34,to:52.72},
   {name:'Yukira · Regina activation',from:214.98,to:219},
   {name:'Agoni · Ghost Ogre',from:222.5,to:234},
@@ -23,7 +23,8 @@ export function mountAnimationStudio({episode, clock, stage, render, readFrame, 
   ...Object.entries(standingRigs).map(([standing,rig])=>({
    name:standing+' · standing idle',from:0,to:rig.duration,standing
   })),
-  {name:'Yukira · final dialogue',from:861.3,to:867.3}
+  {name:'Yukira · final dialogue',from:861.3,to:867.3},
+  {name:'Right bank · entry and recovery',from:400,to:437}
  ];
  function control(label, element){
   const container = document.createElement('label');
@@ -114,8 +115,8 @@ export function mountAnimationStudio({episode, clock, stage, render, readFrame, 
  button('Previous key pose',()=>poseStep(-1));
  button('Next key pose',()=>poseStep(1));
  const baseline = document.createElement('a');
- baseline.href='golden.html?episode=1&studio=1&art=v103';
- baseline.textContent='Compare V10.3 artwork';
+ baseline.href='golden.html?episode=1&studio=1&art=v104';
+ baseline.textContent='Compare V10.4 artwork';
  panel.append(baseline,frame,note);
  const inspect=studioPerformance(panel,episode,waveforms,handAtlas);
  stage.after(panel);
@@ -132,6 +133,7 @@ export function mountAnimationStudio({episode, clock, stage, render, readFrame, 
    (standingStatus?.pose?` · ${standingStatus.pose.key} · ${standingStatus.backend}`:'')+
    (face?` · ${face.mode} · viseme ${face.viseme}`:'')+
    (data?.riderPerformance?` · Yukira ${data.riderPerformance.y.state} · Agoni ${data.riderPerformance.a.state}`:'')+
+   (data?.ridingCels?.y||data?.ridingCels?.a?' · '+[data.ridingCels.y?.phase,data.ridingCels.a?.phase].filter(Boolean).join(' / '):'')+
    (data?.emotion?` · Agoni ${data.emotion.name} ${Math.round(data.emotion.amount*100)}%`:'');
   const clip=selected();
   const opening=clip.line?clip.opening:face?.mode==='opening';

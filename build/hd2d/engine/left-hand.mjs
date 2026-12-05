@@ -4,7 +4,7 @@ import {mix,smooth} from './timeline.mjs';
 import {pilotGesture} from './acting-pilot.mjs';
 import {drawLayeredUpper,drawTorsoPose} from './layered-rider.mjs';
 import {sampleHand,handGeometry,drawArticulatedHand} from './hand-performance.mjs';
-import {wristCel} from './wrist-cels.mjs';
+import {drawJoinedWrist,wristCel} from './wrist-cels.mjs';
 
 // Native cel pixels. The front views show the left shoulder on screen-right.
 // In B, Yukira's far shoulder is obscured by her back and Agoni's is near us.
@@ -132,8 +132,10 @@ export function drawLeftHand(renderer,g,pose,time,model){
  if(!rig.behind)drawTorso();
  if(rig.behind)c.globalAlpha*=smooth(.07,.28,pose.weight);
  for(let i=0;i<2;i++)segment(c,layers.segments[i],layers.joints[i],layers.joints[i+1],p[i],p[i+1]);
- if(pose.fingers&&pose.weight>.095)drawArticulatedHand(c,pose.fingers,pose.owner,renderer.reg.image('v104-'+pose.owner+'-hand'));
- else segment(c,layers.segments[2],layers.joints[2],layers.joints[3],p[2],p[3],false);
+ const joined=pose.fingers&&model.v105&&drawJoinedWrist(c,pose.fingers,pose.owner,
+  renderer.reg.image('v105-'+pose.owner+'-wrist'));
+ if(!joined&&pose.fingers&&pose.weight>.095)drawArticulatedHand(c,pose.fingers,pose.owner,renderer.reg.image('v104-'+pose.owner+'-hand'));
+ else if(!joined)segment(c,layers.segments[2],layers.joints[2],layers.joints[3],p[2],p[3],false);
  if(rig.behind){c.globalAlpha=1;drawTorso();}
  c.restore();
  if(pose.phase==='release'||pose.phase==='follow-through'||pose.phase==='card-reveal'){

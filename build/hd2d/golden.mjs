@@ -5,6 +5,7 @@ import {buildTravelClock,roadProjection,roadDirection} from './engine/road-flow.
 import {AssetRegistry} from './engine/registry.mjs';
 import {Renderer} from './engine/render.mjs';
 import {Timeline,routeAt,clamp} from './engine/timeline.mjs';
+import {replayClock} from './engine/replay-clock.mjs';
 import {directedSample,buildDuelHistory,visibleDuelState,names} from './engine/presentation.mjs';
 import {benchmarks,benchmarkLimit,createChoreography,presentationAt,artworkRect} from './engine/duel-choreography.mjs';
 import {applyComposition,createComposition,overlap,center,rect,fitCard} from './engine/duel-composition.mjs';
@@ -28,6 +29,7 @@ import {bodyPerformance,createEmotionClock} from './engine/rider-performance.mjs
 import {performanceDiagnostics} from './engine/performance-diagnostics.mjs';
 import {wristAssets} from './engine/wrist-cels.mjs';
 import {mouthAsset} from './engine/mouth-cels.mjs';
+import {ridingCelAssets,ridingPerformanceCel} from './engine/riding-cels.mjs';
 import {firstLaunchInsert,gridAssets,startingGridCel} from './engine/starting-grid-cels.mjs';
 
 const $=id=>document.getElementById(id);
@@ -35,6 +37,7 @@ const stage=$('stage'),canvas=$('picture'),params=new URLSearchParams(location.s
 const fullEpisode=params.get('episode')==='1'&&!params.has('bench');
 const v103=fullEpisode&&params.get('motion')!=='v102';
 const v104=v103&&params.get('art')!=='v103';
+const v105=v104&&params.get('art')!=='v104';
 const requestedPilot=params.get('pilot'),layeredPilot=fullEpisode||requestedPilot==='layered';
 const actingPilot=(requestedPilot==='acting'||layeredPilot)&&params.get('bench')!=='battlefield';
 const studioMode=fullEpisode&&params.get('studio')==='1';
@@ -102,6 +105,7 @@ async function boot(){
  if(layeredPilot)data.assets.push(faceAsset);
  if(studioMode)data.assets.push(...standingAssets);
  if(v104)data.assets.push(...wristAssets,mouthAsset,...gridAssets);
+ if(v105)data.assets.push(...ridingCelAssets);
  const registry=new AssetRegistry(data);
  const activeAssets=new Set([...keys,...roadAssets,...extraPoses,...transitionKeys,...Object.keys(poses),'acting-cels','yukira-cutin','agoni-cutin','card-back']);
  if(layeredPilot)activeAssets.add(faceAsset.key);
@@ -161,9 +165,10 @@ async function boot(){
   if(row)row.chain=chain;
  }
  const {start,end}=range;
+ const transport=replayClock(clock,audio,episode.audio,end);
  const settings={camera:params.get('camera')==='b'?'b':'a',history:!workshop,hud:true};
  let active=false,muted=false,follow=true,lastT=-1,dirty=true,state,model,selected=null,shown=0,
-  handKey='',infoKey='',controlsTimer,audioPending=false,audioBlocked=false;
+  handKey='',infoKey='',controlsTimer;
  let studio;
  const exposed=new Set();
  stage.dataset.workshop=String(workshop);
@@ -362,18 +367,10 @@ async function boot(){
   if(stage.dataset.view!==next){stage.dataset.view=next;infoKey='';dirty=true;}
   applyComposition(stage,layouts[next]);
  }
- function syncAudio(force=false){
-  const t=clock.time;
-  if(workshop||studio?.standing||!active||!clock.playing||muted||t<episode.audio.start||t>=episode.audio.end){audio.pause();return;}
-  const target=Math.max(0,t-episode.audio.shift);
-  if(force||Math.abs(audio.currentTime-target)>.38)audio.currentTime=target;
-  audio.playbackRate=clock.speed;
-  if(force)audioBlocked=false;
-  if(audio.paused&&!audioPending&&!audioBlocked){
-   audioPending=true;
-   audio.play().catch(error=>{if(error.name!=='AbortError')audioBlocked=true;}).finally(()=>audioPending=false);
-  }
+ function syncAudio(seek=false,retry=false){
+  transport.sync({playing:active,audible:!workshop&&!studio?.standing&&!muted,seek,retry,hidden:document.hidden});
  }
+ document.addEventListener('visibilitychange',()=>syncAudio());
  function showControls(){
   stage.dataset.controls='true';
   clearTimeout(controlsTimer);
@@ -407,7 +404,7 @@ async function boot(){
  }
  function stageData(t,view){
   const sampled=replay?.sample(t,view,renderer.opts)??directedSample(episode,t,{...renderer.opts,perspective:view==='a'?'y':'a'});
-  const m={...sampled,golden:view,debug:guides||!!studio?.guides,v10:fullEpisode,v102:fullEpisode,v103,v104};
+  const m={...sampled,golden:view,debug:guides||!!studio?.guides,v10:fullEpisode,v102:fullEpisode,v103,v104,v105};
   if(v103)m.emotion=emotionClock(t);
   const launchInsert=v104&&firstLaunchInsert(episode,t);
   if(m.replay?.narrative||launchInsert){
@@ -448,7 +445,11 @@ async function boot(){
   }
   registerLeftHand(m);
   if(v103)m.riderPerformance={y:bodyPerformance(m,'y'),a:bodyPerformance(m,'a')};
-  m.presentation.cutIn??=agoniReactionTrack(m);
+  if(v105){
+   m.curveLead=routeAt(episode,t+.4).curve-m.route.curve;
+   m.ridingCels=Object.fromEntries(['y','a'].map(owner=>[owner,ridingPerformanceCel(m,owner,episode)]));
+  }
+  m.presentation.cutIn??=agoniReactionTrack(m,episode);
 
   m.fieldCue=fieldCueAt(m,history);
   if(!workshop&&(m.fieldCue||m.presentation.track?.reference))m.chainLabel={zone:rect(.35,.174,.30,.049)};
@@ -506,19 +507,19 @@ async function boot(){
   clock.seek(clamp(t,start,end));
   if(play)clock.play();
   else clock.pause();
-  syncAudio(true);playbackButton();
+  syncAudio(true,play);playbackButton();
   renderAt(clock.time);
  }
  function frame(now){
   if(active){
-   clock.tick(now);
+   transport.tick(now);
    studio?.tick();
    if(clock.time>=end){
     if(clock.time!==end)clock.seek(end);
     if(clock.playing)clock.pause();
     playbackButton();
    }
-   if(fullEpisode||!clock.playing)syncAudio();
+   if(!clock.playing)syncAudio();
    if(dirty||clock.time!==lastT)renderAt(clock.time);
    else if(canRead()!==selected)renderHud();
   }
@@ -533,7 +534,7 @@ async function boot(){
  };
  if(fullEpisode&&params.get('showcase')==='1')setShowcase(true);
  showcase.onclick=()=>setShowcase(stage.dataset.showcase!=='true');
- $('speed').onchange=()=>{clock.speed=Number($('speed').value);syncAudio(true);};
+ $('speed').onchange=()=>{clock.speed=Number($('speed').value);syncAudio();};
  $('chapter').onchange=()=>{
   inspection.reset();clock.seek(Number($('chapter').value));dirty=true;syncAudio(true);
  };
@@ -552,9 +553,10 @@ async function boot(){
   if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
  };
  $('play').onclick=()=>{
+  const restart=clock.time>=end;
   if(clock.playing)clock.pause();
-  else{if(clock.time>=end)clock.seek(start);clock.play();}
-  playbackButton();syncAudio(true);
+  else{if(restart)clock.seek(start);clock.play();}
+  playbackButton();syncAudio(restart,clock.playing);
  };
  seek.oninput=()=>{inspection.reset();clock.seek(Number(seek.value));syncAudio(true);dirty=true;};
  $('hud-toggle').onclick=()=>{settings.hud=!settings.hud;dirty=true;};
@@ -568,7 +570,7 @@ async function boot(){
   const panel=$('settings-panel');panel.hidden=!panel.hidden;
   $('settings').setAttribute('aria-expanded',String(!panel.hidden));
  };
- $('mute').onclick=()=>{muted=!muted;$('mute').setAttribute('aria-pressed',String(muted));syncAudio(true);};
+ $('mute').onclick=()=>{muted=!muted;$('mute').setAttribute('aria-pressed',String(muted));syncAudio(true,!muted);};
  $('fullscreen').onclick=async ()=>{
   if(document.fullscreenElement){await document.exitFullscreen();return;}
   try{await stage.requestFullscreen({navigationUI:'hide'});}
@@ -615,13 +617,12 @@ async function boot(){
   renderedFrame:()=>model?{t:model.t,shot:model.shot.id,scene:model.shot.scene,camera:settings.camera}:null,
   performanceSnapshot:diagnostics?()=>diagnostics.snapshot(highway?.stats()):undefined,
   clearPerformance:diagnostics?()=>diagnostics.clear():undefined,
-  audioSnapshot:()=>({paused:audio.paused,readyState:audio.readyState,sourceTime:audio.currentTime,
-   expected:Math.max(0,clock.time-episode.audio.shift),enabled:!muted,blocked:audioBlocked}),
+  audioSnapshot:()=>transport.snapshot(model?.t),
   renderAt:(t,camera=settings.camera)=>{
    switchCamera(camera);
    if(active&&Math.abs(clock.time-t)>1)inspection.reset();
    if(!active)begin(t,false);
-   else{clock.pause();clock.seek(clamp(t,start,end));syncAudio();renderAt(clock.time);playbackButton();}
+   else{clock.pause();clock.seek(clamp(t,start,end));syncAudio(true);renderAt(clock.time);playbackButton();}
    return {t:clock.time,camera:settings.camera,hand:state.hand,history:state.publicRows.length,deck:state.deck,
     state:model.presentation.state,inspection:selected,shot:model.shot.id,failed:state.failed,result:state.result};
   },
@@ -656,7 +657,7 @@ async function boot(){
      near:roadProjection(camera,14,0),far:roadProjection(camera,88,0),
      nearAfter:roadProjection(camera,14-roadDirection(camera)*next.route.speed*.04,0),
      farAfter:roadProjection(camera,88-roadDirection(camera)*next.route.speed*.04,0)},
-    scaleRegistry,motionAssets:extraPoses,performance:next.riderPerformance,emotion:next.emotion,phase:presentation.state,cutIn:presentation.cutIn?.owner??null,
+    scaleRegistry,motionAssets:extraPoses,performance:next.riderPerformance,cels:next.ridingCels,emotion:next.emotion,phase:presentation.state,cutIn:presentation.cutIn?.owner??null,
     hand:next.hands,release:next.release,acting:cutInActing(next),armGuards:armGuards(next.hands),
     reveal:presentation.reveal,manifestation:emergenceGeometry(next,presentation)??null,
     revealOverlap:presentation.reveal?Object.values(layout.riders).map(r=>overlap(r,presentation.reveal.face)):[0,0],
