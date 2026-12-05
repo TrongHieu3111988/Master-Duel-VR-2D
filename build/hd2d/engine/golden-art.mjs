@@ -82,7 +82,7 @@ export function goldenRider(renderer,m,owner,pos){
  }else if(!drawRidingCel(renderer,g,m.ridingCels?.[owner])){
   const pose=ridingCel(renderer,m,owner,g.key);
   const drive=m.riderPerformance?.[owner];
-  if(m.layeredPilot)drawLockedLayers(renderer,g,drive,m.v105);
+  if(m.layeredPilot)drawLockedLayers(renderer,g,drive);
   else c.drawImage(sprite,left,top,width,height);
   if(!drawLeftHand(renderer,g,m.hands?.[owner],m.layeredPilot?m.t:undefined,m)&&pose.image&&pose.rect){
    const k=height/sprite.height,[x,y,w,h]=pose.rect;

@@ -53,7 +53,7 @@ function legPatch(renderer,key,sprite){
  return patch;
 }
 
-export function drawLockedLayers(renderer,g,drive,reuse=false){
+export function drawLockedLayers(renderer,g,drive){
  const c=renderer.c;
  c.drawImage(g.sprite,g.left,g.top,g.width,g.height);
  if(!drive)return;
@@ -66,33 +66,14 @@ export function drawLockedLayers(renderer,g,drive,reuse=false){
  if(!renderer.riderLegSurface)return;
  const patch=legPatch(renderer,g.key,g.sprite);
  const side=g.key[0]==='a'?1:-1;
- const offsets=[side*drive.hipX,drive.hipY,side*drive.kneeX,drive.kneeY];
- // Quantize at a half source pixel for the local cloth/knee patch. Feet,
- // pelvis and the original chassis are independently drawn at native precision.
- const precise=reuse?offsets.map(value=>Math.round(value*2)*.5):offsets;
- const key=precise.join(',');
- let cached=null;
- if(reuse){
-  patch.cache??=renderer.makeSurface(224,280);
-  if(key===patch.poseKey)cached=patch.cache;
- }
- if(!cached){
-  const surface=renderer.riderLegSurface.render(patch.plate,[
-   [patch.width,patch.height],patch.hip,patch.knee,precise.slice(0,2),precise.slice(2)
-  ]);
-  if(!surface)return;
-  cached=surface;
-  if(reuse){
-   patch.cache.getContext('2d').globalCompositeOperation='copy';
-   patch.cache.getContext('2d').drawImage(surface,0,0);
-   patch.poseKey=key;
-   cached=patch.cache;
-  }
- }
+ const surface=renderer.riderLegSurface.render(patch.plate,[
+  [patch.width,patch.height],patch.hip,patch.knee,[side*drive.hipX,drive.hipY],[side*drive.kneeX,drive.kneeY]
+ ]);
+ if(!surface)return;
  const k=g.height/g.sprite.height;
  c.save();c.translate(g.left,g.top);c.scale(k,k);
  c.beginPath();patch.leg.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.clip();
- c.drawImage(cached,patch.x,patch.y,patch.width,patch.height);
+ c.drawImage(surface,patch.x,patch.y,patch.width,patch.height);
  c.restore();
 }
 
