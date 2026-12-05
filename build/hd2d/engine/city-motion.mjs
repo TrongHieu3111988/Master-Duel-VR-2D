@@ -16,6 +16,26 @@ function polygon(c,points){
  c.closePath();
 }
 
+const rippleBands=[
+ // Include a sampling margin outside each water polygon. The largest
+ // horizontal displacement is 4.6 source pixels.
+ {left:1110,right:1505,top:279,bottom:372},
+ {left:0,right:874,top:425,bottom:862}
+];
+let waterClip;
+function clipWater(c){
+ if(!waterClip&&typeof Path2D==='function'){
+  waterClip=new Path2D();
+  for(const region of water)polygon(waterClip,region);
+ }
+ if(waterClip)c.clip(waterClip);
+ else{
+  c.beginPath();
+  for(const region of water)polygon(c,region);
+  c.clip();
+ }
+}
+
 function linkedPoint(points,u){
  const sample=u*(points.length-1),segment=Math.min(points.length-2,Math.floor(sample));
  const a=points[segment],b=points[segment+1],f=sample-segment;
@@ -24,13 +44,17 @@ function linkedPoint(points,u){
 
 export function animateAerial(c,image,t,quality){
  const alpha=c.globalAlpha;
- c.save();c.beginPath();
- for(const region of water)polygon(c,region);
- c.clip();
+ c.save();clipWater(c);
  c.globalAlpha*=.46;
- for(let y=282;y<900;y+=quality==='low'?15:9){
-  const d=Math.sin(y*.041+t*2.9)*2.9+Math.sin(y*.013-t*1.74)*1.7;
-  c.drawImage(image,0,y,image.width,7,d,y,image.width,7);
+ const step=quality==='low'?15:9;
+ for(const {left,right,top,bottom} of rippleBands){
+  const start=Math.max(282,282+Math.ceil((top-7-282)/step)*step);
+  const width=Math.min(image.width,right)-left;
+  if(width<=0)continue;
+  for(let y=start;y<=bottom;y+=step){
+   const d=Math.sin(y*.041+t*2.9)*2.9+Math.sin(y*.013-t*1.74)*1.7;
+   c.drawImage(image,left,y,width,7,left+d,y,width,7);
+  }
  }
  for(let i=0;i<30;i++){
   const y=480+random(i*37)*367,x=random(i*39+7)*862;

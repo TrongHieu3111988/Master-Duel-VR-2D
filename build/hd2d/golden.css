@@ -246,3 +246,9 @@ body[data-studio="true"] #stage{width:min(100vw,149dvh)}
 .animation-detail output { display:block; }
 #animation-studio select { max-width:min(18rem,82vw); }
 .mdvr-diagnostics pre { white-space:pre-wrap; line-height:1.45; }
+
+#replay-buffering{
+ position:absolute;z-index:24;top:9%;left:50%;transform:translateX(-50%);
+ margin:0;padding:.4em .75em;border:1px solid #73bfcb88;border-radius:.3em;
+ background:#031222ec;color:#e5faff;font-size:.8rem;white-space:nowrap;pointer-events:none
+}

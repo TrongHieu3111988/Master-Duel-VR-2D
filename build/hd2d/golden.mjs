@@ -6,6 +6,7 @@ import {AssetRegistry} from './engine/registry.mjs';
 import {Renderer} from './engine/render.mjs';
 import {Timeline,routeAt,clamp} from './engine/timeline.mjs';
 import {replayClock} from './engine/replay-clock.mjs';
+import {replayTelemetry} from './engine/replay-telemetry.mjs';
 import {directedSample,buildDuelHistory,visibleDuelState,names} from './engine/presentation.mjs';
 import {benchmarks,benchmarkLimit,createChoreography,presentationAt,artworkRect} from './engine/duel-choreography.mjs';
 import {applyComposition,createComposition,overlap,center,rect,fitCard} from './engine/duel-composition.mjs';
@@ -113,6 +114,9 @@ async function boot(){
   ...episode.events.filter(e=>e.at<=limit).flatMap(e=>e.cards)]);
  if(workshop)for(const {cid} of workshopManifest.cards)activeCards.add(cid);
  const include=key=>fullEpisode||activeAssets.has(key)||activeCards.has(Number(key.split(':')[1]));
+ const telemetry=replayTelemetry();
+ const loadingStarted=performance.now();
+ telemetry.event('asset-load-start');
  await registry.load(async (path,key)=>{
   const image=new Image();
   image.src=path;await image.decode();
@@ -121,6 +125,7 @@ async function boot(){
   }
   return image;
  },read,include);
+ telemetry.event('asset-load-complete',{durationMs:performance.now()-loadingStarted,failures:registry.check().failures.length});
  const missing=[...keys,...roadAssets].filter(key=>!registry.image(key));
  if(missing.length)throw Error('Missing benchmark artwork '+missing.join(', '));
  for(const [key,rect] of Object.entries({...poses,...motionAssets.poses}))registry.metadata.set(key,{rect});
@@ -141,6 +146,7 @@ async function boot(){
  quality.disabled=!highway;
  const diagnostics=params.get('perf')==='1'?performanceDiagnostics(stage,canvas,$('highway'),highway,()=>quality.value,()=>({
   frame:window.MDVRGolden?.renderedFrame(),audio:window.MDVRGolden?.audioSnapshot(),
+  continuity:telemetry.snapshot(),
   assetFailures:registry.check().failures,contextLost:!highway
  })):null;
  $('highway').addEventListener('webglcontextlost',()=>{
@@ -165,7 +171,24 @@ async function boot(){
   if(row)row.chain=chain;
  }
  const {start,end}=range;
- const transport=replayClock(clock,audio,episode.audio,end);
+ const boundaries=[...new Set([
+  episode.audio.start,...episode.shots.map(shot=>shot.start),
+  ...episode.events.map(event=>event.at),...episode.cues.map(cue=>cue.at),
+  ...episode.states.map(state=>state.at),...episode.draws.map(draw=>draw.arrival)
+ ].filter(at=>at>=start&&at<=end))].sort((a,b)=>a-b);
+ const transport=replayClock(clock,audio,episode.audio,end,{boundaries});
+ const bufferNotice=$('replay-buffering');
+ let buffering=false,callbackInterval=null,previousPulse=null;
+ for(const type of ['pause','playing','waiting','seeking','seeked'])audio.addEventListener(type,()=>{
+  telemetry.event('audio-'+type,{t:clock.time,audio:audio.currentTime});
+ });
+ function updateTransportStatus(){
+  const next=active&&clock.playing&&transport.buffering&&!document.hidden;
+  if(next!==buffering){
+   buffering=next;bufferNotice.hidden=!next;
+   telemetry.event(next?'buffering-start':'buffering-end',{t:clock.time});
+  }
+ }
  const settings={camera:params.get('camera')==='b'?'b':'a',history:!workshop,hud:true};
  let active=false,muted=false,follow=true,lastT=-1,dirty=true,state,model,selected=null,shown=0,
   handKey='',infoKey='',controlsTimer;
@@ -364,13 +387,21 @@ async function boot(){
  function switchCamera(camera){
   const next=camera==='b'?'b':'a';
   settings.camera=next;$('camera').value=next;
-  if(stage.dataset.view!==next){stage.dataset.view=next;infoKey='';dirty=true;}
+  if(stage.dataset.view!==next){
+   telemetry.event('camera',{camera:next,t:clock.time});
+   stage.dataset.view=next;infoKey='';dirty=true;
+  }
   applyComposition(stage,layouts[next]);
  }
  function syncAudio(seek=false,retry=false){
+  if(seek){telemetry.event('seek',{t:clock.time,camera:settings.camera});dirty=true;}
   transport.sync({playing:active,audible:!workshop&&!studio?.standing&&!muted,seek,retry,hidden:document.hidden});
+  updateTransportStatus();
  }
- document.addEventListener('visibilitychange',()=>syncAudio());
+ document.addEventListener('visibilitychange',()=>{
+  telemetry.event('visibility',{hidden:document.hidden,t:clock.time});
+  syncAudio();
+ });
  function showControls(){
   stage.dataset.controls='true';
   clearTimeout(controlsTimer);
@@ -458,7 +489,7 @@ async function boot(){
   return m;
  }
  function renderAt(t){
-  const started=diagnostics?performance.now():0;
+  const started=performance.now();
   model=stageData(t,settings.camera);
   const afterState=diagnostics?performance.now():0;
   renderer.facePoseStatus=null;
@@ -489,8 +520,14 @@ async function boot(){
   text($('time'),clockLabel(clock.time)+' / '+clockLabel(episode.duration));
   lastT=t;dirty=false;
   studio?.update();
+  const finish=performance.now();
+  const continuity=transport.presented(t,finish);
+  const audioStatus=transport.snapshot(t);
+  telemetry.complete({t,shot:model.shot.id,scene:model.shot.scene,camera:settings.camera,
+   completedAt:finish,callbackInterval,durationMs:finish-started,simulationTime:clock.time,
+   audioTime:audioStatus.sourceTime+episode.audio.shift,audioOffset:audioStatus.pictureOffset,
+   buffering:transport.buffering},{playing:clock.playing&&!document.hidden,continuity});
   if(diagnostics){
-   const finish=performance.now();
    diagnostics.push({state:afterState-started,road:afterRoad-afterState,canvas:afterCanvas-afterRoad,
     hud:finish-afterCanvas,total:finish-started},highway?.stats(),clock.playing);
   }
@@ -512,23 +549,25 @@ async function boot(){
  }
  let lastFramePulse=performance.now(),recoveryFrames=0;
  function advanceFrame(now){
+  callbackInterval=previousPulse===null?null:now-previousPulse;
+  previousPulse=now;
   if(active){
-   transport.tick(now);
+   const step=transport.tick(now);
    studio?.tick();
-   if(clock.time>=end){
-    if(clock.time!==end)clock.seek(end);
-    if(clock.playing)clock.pause();
-    playbackButton();
-   }
-   if(!clock.playing)syncAudio();
-   if(dirty||clock.time!==lastT)renderAt(clock.time);
+   if(dirty||clock.time!==lastT||step.redraw)renderAt(clock.time);
    else if(canRead()!==selected)renderHud();
+   if(clock.playing&&clock.time>=end){
+    clock.pause();
+    playbackButton();
+    syncAudio();
+   }
+   updateTransportStatus();
   }
   lastFramePulse=performance.now();
  }
- function frame(now){
+ function frame(){
   requestAnimationFrame(frame);
-  advanceFrame(now);
+  advanceFrame(performance.now());
  }
  // Some browsers withhold animation callbacks on a busy compositor even
  // though audio and timers still run. Sample the same clock on the main
@@ -571,6 +610,7 @@ async function boot(){
   const restart=clock.time>=end;
   if(clock.playing)clock.pause();
   else{if(restart)clock.seek(start);clock.play();}
+  telemetry.event(clock.playing?'resume':'pause',{t:clock.time});
   playbackButton();syncAudio(restart,clock.playing);
  };
  seek.oninput=()=>{inspection.reset();clock.seek(Number(seek.value));syncAudio(true);dirty=true;};
@@ -629,10 +669,11 @@ async function boot(){
  window.MDVRGolden={
   range,benchmarks,standingPose:()=>renderer.standingStatus??null,facePose:()=>renderer.facePoseStatus??null,renderStats:()=>highway?.stats()??null,diagnostics:()=>registry.check(),episode,
   gridCels:t=>Object.fromEntries(['y','a'].map(owner=>[owner,v104?startingGridCel(episode,t,owner):null])),
-  renderedFrame:()=>model?{t:model.t,shot:model.shot.id,scene:model.shot.scene,camera:settings.camera}:null,
+  renderedFrame:()=>telemetry.latest(),
+  presentationSnapshot:()=>telemetry.snapshot(),
   performanceSnapshot:diagnostics?()=>diagnostics.snapshot(highway?.stats()):undefined,
   clearPerformance:diagnostics?()=>diagnostics.clear():undefined,
-  audioSnapshot:()=>({...transport.snapshot(model?.t),recoveryFrames}),
+  audioSnapshot:()=>({...transport.snapshot(telemetry.latest()?.t),recoveryFrames}),
   renderAt:(t,camera=settings.camera)=>{
    switchCamera(camera);
    if(active&&Math.abs(clock.time-t)>1)inspection.reset();

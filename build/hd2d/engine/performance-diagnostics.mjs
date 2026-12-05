@@ -17,7 +17,16 @@ export function performanceDiagnostics(stage,canvas,road,backend,configuration,r
  const renderer=gl?.getExtension('WEBGL_debug_renderer_info');
  const device=renderer?gl.getParameter(renderer.UNMASKED_RENDERER_WEBGL):backend?'WebGL2 renderer not disclosed':'Canvas 2D';
  const timer=gl?.getExtension('EXT_disjoint_timer_query_webgl2');
- const frames=[];
+ const frames=[],longFrames=[];
+ const observer=typeof PerformanceObserver==='function'&&PerformanceObserver.supportedEntryTypes.includes('long-animation-frame')
+  ?new PerformanceObserver(records=>{
+   for(const frame of records.getEntries()){
+    longFrames.push({startTime:frame.startTime,duration:frame.duration,blockingDuration:frame.blockingDuration,
+     renderStart:frame.renderStart,styleAndLayoutStart:frame.styleAndLayoutStart});
+    if(longFrames.length>96)longFrames.shift();
+   }
+  }):null;
+ observer?.observe({type:'long-animation-frame'});
  let previous=0,lastText=0,query=null,measuring=false,gpuMs=null;
  function startRoad(){
   if(!timer||gl.isContextLost())return;
@@ -50,6 +59,8 @@ export function performanceDiagnostics(stage,canvas,road,backend,configuration,r
    dpr:devicePixelRatio,viewport:[innerWidth,innerHeight],quality:configuration(),
    audioClock:audio?.source??null,pictureOffsetMs:audio?.pictureOffset==null?null:audio.pictureOffset*1000,
    samples:frames.length,fps:total?1000*intervals.length/total:null,
+   medianMs:intervals[Math.floor((intervals.length-1)*.50)]??null,
+   longAnimationFrames:observer?longFrames.slice():null,
    p95Ms:intervals[Math.floor((intervals.length-1)*.95)]??null,
    p99Ms:intervals[Math.floor((intervals.length-1)*.99)]??null,
    onePercentLowFps:intervals.length>=100?1000*slow.length/slowMs:null,
@@ -89,6 +100,6 @@ export function performanceDiagnostics(stage,canvas,road,backend,configuration,r
    lastText=now;
   }
  }
- function clear(){frames.length=0;previous=0;lastText=0;}
+ function clear(){frames.length=0;longFrames.length=0;observer?.takeRecords();previous=0;lastText=0;}
  return {startRoad,stopRoad,push,snapshot,clear};
 }
