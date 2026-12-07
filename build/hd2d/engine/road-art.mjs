@@ -424,7 +424,11 @@ export function mapView(renderer,m) {
   const merge=smooth(10.8,14.2,t);
   const follow=smooth(13,20.9,t);
   const scale=1.015+descend*.39;
-  drawPlate(c,aerial,scale,.58+descend*.058,.48+descend*.24,m.environment?.water===false?null:()=>animateAerial(c,aerial,t,m.quality));
+  // The opaque highway plate fills the logical canvas once the merge ends.
+  // During the following city-to-duel fade, both plates contribute again.
+  if(merge<1||c.globalAlpha<1){
+   drawPlate(c,aerial,scale,.58+descend*.058,.48+descend*.24,m.environment?.water===false?null:()=>animateAerial(c,aerial,t,m.quality));
+  }
   if(merge>0){
    c.save();
    c.globalAlpha*=merge;
