@@ -67,7 +67,7 @@ export function mountAnimationStudio({episode, clock, stage, render, readFrame, 
  for(let angle=0;angle<360;angle+=45)azimuth.add(new Option(angle+'°',String(angle)));
  const elevation=document.createElement('select');elevation.add(new Option('Standard · source elevation','12'));
  const slider=(min,max,value,step)=>{
-  const input=document.createElement('input');Object.assign(input,{type:'range',min,max,value,step});return input;
+  const input=document.createElement('input');Object.assign(input,{type:'range',min,max,step,value});return input;
  };
  const zoom=slider(.65,1.35,1,.01),pan=slider(-360,360,0,1),vertical=slider(-170,170,0,1);
  const transparent=document.createElement('input');transparent.type='checkbox';
@@ -149,9 +149,9 @@ export function mountAnimationStudio({episode, clock, stage, render, readFrame, 
   timeline.value=String(Math.max(0,clipTime));
   note.hidden=mode.value==='production';
   silhouette.disabled=!selected().standing;
-  azimuth.disabled=!!selected().standing;
+  azimuth.disabled=clip.value!=='0'||dialogue.value!=='';
   directionPanel.hidden=mode.value==='production';
-  note.textContent=azimuth.value!==''&&!selected().standing?'Directional Riding Idle uses eight registered plates. Directional action variants and alternate elevations are pending.':'Standing motion is registered to the front source. A-pose artwork is available in Reference view.';
+  note.textContent=!azimuth.disabled&&azimuth.value!==''?'Directional Riding Idle uses eight registered plates. Directional action variants and alternate elevations are pending.':'Standing motion is registered to the front source. A-pose artwork is available in Reference view.';
   frame.textContent=`${selected().name} · ${Math.max(0,clipTime).toFixed(3)} s / ${(selected().to-selected().from).toFixed(2)} s · ${data?.shot.id??''}`+
    (palm?` · ${palm.phase} · left palm ${palm.point.x.toFixed(1)}, ${palm.point.y.toFixed(1)} · right grip ${palm.rightOccluded?'occluded':'registered'}`:'')+
    (standingStatus?.pose?` · ${standingStatus.pose.key} · ${standingStatus.backend}`:'')+
@@ -169,7 +169,7 @@ export function mountAnimationStudio({episode, clock, stage, render, readFrame, 
   get standing(){return selected().standing;},
   get reference(){return mode.value==='reference';},
   get silhouette(){return !!selected().standing&&silhouette.checked;},
-  get directional(){return !selected().standing&&mode.value!=='production'&&azimuth.value!==''?{
+  get directional(){return clip.value==='0'&&dialogue.value===''&&mode.value!=='production'&&azimuth.value!==''?{
    owner:character.value,azimuth:Number(azimuth.value),elevation:Number(elevation.value),zoom:Number(zoom.value),
    pan:Number(pan.value),vertical:Number(vertical.value),transparent:transparent.checked,reference:source.checked
   }:null;},
