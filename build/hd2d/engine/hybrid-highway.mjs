@@ -196,14 +196,15 @@ function signTexture(label,accent){
  const texture=new T.CanvasTexture(c);texture.colorSpace=T.SRGBColorSpace;return texture;
 }
 
-export async function createHybridHighway(canvas,outputWidth){
+export async function createHybridHighway(canvas,outputWidth,atlasImage){
  const gl=new T.WebGLRenderer({canvas,alpha:true,antialias:false,powerPreference:'high-performance'});
  gl.setClearColor(0x000000,0);
  const context=gl.getContext(),ext=context.getExtension('WEBGL_debug_renderer_info');
  const device=ext?context.getParameter(ext.UNMASKED_RENDERER_WEBGL):context.getParameter(context.RENDERER);
  const scene=new T.Scene(),camera=new T.Camera();
  camera.matrixWorldAutoUpdate=false;
- const atlas=await new T.TextureLoader().loadAsync(new URL('../assets/v94/facades.webp',import.meta.url).href);
+ const atlas=new T.Texture(atlasImage);
+ atlas.needsUpdate=true;
  atlas.minFilter=T.LinearMipmapLinearFilter;atlas.anisotropy=Math.min(4,gl.capabilities.getMaxAnisotropy());
  const roadMat=new T.ShaderMaterial({vertexShader:ribbonVertex,fragmentShader:asphaltFragment,side:T.DoubleSide,
   uniforms:{worldTravel:{value:0},speed:{value:0},detail:{value:1},finish:{value:0}}});

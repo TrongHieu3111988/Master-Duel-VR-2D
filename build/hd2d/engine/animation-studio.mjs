@@ -183,6 +183,7 @@ export function mountAnimationStudio({episode, clock, stage, render, readFrame, 
    }
   },
   update,
+  setWaveforms(rows){inspect.setWaveforms(rows);update();},
   start(){seek(selected().from);}
  };
 }

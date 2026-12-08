@@ -71,3 +71,10 @@ body[data-v11=character] #stage{width:min(100vw,175dvh,1340px)}
  .v11-navigation{padding:.15rem .55rem}
  .v11-navigation a{padding:.45rem .52rem}
 }
+#startup-message{margin:.55rem 0;max-width:36ch;line-height:1.35;overflow-wrap:anywhere}
+#notice{z-index:2;font-size:clamp(.9rem,2cqw,1.35rem)}
+#startup-retry,#asset-retry{min-height:40px;padding:.35rem .8rem}
+#asset-delivery{margin:.5rem auto 1rem;padding:0 max(1rem,env(safe-area-inset-left));max-width:1680px;color:#c9ddea;font-size:.88rem;overflow-wrap:anywhere}
+#asset-progress:empty{display:none}
+#asset-errors{margin:.4rem 0;max-height:13rem;overflow:auto;color:#ffe1ae}
+#asset-issues summary{cursor:pointer}

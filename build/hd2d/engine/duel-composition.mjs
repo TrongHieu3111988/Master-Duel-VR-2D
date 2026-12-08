@@ -35,11 +35,11 @@ function riderSafe(renderer,model,owner){
   .map(p=>{
    const asset=key+'-'+p;
    return {img:renderer.reg.image(asset),box:renderer.reg.metadata.get(asset)?.rect,pose:p};
-  }).filter(({img,box})=>img&&box);
+  }).filter(({box})=>box);
  const envelope=poses.reduce((bounds,{box:[x,y,w,h]})=>union(bounds,normalized(left+x*scale,top+y*scale,w*scale,h*scale)),base);
  const bounds=pad(envelope,.010,.013);
  const bike={img:sprite,box:[0,0,sprite.width,sprite.height],pose:'bike'};
- const variants=[bike,...poses].map(({img,box,pose})=>{
+ const variants=[bike,...poses.filter(({img})=>img)].map(({img,box,pose})=>{
   const [x,y,w,h]=box,sw=Math.ceil(w/5),sh=Math.ceil(h/5);
   const c=renderer.makeSurface(sw,sh).getContext('2d',{willReadFrequently:true});
   c.drawImage(img,0,0,sw,sh);

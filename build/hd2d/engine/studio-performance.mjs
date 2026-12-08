@@ -12,7 +12,12 @@ export function studioPerformance(panel,episode,waveforms,handAtlas){
  const caption=document.createElement('output');
  section.append(hand,sound,caption);
  panel.append(section);
- const byLine=new Map(waveforms.map(({i,...value})=>[episode.lines[i],value]));
+ const byLine=new Map();
+ function setWaveforms(rows){
+  byLine.clear();
+  for(const {i,...value} of rows)byLine.set(episode.lines[i],value);
+ }
+ setWaveforms(waveforms);
 
  function drawHand(pose){
   const c=hand.getContext('2d'),rig=pose.fingers;
@@ -38,7 +43,7 @@ export function studioPerformance(panel,episode,waveforms,handAtlas){
   if(x>=0&&x<w){c.fillStyle='#f4dc9a';c.fillRect(x,0,2,h);}
  }
 
- return (pose,line,time,opening,rigInspection)=>{
+ function inspect(pose,line,time,opening,rigInspection){
   const articulated=pose?.fingers;
   hand.hidden=!articulated||!rigInspection;
   if(!hand.hidden)drawHand(pose);
@@ -50,5 +55,7 @@ export function studioPerformance(panel,episode,waveforms,handAtlas){
    [line.text,cue.phoneme?cue.phoneme+' → '+cue.shape:'No registered phoneme at this frame',wave?'Original mix waveform':''].filter(Boolean).join(' · '):
    articulated?'Left hand · '+articulated.pose.name:'';
   section.hidden=!line&&hand.hidden;
- };
+ }
+ inspect.setWaveforms=setWaveforms;
+ return inspect;
 }

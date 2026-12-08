@@ -34,10 +34,11 @@ import {mouthAsset} from './engine/mouth-cels.mjs';
 import {ridingCelAssets,ridingPerformanceCel} from './engine/riding-cels.mjs';
 import {firstLaunchInsert,gridAssets,startingGridCel} from './engine/starting-grid-cels.mjs';
 import {createGameplayDemo,demoEpoch} from './engine/gameplay-demo.mjs';
-import {demoControls,demoSound,mountV11Navigation} from './engine/v11-ui.mjs';
+import {demoControls,demoSound} from './engine/v11-ui.mjs';
 import {mountHologramStudio} from './engine/hologram-studio.mjs';
 import {pilotIds,hologramStateAt} from './engine/hologram-clips.mjs';
 import {drawDirectionalRiderReview} from './engine/rider-review.mjs';
+import {assetStatus,loadStartupImage,readStartupJSON as read,withinDeadline} from './engine/startup-assets.mjs';
 
 const $=id=>document.getElementById(id);
 const stage=$('stage'),canvas=$('picture'),params=new URLSearchParams(location.search);
@@ -54,11 +55,6 @@ const workshop=params.get('bench')==='battlefield';
 const layeredIdleStudy=layeredPilot&&params.get('bench')==='idle-loop';
 const windowRange=layeredIdleStudy?{start:104,end:126}:benchmarks[params.get('bench')]??benchmarks.duel;
 const seek=$('seek'),log=$('log'),info=$('card-body');
-const read=async path=>{
- const response=await fetch(path);
- if(!response.ok)throw new Error(`${path} · HTTP ${response.status}`);
- return response.json();
-};
 const text=(node,value)=>{
  const result=String(value);
  if(node.textContent!==result)node.textContent=result;
@@ -81,8 +77,8 @@ const rules={
 const ruleSources=new Set([22159,11708,22523,16386,8732,21903,21904,22310,11384]);
 const chainByShot={'V4-022':1,'V4-024':2,'V4-026':3,'V4-030':1,'V4-031':2,'V4-033':1,'V4-034':2};
 
-async function boot(){
- if(fullEpisode||interactive)mountV11Navigation(hologramMode?'holograms':demoMode?params.get('lab')==='ui'?'ui':'demo':studioMode?'character':'replay');
+export async function boot(){
+ const startupMessage=$('startup-message');
  if(fullEpisode){
   document.title='Master Duel VR · Episode 01 Replay';
   text($('start'),'Play Episode');text($('menu-replay'),'Replay Episode');
@@ -91,8 +87,17 @@ async function boot(){
    const a=element('a','V11 pilot motion in Replay');a.href='?episode=1&animation=v11';$('menu').append(a);
   }
  }
- const [episode,data,metadata,{poses},motionAssets,cityLayers,scaleRegistry,transitions,workshopManifest]=await Promise.all([
-  read('data/episode01.json'),read('data/registry.json'),read('data/card-metadata.json'),read(cdn+'sprites.json'),read('assets/v93/riding-poses.json'),read('assets/v93/city-depth.json'),read('data/v94-hologram-scales.json'),read('assets/v94/transitions.json'),read(workshop&&params.get('art')!=='v103'?'data/v104-battlefield.json':'data/v95-battlefield.json')
+ text(startupMessage,'Loading game data…');
+ const metadata={};
+ const optional=(path,fallback)=>read(path).catch(error=>{
+  console.warn(error.message);
+  return fallback;
+ });
+ const [episode,data,{poses},motionAssets,cityLayers,scaleRegistry,transitions,workshopManifest]=await Promise.all([
+  read('data/episode01.json'),read('data/registry.json'),optional(cdn+'sprites.json',{poses:{}}),
+  optional('assets/v93/riding-poses.json',{poses:{}}),optional('assets/v93/city-depth.json',{}),
+  optional('data/v94-hologram-scales.json',{cards:{}}),optional('assets/v94/transitions.json',{}),
+  workshop?read(params.get('art')!=='v103'?'data/v104-battlefield.json':'data/v95-battlefield.json'):null
  ]);
  if(workshop)for(const entry of workshopManifest.cards){
   const card=data.cards.find(c=>c.id===entry.cid);
@@ -120,59 +125,77 @@ async function boot(){
  if(v104)data.assets.push(...wristAssets,mouthAsset,...gridAssets);
  if(v105)data.assets.push(...ridingCelAssets);
  const registry=new AssetRegistry(data);
- const activeAssets=new Set([...keys,...roadAssets,...extraPoses,...transitionKeys,...Object.keys(poses),'acting-cels','yukira-cutin','agoni-cutin','card-back']);
- if(layeredPilot)activeAssets.add(faceAsset.key);
- const activeCards=new Set([21903,22523,13868,...episode.openingHand,...episode.cues.filter(c=>c.at<=limit).map(c=>c.cid),
-  ...episode.events.filter(e=>e.at<=limit).flatMap(e=>e.cards)]);
- if(workshop)for(const {cid} of workshopManifest.cards)activeCards.add(cid);
- const include=key=>fullEpisode||interactive||activeAssets.has(key)||activeCards.has(Number(key.split(':')[1]));
  const telemetry=replayTelemetry();
  const loadingStarted=performance.now();
  telemetry.event('asset-load-start');
- await registry.load(async (path,key)=>{
-  const image=new Image();
-  image.src=path;await image.decode();
-  if(key.startsWith('front:')&&image.height>800&&typeof createImageBitmap==='function'){
-   return createImageBitmap(image,{resizeWidth:Math.round(image.width*720/image.height),resizeHeight:720,resizeQuality:'high'}).catch(()=>image);
-  }
-  return image;
- },read,include);
+ const essential=['a-y','a-a','b-y','b-a','card-back','road-bed-a','road-bed-b'];
+ const status=assetStatus(registry,essential);
+ let onArtwork=()=>{
+  const check=registry.check();
+  text(startupMessage,'Loading gameplay artwork · '+(check.loaded+check.failures.length)+' / '+essential.length);
+ };
+ registry.configure(loadStartupImage,read,()=>{
+  onArtwork();
+  status();
+ },matchMedia('(pointer: coarse)').matches?3:4);
+ text(startupMessage,'Loading gameplay artwork · 0 / '+essential.length);
+ await registry.request(essential);
  telemetry.event('asset-load-complete',{durationMs:performance.now()-loadingStarted,failures:registry.check().failures.length});
- const missing=[...keys,...roadAssets].filter(key=>!registry.image(key));
- if(missing.length)throw Error('Missing benchmark artwork '+missing.join(', '));
+ const problems=registry.failed;
+ const missing=essential.filter(key=>!registry.images.has(key));
+ if(missing.length)throw new Error('Required artwork failed · '+missing.map(key=>key+' ('+(problems.get(key)?.error??'not in asset registry')+')').join(', '));
  for(const [key,rect] of Object.entries({...poses,...motionAssets.poses}))registry.metadata.set(key,{rect});
  for(const [key,meta] of Object.entries(transitions))registry.metadata.set(key+'-transitions',meta);
  const clock=new Timeline(episode);
  const emotionClock=createEmotionClock(episode);
  const renderer=new Renderer(canvas.getContext('2d'),registry,episode);
  renderer.poseTextureLimit=v103&&params.get('texture-cache')!=='single'?6:1;
- if(fullEpisode&&layeredPilot){
-  const begin=performance.now();
-  layeredFace(renderer,'opening',51.9,null,true);
-  telemetry.event('opening-face-prepared',{durationMs:performance.now()-begin});
- }
- let highway;
- if(params.get('renderer')!=='canvas'){
-  try{highway=await (await import('./engine/hybrid-highway.mjs')).createHybridHighway($('highway'),params.get('capture')==='1'?Math.min(1280,Math.round(stage.clientWidth)):undefined);}
-  catch(error){console.warn('Hybrid highway unavailable',error);}
- }
- if(highway)telemetry.event('highway-prepared',{durationMs:highway.preparationMs});
- stage.dataset.hybrid=String(!!highway);
- text($('render-status'),highway?'WebGL2 · hybrid highway':'Canvas · compatibility renderer');
+ let highway,highwayRequested=false;
+ stage.dataset.hybrid='false';
+ text($('render-status'),'Canvas · compatibility renderer');
  const quality=$('render-quality');
  quality.value=params.get('quality')==='low'||!params.has('quality')&&innerWidth<1350?'low':'high';
- quality.disabled=!highway;
- const diagnostics=params.get('perf')==='1'?performanceDiagnostics(stage,canvas,$('highway'),highway,()=>quality.value,()=>({
-  frame:window.MDVRGolden?.renderedFrame(),audio:window.MDVRGolden?.audioSnapshot(),
-  continuity:telemetry.snapshot(),
-  assetFailures:registry.check().failures,contextLost:!highway
- })):null;
+ quality.disabled=true;
+ let diagnostics;
+ const startHighway=()=>{
+  if(highwayRequested||params.get('renderer')==='canvas')return;
+  highwayRequested=true;
+  withinDeadline(async ()=>{
+   const [{createHybridHighway},atlas]=await Promise.all([
+    import('./engine/hybrid-highway.mjs'),loadStartupImage('assets/v94/facades.webp','facades')
+   ]);
+   return createHybridHighway($('highway'),params.get('capture')==='1'?Math.min(1280,Math.round(stage.clientWidth)):undefined,atlas);
+  },20000,'WebGL preparation').then(result=>{
+   highway=result;
+   telemetry.event('highway-prepared',{durationMs:highway.preparationMs});
+   quality.disabled=false;
+   text($('render-status'),'WebGL2 · hybrid highway');
+   configureDiagnostics();
+   dirty=true;
+   if(!active){
+    const initial=stageData(start,settings.camera);
+    if(initial.hybrid)highway.render(initial,quality.value);
+    renderer.draw(initial);
+   }
+  }).catch(error=>{
+   telemetry.event('highway-fallback',{reason:error.message});
+   text($('render-status'),'Canvas · WebGL2 unavailable ('+error.message+')');
+  });
+ };
+ function configureDiagnostics(){
+  if(params.get('perf')!=='1')return;
+  diagnostics?.dispose();
+  diagnostics=performanceDiagnostics(stage,canvas,$('highway'),highway,()=>quality.value,()=>({
+   frame:window.MDVRGolden?.renderedFrame(),audio:window.MDVRGolden?.audioSnapshot(),
+   continuity:telemetry.snapshot(),assetFailures:registry.check().failures,contextLost:!highway
+  }));
+ }
  $('highway').addEventListener('webglcontextlost',()=>{
   highway=null;stage.dataset.hybrid='false';quality.disabled=true;
   text($('render-status'),'Canvas · WebGL context lost');dirty=true;
  });
  const audio=new Audio(episode.audio.path);
- audio.preload='metadata';audio.volume=.65;
+ audio.preload=interactive?'none':'metadata';audio.volume=.65;
  renderer.opts={...renderer.opts,gameHud:true,subtitles:false,hud:true};
  const history=replay?.history??buildDuelHistory(episode);
  const choreography=createChoreography(episode,limit),layouts=createComposition(renderer);
@@ -570,6 +593,7 @@ async function boot(){
   return m;
  }
  function renderAt(t){
+  if(!hologramMode||hologramStudio?.fieldView)startHighway();
   const started=performance.now();
   model=stageData(t,settings.camera);
   const afterState=diagnostics?performance.now():0;
@@ -582,6 +606,7 @@ async function boot(){
   stage.dataset.hybrid=String(!!model.hybrid&&!isolatedHologram&&!direction&&!studio?.standing);
   if(studio)stage.dataset.checker=String(!!(direction||studio.standing)&&studio.inspection.transparent);
   if(hologramMode&&!isolatedHologram)delete stage.dataset.checker;
+  if(!direction)delete canvas.dataset.directionalFrame;
   const sequence=model.sequence;
   const insideOverlay=sequence&&t>=sequence.from+.48&&t<=sequence.end-.76;
   if(model.hybrid&&!insideOverlay&&!isolatedHologram&&!direction&&!studio?.standing){
@@ -746,7 +771,12 @@ async function boot(){
  });
  switchCamera(settings.camera);
  refreshPanels();
+ onArtwork=()=>{dirty=true;};
+ registry.lazy=true;
+ configureDiagnostics();
+ optional('data/card-metadata.json',{}).then(result=>{Object.assign(metadata,result);infoKey='';dirty=true;});
  $('notice').hidden=true;
+ $('startup-shell').hidden=true;
  if(interactive){
   document.title=hologramMode?'Master Duel VR · Hologram Animation Studio':'Master Duel VR · Interactive Gameplay Demo';
   active=true;clock.seek(demoEpoch);clock.play();
@@ -766,13 +796,14 @@ async function boot(){
  }else if(studioMode){
   document.title='Master Duel VR · Character Animation Studio';
   document.body.dataset.studio='true';
-  const {waveforms=[]}=await read('data/v103-dialogue-waveforms.json').catch(()=>({}));
+  const waveforms=[];
   studio=mountAnimationStudio({episode,clock,stage,render:renderAt,readFrame:()=>model,handAtlas:owner=>registry.image('v104-'+owner+'-hand'),
    waveforms,
    readPoses:()=>({standing:renderer.standingStatus,face:renderer.facePoseStatus}),
    onSeek:t=>{inspection.reset();clock.seek(t);syncAudio(true);renderAt(clock.time);},
    onTransport:playbackButton});
   begin(104,false);studio.start();
+  optional('data/v103-dialogue-waveforms.json',{}).then(({waveforms:rows=[]})=>studio.setWaveforms(rows));
  }else if(params.has('t'))begin(Number(params.get('t'))||start,false);
  else{
   const initial=stageData(start,settings.camera);
@@ -789,8 +820,8 @@ async function boot(){
   gridCels:t=>Object.fromEntries(['y','a'].map(owner=>[owner,v104?startingGridCel(episode,t,owner):null])),
   renderedFrame:()=>telemetry.latest(),
   presentationSnapshot:()=>telemetry.snapshot(),
-  performanceSnapshot:diagnostics?()=>diagnostics.snapshot(highway?.stats()):undefined,
-  clearPerformance:diagnostics?()=>diagnostics.clear():undefined,
+  performanceSnapshot:params.get('perf')==='1'?()=>diagnostics?.snapshot(highway?.stats()):undefined,
+  clearPerformance:params.get('perf')==='1'?()=>diagnostics?.clear():undefined,
   audioSnapshot:()=>({...transport.snapshot(telemetry.latest()?.t),recoveryFrames}),
   renderAt:(t,camera=settings.camera)=>{
    switchCamera(camera);
@@ -848,4 +879,3 @@ async function boot(){
  };
  requestAnimationFrame(frame);
 }
-boot().catch(error=>{text($('notice'),error.message);console.error(error);});

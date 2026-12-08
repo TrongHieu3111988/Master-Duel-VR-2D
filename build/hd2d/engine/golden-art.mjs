@@ -172,6 +172,7 @@ function roadLights(c,m){
 
 export function drawGoldenRoad(renderer,m){
  const c=renderer.c,image=renderer.reg.image('city-'+m.golden);
+ if(!image)return;
  c.drawImage(image,0,0,W,H);
  warpRoad(c,image,m);
  roadLights(c,m);

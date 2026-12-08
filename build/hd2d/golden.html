@@ -9,12 +9,26 @@
 <link rel="stylesheet" href="v11.css">
 </head>
 <body>
+<header class="v11-navigation" id="product-navigation">
+ <a class="v11-brand" href="../">MASTER DUEL VR</a>
+ <nav aria-label="Master Duel VR production">
+  <a data-tab="demo" href="golden.html?demo=1">Gameplay Demo</a>
+  <a data-tab="character" href="golden.html?episode=1&amp;studio=1">Character Animation Studio</a>
+  <a data-tab="holograms" href="golden.html?lab=holograms">Hologram Animation Studio</a>
+  <a data-tab="ui" href="golden.html?demo=1&amp;lab=ui">UI &amp; Cut-In Studio</a>
+  <a data-tab="replay" href="golden.html?episode=1">Replay</a>
+ </nav>
+</header>
 <main id="previz">
  <section id="stage" data-view="a" aria-label="Riding Duel Web Previz">
   <div id="skyline" aria-hidden="true"></div>
   <canvas id="highway" aria-hidden="true"></canvas>
   <canvas id="picture" width="1536" height="864" aria-label="Animated Riding Duel"></canvas>
-  <p id="notice" role="status">Loading episode artwork…</p>
+  <div id="notice" role="status">
+   <strong id="startup-heading">Opening preview</strong>
+   <p id="startup-message">Connecting to the game runtime…</p>
+   <button type="button" id="startup-retry" hidden>Retry</button>
+  </div>
   <div id="menu" hidden>
    <p>MASTER DUEL VR · EPISODE 01</p>
    <h1>THE THREE-DRAW<br><em>CURSE</em></h1>
@@ -76,7 +90,20 @@
    <p id="render-status" role="status"></p>
   </div>
  </section>
+ <aside class="v11-controls" id="startup-shell" hidden>
+  <h1>Gameplay Demo</h1>
+  <p class="v11-note">The deck and camera controls become available when the game is ready.</p>
+ </aside>
 </main>
-<script type="module" src="golden.mjs"></script>
+<section id="asset-delivery" hidden aria-label="Artwork delivery">
+ <p id="asset-progress" role="status"></p>
+ <details id="asset-issues" hidden>
+  <summary></summary>
+  <ul id="asset-errors"></ul>
+  <button type="button" id="asset-retry">Retry failed artwork</button>
+ </details>
+</section>
+<noscript>JavaScript is required to play the private preview.</noscript>
+<script defer src="startup-v11.js"></script>
 </body>
 </html>

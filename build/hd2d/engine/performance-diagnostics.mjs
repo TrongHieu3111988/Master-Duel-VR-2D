@@ -101,5 +101,5 @@ export function performanceDiagnostics(stage,canvas,road,backend,configuration,r
   }
  }
  function clear(){frames.length=0;longFrames.length=0;observer?.takeRecords();previous=0;lastText=0;}
- return {startRoad,stopRoad,push,snapshot,clear};
+ return {startRoad,stopRoad,push,snapshot,clear,dispose(){observer?.disconnect();panel.remove();}};
 }

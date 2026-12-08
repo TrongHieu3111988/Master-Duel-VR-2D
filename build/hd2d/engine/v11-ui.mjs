@@ -21,26 +21,6 @@ export function field(label,input){
  el.append(input);
  return el;
 }
-export function mountV11Navigation(tab){
- const header=node('header',null,'v11-navigation');
- const nav=node('nav');
- nav.setAttribute('aria-label','Master Duel VR production');
- for(const [id,title,query] of [
-  ['demo','Gameplay Demo','demo=1'],['character','Character Animation Studio','episode=1&studio=1'],
-  ['holograms','Hologram Animation Studio','lab=holograms'],['ui','UI & Cut-In Studio','demo=1&lab=ui'],
-  ['replay','Replay','episode=1']
- ]){
-  const a=node('a',title);a.href='golden.html?'+query;
-  if(id===tab)a.setAttribute('aria-current','page');
-  nav.append(a);
- }
- header.append(node('a','MASTER DUEL VR','v11-brand'),nav);
- header.firstChild.href='../';
- document.body.prepend(header);
- document.body.dataset.v11=tab;
- return header;
-}
-
 export function demoControls({game,registry,stage,refresh,camera,play,toggleLog,unlock,ui}){
  const section=node('aside',null,'v11-controls');
  section.id='demo-controls';

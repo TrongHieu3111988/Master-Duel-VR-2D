@@ -17,6 +17,8 @@ export function drawDirectionalRiderReview(renderer,t,options){
  const {owner,azimuth,elevation,zoom,pan,vertical,transparent,reference}=options;
  const ref=resolveDirectionalSprite(owner,{azimuth,elevation});
  const c=renderer.c,data=renderer.reg.metadata.get(ref.key)?.frames?.[ref.index],art=renderer.reg.image(ref.key);
+ if(art&&data)c.canvas.dataset.directionalFrame=owner+':'+azimuth;
+ else delete c.canvas.dataset.directionalFrame;
  c.save();c.setTransform(c.canvas.width/W,0,0,c.canvas.height/H,0,0);
  c.clearRect(0,0,W,H);
  if(!transparent){

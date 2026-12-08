@@ -52,9 +52,9 @@ async function gameplay(browser,dir){
    const stage=document.querySelector('#stage').getBoundingClientRect(), controls=document.querySelector('#demo-controls').getBoundingClientRect();
    return {overflow:document.documentElement.scrollWidth-innerWidth,
     overlap:Math.max(0,Math.min(stage.right,controls.right)-Math.max(stage.left,controls.left))*
-     Math.max(0,Math.min(stage.bottom,controls.bottom)-Math.max(stage.top,controls.top)),width:stage.width};
+     Math.max(0,Math.min(stage.bottom,controls.bottom)-Math.max(stage.top,controls.top)),stageWidth:stage.width};
   });
-  assert.ok(x.overflow<=1&&x.overlap<=1&&x.width>=340,JSON.stringify({width,height,x}));
+  assert.ok(x.overflow<=1&&x.overlap<=1&&x.stageWidth>=340,JSON.stringify({width,height,x}));
   report.viewports.push({width,height,...x});
  }
  await page.setViewportSize({width:844,height:390});
@@ -109,9 +109,11 @@ async function character(browser,dir){
  const {page,errors}=await open(browser,{studio:1,episode:1,capture:1,quality:'low'},view);
  const angle=page.getByLabel('Azimuth',{exact:true});
  await angle.selectOption('45');
+ await page.locator('#picture[data-directional-frame="y:45"]').waitFor();
  const before=await drawHash(page);
  const clipNow=await page.locator('#seek').inputValue();
  await angle.selectOption('225');
+ await page.locator('#picture[data-directional-frame="y:225"]').waitFor();
  const after=await drawHash(page);
  assert.notEqual(after,before);
  assert.equal(await page.locator('#seek').inputValue(),clipNow);
