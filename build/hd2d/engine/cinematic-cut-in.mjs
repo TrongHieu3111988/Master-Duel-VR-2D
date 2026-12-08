@@ -1,4 +1,4 @@
-import {W,H,path,random} from './canvas-art.mjs';
+import {W,H,path,random,label} from './canvas-art.mjs';
 import {agoniMood,speakingFrame} from './portrait-art.mjs';
 import {smooth} from './timeline.mjs';
 import {armGuards} from './left-hand.mjs';
@@ -32,7 +32,7 @@ export function cutInActing(m){
  if(!track)return null;
  const {owner,age}=track,design=faces[owner];
  const line=m.dialogue?.speaker.toUpperCase()===(owner==='y'?'YUKIRA':'AGONI')?m.dialogue:null;
- const mood=owner==='a'?agoniMood(m):'focused';
+ const mood=track.presentationKind==='defeat'?'defeat':track.presentationKind==='reaction'?'irritation':owner==='a'?agoniMood(m):'focused';
  const blink=owner==='y'&&((age+.97)%2.81)>2.68;
  const expression=owner==='a'&&['fear','anxiety','realization','defeat'].includes(mood);
  const lip=speakingFrame(line,m.t,design.mouth);
@@ -170,6 +170,8 @@ export function drawCinematicCutIn(renderer,m){
  const acting=cutInActing(m);
  if(!acting||acting.opacity<.006)return;
  const {owner,age,opacity,asset,frame,color,accent,action}=acting;
+ const headline={summon:'SUMMON',effect:'ACTIVATE EFFECT',chain:'QUICK EFFECT',synchro:'SYNCHRO DECLARATION',
+  negation:'NEGATION',reaction:'REACTION',defeat:'DEFEAT'}[m.presentation.cutIn.presentationKind];
  const atlas=renderer.reg.image(asset),f=renderer.reg.metadata.get(asset)?.frames[frame]?.frame;
  if(!atlas||!f)return;
  const painted=acting.painted==null?null:renderer.reg.image('v105-agoni-reaction');
@@ -211,6 +213,12 @@ export function drawCinematicCutIn(renderer,m){
   c.drawImage(atlas,f.x+f.w*i/7,f.y,f.w/7,f.h,w*i/7,wind,w/7+.44,h+shoulder);
  }
  c.restore();
+ if(headline){
+  const position=29+(1-intro)*-40;
+  path(c,[[position,202],[position+191,202],[position+207,228],[position,228]],'#080f20ec');
+  path(c,[[position,228],[position+207,228]],color,2.6);
+  label(c,headline,position+10,216,16,color);
+ }
  c.globalCompositeOperation='destination-out';
  const fade=c.createLinearGradient(0,510,0,685);
  fade.addColorStop(0,'#0000');fade.addColorStop(1,'#000');

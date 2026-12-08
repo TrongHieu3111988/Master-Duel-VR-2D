@@ -16,6 +16,7 @@ import {drawHandtraps,activeDrawEffects} from './handtrap-art.mjs';
 import {drawPortrait,speakingFrame} from './portrait-art.mjs';
 import {drawRider,readyAt} from './rider-art.mjs';
 import {summonArt,drawSynchro,worldProfile,formationHeight} from './summon-art.mjs';
+import {drawHologramClip} from './hologram-art.mjs';
 export {W,H};
 const TAU=Math.PI*2;
 const colors={regal:'#ffd783',machine:'#7ce7ff',halo:'#fff2bb',celestial:'#ddb9ff',dragon:'#ff6d92',ice:'#9cddff',float:'#6cf4e0',creature:'#b4ffa0'};
@@ -255,7 +256,7 @@ export class Renderer{
   const actors=m.formation.filter(item=>item.card.id!==m.sequence?.id).map(item=>({depth:item.depth,item}));
   const arrival=m.presentation.track?.arrival;
   if(arrival){
-   const visibleAt=Math.max(arrival.event.at,m.presentation.track.manifestAt)+1;
+   const visibleAt=arrival.event.presentationEnd??Math.max(arrival.event.at,m.presentation.track.manifestAt)+1;
    if(m.t<visibleAt){
     const index=actors.findIndex(({item})=>item.kind==='monster'&&item.card.id===arrival.cid);
     if(index>=0)actors.splice(index,1);
@@ -278,7 +279,7 @@ export class Renderer{
      this.light(pos.x,pos.y,height*.72,'#83f4d2',.26);
      this.circle(pos.x,pos.y+height*.5,height*.58,m,'#83f4d2',.68);
      this.card(card.id,pos.x,pos.y-height*.5,height,1,item.faceDown,.86);
-    }else goldenHologram(this,{pos,card,f:{owner:item.owner}},m,height);
+    }else goldenHologram(this,{pos,card,f:{owner:item.owner}},item.motion?{...m,hologramClip:item.motion}:m,height);
    },m.workshop);
   }
  }
@@ -298,6 +299,9 @@ export class Renderer{
  monster(cid,pos,m,height,alpha=1){
   if(height<4||alpha<=0)return;
   const c=this.c,card=this.reg.resolve(cid),im=this.reg.hologram(cid),profile=m.workshop?card.workshopProfile??card.animationProfile:card.animationProfile;
+  const motion=m.hologramClip??m.hologramMotion?.get(cid);
+  if(motion&&drawHologramClip(this,card,pos,height,m,motion,alpha))return;
+  if(motion?.body===false)return;
   const hue=colors[profile]||colors.float;
   this.light(pos.x,pos.y-height*.42,height*.65,hue,.21*alpha);
   c.save();

@@ -11,7 +11,7 @@ import {replayTelemetry} from './engine/replay-telemetry.mjs';
 import {directedSample,buildDuelHistory,visibleDuelState,names} from './engine/presentation.mjs';
 import {benchmarks,benchmarkLimit,createChoreography,presentationAt,artworkRect} from './engine/duel-choreography.mjs';
 import {applyComposition,createComposition,overlap,center,rect,fitCard} from './engine/duel-composition.mjs';
-import {assignReveal,createFormation} from './engine/duel-formation.mjs';
+import {assignReveal,createFormation,projectedPiece} from './engine/duel-formation.mjs';
 import {emergenceGeometry,ghostArc,impactPositions} from './engine/duel-vfx.mjs';
 import {goldenRiderGeometry,goldenFieldHeight} from './engine/golden-art.mjs';
 import {projectRoad,projectRider,roadView,riderFormation} from './engine/race-space.mjs';
@@ -33,14 +33,21 @@ import {wristAssets} from './engine/wrist-cels.mjs';
 import {mouthAsset} from './engine/mouth-cels.mjs';
 import {ridingCelAssets,ridingPerformanceCel} from './engine/riding-cels.mjs';
 import {firstLaunchInsert,gridAssets,startingGridCel} from './engine/starting-grid-cels.mjs';
+import {createGameplayDemo,demoEpoch} from './engine/gameplay-demo.mjs';
+import {demoControls,demoSound,mountV11Navigation} from './engine/v11-ui.mjs';
+import {mountHologramStudio} from './engine/hologram-studio.mjs';
+import {pilotIds,hologramStateAt} from './engine/hologram-clips.mjs';
+import {drawDirectionalRiderReview} from './engine/rider-review.mjs';
 
 const $=id=>document.getElementById(id);
 const stage=$('stage'),canvas=$('picture'),params=new URLSearchParams(location.search);
 const fullEpisode=params.get('episode')==='1'&&!params.has('bench');
-const v103=fullEpisode&&params.get('motion')!=='v102';
+const demoMode=params.get('demo')==='1',hologramMode=params.get('lab')==='holograms';
+const interactive=demoMode||hologramMode;
+const v103=(fullEpisode||interactive)&&params.get('motion')!=='v102';
 const v104=v103&&params.get('art')!=='v103';
 const v105=v104&&params.get('art')!=='v104';
-const requestedPilot=params.get('pilot'),layeredPilot=fullEpisode||requestedPilot==='layered';
+const requestedPilot=params.get('pilot'),layeredPilot=fullEpisode||interactive||requestedPilot==='layered';
 const actingPilot=(requestedPilot==='acting'||layeredPilot)&&params.get('bench')!=='battlefield';
 const studioMode=fullEpisode&&params.get('studio')==='1';
 const workshop=params.get('bench')==='battlefield';
@@ -75,10 +82,14 @@ const ruleSources=new Set([22159,11708,22523,16386,8732,21903,21904,22310,11384]
 const chainByShot={'V4-022':1,'V4-024':2,'V4-026':3,'V4-030':1,'V4-031':2,'V4-033':1,'V4-034':2};
 
 async function boot(){
+ if(fullEpisode||interactive)mountV11Navigation(hologramMode?'holograms':demoMode?params.get('lab')==='ui'?'ui':'demo':studioMode?'character':'replay');
  if(fullEpisode){
   document.title='Master Duel VR · Episode 01 Replay';
   text($('start'),'Play Episode');text($('menu-replay'),'Replay Episode');
   stage.dataset.episode='true';
+  if(!studioMode){
+   const a=element('a','V11 pilot motion in Replay');a.href='?episode=1&animation=v11';$('menu').append(a);
+  }
  }
  const [episode,data,metadata,{poses},motionAssets,cityLayers,scaleRegistry,transitions,workshopManifest]=await Promise.all([
   read('data/episode01.json'),read('data/registry.json'),read('data/card-metadata.json'),read(cdn+'sprites.json'),read('assets/v93/riding-poses.json'),read('assets/v93/city-depth.json'),read('data/v94-hologram-scales.json'),read('assets/v94/transitions.json'),read(workshop&&params.get('art')!=='v103'?'data/v104-battlefield.json':'data/v95-battlefield.json')
@@ -88,7 +99,7 @@ async function boot(){
   card.workshopProfile=entry.motion;
   card.cinematicScale={...scaleRegistry.cards[entry.cid],fieldHeight:entry.height,worldHeight:entry.height};
  }
- const range=fullEpisode?{start:0,end:episode.duration}:windowRange;
+ const range=interactive?{start:demoEpoch,end:episode.duration}:fullEpisode?{start:0,end:episode.duration}:windowRange;
  const limit=fullEpisode?episode.duration:benchmarkLimit;
  const replay=fullEpisode?createEpisodeReplay(episode):null;
  const keys=['city-a','city-b','a-y','a-a','b-y','b-a'];
@@ -114,7 +125,7 @@ async function boot(){
  const activeCards=new Set([21903,22523,13868,...episode.openingHand,...episode.cues.filter(c=>c.at<=limit).map(c=>c.cid),
   ...episode.events.filter(e=>e.at<=limit).flatMap(e=>e.cards)]);
  if(workshop)for(const {cid} of workshopManifest.cards)activeCards.add(cid);
- const include=key=>fullEpisode||activeAssets.has(key)||activeCards.has(Number(key.split(':')[1]));
+ const include=key=>fullEpisode||interactive||activeAssets.has(key)||activeCards.has(Number(key.split(':')[1]));
  const telemetry=replayTelemetry();
  const loadingStarted=performance.now();
  telemetry.event('asset-load-start');
@@ -165,7 +176,7 @@ async function boot(){
  renderer.opts={...renderer.opts,gameHud:true,subtitles:false,hud:true};
  const history=replay?.history??buildDuelHistory(episode);
  const choreography=createChoreography(episode,limit),layouts=createComposition(renderer);
- const formationManager=createFormation(renderer,layouts,choreography);
+ const formationManager=createFormation(renderer,layouts,interactive?{tracks:[],arrivals:[],traps:[],limit:0}:choreography);
  const battlefield=workshop?createBattlefield(renderer,workshopManifest):null;
  const fixture={tracks:[fixtureTrack],traps:[],arrivals:[]};
  const travelClock=buildTravelClock(episode,limit);
@@ -196,10 +207,12 @@ async function boot(){
    telemetry.event(next?'buffering-start':'buffering-end',{t:clock.time});
   }
  }
- const settings={camera:params.get('camera')==='b'?'b':'a',history:!workshop,hud:true};
+ const settings={camera:params.get('camera')==='b'?'b':'a',history:!workshop&&!interactive,hud:true};
  let active=false,muted=false,follow=true,lastT=-1,dirty=true,state,model,selected=null,shown=0,
   handKey='',infoKey='',controlsTimer;
- let studio;
+ let studio,hologramStudio,demoUI,interactivePulse=null;
+ const sound=demoMode?demoSound():null;
+ const demo=demoMode?createGameplayDemo(episode,registry,kind=>{if(!muted)sound.play(kind);}):null;
  const exposed=new Set();
  stage.dataset.workshop=String(workshop);
  $('fixture-label').hidden=!workshop;
@@ -230,6 +243,7 @@ async function boot(){
 
  seek.min=start;seek.max=end;
  function chooseCard(cid){
+  if(demo){demo.inputCard(cid);renderAt(clock.time);return;}
   if(exposed.has(cid)&&inspection.select(cid,performance.now()))renderHud();
  }
  canvas.addEventListener('click',event=>{
@@ -244,7 +258,7 @@ async function boot(){
   const res=m.presentation.resolving,field=m.fieldCue;
   const activeLink=chain&&m.t>=track.at&&!track.arrival?track:null;
   const badge=$('combo-event');
-  badge.hidden=workshop||!settings.hud||(!activeLink&&!field&&!res);
+  badge.hidden=interactive||workshop||!settings.hud||(!activeLink&&!field&&!res);
   if(badge.hidden)return;
   const card=registry.resolve(res?.cue.cid??activeLink?.cid??field.cid);
   const resolvedLink=res&&chainByShot[res.cue.shot];
@@ -335,7 +349,7 @@ async function boot(){
   }
   for(const row of frame.publicRows)if(row.cid)exposed.add(row.cid);
   if(workshop)for(const {cid} of battlefield.roster)exposed.add(cid);
-  selected=canRead();
+  selected=demo?(model.presentation.cutIn?null:model.demoFrame.inspect):canRead();
   if(!workshop){
   const changed=shown!==frame.publicRows.length;
   while(log.childElementCount>frame.publicRows.length)log.lastElementChild.remove();
@@ -386,6 +400,12 @@ async function boot(){
   text($('turn-number'),workshop?'WORKSHOP':racing?'CHECKPOINT RACE':'TURN 01');
   text($('turn-owner'),workshop?'YUKIRA':racing?'NEO-TOKYO':settings.camera==='a'?'YUKIRA':'YUKIRA (1st)');
   text($('phase'),workshop?'Battlefield study':racing?model.hudState.race.status:setup?(model.hudState.phase||'Auto Pilot'):'Main Phase 1');
+  if(demo){
+   text($('turn-number'),model.demoFrame.mode==='sandbox'?'SANDBOX':'EPISODE 01');
+   text($('phase'),model.demoFrame.phase);
+   text($('lp-y'),model.demoFrame.lp.y);text($('lp-a'),model.demoFrame.lp.a);
+   demoUI?.update(model.demoFrame);
+  }
   showComboIndicator(model);
   if(fullEpisode&&frame.failed&&!narrative){
    text($('phase'),frame.result?'Yukira wins · Deck Out':'Mandatory draw failed');
@@ -407,6 +427,7 @@ async function boot(){
   applyComposition(stage,layouts[next]);
  }
  function syncAudio(seek=false,retry=false){
+  if(interactive)return;
   if(seek){telemetry.event('seek',{t:clock.time,camera:settings.camera});dirty=true;}
   transport.sync({playing:active,audible:!workshop&&!studio?.standing&&!muted,seek,retry,hidden:document.hidden});
   updateTransportStatus();
@@ -447,6 +468,7 @@ async function boot(){
    alpha:m.t<track.revealAt+.1?smooth(0,.10,age)*.95:reveal.alpha,transit:travel};
  }
  function stageData(t,view){
+  if(interactive)return interactiveData(t,view);
   const sampled=replay?.sample(t,view,renderer.opts)??directedSample(episode,t,{...renderer.opts,perspective:view==='a'?'y':'a'});
   const m={...sampled,golden:view,debug:guides||!!studio?.guides,v10:fullEpisode,v102:fullEpisode,v103,v104,v105};
   if(v103)m.emotion=emotionClock(t);
@@ -499,6 +521,52 @@ async function boot(){
   if(!workshop&&(m.fieldCue||m.presentation.track?.reference))m.chainLabel={zone:rect(.35,.174,.30,.049)};
   const reflow=m.formation.some(item=>item.animation==='reflow');
   if(reflow&&m.presentation.state==='RIDING_IDLE')m.presentation.state='FORMATION_REFLOW';
+  if(fullEpisode&&params.get('animation')==='v11'){
+   m.hologramMotion=new Map(pilotIds.flatMap(cid=>{
+    const event=episode.events.findLast(e=>e.at<=t&&e.cards.includes(cid));
+    if(!event||!m.state.field.some(piece=>piece.cid===cid))return [];
+    const cue=episode.cues.findLast(c=>c.cid===cid&&c.kind==='effect'&&c.at<=t&&c.at>=event.at);
+    return [[cid,hologramStateAt({summonedAt:event.at,action:cue?{clip:'effect',at:cue.at}:null},t)]];
+   }));
+  }
+  return m;
+ }
+ let placed=[],rosterKey='';
+ function interactiveData(t,view){
+  const base=directedSample(episode,demoEpoch,renderer.opts);
+  const d=demo?.snapshot(),lab=hologramStudio?.snapshot;
+  const m={...base,t,golden:view,v10:true,v103:true,v104:true,actingPilot:true,layeredPilot:true,dialogue:d?.dialogue??null,
+   cue:null,sequence:null,debug:false,travel:travelClock(demoEpoch)+(t-demoEpoch)*33.5,hybrid:!!highway,
+   composition:layouts[view],quality:quality.value,cityLayers,demoFrame:d,
+   route:{...base.route,speed:33.5,curve:0},hud:!!d,hudState:{...base.hudState,stage:'duel'}};
+  const idleState={hand:[],field:[],graveyard:[],banished:[],extra:[],publicRows:[],deck:35,chain:[],failed:false,result:false};
+  const zones=d?.zones??idleState;
+  const roster=d?.units??(lab?.field??[]).map((cid,id)=>({id,cid,owner:'y'}));
+  m.state={...base.state,...zones,field:roster,trap:null};
+  m.replay={zones};
+  m.view=roadView(m);
+  if(m.hybrid)m.view=highwayFrame(m.view,m.travel);
+  const key=JSON.stringify(roster.map(({id,cid,owner})=>[id,cid,owner]));
+  if(key!==rosterKey){placed=formationManager.place(roster,placed);rosterKey=key;}
+  const projected=placed.map(({piece,slot,id})=>({...projectedPiece(renderer,m,piece,slot),id}));
+  const motionFor=item=>{
+   if(lab&&item.card.id===lab.cid)return {...lab.motion,at:t+lab.motion.at};
+   const live=d?.drawing.find(unit=>unit.id===item.id);
+   if(!live)return lab?{clip:'idle',at:demoEpoch}:null;
+   const target=projected.find(p=>p.id===live.action?.target);
+   return {...live.motion,summonedAt:live.summonedAt,target:target&&{x:target.pos.x,y:target.pos.y-target.height*.45}};
+  };
+  m.formation=projected.flatMap(piece=>{
+   const motion=motionFor(piece);
+   return motion?[{...piece,motion}]:[];
+  });
+  m.hologramMotion=new Map(m.formation.map(x=>[x.card.id,x.motion]));
+  m.formationManager={lookup(_m,cid,owner){return projected.find(p=>p.card.id===cid&&p.owner===owner);}};
+  m.choreography=d?.choreography??{tracks:[],traps:[]};
+  m.revealRect=assignReveal(m.composition,m.formation);
+  m.presentation=presentationAt(m.choreography,t,{...m.composition,reveal:m.revealRect},registry);
+  registerLeftHand(m);
+  m.riderPerformance={y:bodyPerformance(m,'y'),a:bodyPerformance(m,'a')};
   return m;
  }
  function renderAt(t){
@@ -509,23 +577,29 @@ async function boot(){
   renderer.standingStatus=null;
   stage.dataset.standing=String(!!studio?.standing);
   stage.dataset.state=model.presentation.state;
-  stage.dataset.hybrid=String(!!model.hybrid);
+  const isolatedHologram=hologramStudio&&!hologramStudio.fieldView;
+  const direction=studio?.directional;
+  stage.dataset.hybrid=String(!!model.hybrid&&!isolatedHologram&&!direction&&!studio?.standing);
+  if(studio)stage.dataset.checker=String(!!(direction||studio.standing)&&studio.inspection.transparent);
+  if(hologramMode&&!isolatedHologram)delete stage.dataset.checker;
   const sequence=model.sequence;
   const insideOverlay=sequence&&t>=sequence.from+.48&&t<=sequence.end-.76;
-  if(model.hybrid&&!insideOverlay){
+  if(model.hybrid&&!insideOverlay&&!isolatedHologram&&!direction&&!studio?.standing){
    diagnostics?.startRoad();
    highway.render(model,quality.value);
    diagnostics?.stopRoad();
   }
   const afterRoad=diagnostics?performance.now():0;
-  if(studio?.standing)renderer.standingStatus=drawStandingReview(renderer,studio.standing,t,{
-   guides:studio.guides,reference:studio.reference,silhouette:studio.silhouette
+  if(isolatedHologram)hologramStudio.draw();
+  else if(direction)drawDirectionalRiderReview(renderer,t,direction);
+  else if(studio?.standing)renderer.standingStatus=drawStandingReview(renderer,studio.standing,t,{
+   ...studio.inspection,guides:studio.guides,reference:studio.reference,silhouette:studio.silhouette
   });
   else renderer.draw(model);
   const afterCanvas=diagnostics?performance.now():0;
   renderHud();
-  if(studio?.standing)$('hud').hidden=true;
-  const caption=active&&!studio?.standing&&settings.hud&&!model.scaleStudy&&(model.actingPilot?pilotDialogue(t,model.dialogue):model.dialogue);
+  if(studio?.standing||direction||hologramMode)$('hud').hidden=true;
+  const caption=active&&!studio?.standing&&!direction&&settings.hud&&!model.scaleStudy&&(model.actingPilot?pilotDialogue(t,model.dialogue):model.dialogue);
   $('captions').hidden=!caption;
   if(caption){text($('speaker'),caption.speaker);text($('line'),caption.text);}
   seek.value=clock.time;
@@ -562,6 +636,17 @@ async function boot(){
  }
  let lastFramePulse=performance.now(),recoveryFrames=0;
  function advanceFrame(now){
+  if(interactive){
+   const delta=interactivePulse===null?0:Math.min(.19,(now-interactivePulse)/1000);
+   interactivePulse=now;
+   if(!document.hidden){
+    if(demo&&clock.playing){clock.time+=delta;demo.advance(clock.time);dirty=true;}
+    if(hologramStudio?.tick(delta)){clock.time+=delta;dirty=true;}
+    if(dirty)renderAt(clock.time);
+   }
+   lastFramePulse=now;
+   return;
+  }
   callbackInterval=previousPulse===null?null:now-previousPulse;
   previousPulse=now;
   if(active){
@@ -662,7 +747,23 @@ async function boot(){
  switchCamera(settings.camera);
  refreshPanels();
  $('notice').hidden=true;
- if(studioMode){
+ if(interactive){
+  document.title=hologramMode?'Master Duel VR · Hologram Animation Studio':'Master Duel VR · Interactive Gameplay Demo';
+  active=true;clock.seek(demoEpoch);clock.play();
+  $('menu').hidden=true;$('transport').hidden=true;
+  stage.dataset.playing='true';
+  const refresh=(reset=false)=>{
+   if(reset){shown=0;log.replaceChildren();handKey='';infoKey='';placed=[];rosterKey='';}
+   renderAt(clock.time);
+  };
+  if(demo){
+   demoUI=demoControls({game:demo,registry,stage,refresh,camera:switchCamera,unlock:sound.unlock,
+    ui:params.get('lab')==='ui',play(){clock.playing=!clock.playing;return clock.playing;},
+    toggleLog(){settings.history=!settings.history;refreshPanels();}});
+   $('card-info').querySelector('[data-panel="info"]').onclick=()=>{demo.close();refresh();};
+  }else hologramStudio=mountHologramStudio({stage,renderer,episode,refresh,camera:switchCamera});
+  refresh();
+ }else if(studioMode){
   document.title='Master Duel VR · Character Animation Studio';
   document.body.dataset.studio='true';
   const {waveforms=[]}=await read('data/v103-dialogue-waveforms.json').catch(()=>({}));
@@ -680,6 +781,10 @@ async function boot(){
   $('menu').hidden=false;
  }
  window.MDVRGolden={
+  demoSnapshot:demo?()=>demo.snapshot():undefined,
+  hologramSnapshot:hologramStudio?()=>hologramStudio.snapshot:undefined,
+  interactiveField:interactive?()=>model.formation.map(p=>({cid:p.card.id,owner:p.owner,slot:p.slot,bounds:p.bounds,
+   clip:p.motion.clip})):undefined,
   range,benchmarks,standingPose:()=>renderer.standingStatus??null,facePose:()=>renderer.facePoseStatus??null,renderStats:()=>highway?.stats()??null,diagnostics:()=>registry.check(),episode,
   gridCels:t=>Object.fromEntries(['y','a'].map(owner=>[owner,v104?startingGridCel(episode,t,owner):null])),
   renderedFrame:()=>telemetry.latest(),

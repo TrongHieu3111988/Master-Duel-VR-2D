@@ -31,7 +31,7 @@ function matte(makeSurface,image){
  return c;
 }
 
-export function drawStandingReview(renderer,name,t,{guides=false,reference=false,silhouette=false}={}){
+export function drawStandingReview(renderer,name,t,{guides=false,reference=false,silhouette=false,zoom=1,pan=0,vertical=0,transparent=false}={}){
  const rig=standingRigs[name],c=renderer.c;
  const art=renderer.reg.image((reference?'standing-ref-':'standing-')+name);
  c.save();
@@ -39,7 +39,7 @@ export function drawStandingReview(renderer,name,t,{guides=false,reference=false
  c.clearRect(0,0,W,H);
  const g=c.createRadialGradient(W*.5,H*.48,38,W*.5,H*.49,660);
  g.addColorStop(0,'#172739');g.addColorStop(1,'#05090f');
- c.fillStyle=g;c.fillRect(0,0,W,H);
+ if(!transparent){c.fillStyle=g;c.fillRect(0,0,W,H);}
  if(!art){
   label(c,reference?'Reference unavailable':'Standing pose unavailable',W/2,H/2,24,'#eaf2ff','center');
   c.restore();
@@ -61,9 +61,9 @@ export function drawStandingReview(renderer,name,t,{guides=false,reference=false
   }
   frame=renderer.standingMeshes.get(name)?.render(pose);
  }
- const h=700,w=h*art.width/art.height,x=(W-w)/2,y=88;
- if(reference)oval(c,W/2,y+h,w*.34,12,'#0008');
- else for(const [px,py] of rig.footprints)oval(c,x+w*px/1024,y+h*py/1536+4,w*.16,10,'#0008');
+ const h=700*zoom,w=h*art.width/art.height,x=(W-w)/2+pan,y=788-h+vertical;
+ if(!transparent&&reference)oval(c,W/2+pan,y+h,w*.34,12,'#0008');
+ else if(!transparent)for(const [px,py] of rig.footprints)oval(c,x+w*px/1024,y+h*py/1536+4,w*.16,10,'#0008');
  if(silhouette)c.filter='brightness(0) invert(1)';
  c.drawImage(frame??art,x,y,w,h);
  c.filter='none';

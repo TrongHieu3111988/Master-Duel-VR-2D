@@ -59,6 +59,25 @@ export function mountAnimationStudio({episode, clock, stage, render, readFrame, 
  anchors.type='checkbox';
  const silhouette=control('Silhouette',document.createElement('input'));
  silhouette.type='checkbox';
+ const directionPanel=document.createElement('div');directionPanel.className='directional-review';
+ const character=document.createElement('select');
+ character.add(new Option('Yukira · Sport Bike','y'));character.add(new Option('Agoni · Hell Cat','a'));
+ const azimuth=document.createElement('select');
+ azimuth.add(new Option('Gameplay camera',''));
+ for(let angle=0;angle<360;angle+=45)azimuth.add(new Option(angle+'°',String(angle)));
+ const elevation=document.createElement('select');elevation.add(new Option('Standard · source elevation','12'));
+ const slider=(min,max,value,step)=>{
+  const input=document.createElement('input');Object.assign(input,{type:'range',min,max,value,step});return input;
+ };
+ const zoom=slider(.65,1.35,1,.01),pan=slider(-360,360,0,1),vertical=slider(-170,170,0,1);
+ const transparent=document.createElement('input');transparent.type='checkbox';
+ const source=document.createElement('input');source.type='checkbox';
+ for(const [title,field] of [['Rider and D-Wheel',character],['Azimuth',azimuth],['Elevation coverage',elevation],
+  ['Zoom',zoom],['Pan X',pan],['Pan Y',vertical],['Transparent view',transparent],['Source comparison',source]]){
+  const label=document.createElement('label');label.append(title,field);directionPanel.append(label);
+  field.oninput=()=>render(clock.time);
+ }
+ panel.append(directionPanel);
  const frame = document.createElement('output');
  const note = document.createElement('p');
  note.textContent='Standing pose candidates. A-pose artwork is available in Reference view.';
@@ -100,6 +119,7 @@ export function mountAnimationStudio({episode, clock, stage, render, readFrame, 
  anchors.onchange=()=>render(clock.time);
  silhouette.onchange=()=>render(clock.time);
  button('Restart clip',()=>seek(selected().from));
+ button('Stop',()=>seek(selected().from));
  button('Previous frame',()=>seek(clock.time-1/30));
  button('Next frame',()=>seek(clock.time+1/30));
  function poseStep(direction){
@@ -128,6 +148,9 @@ export function mountAnimationStudio({episode, clock, stage, render, readFrame, 
   timeline.value=String(Math.max(0,clipTime));
   note.hidden=mode.value==='production';
   silhouette.disabled=!selected().standing;
+  azimuth.disabled=!!selected().standing;
+  directionPanel.hidden=mode.value==='production';
+  note.textContent=azimuth.value!==''&&!selected().standing?'Directional Riding Idle uses eight registered plates. Directional action variants and alternate elevations are pending.':'Standing motion is registered to the front source. A-pose artwork is available in Reference view.';
   frame.textContent=`${selected().name} · ${Math.max(0,clipTime).toFixed(3)} s / ${(selected().to-selected().from).toFixed(2)} s · ${data?.shot.id??''}`+
    (palm?` · ${palm.phase} · left palm ${palm.point.x.toFixed(1)}, ${palm.point.y.toFixed(1)} · right grip ${palm.rightOccluded?'occluded':'registered'}`:'')+
    (standingStatus?.pose?` · ${standingStatus.pose.key} · ${standingStatus.backend}`:'')+
@@ -145,6 +168,11 @@ export function mountAnimationStudio({episode, clock, stage, render, readFrame, 
   get standing(){return selected().standing;},
   get reference(){return mode.value==='reference';},
   get silhouette(){return !!selected().standing&&silhouette.checked;},
+  get directional(){return !selected().standing&&mode.value!=='production'&&azimuth.value!==''?{
+   owner:character.value,azimuth:Number(azimuth.value),elevation:Number(elevation.value),zoom:Number(zoom.value),
+   pan:Number(pan.value),vertical:Number(vertical.value),transparent:transparent.checked,reference:source.checked
+  }:null;},
+  get inspection(){return {zoom:Number(zoom.value),pan:Number(pan.value),vertical:Number(vertical.value),transparent:transparent.checked};},
   tick(){
    const {from,to}=selected();
    if(!clock.playing||mode.value==='production')return;

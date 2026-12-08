@@ -103,7 +103,7 @@ export function createFormation(renderer,layouts,choreography){
     for(const h of [.46,.80,1.16,1.52,1.89,2.26,2.68,3.10,3.62,4.29,5.12,5.94,6.75,7.45,8.8,10.2])add([lat,z,h]);
   cache.set(piece.key,list);return list;
  }
- function pick(piece,placed,{entry=false,reserve=true,from}={}){
+ function pick(piece,placed,{entry=false,reserve=true,from,interactive=false}={}){
   const ranked=[];
   for(const candidate of candidates(piece)){
    const {views,slot,penalty}=candidate;
@@ -112,6 +112,12 @@ export function createFormation(renderer,layouts,choreography){
    let score=penalty+checks.crowd*1.65;
    for(const cam of cameras){
     const p=views[cam],layout=layouts[cam],mid=center(p.bounds);
+    if(interactive){
+     const bounds=pad(p.bounds,.008,.014),size=area(bounds);
+     const safe=rect(.016,.126,.968,.567);
+     score+=58*(1-overlap(bounds,safe)/size)+60*layout.essential.reduce((n,r)=>n+overlap(bounds,r),0)/size;
+     score+=.8*Math.abs(mid.x-.5);
+    }
     const wants=entry?center(layout.reveal):piece.kind==='monster'?{x:piece.owner==='y'?(cam==='a'?.34:.28):(cam==='a'?.76:.84),y:.28}:
      center(piece.kind==='spell'?layout.left:layout.history);
     const desired=Math.hypot(mid.x-wants.x,(mid.y-wants.y)*(entry?.8:.43));
@@ -225,6 +231,16 @@ export function createFormation(renderer,layouts,choreography){
  return {
   reflows,
   roster,
+  place(roster,previous=[]){
+   const placed=previous.filter(slot=>roster.some(p=>p.id===slot.id&&p.cid===slot.piece.card.id&&p.owner===slot.piece.owner));
+   for(const {cid,owner,id} of roster){
+    if(placed.some(item=>item.id===id))continue;
+    const piece={key:piecesKey('monster',owner,cid),owner,kind:'monster',card:renderer.reg.resolve(cid)};
+    const best=pick(piece,placed,{interactive:true})??pick(piece,placed,{reserve:false,interactive:true});
+    if(best)placed.push({...best,piece,id});
+   }
+   return placed;
+  },
   lookup(m,cid,owner,kind='monster',time=m.t){
    const piece={key:piecesKey(kind,owner,cid),owner,kind,card:renderer.reg.resolve(cid)};
    const slot=predict(piece,time);

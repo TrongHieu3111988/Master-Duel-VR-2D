@@ -1,0 +1,73 @@
+.v11-navigation{background:#080f1c;padding:.55rem max(1rem,env(safe-area-inset-left));display:flex;align-items:center;gap:1.4rem;border-bottom:1px solid #263b50;overflow:auto}
+.v11-navigation nav{display:flex;align-items:center;gap:.25rem;white-space:nowrap}
+.v11-navigation a{color:#aabdce;text-decoration:none;padding:.6rem .8rem;border-radius:6px;font-size:.9rem;line-height:1.2}
+.v11-navigation a[aria-current]{color:#a6fbf5;background:#112c39;border:1px solid #39737b}
+.v11-navigation .v11-brand{font-size:.93rem;font-weight:800;letter-spacing:.11em;color:#f2faff;flex:none}
+.v11-navigation a:focus-visible,.v11-controls a:focus-visible{outline:2px solid #78e5da}
+body[data-v11] #previz{min-height:calc(100dvh - 64px)}
+body:is([data-v11=demo],[data-v11=ui],[data-v11=holograms]) #previz{align-items:start;justify-items:stretch;display:grid;grid-template-columns:minmax(0,1fr) minmax(285px,350px);gap:1rem;max-width:1680px;margin:auto;padding:1rem}
+body:is([data-v11=demo],[data-v11=ui],[data-v11=holograms]) #stage{width:100%;border:1px solid #274259;border-radius:.8rem;background-color:#07111d;align-self:start}
+body[data-viewport=tablet] #stage{max-width:min(100%,1120px);outline:1px solid #567683}
+body[data-viewport=laptop] #stage{max-width:min(100%,1280px)}
+body[data-viewport=mobile] #stage{max-width:min(100%,780px)}
+body[data-viewport=wide] #stage{max-width:min(100%,1020px)}
+body[data-viewport=desktop] #previz{max-width:1600px}
+[data-checker=true]{background-color:#161f28!important;background-image:repeating-conic-gradient(#23303b 0 25%,#121c27 0 50%);background-size:34px 34px}
+.v11-controls{display:flex;flex-direction:column;gap:.68rem;border:1px solid #294359;border-radius:.8rem;padding:1rem;background:#0c1725;font-family:system-ui,sans-serif;min-width:0;color:#e8f2fa}
+.v11-controls h1{font-size:1.35rem;line-height:1.15;margin:0}
+.v11-controls h2{font-size:.93rem;margin:.2rem 0;color:#dfedf5}
+.v11-controls label{display:flex;flex-direction:column;gap:.3rem;min-width:0;color:#bfcbda;font-size:.8rem}
+.v11-controls select,.v11-controls button{border-radius:.42rem;border:1px solid #39546b;background:#102233;padding:.45rem .62rem;color:#f3f7fb;font-size:.85rem;min-height:38px;line-height:1.2;max-width:100%}
+.v11-controls button:hover,.v11-controls select:hover{background:#1a3b50}
+.v11-controls button:disabled{opacity:.45;cursor:default}
+.v11-controls button[aria-pressed=true]{border-color:#62f2e0;background:#123d47}
+.v11-controls .v11-primary{background:#8bf1e5;color:#091b24;border-color:#9cf7ec;font-weight:750}
+.v11-controls .v11-primary:hover{background:#c1fff4}
+.v11-controls :is(select,input){min-width:0;width:100%}
+.v11-controls input[type=checkbox]{width:auto;align-self:start}
+.v11-controls a{color:#9cf3f0;font-size:.86rem}
+.v11-note{color:#adbed0;font-size:.83rem;line-height:1.45;margin:0}
+.v11-status{display:block;background:#0a2432;border-left:3px solid #7ce6db;color:#d5f8f3;font-size:.86rem;line-height:1.42;margin:0;padding:.55rem .65rem}
+.v11-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+.v11-options label:first-child{grid-column:1/-1}
+.v11-actions,.v11-field{display:flex;flex-wrap:wrap;align-items:center;gap:.42rem;min-width:0}
+.v11-field button{text-align:left;color:#acf1f1}
+.v11-field button[data-owner=a],.v11-chain .rival{color:#f0c6ff}
+.v11-field h2,.v11-action-title,.v11-actions p{width:100%}
+.v11-action-title{font-size:.9rem}
+.v11-chain{padding:.35rem .7rem;margin:0;background:#172437;border-radius:.45rem;font-size:.83rem;list-style:none}
+.v11-chain li+li{border-top:1px solid #3d4f63;padding-top:.25rem;margin-top:.25rem}
+.v11-inspection .panel{font-size:.82rem;position:relative;top:auto;left:auto;right:auto;width:100%!important;height:auto!important;max-height:320px;min-height:100px;padding:.55rem;display:flex}
+.v11-inspection .panel::after{background:#0a1724}
+.v11-inspection .panel header{height:auto;padding:.35rem 0;margin:0}
+.v11-inspection .panel header h2,.v11-inspection .panel header button,.v11-inspection #card-body h3{font-size:.90rem}
+.v11-inspection .panel-scroll{margin:.5rem 0;min-height:0;overscroll-behavior:contain}
+.v11-inspection .card-art{max-width:120px;max-height:148px;float:left;margin:.3rem .65rem .3rem 0}
+.v11-inspection #card-body .card-stats,.v11-inspection #card-body .provenance,.v11-inspection .history-row :is(b,span){font-size:.8rem}
+.v11-inspection .history-row{grid-template-columns:2rem 1fr 1.35rem;min-height:2.4rem;gap:.45rem}
+.v11-inspection .history-row .face{width:1.9rem;height:1.55rem}
+.v11-inspection .history-row .thumb{width:1.25rem;height:1.8rem}
+.v11-inspection .turn-bar{margin:.3rem 0}
+body:is([data-v11=demo],[data-v11=ui]) #captions{font-size:clamp(.7rem,1.24cqw,1.05rem);bottom:28%;left:23%;width:54%}
+body:is([data-v11=demo],[data-v11=ui]) #speaker{font-size:.8em}
+body:is([data-v11=demo],[data-v11=ui]) #stage .player b{font-size:clamp(.58rem,1.3cqw,1.05rem)}
+body:is([data-v11=demo],[data-v11=ui]) #stage .hand button{border-radius:.22rem}
+body[data-v11=character] #stage{width:min(100vw,175dvh,1340px)}
+#animation-studio .directional-review{display:flex;flex-wrap:wrap;gap:.6rem}
+#animation-studio .directional-review label{min-width:8rem}
+@media(max-width:1000px){
+ body:is([data-v11=demo],[data-v11=ui],[data-v11=holograms]) #previz{grid-template-columns:minmax(0,1fr) minmax(250px,31vw);gap:.55rem;padding:.65rem}
+ .v11-navigation{gap:.5rem}.v11-navigation a{padding:.65rem .55rem}
+ .v11-controls{padding:.7rem}
+}
+@media(max-width:760px){
+ body:is([data-v11=demo],[data-v11=ui],[data-v11=holograms]) #previz{grid-template-columns:minmax(0,1fr);gap:.5rem;padding:.45rem}
+ .v11-controls button,.v11-controls select{min-height:42px}
+ .v11-navigation .v11-brand{display:none}
+}
+@media(max-height:500px) and (orientation:landscape) and (min-width:700px){
+ body:is([data-v11=demo],[data-v11=ui],[data-v11=holograms]) #previz{grid-template-columns:minmax(0,1fr) minmax(245px,34vw)}
+ body:is([data-v11=demo],[data-v11=ui],[data-v11=holograms]) #stage{position:sticky;top:.35rem}
+ .v11-navigation{padding:.15rem .55rem}
+ .v11-navigation a{padding:.45rem .52rem}
+}

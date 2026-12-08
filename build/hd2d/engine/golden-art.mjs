@@ -199,6 +199,10 @@ export function goldenFieldHeight(card,pos){
 
 export function goldenHologram(renderer,actor,m,height) {
  const {pos,card}=actor,tint=colors[actor.f.owner],c=renderer.c;
+ if(m.hologramClip||m.hologramMotion?.has(card.id)){
+  renderer.monster(card.id,pos,m,height,.96);
+  return;
+ }
  const ringY=pos.y-height*.50;
  c.save();
  c.globalCompositeOperation='screen';

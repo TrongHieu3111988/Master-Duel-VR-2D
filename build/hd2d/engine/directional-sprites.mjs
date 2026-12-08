@@ -52,6 +52,7 @@ function matchesView(ref,azimuth){
 }
 
 export function resolveDirectionalSprite(owner,{azimuth,elevation=12,profile,previousAzimuth,bank=0,action,posePhase}){
+ azimuth=wrap(azimuth);
  const bucket=wrap(Math.round(azimuth/azimuthStep)*azimuthStep);
  const carriers=standard[owner];
  const candidates=carriers.filter(ref=>matchesView(ref,azimuth));

@@ -99,7 +99,7 @@ export function presentationAt(choreography,t,composition,registry){
 export function manifestationProgress(track,t){
  if(!track||t<track.manifestAt)return null;
  if(track.arrival){
-  const end=Math.max(track.arrival.event.at,track.manifestAt)+1.0;
+  const end=track.arrival.event.presentationEnd??Math.max(track.arrival.event.at,track.manifestAt)+1;
   return t<=end?clamp((t-track.manifestAt)/(end-track.manifestAt)):null;
  }
  if(track.trap)return t<track.manifestAt+1.18?clamp((t-track.manifestAt)/1.18):null;
