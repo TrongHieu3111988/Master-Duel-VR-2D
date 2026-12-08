@@ -159,9 +159,9 @@ export function mountAnimationStudio({episode, clock, stage, render, readFrame, 
    (data?.riderPerformance?` · Yukira ${data.riderPerformance.y.state} · Agoni ${data.riderPerformance.a.state}`:'')+
    (data?.ridingCels?.y||data?.ridingCels?.a?' · '+[data.ridingCels.y?.phase,data.ridingCels.a?.phase].filter(Boolean).join(' / '):'')+
    (data?.emotion?` · Agoni ${data.emotion.name} ${Math.round(data.emotion.amount*100)}%`:'');
-  const clip=selected();
-  const opening=clip.line?clip.opening:face?.mode==='opening';
-  const line=clip.line??(opening?episode.lines.find(l=>l.text==="Let's Duel."):data?.dialogue);
+  const currentClip=selected();
+  const opening=currentClip.line?currentClip.opening:face?.mode==='opening';
+  const line=currentClip.line??(opening?episode.lines.find(l=>l.text==="Let's Duel."):data?.dialogue);
   inspect(palm,line,clock.time,opening,mode.value==='rig');
  }
  return {
