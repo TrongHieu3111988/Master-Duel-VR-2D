@@ -75,6 +75,7 @@ export function mountAnimationStudio({episode, clock, stage, render, readFrame, 
  for(const [title,field] of [['Rider and D-Wheel',character],['Azimuth',azimuth],['Elevation coverage',elevation],
   ['Zoom',zoom],['Pan X',pan],['Pan Y',vertical],['Transparent view',transparent],['Source comparison',source]]){
   const label=document.createElement('label');label.append(title,field);directionPanel.append(label);
+  field.setAttribute('aria-label',title);
   field.oninput=()=>render(clock.time);
  }
  panel.append(directionPanel);
