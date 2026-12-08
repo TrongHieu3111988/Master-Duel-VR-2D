@@ -38,13 +38,17 @@ import {demoControls,demoSound} from './engine/v11-ui.mjs';
 import {mountHologramStudio} from './engine/hologram-studio.mjs';
 import {pilotIds,hologramStateAt} from './engine/hologram-clips.mjs';
 import {drawDirectionalRiderReview} from './engine/rider-review.mjs';
+import {mountLocalDuel} from './engine/local-duel-ui.mjs';
+import {registerLocalCards} from './engine/local-duel-presentation.mjs';
+import {phases} from './engine/local-duel.mjs';
 import {assetStatus,loadStartupImage,readStartupJSON as read,withinDeadline} from './engine/startup-assets.mjs';
 
 const $=id=>document.getElementById(id);
 const stage=$('stage'),canvas=$('picture'),params=new URLSearchParams(location.search);
 const fullEpisode=params.get('episode')==='1'&&!params.has('bench');
 const demoMode=params.get('demo')==='1',hologramMode=params.get('lab')==='holograms';
-const interactive=demoMode||hologramMode;
+const standardMode=params.get('duel')==='1';
+const interactive=demoMode||hologramMode||standardMode;
 const v103=(fullEpisode||interactive)&&params.get('motion')!=='v102';
 const v104=v103&&params.get('art')!=='v103';
 const v105=v104&&params.get('art')!=='v104';
@@ -124,6 +128,7 @@ export async function boot(){
  if(studioMode)data.assets.push(...standingAssets);
  if(v104)data.assets.push(...wristAssets,mouthAsset,...gridAssets);
  if(v105)data.assets.push(...ridingCelAssets);
+ if(standardMode)registerLocalCards(data);
  const registry=new AssetRegistry(data);
  const telemetry=replayTelemetry();
  const loadingStarted=performance.now();
@@ -198,7 +203,7 @@ export async function boot(){
  audio.preload=interactive?'none':'metadata';audio.volume=.65;
  renderer.opts={...renderer.opts,gameHud:true,subtitles:false,hud:true};
  const history=replay?.history??buildDuelHistory(episode);
- const choreography=createChoreography(episode,limit),layouts=createComposition(renderer);
+ const choreography=createChoreography(episode,limit),layouts=createComposition(renderer,standardMode?.5:undefined);
  const formationManager=createFormation(renderer,layouts,interactive?{tracks:[],arrivals:[],traps:[],limit:0}:choreography);
  const battlefield=workshop?createBattlefield(renderer,workshopManifest):null;
  const fixture={tracks:[fixtureTrack],traps:[],arrivals:[]};
@@ -233,8 +238,8 @@ export async function boot(){
  const settings={camera:params.get('camera')==='b'?'b':'a',history:!workshop&&!interactive,hud:true};
  let active=false,muted=false,follow=true,lastT=-1,dirty=true,state,model,selected=null,shown=0,
   handKey='',infoKey='',controlsTimer;
- let studio,hologramStudio,demoUI,interactivePulse=null;
- const sound=demoMode?demoSound():null;
+ let studio,hologramStudio,demoUI,standard,interactivePulse=null;
+ const sound=demoMode||standardMode?demoSound():null;
  const demo=demoMode?createGameplayDemo(episode,registry,kind=>{if(!muted)sound.play(kind);}):null;
  const exposed=new Set();
  stage.dataset.workshop=String(workshop);
@@ -266,6 +271,7 @@ export async function boot(){
 
  seek.min=start;seek.max=end;
  function chooseCard(cid){
+  if(standardMode)return;
   if(demo){demo.inputCard(cid);renderAt(clock.time);return;}
   if(exposed.has(cid)&&inspection.select(cid,performance.now()))renderHud();
  }
@@ -356,8 +362,10 @@ export async function boot(){
   entry.append(face,description);
   if(actionable){
    const card=registry.resolve(row.cid);
-   const thumb=element('img',undefined,'thumb');thumb.src=card.front;thumb.alt='';
-   description.append(element('span',card.name));entry.append(thumb);
+   description.append(element('span',card.name));
+   if(card.front){
+    const thumb=element('img',undefined,'thumb');thumb.src=card.front;thumb.alt='';entry.append(thumb);
+   }
    entry.type='button';entry.onclick=()=>chooseCard(row.cid);
   }
   return entry;
@@ -372,7 +380,7 @@ export async function boot(){
   }
   for(const row of frame.publicRows)if(row.cid)exposed.add(row.cid);
   if(workshop)for(const {cid} of battlefield.roster)exposed.add(cid);
-  selected=demo?(model.presentation.cutIn?null:model.demoFrame.inspect):canRead();
+  selected=standardMode?null:demo?(model.presentation.cutIn?null:model.demoFrame.inspect):canRead();
   if(!workshop){
   const changed=shown!==frame.publicRows.length;
   while(log.childElementCount>frame.publicRows.length)log.lastElementChild.remove();
@@ -428,6 +436,14 @@ export async function boot(){
    text($('phase'),model.demoFrame.phase);
    text($('lp-y'),model.demoFrame.lp.y);text($('lp-a'),model.demoFrame.lp.a);
    demoUI?.update(model.demoFrame);
+  }
+  if(standardMode){
+   const v=model.demoFrame?.view;
+   text($('turn-number'),v?'TURN '+String(v.turn).padStart(2,'0'):'LOCAL DUEL');
+   text($('turn-owner'),v?names[v.turnPlayer]:'STANDBY');
+   text($('phase'),v?phases[v.phase]:'Choose decks');
+   text($('lp-y'),v?.players.y.lp??8000);
+   text($('lp-a'),v?.players.a.lp??8000);
   }
   showComboIndicator(model);
   if(fullEpisode&&frame.failed&&!narrative){
@@ -557,10 +573,10 @@ export async function boot(){
  let placed=[],rosterKey='';
  function interactiveData(t,view){
   const base=directedSample(episode,demoEpoch,renderer.opts);
-  const d=demo?.snapshot(),lab=hologramStudio?.snapshot;
+  const d=standard?.snapshot()??demo?.snapshot(),lab=hologramStudio?.snapshot;
   const m={...base,t,golden:view,v10:true,v103:true,v104:true,actingPilot:true,layeredPilot:true,dialogue:d?.dialogue??null,
    cue:null,sequence:null,debug:false,travel:travelClock(demoEpoch)+(t-demoEpoch)*33.5,hybrid:!!highway,
-   composition:layouts[view],quality:quality.value,cityLayers,demoFrame:d,
+   composition:layouts[view],quality:quality.value,cityLayers,demoFrame:d,foregroundScale:standardMode?.5:undefined,
    route:{...base.route,speed:33.5,curve:0},hud:!!d,hudState:{...base.hudState,stage:'duel'}};
   const idleState={hand:[],field:[],graveyard:[],banished:[],extra:[],publicRows:[],deck:35,chain:[],failed:false,result:false};
   const zones=d?.zones??idleState;
@@ -665,7 +681,9 @@ export async function boot(){
    const delta=interactivePulse===null?0:Math.min(.19,(now-interactivePulse)/1000);
    interactivePulse=now;
    if(!document.hidden){
-    if(demo&&clock.playing){clock.time+=delta;demo.advance(clock.time);dirty=true;}
+    if((demo||standard)&&clock.playing){
+     clock.time+=delta;demo?.advance(clock.time);standard?.advance(clock.time);dirty=true;
+    }
     if(hologramStudio?.tick(delta)){clock.time+=delta;dirty=true;}
     if(dirty)renderAt(clock.time);
    }
@@ -778,7 +796,7 @@ export async function boot(){
  $('notice').hidden=true;
  $('startup-shell').hidden=true;
  if(interactive){
-  document.title=hologramMode?'Master Duel VR · Hologram Animation Studio':'Master Duel VR · Interactive Gameplay Demo';
+  document.title=standardMode?'Master Duel VR · Standard Duel':hologramMode?'Master Duel VR · Hologram Animation Studio':'Master Duel VR · Interactive Gameplay Demo';
   active=true;clock.seek(demoEpoch);clock.play();
   $('menu').hidden=true;$('transport').hidden=true;
   stage.dataset.playing='true';
@@ -786,7 +804,12 @@ export async function boot(){
    if(reset){shown=0;log.replaceChildren();handKey='';infoKey='';placed=[];rosterKey='';}
    renderAt(clock.time);
   };
-  if(demo){
+  if(standardMode){
+   const testing=params.has('test-seed')?{testing:true,seed:Number(params.get('test-seed')),first:'y'}:undefined;
+   standard=mountLocalDuel({stage,registry,refresh,camera:switchCamera,unlock:sound.unlock,time:()=>clock.time,testing,
+    feedback:kind=>{if(!muted)sound.play(kind);},
+    toggleHistory(){settings.history=!settings.history;refreshPanels();}});
+  }else if(demo){
    demoUI=demoControls({game:demo,registry,stage,refresh,camera:switchCamera,unlock:sound.unlock,
     ui:params.get('lab')==='ui',play(){clock.playing=!clock.playing;return clock.playing;},
     toggleLog(){settings.history=!settings.history;refreshPanels();}});

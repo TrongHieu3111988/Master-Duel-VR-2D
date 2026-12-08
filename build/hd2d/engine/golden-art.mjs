@@ -26,7 +26,8 @@ export function goldenRiderGeometry(renderer,m,owner,pos){
  const g=staticRigs[m.golden][owner],key=m.golden+'-'+owner;
  const sprite=renderer.reg.image(key);
  if(!sprite)return null;
- const height=2.3*pos.pixels,width=height*sprite.width/sprite.height;
+ const height=2.3*pos.pixels*(m.foregroundScale&&owner===(m.golden==='a'?'y':'a')?m.foregroundScale:1);
+ const width=height*sprite.width/sprite.height;
  const left=pos.x-width*g.pivot[0],top=pos.y-height*g.pivot[1];
  const point=([x,y])=>({x:left+x*width,y:top+y*height});
  return {sprite,key,left,top,width,height,point,g,front:point(g.front),rear:point(g.rear)};

@@ -11,7 +11,7 @@ export class AssetRegistry{
   this.lazy=false;
   this.tasks=new Map(data.assets.map(asset=>[asset.key,asset]));
   for(const card of this.cards.values()){
-   this.tasks.set('front:'+card.id,{key:'front:'+card.id,path:card.front});
+   if(card.front)this.tasks.set('front:'+card.id,{key:'front:'+card.id,path:card.front});
    if(card.hologram)this.tasks.set('holo:'+card.id,{key:'holo:'+card.id,path:card.hologram});
   }
  }

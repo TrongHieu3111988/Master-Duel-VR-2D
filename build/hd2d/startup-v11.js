@@ -1,7 +1,7 @@
 (async()=>{
  const body=document.body;
  const params=new URLSearchParams(location.search);
- const tab=params.get('lab')==='holograms'?'holograms':params.get('lab')==='ui'?'ui':params.get('demo')==='1'?'demo':
+ const tab=params.get('duel')==='1'?'duel':params.get('lab')==='holograms'?'holograms':params.get('lab')==='ui'?'ui':params.get('demo')==='1'?'demo':
   params.get('studio')==='1'?'character':params.get('episode')==='1'?'replay':null;
  const nav=document.getElementById('product-navigation');
  nav.hidden=!tab;
@@ -10,7 +10,8 @@
   nav.querySelector('[data-tab="'+tab+'"]')?.setAttribute('aria-current','page');
  }
  const shell=document.getElementById('startup-shell');
- shell.hidden=tab!=='demo'&&tab!=='ui'&&tab!=='holograms';
+ shell.hidden=tab!=='duel'&&tab!=='demo'&&tab!=='ui'&&tab!=='holograms';
+ if(tab==='duel')shell.querySelector('h1').textContent='Standard Duel';
  if(tab==='holograms')shell.querySelector('h1').textContent='Hologram Animation Studio';
  if(tab==='ui')shell.querySelector('h1').textContent='UI & Cut-In Studio';
  const notice=document.getElementById('notice');

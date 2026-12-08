@@ -336,6 +336,26 @@ export class Renderer{
      this.light(x+dw*.78,y+height*.78,height*.23,'#65eaff',.43+.17*cycle);
     }
    }
+  }else if(card.localFallback){
+   const age=m.t-(motion?.at??0),q=motion?.clip==='destroyed'?Math.max(0,1-age/1.35):
+    motion?.clip==='summon'?Math.min(1,Math.max(0,age/.8)):1;
+   const lift=Math.sin(m.t*1.8+cid)*height*.035;
+   const x=pos.x,y=pos.y-height*.43+lift;
+   c.globalAlpha*=q;
+   const radius=Math.min(47,height*.33);
+   const target=motion?.target;
+   if(motion?.clip==='attack'&&target&&age>.16&&age<1.3){
+    const progress=Math.min(1,(age-.16)/.6);
+    path(c,[[x,y],[x+(target.x-x)*progress,y+(target.y-y)*progress]],'#a3fbff',3);
+   }
+   oval(c,x,pos.y,radius*1.12,7,'#52d7eb',1.5);
+   path(c,[[x,y-radius],[x+radius*.72,y],[x,y+radius],[x-radius*.72,y],[x,y-radius]],'#98f5ff',2);
+   for(let band=-2;band<=2;band++){
+    const width=radius*(.62-Math.abs(band)*.16);
+    path(c,[[x-width,y+band*radius*.22],[x+width,y+band*radius*.22]],'#6bc7ed',1);
+   }
+   label(c,card.name,x,pos.y+19,14,'#e2f6ff','center');
+   label(c,'SIGNAL PROXY',x,pos.y+34,10,'#b2d0dd','center');
   }else{
    const front=this.reg.front(cid);
    if(front){
@@ -350,7 +370,26 @@ export class Renderer{
  }
  card(cid,x,y,height,flip=1,back=false,alpha=1,mask=0){
   const c=this.c,im=back||!cid?this.reg.image('card-back'):this.reg.front(cid);
-  if(!im||alpha<=0)return;
+  if(alpha<=0)return;
+  if(!im){
+   const card=!back&&cid?this.reg.cards.get(cid):null;
+   if(!card?.localFallback)return;
+   const width=height*59/86;
+   c.save();c.globalAlpha*=alpha;
+   c.translate(x,y);c.scale(Math.max(.023,Math.abs(flip)),1);
+   panel(c,-width/2,-height/2,width,height,'#80e7e3','#122e42');
+   label(c,card.type.toUpperCase(),0,-height*.31,height*.087,'#a7f3ef','center');
+   const words=card.name.split(' ');
+   let row='',offset=-.10;
+   for(const word of [...words,'']){
+    if(row&&(word===''||row.length+word.length>13)){
+     label(c,row,0,height*offset,height*.076,'#e9faff','center');
+     row='';offset+=.105;
+    }
+    row+=(row?' ':'')+word;
+   }
+   c.restore();return;
+  }
   const width=height*im.width/im.height,cosine=Math.max(.023,Math.abs(flip));
   c.save();
   c.globalAlpha*=alpha;

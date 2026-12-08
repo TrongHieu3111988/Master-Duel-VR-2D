@@ -91,9 +91,9 @@ function revealCandidates(config,riders){
  return available.sort((a,b)=>a.priority-b.priority).map(s=>s.rect);
 }
 
-export function createComposition(renderer){
+export function createComposition(renderer,foregroundScale){
  return Object.fromEntries(['a','b'].map(view=>{
-  const m={golden:view,view:goldenView(view)};
+  const m={golden:view,view:goldenView(view),foregroundScale};
   const geometry=Object.fromEntries(['y','a'].map(owner=>[owner,riderSafe(renderer,m,owner)]));
   const riders=Object.fromEntries(Object.entries(geometry).map(([owner,g])=>[owner,g.bounds]));
   const hull=Object.values(geometry).flatMap(g=>g.sections);
