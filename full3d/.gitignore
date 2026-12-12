@@ -1,0 +1,7 @@
+evidence/
+node_modules/
+.DS_Store
+dist/models/
+dist/art/Yukira-front.png
+dist/art/Agoni-front.png
+dist/art/title.jpg

@@ -1,0 +1,92 @@
+import {canvas,model} from './head.mjs'
+import fs from 'node:fs'
+import {createRequire} from 'node:module'
+import {scene} from '../dist/world/scene.mjs'
+import {createLocalDuel,decks} from '../dist/core/local-duel.mjs'
+import {choose} from '../dist/core/brain.mjs'
+import {queue,useEvent} from '../dist/core/display.mjs'
+import {hud,portrait} from '../dist/world/hud.mjs'
+const {GlobalFonts,loadImage}=createRequire(import.meta.url)('@napi-rs/canvas')
+for(const f of ['Orbitron','Rajdhani'])GlobalFonts.registerFromPath('dist/art/'+f.toLowerCase()+'-latin-700-normal.woff2',f)
+const images={};for(let [k,f] of Object.entries({y:'Yukira-front',a:'Agoni-front',atlas:'atlas'}))images[k]=await loadImage('dist/art/'+f+(k==='atlas'?'.webp':'.png'))
+images.y=portrait(images.y);images.a=portrait(images.a)
+const {seeds}=JSON.parse(fs.readFileSync('qa/regression.json'))
+const match=process.argv.includes('--match'),film=process.argv.includes('--film')||match,folder=match?'match':'frames'
+const W=film?768:1280,H=W*9/16,c=canvas(W,H),settings={capture:true,cut:!match,tempo:match?'Fast':'Full',flash:.85,low:film}
+const s=scene(c,W,H,settings,model);await s.ready
+fs.mkdirSync('evidence/'+folder,{recursive:true})
+let n=0,perf=[]
+function frame(name,state,dt=1/30){
+ let st=performance.now();s.render(dt,state)
+ const out=c.capture(),end=performance.now()
+ hud(out.getContext('2d'),images,{...state,paintHand:true})
+ fs.writeFileSync('evidence/'+(film?folder+'/'+String(n++).padStart(5,'0'):name)+'.jpg',out.toBuffer('image/jpeg',93))
+ perf.push({name,ms:end-st,...s.renderer.info.render})
+}
+function sample(key){
+ const cfg=seeds[key],g=createLocalDuel(cfg)
+ let pos=0,events,v,prev
+ for(let j=0;j<=cfg.step;j++){
+  const p=g.prompt();v=g.view(p.player);const a=choose(v,p.player==='a'?cfg.seed%4:(cfg.seed+1)%4)
+  prev=g.view('y');if(!g.submit(p.player,a.id,p.version))throw Error('sample failed')
+  events=g.events(pos);pos+=events.length
+ }
+ const e=events.find(e=>e.seq===cfg.seq)
+ if(!e)throw Error(key)
+ const fx=queue(events,settings,new Set).find(q=>q.event.seq===e.seq)
+ if(fx)fx.progress=.57
+ return {mode:'duel',angle:'A',speed:178,view:g.view('y'),history:g.events().filter(useEvent),fx,prev,before:prev,distance:47}
+}
+if(match){
+ const keys=Object.keys(decks),seed=+(process.argv[3]||128),g=createLocalDuel({seed,testing:true,deckY:keys[seed%keys.length],deckA:keys[(seed*7+Math.floor(seed/9))%keys.length]})
+ let current=0,angle='A',history=[],seen=new Set(),step=0
+ function record(events,before,delay=4){
+  history.push(...events.filter(useEvent))
+  const view=g.view('y'),state={mode:'duel',speed:178,view,history,before,showLog:true}
+  const play=(name,N,fx=null)=>{for(let i=0;i<N;i++){
+    if(fx)fx.progress=i/N
+    frame(name,{...state,angle,fx},1/12)
+  }}
+  for(const fx of queue(events,settings,seen)){
+   if(fx.event.type==='turn')angle=fx.event.player==='y'?'A':'B'
+   play(fx.event.type,Math.ceil(fx.duration*12),fx)
+  }
+  play('table',view.result?25:delay)
+  current+=events.length
+ }
+ record(g.events(),null,11)
+ while(!g.view('y').result){
+  const p=g.prompt(),v=g.view(p.player),a=choose(v,p.player==='a'?seed%4:(seed+1)%4),before=g.view('y')
+  if(!g.submit(p.player,a.id,p.version)||step++>1500)throw Error('decision')
+  record(g.events(current),before)
+ }
+ fs.writeFileSync('evidence/match-log.json',JSON.stringify({seed,recording:g.recording(),events:g.events(),final:g.view('y').result},null,1))
+ console.log(g.view('y').result,n)
+}else if(!film){
+ for(let mode of ['title','aerial','race','grid'])frame(mode,{mode:mode==='grid'?'race':mode,distance:mode==='aerial'?10:67,gap:mode==='grid'?0:-2,counter:mode==='grid'?3:0,speed:mode==='race'?164:0,remaining:600})
+ for(let key of ['summon.synchro','summon.link','summon.pendulum','summon.fusion','summon.ritual','summon.xyz','negate-summon','damage','chain2','multi','attack-impact']){
+  let x=sample(key)
+  if(key==='attack-impact')x.view=x.prev
+  frame(key,{...x,fx:key==='multi'?null:x.fx})
+ }
+ let x=sample('summon.synchro')
+ for(let angle of ['A','B'])frame('camera-'+angle,{...x,fx:null,angle,showLog:true,info:x.view.hand[0]||x.view.players.y.field[0]})
+ const y=sample('multi')
+ frame('formation',{...y,fx:null});frame('turn',{...y,fx:{event:{type:'turn',turn:y.view.turn,player:y.view.turnPlayer},progress:.58}})
+}else{
+ const fps=12
+ let distance=20
+ const seq=(name,count,state)=>{for(let i=0;i<count;i++){
+  const p=i/count,x=state(p);distance+=x.speed/3.6/fps
+  frame(name,{...x,distance},1/fps)
+ }}
+ seq('grid',fps*2,p=>({mode:'race',counter:2-2*p,remaining:500,gap:0,speed:0}))
+ seq('race',fps*3,p=>({mode:'race',speed:195*p,remaining:500-81*p*p,lane:-1.3-1.3*Math.sin(p*Math.PI),gap:Math.sin(p*5)}))
+ for(let k of ['summon.synchro','summon.fusion','summon.xyz','summon.ritual','summon.link','summon.pendulum','attack-impact']){
+  const x=sample(k);x.speed=99
+  if(k==='attack-impact')x.view=x.prev
+  seq(k,k==='summon.synchro'?60:28,p=>({...x,fx:{...x.fx,progress:p}}))
+  seq('field',10,()=>({...x,fx:null,angle:k==='summon.link'?'B':'A'}))
+ }
+}
+fs.writeFileSync('evidence/'+(match?'match':film?'film':'frames')+'.json',JSON.stringify({W,H,perf},null,2))

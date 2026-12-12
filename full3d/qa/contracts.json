@@ -1,0 +1,54 @@
+[
+  {
+    "name": "linked",
+    "pass": true
+  },
+  {
+    "name": "negate-summon",
+    "pass": true
+  },
+  {
+    "name": "multi",
+    "pass": true
+  },
+  {
+    "name": "fx.echo",
+    "pass": true
+  },
+  {
+    "name": "fx.silence",
+    "pass": true
+  },
+  {
+    "name": "summon.synchro",
+    "pass": true
+  },
+  {
+    "name": "summon.xyz",
+    "pass": true
+  },
+  {
+    "name": "summon.fusion",
+    "pass": true
+  },
+  {
+    "name": "summon.ritual",
+    "pass": true
+  },
+  {
+    "name": "collection art references",
+    "pass": true
+  },
+  {
+    "name": "custom deck isolation",
+    "pass": true
+  },
+  {
+    "name": "simultaneous Ember triggers",
+    "pass": true
+  },
+  {
+    "name": "both results and long sessions",
+    "pass": true
+  }
+]

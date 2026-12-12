@@ -1,0 +1,20 @@
+{
+  "name": "meridian-circuit",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node qa/dev.mjs",
+    "test": "node qa/baseline.mjs && node qa/suite.mjs 300 && node qa/contracts.mjs",
+    "restore": "node qa/restore.mjs",
+    "capture": "node qa/capture.mjs"
+  },
+  "devDependencies": {
+    "three": "0.180.0",
+    "@fontsource/orbitron": "5.3.1",
+    "@fontsource/rajdhani": "5.3.1"
+  },
+  "optionalDependencies": {
+    "@napi-rs/canvas": "1.2.1",
+    "node-gles-webgl2": "0.5.2"
+  }
+}

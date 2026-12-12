@@ -1,0 +1,3047 @@
+{
+ "passes": 329,
+ "fails": 0,
+ "totals": {
+  "move": 20144,
+  "opening-hand": 3000,
+  "turn": 3301,
+  "phase": 18604,
+  "normal": 2040,
+  "summon": 4687,
+  "summon.normal": 2040,
+  "set": 1646,
+  "draw": 6378,
+  "activate": 3177,
+  "fx.typhoon": 152,
+  "chain2": 246,
+  "resolve": 2208,
+  "destroy-effect": 580,
+  "send-after-chain": 1500,
+  "chain-complete": 2087,
+  "attack": 2248,
+  "attack-impact": 2248,
+  "destroy-battle": 1194,
+  "damage": 2200,
+  "synchro-material": 795,
+  "synchro": 395,
+  "summon.synchro": 395,
+  "fx.book": 205,
+  "position": 208,
+  "reveal": 127,
+  "result": 300,
+  "lp-zero": 300,
+  "fx.ritual": 54,
+  "ritual-tribute": 82,
+  "ritual": 54,
+  "summon.ritual": 54,
+  "special": 780,
+  "summon.special": 780,
+  "fx.flare": 104,
+  "fx.compulsory": 159,
+  "return": 149,
+  "search": 196,
+  "activation-cost": 422,
+  "fx.echo": 192,
+  "summon.flip": 49,
+  "link-material": 1056,
+  "link": 526,
+  "summon.link": 526,
+  "fx.recall": 272,
+  "scale": 1122,
+  "fx.banish": 119,
+  "banish": 117,
+  "attempt": 193,
+  "attempt.normal": 150,
+  "cost": 208,
+  "fx.nullgate": 186,
+  "negate-summon": 191,
+  "negated-summon": 191,
+  "xyz-material": 506,
+  "xyz": 252,
+  "summon.xyz": 252,
+  "fx.ember": 142,
+  "pendulum": 579,
+  "summon.pendulum": 579,
+  "fx.baronne-destroy": 80,
+  "fx.baronne-negate": 31,
+  "negate": 63,
+  "multi": 353,
+  "detach-material": 152,
+  "fx.rotor-destroy": 152,
+  "send-overlay-material": 276,
+  "attempt.pendulum": 27,
+  "fx.charge": 167,
+  "fx.tools": 22,
+  "linked": 52,
+  "fx.hole": 77,
+  "fx.silence": 10,
+  "fx.traphole": 60,
+  "attempt.xyz": 1,
+  "failed-overlay": 2,
+  "fx.ogre": 12,
+  "attempt.synchro": 2,
+  "tribute": 92,
+  "attempt.special": 11,
+  "attempt.link": 2,
+  "fx.fusion": 12,
+  "fusion-material": 24,
+  "fusion": 12,
+  "summon.fusion": 12
+ },
+ "coverage": {
+  "mystic": {
+   "summon": 74
+  },
+  "typhoon": {
+   "activate": 152,
+   "resolve": 152
+  },
+  "gene": {
+   "summon": 172
+  },
+  "elf": {
+   "summon": 41
+  },
+  "tune": {
+   "summon": 262
+  },
+  "archfiend": {
+   "summon": 261
+  },
+  "ogre": {
+   "summon": 36,
+   "activate": 12,
+   "resolve": 12
+  },
+  "book": {
+   "activate": 205,
+   "resolve": 205
+  },
+  "alexandrite": {
+   "summon": 382
+  },
+  "water": {
+   "summon": 25
+  },
+  "luster": {
+   "summon": 81
+  },
+  "ignition": {
+   "activate": 54,
+   "resolve": 54
+  },
+  "warden": {
+   "summon": 59
+  },
+  "jet": {
+   "summon": 345
+  },
+  "flare": {
+   "activate": 104,
+   "resolve": 104
+  },
+  "compulsory": {
+   "activate": 159,
+   "resolve": 159
+  },
+  "echo": {
+   "activate": 192,
+   "resolve": 192,
+   "summon": 237
+  },
+  "mechanic": {
+   "summon": 147
+  },
+  "velocity": {
+   "summon": 280
+  },
+  "rail": {
+   "summon": 393
+  },
+  "megalosmasher": {
+   "summon": 43
+  },
+  "recall": {
+   "activate": 272,
+   "resolve": 272
+  },
+  "guard": {
+   "summon": 20
+  },
+  "courier": {
+   "summon": 291
+  },
+  "dawn": {
+   "scale": 170,
+   "summon": 103
+  },
+  "sol": {
+   "summon": 100,
+   "scale": 102
+  },
+  "gaia": {
+   "summon": 43
+  },
+  "banish": {
+   "activate": 119,
+   "resolve": 119
+  },
+  "nullgate": {
+   "activate": 186,
+   "resolve": 186
+  },
+  "ember": {
+   "summon": 226,
+   "activate": 142,
+   "resolve": 142
+  },
+  "rotor": {
+   "summon": 259,
+   "activate": 152,
+   "resolve": 152
+  },
+  "luna": {
+   "scale": 96,
+   "summon": 70
+  },
+  "baronne": {
+   "summon": 51,
+   "activate": 111,
+   "resolve": 111
+  },
+  "dusk": {
+   "scale": 193,
+   "summon": 125
+  },
+  "sentry": {
+   "summon": 239
+  },
+  "vector": {
+   "summon": 133
+  },
+  "charge": {
+   "activate": 167,
+   "resolve": 167
+  },
+  "tools": {
+   "activate": 22,
+   "resolve": 22
+  },
+  "soldier": {
+   "summon": 54
+  },
+  "hole": {
+   "activate": 77,
+   "resolve": 77
+  },
+  "silence": {
+   "activate": 10,
+   "resolve": 10,
+   "summon": 69
+  },
+  "traphole": {
+   "activate": 60,
+   "resolve": 60
+  },
+  "apex": {
+   "summon": 42
+  },
+  "magician": {
+   "summon": 6
+  },
+  "splice": {
+   "activate": 12,
+   "resolve": 12
+  },
+  "twin": {
+   "summon": 14
+  },
+  "blueeyes": {
+   "summon": 4
+  }
+ },
+ "seeds": {
+  "move": {
+   "seed": 0,
+   "testing": true,
+   "deckY": "highway",
+   "deckA": "highway",
+   "step": 0,
+   "seq": 1
+  },
+  "opening-hand": {
+   "seed": 0,
+   "testing": true,
+   "deckY": "highway",
+   "deckA": "highway",
+   "step": 0,
+   "seq": 1
+  },
+  "turn": {
+   "seed": 0,
+   "testing": true,
+   "deckY": "highway",
+   "deckA": "highway",
+   "step": 0,
+   "seq": 11
+  },
+  "phase": {
+   "seed": 0,
+   "testing": true,
+   "deckY": "highway",
+   "deckA": "highway",
+   "step": 0,
+   "seq": 12
+  },
+  "normal": {
+   "seed": 0,
+   "testing": true,
+   "deckY": "highway",
+   "deckA": "highway",
+   "step": 2,
+   "seq": 15
+  },
+  "summon": {
+   "seed": 0,
+   "testing": true,
+   "deckY": "highway",
+   "deckA": "highway",
+   "step": 2,
+   "seq": 16
+  },
+  "summon.normal": {
+   "seed": 0,
+   "testing": true,
+   "deckY": "highway",
+   "deckA": "highway",
+   "step": 2,
+   "seq": 16
+  },
+  "set": {
+   "seed": 0,
+   "testing": true,
+   "deckY": "highway",
+   "deckA": "highway",
+   "step": 3,
+   "seq": 17
+  },
+  "draw": {
+   "seed": 0,
+   "testing": true,
+   "deckY": "highway",
+   "deckA": "highway",
+   "step": 9,
+   "seq": 26
+  },
+  "activate": {
+   "seed": 0,
+   "testing": true,
+   "deckY": "highway",
+   "deckA": "highway",
+   "step": 10,
+   "seq": 28
+  },
+  "fx.typhoon": {
+   "seed": 0,
+   "testing": true,
+   "deckY": "highway",
+   "deckA": "highway",
+   "step": 10,
+   "seq": 29
+  },
+  "chain2": {
+   "seed": 0,
+   "testing": true,
+   "deckY": "highway",
+   "deckA": "highway",
+   "step": 11,
+   "seq": 30
+  },
+  "resolve": {
+   "seed": 0,
+   "testing": true,
+   "deckY": "highway",
+   "deckA": "highway",
+   "step": 13,
+   "seq": 31
+  },
+  "destroy-effect": {
+   "seed": 0,
+   "testing": true,
+   "deckY": "highway",
+   "deckA": "highway",
+   "step": 13,
+   "seq": 32
+  },
+  "send-after-chain": {
+   "seed": 0,
+   "testing": true,
+   "deckY": "highway",
+   "deckA": "highway",
+   "step": 13,
+   "seq": 35
+  },
+  "chain-complete": {
+   "seed": 0,
+   "testing": true,
+   "deckY": "highway",
+   "deckA": "highway",
+   "step": 13,
+   "seq": 36
+  },
+  "attack": {
+   "seed": 0,
+   "testing": true,
+   "deckY": "highway",
+   "deckA": "highway",
+   "step": 23,
+   "seq": 49
+  },
+  "attack-impact": {
+   "seed": 0,
+   "testing": true,
+   "deckY": "highway",
+   "deckA": "highway",
+   "step": 23,
+   "seq": 50
+  },
+  "destroy-battle": {
+   "seed": 0,
+   "testing": true,
+   "deckY": "highway",
+   "deckA": "highway",
+   "step": 23,
+   "seq": 51
+  },
+  "damage": {
+   "seed": 0,
+   "testing": true,
+   "deckY": "highway",
+   "deckA": "highway",
+   "step": 23,
+   "seq": 52
+  },
+  "synchro-material": {
+   "seed": 0,
+   "testing": true,
+   "deckY": "highway",
+   "deckA": "highway",
+   "step": 41,
+   "seq": 78
+  },
+  "synchro": {
+   "seed": 0,
+   "testing": true,
+   "deckY": "highway",
+   "deckA": "highway",
+   "step": 41,
+   "seq": 80
+  },
+  "summon.synchro": {
+   "seed": 0,
+   "testing": true,
+   "deckY": "highway",
+   "deckA": "highway",
+   "step": 41,
+   "seq": 81
+  },
+  "fx.book": {
+   "seed": 0,
+   "testing": true,
+   "deckY": "highway",
+   "deckA": "highway",
+   "step": 54,
+   "seq": 98
+  },
+  "position": {
+   "seed": 0,
+   "testing": true,
+   "deckY": "highway",
+   "deckA": "highway",
+   "step": 54,
+   "seq": 100
+  },
+  "reveal": {
+   "seed": 0,
+   "testing": true,
+   "deckY": "highway",
+   "deckA": "highway",
+   "step": 67,
+   "seq": 119
+  },
+  "result": {
+   "seed": 0,
+   "testing": true,
+   "deckY": "highway",
+   "deckA": "highway",
+   "step": 87,
+   "seq": 158
+  },
+  "lp-zero": {
+   "seed": 0,
+   "testing": true,
+   "deckY": "highway",
+   "deckA": "highway",
+   "step": 87,
+   "seq": 158
+  },
+  "fx.ritual": {
+   "seed": 1,
+   "testing": true,
+   "deckY": "interceptor",
+   "deckA": "forge",
+   "step": 13,
+   "seq": 29
+  },
+  "ritual-tribute": {
+   "seed": 1,
+   "testing": true,
+   "deckY": "interceptor",
+   "deckA": "forge",
+   "step": 15,
+   "seq": 31
+  },
+  "ritual": {
+   "seed": 1,
+   "testing": true,
+   "deckY": "interceptor",
+   "deckA": "forge",
+   "step": 15,
+   "seq": 33
+  },
+  "summon.ritual": {
+   "seed": 1,
+   "testing": true,
+   "deckY": "interceptor",
+   "deckA": "forge",
+   "step": 15,
+   "seq": 34
+  },
+  "special": {
+   "seed": 1,
+   "testing": true,
+   "deckY": "interceptor",
+   "deckA": "forge",
+   "step": 16,
+   "seq": 37
+  },
+  "summon.special": {
+   "seed": 1,
+   "testing": true,
+   "deckY": "interceptor",
+   "deckA": "forge",
+   "step": 16,
+   "seq": 38
+  },
+  "fx.flare": {
+   "seed": 1,
+   "testing": true,
+   "deckY": "interceptor",
+   "deckA": "forge",
+   "step": 19,
+   "seq": 45
+  },
+  "fx.compulsory": {
+   "seed": 1,
+   "testing": true,
+   "deckY": "interceptor",
+   "deckA": "forge",
+   "step": 20,
+   "seq": 46
+  },
+  "return": {
+   "seed": 1,
+   "testing": true,
+   "deckY": "interceptor",
+   "deckA": "forge",
+   "step": 20,
+   "seq": 48
+  },
+  "search": {
+   "seed": 1,
+   "testing": true,
+   "deckY": "interceptor",
+   "deckA": "forge",
+   "step": 20,
+   "seq": 50
+  },
+  "activation-cost": {
+   "seed": 1,
+   "testing": true,
+   "deckY": "interceptor",
+   "deckA": "forge",
+   "step": 21,
+   "seq": 55
+  },
+  "fx.echo": {
+   "seed": 1,
+   "testing": true,
+   "deckY": "interceptor",
+   "deckA": "forge",
+   "step": 21,
+   "seq": 56
+  },
+  "summon.flip": {
+   "seed": 1,
+   "testing": true,
+   "deckY": "interceptor",
+   "deckA": "forge",
+   "step": 41,
+   "seq": 99
+  },
+  "link-material": {
+   "seed": 1,
+   "testing": true,
+   "deckY": "interceptor",
+   "deckA": "forge",
+   "step": 42,
+   "seq": 100
+  },
+  "link": {
+   "seed": 1,
+   "testing": true,
+   "deckY": "interceptor",
+   "deckA": "forge",
+   "step": 42,
+   "seq": 102
+  },
+  "summon.link": {
+   "seed": 1,
+   "testing": true,
+   "deckY": "interceptor",
+   "deckA": "forge",
+   "step": 42,
+   "seq": 103
+  },
+  "fx.recall": {
+   "seed": 1,
+   "testing": true,
+   "deckY": "interceptor",
+   "deckA": "forge",
+   "step": 58,
+   "seq": 132
+  },
+  "scale": {
+   "seed": 2,
+   "testing": true,
+   "deckY": "workshop",
+   "deckA": "pulse",
+   "step": 2,
+   "seq": 15
+  },
+  "fx.banish": {
+   "seed": 2,
+   "testing": true,
+   "deckY": "workshop",
+   "deckA": "pulse",
+   "step": 23,
+   "seq": 69
+  },
+  "banish": {
+   "seed": 2,
+   "testing": true,
+   "deckY": "workshop",
+   "deckA": "pulse",
+   "step": 23,
+   "seq": 71
+  },
+  "attempt": {
+   "seed": 2,
+   "testing": true,
+   "deckY": "workshop",
+   "deckA": "pulse",
+   "step": 46,
+   "seq": 111
+  },
+  "attempt.normal": {
+   "seed": 2,
+   "testing": true,
+   "deckY": "workshop",
+   "deckA": "pulse",
+   "step": 46,
+   "seq": 111
+  },
+  "cost": {
+   "seed": 2,
+   "testing": true,
+   "deckY": "workshop",
+   "deckA": "pulse",
+   "step": 47,
+   "seq": 112
+  },
+  "fx.nullgate": {
+   "seed": 2,
+   "testing": true,
+   "deckY": "workshop",
+   "deckA": "pulse",
+   "step": 47,
+   "seq": 113
+  },
+  "negate-summon": {
+   "seed": 2,
+   "testing": true,
+   "deckY": "workshop",
+   "deckA": "pulse",
+   "step": 47,
+   "seq": 117
+  },
+  "negated-summon": {
+   "seed": 2,
+   "testing": true,
+   "deckY": "workshop",
+   "deckA": "pulse",
+   "step": 47,
+   "seq": 118
+  },
+  "xyz-material": {
+   "seed": 2,
+   "testing": true,
+   "deckY": "workshop",
+   "deckA": "pulse",
+   "step": 55,
+   "seq": 130
+  },
+  "xyz": {
+   "seed": 2,
+   "testing": true,
+   "deckY": "workshop",
+   "deckA": "pulse",
+   "step": 55,
+   "seq": 132
+  },
+  "summon.xyz": {
+   "seed": 2,
+   "testing": true,
+   "deckY": "workshop",
+   "deckA": "pulse",
+   "step": 55,
+   "seq": 133
+  },
+  "fx.ember": {
+   "seed": 3,
+   "testing": true,
+   "deckY": "meridian",
+   "deckA": "meridian",
+   "step": 5,
+   "seq": 25
+  },
+  "pendulum": {
+   "seed": 3,
+   "testing": true,
+   "deckY": "meridian",
+   "deckA": "meridian",
+   "step": 21,
+   "seq": 59
+  },
+  "summon.pendulum": {
+   "seed": 3,
+   "testing": true,
+   "deckY": "meridian",
+   "deckA": "meridian",
+   "step": 21,
+   "seq": 60
+  },
+  "fx.baronne-destroy": {
+   "seed": 3,
+   "testing": true,
+   "deckY": "meridian",
+   "deckA": "meridian",
+   "step": 23,
+   "seq": 65
+  },
+  "fx.baronne-negate": {
+   "seed": 3,
+   "testing": true,
+   "deckY": "meridian",
+   "deckA": "meridian",
+   "step": 33,
+   "seq": 83
+  },
+  "negate": {
+   "seed": 3,
+   "testing": true,
+   "deckY": "meridian",
+   "deckA": "meridian",
+   "step": 33,
+   "seq": 85
+  },
+  "multi": {
+   "seed": 4,
+   "testing": true,
+   "deckY": "horizon",
+   "deckA": "interceptor",
+   "step": 17,
+   "seq": 33
+  },
+  "detach-material": {
+   "seed": 4,
+   "testing": true,
+   "deckY": "horizon",
+   "deckA": "interceptor",
+   "step": 42,
+   "seq": 90
+  },
+  "fx.rotor-destroy": {
+   "seed": 4,
+   "testing": true,
+   "deckY": "horizon",
+   "deckA": "interceptor",
+   "step": 42,
+   "seq": 91
+  },
+  "send-overlay-material": {
+   "seed": 4,
+   "testing": true,
+   "deckY": "horizon",
+   "deckA": "interceptor",
+   "step": 74,
+   "seq": 155
+  },
+  "attempt.pendulum": {
+   "seed": 5,
+   "testing": true,
+   "deckY": "pulse",
+   "deckA": "shrine",
+   "step": 51,
+   "seq": 136
+  },
+  "fx.charge": {
+   "seed": 6,
+   "testing": true,
+   "deckY": "orbit",
+   "deckA": "orbit",
+   "step": 33,
+   "seq": 74
+  },
+  "fx.tools": {
+   "seed": 6,
+   "testing": true,
+   "deckY": "orbit",
+   "deckA": "orbit",
+   "step": 64,
+   "seq": 146
+  },
+  "linked": {
+   "seed": 6,
+   "testing": true,
+   "deckY": "orbit",
+   "deckA": "orbit",
+   "step": 86,
+   "seq": 208
+  },
+  "fx.hole": {
+   "seed": 11,
+   "testing": true,
+   "deckY": "workshop",
+   "deckA": "orbit",
+   "step": 10,
+   "seq": 42
+  },
+  "fx.silence": {
+   "seed": 16,
+   "testing": true,
+   "deckY": "forge",
+   "deckA": "pulse",
+   "step": 60,
+   "seq": 158
+  },
+  "fx.traphole": {
+   "seed": 19,
+   "testing": true,
+   "deckY": "interceptor",
+   "deckA": "highway",
+   "step": 21,
+   "seq": 51
+  },
+  "attempt.xyz": {
+   "seed": 21,
+   "testing": true,
+   "deckY": "meridian",
+   "deckA": "pulse",
+   "step": 24,
+   "seq": 77
+  },
+  "failed-overlay": {
+   "seed": 21,
+   "testing": true,
+   "deckY": "meridian",
+   "deckA": "pulse",
+   "step": 25,
+   "seq": 84
+  },
+  "fx.ogre": {
+   "seed": 33,
+   "testing": true,
+   "deckY": "orbit",
+   "deckA": "highway",
+   "step": 52,
+   "seq": 108
+  },
+  "attempt.synchro": {
+   "seed": 34,
+   "testing": true,
+   "deckY": "forge",
+   "deckA": "forge",
+   "step": 71,
+   "seq": 168
+  },
+  "tribute": {
+   "seed": 36,
+   "testing": true,
+   "deckY": "highway",
+   "deckA": "horizon",
+   "step": 105,
+   "seq": 225
+  },
+  "attempt.special": {
+   "seed": 44,
+   "testing": true,
+   "deckY": "shrine",
+   "deckA": "orbit",
+   "step": 131,
+   "seq": 288
+  },
+  "attempt.link": {
+   "seed": 44,
+   "testing": true,
+   "deckY": "shrine",
+   "deckA": "orbit",
+   "step": 132,
+   "seq": 293
+  },
+  "fx.fusion": {
+   "seed": 53,
+   "testing": true,
+   "deckY": "shrine",
+   "deckA": "forge",
+   "step": 13,
+   "seq": 29
+  },
+  "fusion-material": {
+   "seed": 53,
+   "testing": true,
+   "deckY": "shrine",
+   "deckA": "forge",
+   "step": 15,
+   "seq": 31
+  },
+  "fusion": {
+   "seed": 53,
+   "testing": true,
+   "deckY": "shrine",
+   "deckA": "forge",
+   "step": 15,
+   "seq": 33
+  },
+  "summon.fusion": {
+   "seed": 53,
+   "testing": true,
+   "deckY": "shrine",
+   "deckA": "forge",
+   "step": 15,
+   "seq": 34
+  }
+ },
+ "matches": [
+  {
+   "seed": 0,
+   "turns": 8,
+   "step": 88,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 1,
+   "turns": 9,
+   "step": 86,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 2,
+   "turns": 9,
+   "step": 74,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 3,
+   "turns": 5,
+   "step": 51,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 4,
+   "turns": 10,
+   "step": 93,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 5,
+   "turns": 6,
+   "step": 59,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 6,
+   "turns": 9,
+   "step": 92,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 7,
+   "turns": 24,
+   "step": 188,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 8,
+   "turns": 7,
+   "step": 69,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 9,
+   "turns": 6,
+   "step": 58,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 10,
+   "turns": 9,
+   "step": 105,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 11,
+   "turns": 11,
+   "step": 87,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 12,
+   "turns": 12,
+   "step": 102,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 13,
+   "turns": 7,
+   "step": 58,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 14,
+   "turns": 7,
+   "step": 75,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 15,
+   "turns": 13,
+   "step": 113,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 16,
+   "turns": 11,
+   "step": 98,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 17,
+   "turns": 11,
+   "step": 96,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 18,
+   "turns": 6,
+   "step": 84,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 19,
+   "turns": 12,
+   "step": 99,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 20,
+   "turns": 24,
+   "step": 210,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 21,
+   "turns": 6,
+   "step": 57,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 22,
+   "turns": 15,
+   "step": 132,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 23,
+   "turns": 13,
+   "step": 118,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 24,
+   "turns": 9,
+   "step": 79,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 25,
+   "turns": 10,
+   "step": 86,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 26,
+   "turns": 16,
+   "step": 143,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 27,
+   "turns": 5,
+   "step": 44,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 28,
+   "turns": 12,
+   "step": 118,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 29,
+   "turns": 10,
+   "step": 86,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 30,
+   "turns": 16,
+   "step": 147,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 31,
+   "turns": 13,
+   "step": 117,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 32,
+   "turns": 5,
+   "step": 44,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 33,
+   "turns": 14,
+   "step": 139,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 34,
+   "turns": 13,
+   "step": 102,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 35,
+   "turns": 15,
+   "step": 141,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 36,
+   "turns": 14,
+   "step": 126,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 37,
+   "turns": 9,
+   "step": 77,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 38,
+   "turns": 20,
+   "step": 174,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 39,
+   "turns": 6,
+   "step": 52,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 40,
+   "turns": 10,
+   "step": 92,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 41,
+   "turns": 8,
+   "step": 71,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 42,
+   "turns": 6,
+   "step": 62,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 43,
+   "turns": 9,
+   "step": 73,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 44,
+   "turns": 16,
+   "step": 135,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 45,
+   "turns": 9,
+   "step": 80,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 46,
+   "turns": 10,
+   "step": 86,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 47,
+   "turns": 7,
+   "step": 86,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 48,
+   "turns": 10,
+   "step": 92,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 49,
+   "turns": 16,
+   "step": 139,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 50,
+   "turns": 9,
+   "step": 104,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 51,
+   "turns": 15,
+   "step": 125,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 52,
+   "turns": 13,
+   "step": 110,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 53,
+   "turns": 10,
+   "step": 88,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 54,
+   "turns": 10,
+   "step": 106,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 55,
+   "turns": 13,
+   "step": 110,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 56,
+   "turns": 11,
+   "step": 95,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 57,
+   "turns": 7,
+   "step": 59,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 58,
+   "turns": 8,
+   "step": 68,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 59,
+   "turns": 6,
+   "step": 51,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 60,
+   "turns": 12,
+   "step": 106,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 61,
+   "turns": 7,
+   "step": 69,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 62,
+   "turns": 6,
+   "step": 54,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 63,
+   "turns": 11,
+   "step": 91,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 64,
+   "turns": 7,
+   "step": 66,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 65,
+   "turns": 10,
+   "step": 80,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 66,
+   "turns": 5,
+   "step": 52,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 67,
+   "turns": 13,
+   "step": 133,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 68,
+   "turns": 24,
+   "step": 205,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 69,
+   "turns": 8,
+   "step": 66,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 70,
+   "turns": 9,
+   "step": 77,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 71,
+   "turns": 9,
+   "step": 113,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 72,
+   "turns": 21,
+   "step": 179,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 73,
+   "turns": 18,
+   "step": 150,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 74,
+   "turns": 7,
+   "step": 68,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 75,
+   "turns": 7,
+   "step": 62,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 76,
+   "turns": 18,
+   "step": 163,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 77,
+   "turns": 12,
+   "step": 103,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 78,
+   "turns": 10,
+   "step": 89,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 79,
+   "turns": 15,
+   "step": 115,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 80,
+   "turns": 14,
+   "step": 112,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 81,
+   "turns": 13,
+   "step": 112,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 82,
+   "turns": 7,
+   "step": 72,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 83,
+   "turns": 14,
+   "step": 119,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 84,
+   "turns": 15,
+   "step": 137,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 85,
+   "turns": 9,
+   "step": 77,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 86,
+   "turns": 7,
+   "step": 71,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 87,
+   "turns": 7,
+   "step": 76,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 88,
+   "turns": 10,
+   "step": 127,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 89,
+   "turns": 10,
+   "step": 103,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 90,
+   "turns": 8,
+   "step": 64,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 91,
+   "turns": 7,
+   "step": 63,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 92,
+   "turns": 16,
+   "step": 147,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 93,
+   "turns": 11,
+   "step": 96,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 94,
+   "turns": 7,
+   "step": 65,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 95,
+   "turns": 5,
+   "step": 43,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 96,
+   "turns": 6,
+   "step": 50,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 97,
+   "turns": 6,
+   "step": 52,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 98,
+   "turns": 12,
+   "step": 103,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 99,
+   "turns": 9,
+   "step": 79,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 100,
+   "turns": 7,
+   "step": 72,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 101,
+   "turns": 8,
+   "step": 73,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 102,
+   "turns": 9,
+   "step": 84,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 103,
+   "turns": 8,
+   "step": 76,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 104,
+   "turns": 17,
+   "step": 161,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 105,
+   "turns": 18,
+   "step": 188,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 106,
+   "turns": 18,
+   "step": 159,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 107,
+   "turns": 13,
+   "step": 105,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 108,
+   "turns": 21,
+   "step": 181,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 109,
+   "turns": 10,
+   "step": 93,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 110,
+   "turns": 13,
+   "step": 122,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 111,
+   "turns": 13,
+   "step": 115,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 112,
+   "turns": 13,
+   "step": 115,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 113,
+   "turns": 13,
+   "step": 140,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 114,
+   "turns": 9,
+   "step": 109,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 115,
+   "turns": 8,
+   "step": 61,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 116,
+   "turns": 15,
+   "step": 128,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 117,
+   "turns": 11,
+   "step": 112,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 118,
+   "turns": 11,
+   "step": 93,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 119,
+   "turns": 11,
+   "step": 117,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 120,
+   "turns": 7,
+   "step": 61,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 121,
+   "turns": 8,
+   "step": 78,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 122,
+   "turns": 8,
+   "step": 74,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 123,
+   "turns": 11,
+   "step": 100,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 124,
+   "turns": 7,
+   "step": 62,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 125,
+   "turns": 12,
+   "step": 108,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 126,
+   "turns": 8,
+   "step": 82,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 127,
+   "turns": 6,
+   "step": 60,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 128,
+   "turns": 5,
+   "step": 38,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 129,
+   "turns": 17,
+   "step": 146,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 130,
+   "turns": 14,
+   "step": 129,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 131,
+   "turns": 19,
+   "step": 159,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 132,
+   "turns": 14,
+   "step": 125,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 133,
+   "turns": 7,
+   "step": 66,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 134,
+   "turns": 10,
+   "step": 83,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 135,
+   "turns": 9,
+   "step": 83,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 136,
+   "turns": 10,
+   "step": 104,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 137,
+   "turns": 19,
+   "step": 151,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 138,
+   "turns": 16,
+   "step": 162,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 139,
+   "turns": 13,
+   "step": 112,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 140,
+   "turns": 8,
+   "step": 75,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 141,
+   "turns": 11,
+   "step": 101,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 142,
+   "turns": 10,
+   "step": 92,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 143,
+   "turns": 6,
+   "step": 56,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 144,
+   "turns": 5,
+   "step": 60,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 145,
+   "turns": 16,
+   "step": 143,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 146,
+   "turns": 13,
+   "step": 113,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 147,
+   "turns": 7,
+   "step": 74,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 148,
+   "turns": 23,
+   "step": 194,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 149,
+   "turns": 8,
+   "step": 85,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 150,
+   "turns": 12,
+   "step": 110,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 151,
+   "turns": 13,
+   "step": 115,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 152,
+   "turns": 7,
+   "step": 71,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 153,
+   "turns": 7,
+   "step": 54,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 154,
+   "turns": 20,
+   "step": 170,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 155,
+   "turns": 9,
+   "step": 85,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 156,
+   "turns": 12,
+   "step": 102,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 157,
+   "turns": 14,
+   "step": 122,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 158,
+   "turns": 7,
+   "step": 58,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 159,
+   "turns": 8,
+   "step": 71,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 160,
+   "turns": 9,
+   "step": 73,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 161,
+   "turns": 13,
+   "step": 111,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 162,
+   "turns": 7,
+   "step": 62,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 163,
+   "turns": 11,
+   "step": 92,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 164,
+   "turns": 6,
+   "step": 56,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 165,
+   "turns": 7,
+   "step": 63,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 166,
+   "turns": 16,
+   "step": 156,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 167,
+   "turns": 10,
+   "step": 87,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 168,
+   "turns": 19,
+   "step": 172,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 169,
+   "turns": 10,
+   "step": 88,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 170,
+   "turns": 7,
+   "step": 58,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 171,
+   "turns": 15,
+   "step": 144,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 172,
+   "turns": 6,
+   "step": 47,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 173,
+   "turns": 8,
+   "step": 66,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 174,
+   "turns": 12,
+   "step": 104,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 175,
+   "turns": 8,
+   "step": 71,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 176,
+   "turns": 12,
+   "step": 114,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 177,
+   "turns": 7,
+   "step": 60,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 178,
+   "turns": 14,
+   "step": 108,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 179,
+   "turns": 8,
+   "step": 75,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 180,
+   "turns": 12,
+   "step": 151,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 181,
+   "turns": 11,
+   "step": 99,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 182,
+   "turns": 8,
+   "step": 69,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 183,
+   "turns": 11,
+   "step": 101,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 184,
+   "turns": 6,
+   "step": 59,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 185,
+   "turns": 15,
+   "step": 166,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 186,
+   "turns": 9,
+   "step": 77,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 187,
+   "turns": 10,
+   "step": 88,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 188,
+   "turns": 13,
+   "step": 115,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 189,
+   "turns": 12,
+   "step": 105,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 190,
+   "turns": 14,
+   "step": 119,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 191,
+   "turns": 10,
+   "step": 101,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 192,
+   "turns": 7,
+   "step": 65,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 193,
+   "turns": 9,
+   "step": 83,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 194,
+   "turns": 8,
+   "step": 74,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 195,
+   "turns": 10,
+   "step": 98,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 196,
+   "turns": 9,
+   "step": 74,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 197,
+   "turns": 8,
+   "step": 72,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 198,
+   "turns": 12,
+   "step": 137,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 199,
+   "turns": 12,
+   "step": 113,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 200,
+   "turns": 8,
+   "step": 108,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 201,
+   "turns": 12,
+   "step": 103,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 202,
+   "turns": 17,
+   "step": 159,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 203,
+   "turns": 5,
+   "step": 47,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 204,
+   "turns": 15,
+   "step": 123,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 205,
+   "turns": 27,
+   "step": 238,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 206,
+   "turns": 13,
+   "step": 104,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 207,
+   "turns": 6,
+   "step": 53,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 208,
+   "turns": 16,
+   "step": 146,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 209,
+   "turns": 16,
+   "step": 141,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 210,
+   "turns": 12,
+   "step": 122,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 211,
+   "turns": 15,
+   "step": 135,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 212,
+   "turns": 9,
+   "step": 78,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 213,
+   "turns": 12,
+   "step": 104,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 214,
+   "turns": 13,
+   "step": 107,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 215,
+   "turns": 18,
+   "step": 144,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 216,
+   "turns": 9,
+   "step": 87,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 217,
+   "turns": 16,
+   "step": 165,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 218,
+   "turns": 11,
+   "step": 94,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 219,
+   "turns": 17,
+   "step": 143,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 220,
+   "turns": 8,
+   "step": 76,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 221,
+   "turns": 6,
+   "step": 56,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 222,
+   "turns": 19,
+   "step": 168,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 223,
+   "turns": 12,
+   "step": 101,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 224,
+   "turns": 15,
+   "step": 135,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 225,
+   "turns": 6,
+   "step": 83,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 226,
+   "turns": 10,
+   "step": 95,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 227,
+   "turns": 5,
+   "step": 49,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 228,
+   "turns": 11,
+   "step": 105,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 229,
+   "turns": 12,
+   "step": 116,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 230,
+   "turns": 8,
+   "step": 73,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 231,
+   "turns": 11,
+   "step": 101,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 232,
+   "turns": 9,
+   "step": 73,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 233,
+   "turns": 9,
+   "step": 89,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 234,
+   "turns": 16,
+   "step": 158,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 235,
+   "turns": 13,
+   "step": 114,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 236,
+   "turns": 14,
+   "step": 127,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 237,
+   "turns": 13,
+   "step": 113,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 238,
+   "turns": 12,
+   "step": 120,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 239,
+   "turns": 9,
+   "step": 85,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 240,
+   "turns": 16,
+   "step": 150,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 241,
+   "turns": 10,
+   "step": 85,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 242,
+   "turns": 9,
+   "step": 79,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 243,
+   "turns": 12,
+   "step": 111,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 244,
+   "turns": 11,
+   "step": 96,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 245,
+   "turns": 20,
+   "step": 184,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 246,
+   "turns": 7,
+   "step": 73,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 247,
+   "turns": 8,
+   "step": 68,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 248,
+   "turns": 7,
+   "step": 69,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 249,
+   "turns": 16,
+   "step": 148,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 250,
+   "turns": 6,
+   "step": 52,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 251,
+   "turns": 11,
+   "step": 95,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 252,
+   "turns": 10,
+   "step": 104,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 253,
+   "turns": 13,
+   "step": 122,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 254,
+   "turns": 11,
+   "step": 98,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 255,
+   "turns": 7,
+   "step": 63,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 256,
+   "turns": 9,
+   "step": 86,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 257,
+   "turns": 10,
+   "step": 98,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 258,
+   "turns": 14,
+   "step": 114,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 259,
+   "turns": 8,
+   "step": 69,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 260,
+   "turns": 11,
+   "step": 100,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 261,
+   "turns": 16,
+   "step": 145,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 262,
+   "turns": 12,
+   "step": 125,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 263,
+   "turns": 10,
+   "step": 83,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 264,
+   "turns": 16,
+   "step": 144,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 265,
+   "turns": 8,
+   "step": 69,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 266,
+   "turns": 13,
+   "step": 113,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 267,
+   "turns": 6,
+   "step": 52,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 268,
+   "turns": 15,
+   "step": 129,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 269,
+   "turns": 11,
+   "step": 100,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 270,
+   "turns": 10,
+   "step": 91,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 271,
+   "turns": 8,
+   "step": 107,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 272,
+   "turns": 8,
+   "step": 88,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 273,
+   "turns": 12,
+   "step": 110,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 274,
+   "turns": 9,
+   "step": 82,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 275,
+   "turns": 14,
+   "step": 128,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 276,
+   "turns": 11,
+   "step": 102,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 277,
+   "turns": 5,
+   "step": 52,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 278,
+   "turns": 9,
+   "step": 81,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 279,
+   "turns": 6,
+   "step": 61,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 280,
+   "turns": 11,
+   "step": 156,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 281,
+   "turns": 10,
+   "step": 97,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 282,
+   "turns": 14,
+   "step": 119,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 283,
+   "turns": 4,
+   "step": 41,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 284,
+   "turns": 12,
+   "step": 116,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 285,
+   "turns": 8,
+   "step": 71,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 286,
+   "turns": 9,
+   "step": 67,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 287,
+   "turns": 8,
+   "step": 70,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 288,
+   "turns": 14,
+   "step": 124,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 289,
+   "turns": 12,
+   "step": 99,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 290,
+   "turns": 12,
+   "step": 119,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 291,
+   "turns": 7,
+   "step": 75,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 292,
+   "turns": 14,
+   "step": 117,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 293,
+   "turns": 16,
+   "step": 136,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 294,
+   "turns": 16,
+   "step": 137,
+   "winner": "y",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 295,
+   "turns": 14,
+   "step": 131,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 296,
+   "turns": 8,
+   "step": 70,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 297,
+   "turns": 15,
+   "step": 130,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 298,
+   "turns": 14,
+   "step": 136,
+   "winner": "a",
+   "reason": "lp-zero"
+  },
+  {
+   "seed": 299,
+   "turns": 18,
+   "step": 152,
+   "winner": "y",
+   "reason": "lp-zero"
+  }
+ ]
+}

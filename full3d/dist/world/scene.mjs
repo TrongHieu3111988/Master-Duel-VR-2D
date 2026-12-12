@@ -1,0 +1,51 @@
+import {softwareRenderer} from './cpu.mjs'
+import {manager,bake} from './holo.mjs'
+import {T,V,group} from './parts.mjs'
+import {bike} from './rider.mjs'
+import {city,route} from './city.mjs'
+import {GLTFLoader} from '../vendor/addons/loaders/GLTFLoader.js'
+export function scene(canvas,w,h,settings,loader=async file=>(await new GLTFLoader().loadAsync(file)).scene){
+ const renderer=settings.cpu?softwareRenderer(canvas):new T.WebGLRenderer({canvas,antialias:!settings.low,alpha:false,powerPreference:'high-performance',preserveDrawingBuffer:!!settings.capture})
+ const root=new T.Scene(),road=route(),camera=new T.PerspectiveCamera(36,w/h,.05,1200)
+ const tick=city(root,road,settings.low),stage=group(root),riders={y:bike(stage,'y'),a:bike(stage,'a')}
+ const updateFx=manager(stage);for(let rider of Object.values(riders)){for(let w of rider.body.children.filter(c=>c.isGroup))bake(w);bake(rider.body)}
+ const key=new T.DirectionalLight(0xfff3ed,1.85);key.position.set(2,5,4);root.add(key,new T.HemisphereLight(0xdeeaff,0xa989e2,1.55))
+ const rim=new T.DirectionalLight(0x77eaff,2.15);rim.position.set(-4,2,-6);root.add(rim)
+ const ready=Promise.all(['y','a'].map(async p=>{riders[p].bind(await loader('models/'+(p==='y'?'Yukira_v8':'yuji-rider')+'.glb'))}))
+ let width=w,height=h,blend=0,dist=37,Tm=0,dpr=settings.low?.74:1,ms=16
+ const resize=(w,h)=>{width=w;height=h;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(Math.round(w*dpr),Math.round(h*dpr),false)}
+ resize(w,h)
+ function render(dt,state){
+  const {mode='duel',angle='A',speed=0,lane=-1.3,steer=0,gap=5,fx=null,view=null,lead='y'}=state
+  const title=mode==='title',aerial=mode==='aerial',race=mode==='race',rev=angle==='B',cut=fx?.progress||0
+  const v=speed/3.6
+  dist=state.distance??(dist+dt*v);Tm+=dt
+  const k=road.frame(dist);stage.position.copy(k.p);stage.quaternion.copy(k.q)
+  blend=T.MathUtils.lerp(blend,rev?1:0,settings.cut||settings.reduce?1:1-Math.exp(-dt*4))
+  const b=blend,alt=lead==='a',near=riders[lead],far=riders[alt?'y':'a']
+  near.livery(state.paint);far.livery();far.base.visible=!title
+  near.base.position.set(title?0:race?lane:lane*(1-2*b),0,0)
+  far.base.position.set(title?-1.65:race?1.32:.82*(1-2*b),0,title?-2.05:-gap)
+  for(const [p,bike] of Object.entries(riders))bike.update(Tm,dt,v,k.bank*1.4+(p===lead?steer:0),fx?.event?.player===p?Math.sin(cut*Math.PI):0)
+  let C=V(.55,1.4,5.01),L=V(-.40,.79,.15)
+  const blendC=V(.50,1.4,-gap-5.01),blendL=V(-.40,.79,-gap-.16)
+  C.lerp(blendC,b);L.lerp(blendL,b)
+  C.x-=Math.sin(b*Math.PI)*6;C.y+=Math.sin(b*Math.PI)*2
+  if(title){C.set(2.38+.15*Math.sin(Tm*.42),1.24,3.21);L.set(-.52,.83,.57)}
+  if(race){C.set(lane-.85,1.68,-4.25);L.set(lane*.83,1.01,1.7)}
+  if(aerial){C.set(50,100,-125);L.set(8,9,80)}
+  
+  if(fx?.event.type==='summon'){const a=Math.min(1,Math.sin(Math.PI*cut)*1.8);C.lerp(V(.26,1.12,7.4-19.8*b),a);L.lerp(V(0,2.25,-2.5),a)}
+  camera.fov=(title?31:race?52:aerial?62:37)*Math.max(1,Math.min(2.3,1.62/camera.aspect))
+  camera.updateProjectionMatrix()
+  camera.position.copy(C.applyQuaternion(k.q).add(k.p));camera.up.copy(k.Y);camera.lookAt(L.applyQuaternion(k.q).add(k.p));camera.updateMatrixWorld()
+  updateFx(Tm,fx?.event.type==="attack-impact"&&state.before?state.before:view,fx,b,lead,camera)
+  tick(Tm,camera)
+  renderer.render(root,camera)
+  if(!settings.capture&&!settings.cpu&&dt>0){
+   ms=.96*ms+.04*dt*1000
+   if(ms>38&&dpr>.61||ms<19&&dpr<.98&&!settings.low){dpr=T.MathUtils.clamp(dpr+(ms>38?-.08:.055),.6,1);resize(width,height);ms=26}
+  }
+ }
+ return {ready,render,resize,renderer,camera,root,stage,riders,road}
+}
