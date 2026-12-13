@@ -1,4 +1,4 @@
-import {cards,phases} from './local-duel.mjs'
+import {cards,phases} from './presentation.mjs'
 export const names={y:'Yukira Fuzinski',a:'Agoni'},colors={y:'#48efff',a:'#ea80ff'},artIndex={stardust:8,dai:12,called:15,alexandrite:0,megalosmasher:5,luster:0,gene:1,elf:2,mystic:2,soldier:5,magician:10,blueeyes:8,tune:3,water:7,guard:0,typhoon:12,book:13,hole:15,compulsory:14,traphole:15,tools:14,ogre:7,gaia:10,archfiend:1,baronne:10,courier:3,sentry:5,mechanic:4,splice:15,ignition:13,warden:10,twin:9,rotor:11,velocity:7,jet:3,ember:9,echo:11,apex:8,rail:6,vector:1,dawn:4,dusk:2,sol:6,luna:10,nullgate:14,recall:13,banish:15,charge:12,flare:13,silence:7}
 export const type=d=>d.extra||(d.scale?'pendulum':d.ritual?'ritual':d.tuner?'tuner':d.type)
 export const stat=d=>d.link?'LINK '+d.link+'  '+d.markers.join(' '):d.rank?'RANK '+d.rank:d.level?'LV '+d.level+(d.scale?'  •  SCALE '+d.scale:''):''

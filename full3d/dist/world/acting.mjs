@@ -4,7 +4,7 @@ const {clamp,smoothstep}=T.MathUtils
 const paths={
  draw:[[.25,.16,1.05,.39],[.56,.31,1.24,.18],[.85,.42,1.16,.24]],
  activate:[[.24,.24,1.24,.17],[.57,.49,1.25,.14],[.85,.29,1.17,.36]],
- synchro:[[.19,.27,1.29,.12],[.36,.42,1.43,.16],[.56,.27,1.57,.13],[.83,.24,1.31,.33]],
+ synchro:[[.08,.19,1.16,.29],[.18,.28,1.28,.12],[.29,.46,1.37,.17],[.42,.31,1.58,.14],[.56,.29,1.54,.17],[.78,.25,1.25,.33]],
  fusion:[[.18,.45,1.12,.16],[.45,.32,1.44,.15],[.72,.03,1.27,.27],[.87,.19,1.18,.32]],
  xyz:[[.20,.24,1.27,.17],[.53,.48,1.40,.10],[.71,.33,1.16,.30]],
  ritual:[[.23,.13,1.19,.16],[.51,.22,1.52,.10],[.81,.42,1.22,.21]],
@@ -33,7 +33,7 @@ export function keyPose(action,p,pose,t,v,lean,id){
  const lift=(id==='a'?-.06:0)-tilt-.08-.14*effort+.17*hit+.42*down+.02*Math.sin(t*3.6)
  const stretch=path?g*(.6+.4*Math.sin(Math.PI*p)):0
  return {wrist,side,contact,tilt,lift,hit,down,effort,rush,stretch,
-  twist:-side*stretch*.18,bank,ear:bank*.6+.05*Math.sin(.99*t)+effort*(.25-.42*p),
+  twist:-side*stretch*(action==='synchro'?.23-.08*Math.cos(p*9):.18),bank,ear:bank*.6+.05*Math.sin(.99*t)+effort*(.25-.42*p),
   look:bank*.5+.08*Math.sin(.95*t)-side*effort*.24,grin:action==='victory'||action==='draw'?g:0}
 }
 export function facePose(faces,t,s){

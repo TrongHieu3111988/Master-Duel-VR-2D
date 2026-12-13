@@ -55,7 +55,7 @@ export function rig(model,id,mount){
   head.rotateY(s.look);head.rotateZ(-s.ear*.32)
   for(let [i,o] of hair.entries()){
    o.rotateX((i===0?.37:.04)*s.rush+.09*Math.cos(t*6-i*1.22)+.05)
-   o.rotateY(.09*Math.sin(t*4-i*.7)-s.bank*.14)
+   o.rotateY((.045+.065*s.rush)*Math.sin(t*4-i*.7)-s.bank*.14-s.twist*.29*Math.sin(progress*5-i*.38))
   }
   facePose(faces,t,s)
   for(let {sign,B,fingers,grip} of sides){

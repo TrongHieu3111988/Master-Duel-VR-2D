@@ -1,6 +1,6 @@
 import {ramp,summonStage} from './cinema.mjs'
 import {T,V,group,mesh,flat,box,ball,ring,rod,panel,tau,glow} from './parts.mjs'
-import {cards} from '../core/local-duel.mjs'
+import {cards} from '../core/presentation.mjs'
 import {mergeGeometries} from '../vendor/addons/utils/BufferGeometryUtils.js'
 export function bake(o){
  let sets=new Map
@@ -33,6 +33,18 @@ function strike(f,col,animate,style){
   charge.material.opacity=strength*Math.sin(Math.PI*ramp(.01,.45,p))
   impact.material.opacity=strength*Math.sin(Math.PI*ramp(.48,.84,p))
  })
+ if(style==='slash'){
+  for(let i=0;i<2;i++){
+   const blade=mesh(f,new T.RingGeometry(.96,1.025,40,1,0,2.1),flat(i?col:0xfff6ba,{side:T.DoubleSide,transparent:true,depthWrite:false,blending:T.AdditiveBlending}))
+   animate(p=>{
+    const k=ramp(.27+.11*i,.55+.11*i,p)
+    blade.position.set((i?1:-1)*(k-.5),-.43,4*k)
+    blade.rotation.set(.5,i?-.67:.67,(i?1:-1)*(2.2*k-1.1))
+    blade.material.opacity=Math.sin(k*Math.PI);blade.visible=k>0&&k<1
+   })
+  }
+  return
+ }
  if(style!=='beam'){
   const shot=group(f)
   ball(shot,flat(0xf5ffff),0,0,0,.085)
@@ -66,8 +78,8 @@ export function slots(units,mine,anchor=0){
   const row=n>3&&i>=Math.ceil(n/2)?1:0
   const count=n<=3?n:row?Math.floor(n/2):Math.ceil(n/2)
   const col=i-row*Math.ceil(n/2)
-  return {x:sign*(.316+(col-(count-1)/2)*.545/count)+T.MathUtils.clamp(anchor*.07,-.033,.033),y:n>3?.365+row*.232:.529,
-   depth:(mine?9.45:10.48)+row*1.18+.16*(i%2),w:(n===1?.54:.51/count),h:n>3?.19:.327}
+  return {x:sign*(.302+(col-(count-1)/2)*.545/count)+T.MathUtils.clamp(anchor*.07,-.033,.033),y:n>3?.365+row*.232:.529,
+   depth:(mine?9.45:10.48)+row*1.18+.16*(i%2),w:(n===1?.576:.51/count),h:n>3?.19:.327}
  })
 }
 export function manager(stage,settings={}){
@@ -156,7 +168,7 @@ export function manager(stage,settings={}){
     obj.position.copy(pos);obj.quaternion.copy(q);obj.rotateZ(roll)
     obj.scale.setScalar(Math.max(.0001,size))
     obj.userData={slot:c.zone,owner:seat,card:c.face?c.key:null}
-    m.update(t,open,energy*(fx?.flash??.8))
+    m.update(t,open,energy*(fx?.flash??.8),{dissolve:gone===c||material>=0,far:!active&&slot.depth>11})
     if(active||attack)focus=obj
    }
   }

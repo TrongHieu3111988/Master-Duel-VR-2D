@@ -17,7 +17,7 @@ seeds['summon.synchro']={seed:49,testing:true,deckY:'aurora',deckA:'shrine',step
 seeds['alternate']={seed:29,testing:true,deckY:'aurora',deckA:'orbit',step:50,seq:131}
 seeds['third']={seed:139,testing:true,deckY:'aurora',deckA:'shrine',step:8,seq:40}
 const mobile=process.argv.includes('--mobile')
-const match=process.argv.includes('--match'),film=process.argv.includes('--film')||match,folder=match?'match':'frames'
+const match=process.argv.includes('--match'),film=process.argv.includes('--film')||match||process.argv.includes('--mr5'),folder=process.argv.includes('--mr5')?'mr5':match?'match':'frames'
 const W=mobile?915:film?768:1280,H=mobile?412:W*9/16,c=mobile?canvas(Math.round(W*.74),Math.round(H*.74)):canvas(W,H),settings={cityArt:images,capture:true,cut:!match,tempo:match?'Fast':'Full',flash:.85,low:mobile}
 const loading=performance.now(),s=scene(c,W,H,settings,model);await s.ready;const loadMs=performance.now()-loading;console.log(s.registry,loadMs)
 fs.mkdirSync('evidence/'+folder,{recursive:true})
@@ -43,7 +43,38 @@ function sample(key){
  if(fx)fx.progress=.74
  return {mode:'duel',angle:'A',speed:178,view:g.view('y'),history:g.events().filter(useEvent),fx,prev,before:prev,distance:47}
 }
-if(mobile){
+if(process.argv.includes('--mr5')){
+ const {env}=await import('./core-env.mjs')
+ const {session}=await import('../dist/core/mr5-session.mjs')
+ const {decide}=await import('../dist/core/choices.mjs')
+ const game=session(env,Number(process.env.SEED||1)),seen=new Set(),log=[]
+ let view=game.next(),angle='A',distance=117,history=[]
+ const draw=(v,before,fx,count,tag,tip)=>{
+  const start=n
+  for(let i=0;i<count;i++){
+   if(fx)fx.progress=i/count
+   distance+=132/3.6/12
+   frame(tag,{mode:'duel',speed:132,angle,view:v,before,fx,distance,history,tip},1/12)
+  }
+  log.push({start,count,tag,tip})
+ }
+ for(let k=0;k<500;k++){
+  for(const fx of queue(view.events,settings,seen)){
+   const {frame:v,before,...event}=fx.event
+   history.push(event)
+   if(event.type==='turn')angle=event.player==='a'?'B':'A'
+   draw(v,before,fx,Math.ceil(fx.duration*12),[event.type,event.kind,event.key].filter(Boolean).join('.'))
+  }
+  if(view.result){draw(view,null,null,24,'result');break}
+  const a=decide(view.actions,view.step)
+  draw(view,null,null,5,'decision',a.label)
+  view=game.next(a.id)
+ }
+ game.close()
+ if(!view.result)throw Error('Unfinished match')
+ fs.writeFileSync('evidence/mr5-log.json',JSON.stringify({log,history,result:view.result},null,2))
+ console.log(n,view.result)
+}else if(mobile){
  const x=sample('summon.synchro')
  for(let i=0;i<12;i++)frame('mobile',{...x,fx:null,angle:'A',distance:44+i})
 }else if(match){
@@ -97,8 +128,8 @@ if(mobile){
  for(let k of ['summon.synchro','summon.fusion','summon.xyz','summon.ritual','summon.link','summon.pendulum','attack-impact']){
   const x=sample(k);x.speed=99
   if(k==='attack-impact')x.view=x.prev
-  seq(k,k==='summon.synchro'?72:36,p=>({...x,fx:{...x.fx,progress:p}}))
+  seq(k,k==='attack-impact'?14:72,p=>({...x,fx:{...x.fx,progress:p}}))
   seq('field',10,()=>({...x,fx:null,angle:k==='summon.link'?'B':'A'}))
  }
 }
-fs.writeFileSync('evidence/'+(mobile?'mobile':match?'match':film?'film':'frames')+'.json',JSON.stringify({W,H,loadMs,perf},null,2))
+fs.writeFileSync('evidence/'+(process.argv.includes('--mr5')?'mr5':mobile?'mobile':match?'match':film?'film':'frames')+'.json',JSON.stringify({W,H,loadMs,perf},null,2))

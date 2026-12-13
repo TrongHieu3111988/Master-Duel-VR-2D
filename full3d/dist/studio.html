@@ -46,7 +46,7 @@
    <label>Scale<input type="range" id="size" min="0.3" max="1.6" step=".01" value="1"></label>
    <label>Pivot X<input type="range" id="px" min="0" max="1" step=".01" value=".5"></label>
    <label>Pivot Y<input type="range" id="py" min="0" max="1" step=".01" value=".5"></label>
-   <button id="resetArt">Reset placement</button><p id="license"></p></div>
+   <button id="applyArt">Save on this device</button><button id="resetArt">Reset placement</button><p id="license"></p></div>
    <label id="levels" hidden>Texture<select id="lod"><option value="0">Full</option><option value="1">Mobile</option></select></label>
    <label>Animation<select id="animation"></select></label>
    <label>Lighting<select id="lights"><option value="circuit">Circuit</option><option value="neutral">Neutral</option><option value="rim">After dark</option></select></label>
@@ -57,7 +57,7 @@
    <p>Drag to orbit. Pinch or scroll to zoom. Use the arrow keys on the stage to rotate.</p>
   </section>
   <section id="simulation" hidden>
-   <label>Camera<select id="angle"><option>A</option><option>B</option></select></label><label>Event<select id="procedure"><option value="stardust">Stardust Dragon</option><option value="synchro">Synchro</option><option value="fusion">Fusion</option><option value="xyz">Xyz</option><option value="ritual">Ritual</option><option value="pendulum">Pendulum</option><option value="link">Link</option><option value="attack">Attack impact</option></select></label>
+   <label>Mode<select id="tempo"><option>Full</option><option>Fast</option><option>Competitive</option></select></label><button id="skip">Skip to field</button><label>Camera<select id="angle"><option>A</option><option>B</option></select></label><label>Event<select id="procedure"><option value="stardust">Stardust Dragon</option><option value="synchro">Synchro</option><option value="fusion">Fusion</option><option value="xyz">Xyz</option><option value="ritual">Ritual</option><option value="pendulum">Pendulum</option><option value="link">Link</option><option value="attack">Attack impact</option></select></label>
    <label class="check"><input type="checkbox" id="showHUD" checked>HUD and cut-in</label>
    <button id="newSample">Find another event</button>
    <h2>Event source</h2>

@@ -106,8 +106,10 @@ export function asphalt(low){
    float arc=pow(max(0.,cos(4.82*s)),12.);
    vec3 neon=mix(vec3(.02,.48,1.),vec3(.92,.06,.45),smoothstep(.1,.9,sin(s*.84+x*2.)));
    diffuseColor.rgb+=neon*(.003+.024*rim+rim*rim*.11)
-    +(glare*1.73+lamp*.73)*(.32+rim*.62)*roughness
-    +vec3(.21,.36,.63)*arc*(.02+.22*rim)*roughness;
+    +(glare*1.92+lamp*.88)*(.32+rim*.62)*roughness
+    +vec3(.21,.36,.63)*arc*(.042+.25*rim)*roughness
+    +neon*pow(max(0.,1.-abs(edge-.72)*5.),3.)*(.022+.079*roughness)
+      *(.73+.26*sin(s*28.+sin(s*163.)*2.));
   `)
  }
  return mat

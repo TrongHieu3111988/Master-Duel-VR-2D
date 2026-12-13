@@ -9,3 +9,4 @@ dist/art/*-faces.png
 dist/art/hero.webp
 private-art/
 dist/art/holograms/
+/dist/vendor/mr5/

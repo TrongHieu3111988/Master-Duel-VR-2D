@@ -1,5 +1,5 @@
 import {T,V,group,mesh,flat,ball,ring,rod,panel,tau,glow,texture} from './parts.mjs'
-import {cards} from '../core/local-duel.mjs'
+import {cards} from '../core/presentation.mjs'
 
 const mix=T.MathUtils.lerp
 export const ramp=(a,b,t)=>T.MathUtils.smoothstep(t,a,b)
@@ -105,6 +105,40 @@ export function summonStage(f,e,col,animate,low=false){
     star.rotation.z=t*.54+phase;star.scale.setScalar(.13+ramp(.23,.35,p)*(.74+.16*Math.cos(t*5+phase)))
     star.visible=p>.22;star.material.opacity=.97-.19*ramp(.48,.74,p)
    })
+  }
+  // One draw for the travelling filaments. The count of procedural rings above
+  // remains exactly the effective tuner level, independent of the speed lines.
+  const rails=[],tints=[],lanes=low?34:88
+  for(let i=0;i<lanes;i++){
+   const a=i*2.399963,r=1.35+(i%13)*.071,z=-7+(i%17)*.46
+   rails.push(...radial(r,a,z),...radial(r+.09,a,z+.42+(i%11)*.16))
+   tints.push(.01,.05,.12,...(i%4?[.16,.98,.66]:[.84,.98,1]))
+  }
+  const lanesGeo=new T.BufferGeometry()
+  lanesGeo.setAttribute('position',new T.Float32BufferAttribute(rails,3))
+  lanesGeo.setAttribute('color',new T.Float32BufferAttribute(tints,3))
+  const streaks=new T.LineSegments(lanesGeo,new T.LineBasicMaterial({vertexColors:true,transparent:true,blending:T.AdditiveBlending,depthWrite:false}))
+  core.add(streaks)
+  animate((p,t,flash)=>{
+   const travel=ramp(.235,.605,p)
+   streaks.visible=travel>0&&travel<1
+   streaks.position.z=-1+travel*6.4
+   streaks.rotation.z=travel*.28
+   streaks.scale.set(.74+travel*.65,.74+travel*.65,1)
+   streaks.material.opacity=Math.sin(travel*Math.PI)*flash*.72
+  })
+  if(e.key==='stardust'){
+   for(let i=0;i<(low?5:11);i++){
+    const star=seal(core,'star',i%3?0xbeffff:white,.22)
+    animate((p,t,flash)=>{
+     const t0=.51+(i%5)*.023,k=ramp(t0,t0+.24,p)
+     star.visible=k>0&&k<1
+     star.position.set(((i*7)%11-5)*.49,.45*Math.cos(i*8.7)+.82*k,.11+.6*k)
+     star.rotation.z=t*.43+i
+     star.scale.setScalar(.4+1.6*Math.sin(k*Math.PI))
+     star.material.opacity=flash*Math.sin(k*Math.PI)
+    })
+   }
   }
   const tunnel=group(core)
   for(let i=0;i<6;i++){

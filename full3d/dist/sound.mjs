@@ -1,7 +1,7 @@
 // All tones are synthesized locally. Voices started by a presentation event
 // are tracked separately from the music and drivetrain so skip can stop them.
 export function sound(settings){
- let ctx,fx,music,motor,gain,beat=0
+ let ctx,fx,music,motor,gain,ambient,wind,beat=0
  const voices=new Set()
  function note(f,d,v=.11,wave='sine',wait=0,to=f,bus=fx){
   if(!ctx||settings.mute)return
@@ -20,7 +20,13 @@ export function sound(settings){
   if(!window.AudioContext)return
   if(ctx){ctx.resume();return}
   ctx=new AudioContext();fx=ctx.createGain();music=ctx.createGain();fx.connect(ctx.destination);music.connect(ctx.destination)
-  motor=ctx.createOscillator();motor.type='triangle';gain=ctx.createGain();gain.gain.value=0;motor.connect(gain);motor.start();gain.connect(fx)
+  motor=ctx.createOscillator();motor.type='triangle';gain=ctx.createGain();gain.gain.value=0;motor.connect(gain);motor.start();ambient=ctx.createGain();gain.connect(ambient);ambient.connect(ctx.destination)
+  const noise=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),samples=noise.getChannelData(0)
+  for(let i=0;i<samples.length;i++)samples[i]=2*Math.random()-1
+  const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter()
+  filter.type='lowpass';filter.frequency.value=880
+  wind=ctx.createGain();wind.gain.value=0
+  src.buffer=noise;src.loop=true;src.connect(filter);filter.connect(wind);wind.connect(ambient);src.start()
   setInterval(()=>{
    if(document.hidden||settings.mute)return
    let root=[110,87.31,130.81,98][Math.floor(beat/8)%4]
@@ -69,11 +75,15 @@ export function sound(settings){
  return {start,skip,tick(speed,cinema){
   if(!ctx)return
   fx.gain.value=settings.mute?0:settings.sfx;music.gain.value=settings.mute?0:settings.music*(cinema?.34:1)
+  ambient.gain.value=settings.mute?0:(settings.ambience??.5)*(cinema?.46:1)
+  wind.gain.setTargetAtTime(.00019*speed,ctx.currentTime,.11)
   motor.frequency.value=32+speed*.52;gain.gain.value=speed>.1?.038:0
  },click(){note(610,.092,.06,'sine',0,1030)},play(e,duration){
   skip()
   if(e.type==='summon')summon(e,duration)
   else if(e.type==='attack-impact'||e.type==='damage'||e.type==='move')note(180,.4,.23,'triangle',0,33)
+  else if(e.type==='resolve')note(e.negated?174:659,.29,.08,'sine',0,e.negated?62:988)
+  else if(e.type==='result')[262,330,392,523].forEach((f,i)=>note(e.winner===settings.rider?f:520-f*.8,.55,.07,'triangle',i*.15))
   else if(e.type==='turn')note(147,.6,.084,'sine',0,440)
   else note(280,.32,.074,'triangle',0,e.type==='activate'?780:140)
  }}

@@ -1,6 +1,6 @@
 import {imageFor,badge} from './artwork.mjs'
 import {ramp} from './cinema.mjs'
-import {cards,phases} from '../core/local-duel.mjs'
+import {cards,phases} from '../core/presentation.mjs'
 import {names,colors,artIndex,type,stat,stats,describe} from '../core/display.mjs'
 const cyan='#56edff',white='#f4fdff',dim='#a1c8dc',amber='#ffd47d',dark='#051025ed'
 export function art(g,img,k,x,y,w,h){
@@ -9,6 +9,7 @@ export function art(g,img,k,x,y,w,h){
   g.drawImage(image,x+(w-image.width*scale)/2,y+(h-image.height*scale)/2,image.width*scale,image.height*scale)
   return
  }
+ if(k.startsWith('ocg')){g.save();g.fillStyle='#65fff4';g.textAlign='center';g.font='bold 13px sans-serif';g.fillText(cards[k]?.type?.toUpperCase()||'MR5',x+w/2,y+h/2,w);g.restore();return}
  const i=artIndex[k]??0
  if(img?.width)g.drawImage(img,img.width/4*(i%4)+2,img.height/4*Math.floor(i/4)+2,img.width/4-4,img.height/4-4,x,y,w,h)
 }
@@ -174,9 +175,12 @@ export function hud(g,images,state){
    const syllable=t<.16?0:t<.27?1:t<.39?2:t<.48?1:t<.77?2:t<.84?1:0
    const bust=faceSeq?.[syllable]||images[p==='y'?'cutY':'cutA'],im=bust||images[p]
    if(im?.width&&fx.major){
-    const intro=ramp(.1,.238,t),exit=ramp(.786,.93,t)
+    const intro=ramp(.059,.192,t),exit=ramp(.48,.68,t)
     g.save();g.globalAlpha*=intro*(1-exit)
-    g.translate(-147+intro*147-exit*111,0)
+    g.translate(-147+intro*147-exit*142,0)
+    const punch=Math.exp(-((t-.245)**2)/.004)
+    g.translate(176,272);g.rotate(-.026*punch)
+    g.scale(1+.072*punch,1+.072*punch);g.translate(-176,-272)
     const grad=gradient(0,0,548,0,'#070d3add','#0713406c','#00102100')
     g.fillStyle=grad;g.fillRect(0,99,548,475)
     for(let j=0;j<18;j++){
@@ -184,7 +188,10 @@ export function hud(g,images,state){
      line([0,y,r+160*t,y-78],accent+'68',j%4?1:3)
     }
     g.shadowColor=accent;g.shadowBlur=18
-    if(bust)g.drawImage(im,-55,88,474,474)
+    if(bust){
+     const zoom=1+.044*t,drift=Math.sin(Math.PI*t)*8
+     g.drawImage(im,-55-drift,88-drift*.82,474*zoom,474*zoom)
+    }
     else g.drawImage(im,0,0,im.width,im.height*.31,-86,93,569,491)
     g.restore()
    }
@@ -230,7 +237,7 @@ export function hud(g,images,state){
     }
    }
    label(stat(d)||text,1371,716,20,amber,'right',220)
-   label(stats(d),955,757,22,white,'left',298,true)
+   label(stats({...d,...(v.players[p].field.find(c=>c.face&&c.id===event.card&&c.atk!=null)||{})}),955,757,22,white,'left',298,true)
    if(d.attribute)label(d.attribute.toUpperCase(),1360,757,20,accent,'right',95)
    g.restore()
   }else{

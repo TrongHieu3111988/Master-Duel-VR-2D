@@ -1,4 +1,4 @@
-import {entity,record} from './world/artwork.mjs'
+import {entity,record,placement} from './world/artwork.mjs'
 import {softwareRenderer} from './world/cpu.mjs'
 import {T,V,group} from './world/parts.mjs'
 import {bike} from './world/rider.mjs'
@@ -148,7 +148,7 @@ export function createStudio(canvas,width,height,load=loadFile){
 }
 
 // Observe a real, independent AI duel. A failed or negated attempt is never a preview.
-export async function findEvent(kind,cancelled=()=>false){
+export async function findEvent(kind,cancelled=()=>false,tempo="Full"){
  const deck=({attack:'aurora',stardust:'aurora',synchro:'meridian',fusion:'forge',xyz:'orbit',ritual:'shrine',pendulum:'pulse',link:'horizon'})[kind]
  if(!decks[deck])throw Error('This deck is unavailable.')
  for(let attempt=0;attempt<24;attempt++){
@@ -166,7 +166,7 @@ export async function findEvent(kind,cancelled=()=>false){
    const events=game.events(offset);offset+=events.length
    const found=events.find(e=>kind==='attack'?e.type==='attack-impact':e.type==='summon'&&(kind==='stardust'?e.key===kind&&e.kind==='synchro':e.kind===kind))
    if(!found)continue
-   const fx=queue(events,{tempo:'Full',flash:.78},new Set).find(item=>item.event.seq===found.seq)
+   const fx=queue(events,{tempo,flash:.78},new Set).find(item=>item.event.seq===found.seq)
    if(fx)return {mode:'duel',view:game.view('y'),angle:found.player==='y'?'A':'B',before,fx,speed:177,seed:game.recording().settings.seed}
   }
  }
@@ -272,7 +272,7 @@ function start(){
     images=await (artwork??=getArt())
     if(ticket!==token)return
     if(!world)world=scene($('preview'),width,height,{cut:true,cpu:studio.cpu,low:studio.cpu||innerWidth<930,flash:.78,tempo:'Full',cityArt:images})
-    const [event]=await Promise.all([findEvent($('procedure').value,()=>token!==ticket),world.ready])
+    const [event]=await Promise.all([findEvent($('procedure').value,()=>token!==ticket,$('tempo').value),world.ready])
     if(token!==ticket||!event)return
     event.angle=$('angle').value
     sample=event;show('overlay',$('showHUD').checked)
@@ -310,7 +310,13 @@ function start(){
   if(path)plate.src=path
   dirty=true
  }
- $('channel').onchange=channel;$('resetArt').onclick=resetArt
+ $('channel').onchange=channel;$('resetArt').onclick=()=>{try{placement($('monster').value,null)}catch{}resetArt()}
+ $('applyArt').onclick=()=>{
+  try{placement($('monster').value,{scale:+$('size').value,pivot:[+$('px').value,+$('py').value]});status('Saved for riding duels on this device.')}
+  catch(e){status(e.message)}
+ }
+ $('tempo').onchange=()=>select()
+ $('skip').onclick=()=>{if(!sample)return;play(false);elapsed=frames;dirty=true}
  for(const id of ['size','px','py','side'])$(id).oninput=()=>dirty=true
  $('angle').onchange=()=>{if(sample)sample.angle=$('angle').value;dirty=true}
  const monsters=Object.entries(cards).filter(([,c])=>c.type==='monster')

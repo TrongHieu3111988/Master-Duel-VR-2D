@@ -1,11 +1,27 @@
 import {T,group,mesh,texture,tau,flat,ball} from './parts.mjs'
-import {cards} from '../core/local-duel.mjs'
+import {cards} from '../core/presentation.mjs'
 import {stat,stats} from '../core/display.mjs'
 import catalog from './catalog.mjs'
+const adjustments=new Map()
+function adjusted(k,base){
+ if(!adjustments.has(k)){
+  let o
+  try{o=JSON.parse(localStorage.getItem('meridian:placement:'+k))}catch{}
+  const safe=o?.scale>=.3&&o.scale<=1.6&&Array.isArray(o.pivot)&&o.pivot.length===2&&o.pivot.every(n=>Number.isFinite(n)&&n>=0&&n<=1)
+  adjustments.set(k,safe?{...base,scale:Number(o.scale),pivot:o.pivot}:base)
+ }
+ return adjustments.get(k)
+}
+export function placement(k,value){
+ if(!catalog[cards[k]?.cid])throw Error('Registered artwork required')
+ if(value)localStorage.setItem('meridian:placement:'+k,JSON.stringify(value))
+ else localStorage.removeItem('meridian:placement:'+k)
+ adjustments.delete(k)
+}
 const cache=new Map(),pending=new Map(),badges=new Map()
 export function record(k){
  const d=cards[k],a=catalog[d?.cid||k]
- if(a&&a.key===k&&a.name===d.name&&a.cid===d.cid&&['owner-private','public-approved'].includes(a.scope))return a
+ if(a&&a.key===k&&a.name===d.name&&a.cid===d.cid&&['owner-private','public-approved'].includes(a.scope))return adjusted(k,a)
  return {key:k,cid:d?.cid,tier:'C',scope:'no approved artwork',idle:'floating',cut:'standard',attack:'projectile',pivot:[.5,.5],offset:[0,0],scale:1}
 }
 export const imageFor=k=>(cache.get(k+false)||cache.get(k+true))?.image
@@ -42,26 +58,40 @@ const tint=seat=>seat==='a'?0xe353ff:0x36eaff
 function film(map,seat){
  const m=new T.MeshBasicMaterial({map,transparent:true,depthTest:true,depthWrite:false,toneMapped:false,alphaTest:.012})
  m.name='Prism • alpha edge'
- const u=m.userData.prism={clock:{value:0},sideTint:{value:new T.Color(tint(seat))},reveal:{value:1},power:{value:0}}
- m.customProgramCacheKey=()=> 'edge-artwork-v2'
+ const u=m.userData.prism={detail:{value:1},outgoing:{value:0},clock:{value:0},sideTint:{value:new T.Color(tint(seat))},reveal:{value:1},power:{value:0}}
+ m.customProgramCacheKey=()=> 'edge-artwork-v21'
  m.onBeforeCompile=s=>{
   Object.assign(s.uniforms,u)
-  s.fragmentShader='uniform float clock,reveal,power; uniform vec3 sideTint;\n'+s.fragmentShader.replace('#include <map_fragment>',`
+  s.fragmentShader='uniform float clock,reveal,power,detail,outgoing; uniform vec3 sideTint;\n'+s.fragmentShader.replace('#include <map_fragment>',`
   vec2 coord=vMapUv;
   float band=1.-smoothstep(.0,.085,abs(coord.y-fract(clock*.31)));
   float seed=fract(sin(dot(floor(coord*vec2(147.,106.)),vec2(53.1,12.7)))*3129.);
-  coord.x+=.0012*band*sin(90.*coord.y+clock*6.);
+  float row=floor(coord.y*90.);
+  float phase=fract(sin(row*32.+floor(clock*14.))*973.);
+  float fault=smoothstep(.84,1.,phase)*band*detail;
+  coord.x+=(.0006*band+.002*fault)*sin(90.*coord.y+clock*6.);
   vec4 art=texture2D(map,coord);
   vec2 stepUV=min(fwidth(coord)*1.22,vec2(.015));
   float nearA=texture2D(map,coord+vec2(stepUV.x,0.)).a+texture2D(map,coord-vec2(stepUV.x,0.)).a+
               texture2D(map,coord+vec2(0.,stepUV.y)).a+texture2D(map,coord-vec2(0.,stepUV.y)).a;
   float rim=clamp(abs(art.a-nearA*.25)*2.9,0.,1.);
-  float sweep=reveal*1.28-.12-coord.y+(seed-.5)*.17;
+  float ridge=0.;
+  if(detail>.5){
+   vec2 ds=stepUV*2.3;
+   float diagonal=texture2D(map,coord+ds).a+texture2D(map,coord-ds).a
+     +texture2D(map,coord+vec2(ds.x,-ds.y)).a+texture2D(map,coord+vec2(-ds.x,ds.y)).a;
+   ridge=max(0.,diagonal*.25-art.a);
+  }
+  float field=mix(coord.y,length((coord-.5)*vec2(1.32,1.5)),outgoing);
+  float sweep=reveal*1.34-.13-field+(seed-.5)*.145+.015*cos(coord.x*46.+clock*2.);
   float flare=1.-smoothstep(0.,.064,abs(sweep));
   float lines=sin(gl_FragCoord.y*1.88-clock*3.);
   vec3 energy=sideTint*(rim*(.78+.21*sin(clock*4.+coord.y*12.))+.09*band+flare*.88+power*.33);
-  diffuseColor.rgb=art.rgb*(.97+.027*lines+.012*cos(clock*15.))+energy;
-  diffuseColor.a*=min(1.,art.a*.968+rim*.32)*smoothstep(-.03,.03,sweep);
+  float spark=pow(max(0.,sin(23.*coord.x+7.*coord.y-clock*3.7)),8.);
+  vec3 ice=mix(sideTint,vec3(1.),.55);
+  energy+=ice*(rim*(.35+.65*spark)+ridge*.62+fault*.13+flare*.36);
+  diffuseColor.rgb=art.rgb*(.984+.019*lines+.009*cos(clock*15.))+energy;
+  diffuseColor.a*=min(1.,art.a*.975+rim*.42+ridge*.24)*smoothstep(-.03,.03,sweep);
   `)
  }
  return m
@@ -91,7 +121,7 @@ export function entity(c,low=false){
  h.update=(t,open=1,charge=0,opt={})=>{
   const [px,py]=opt.pivot||rec.pivot
   plane.position.set((.5-px)*h.width,(py-.5)*h.height,0)
-  u.clock.value=t;u.reveal.value=open;u.power.value=charge;u.sideTint.value.setHex(tint(opt.seat||seat))
+  u.outgoing.value=opt.dissolve?1:0;u.detail.value=low||opt.far?0:1;u.clock.value=t;u.reveal.value=open;u.power.value=charge;u.sideTint.value.setHex(tint(opt.seat||seat))
   root.visible=open>.001
   orbits.forEach((m,i)=>{const a=t*2.4+i*tau/orbits.length;m.position.set(.49*Math.cos(a),.28*Math.sin(a),.31*Math.sin(a))})
  }
