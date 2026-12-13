@@ -1,7 +1,8 @@
 evidence/
 node_modules/
 .DS_Store
+dist/art/
 dist/models/
-dist/art/Yukira-front.png
-dist/art/Agoni-front.png
-dist/art/title.jpg
+dist/vendor/
+private-art/
+.openai/

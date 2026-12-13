@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "node qa/dev.mjs",
-    "test": "node qa/baseline.mjs && node qa/suite.mjs 300 && node qa/contracts.mjs",
+    "test": "node qa/baseline.mjs && node qa/suite.mjs 300 && node qa/contracts.mjs && node qa/rules-v2.mjs && node qa/transport.mjs",
     "restore": "node qa/restore.mjs",
     "capture": "node qa/capture.mjs"
   },

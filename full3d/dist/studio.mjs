@@ -1,0 +1,374 @@
+import {softwareRenderer} from './world/cpu.mjs'
+import {T,V,group} from './world/parts.mjs'
+import {bike} from './world/rider.mjs'
+import * as holo from './world/holo.mjs'
+import {scene} from './world/scene.mjs'
+import {hud,portrait} from './world/hud.mjs'
+import {GLTFLoader} from './vendor/addons/loaders/GLTFLoader.js'
+import {cards,decks,createLocalDuel} from './core/local-duel.mjs'
+import {choose} from './core/brain.mjs'
+import {names,queue} from './core/display.mjs'
+
+const riding={ride:'Riding idle',acceleration:'Acceleration',brake:'Braking',corner:'Cornering'}
+const actions={...riding,draw:'Draw',activate:'Activation',synchro:'Synchro',fusion:'Fusion',xyz:'Xyz',ritual:'Ritual',pendulum:'Pendulum',link:'Link',attack:'Attack command',negate:'Negation',damage:'Impact',victory:'Victory',defeat:'Defeat'}
+const duration=action=>action==='ride'?4:action in riding?3:action==='draw'?1.5:2.6
+const clamp=T.MathUtils.clamp
+const lightPlans={
+ circuit:[0xfff3ed,1.85,0xdeeaff,0xa989e2,1.55,0x77eaff,2.15],
+ neutral:[0xffffff,1.6,0xffffff,0xb5c0d3,1.35,0xffffff,.7],
+ rim:[0xaea4e1,.94,0x83bbff,0x56269c,.72,0xe143ff,3.4]
+}
+const loadFile=async path=>(await new GLTFLoader().loadAsync(path)).scene
+const isRider=k=>k==='y'||k==='a'
+function meshData(root){
+ const materials=new Set(),bones=new Set(),stats={triangles:0,meshes:0,bones:0,lods:1}
+ root.traverseVisible(m=>{
+  if(m.isLOD)stats.lods=Math.max(stats.lods,m.levels.length)
+  if(m.isBone)bones.add(m)
+  if(!m.isMesh)return
+  stats.meshes++
+  stats.triangles+=Math.floor((m.geometry.index||m.geometry.attributes.position).count/3)
+  for(const mat of [m.material].flat())materials.add(mat)
+ })
+ stats.bones=bones.size
+ return {...stats,materials:[...materials]}
+}
+// Rigid joint hierarchy, drawn separately from the skinned rider skeleton.
+function pivotGuide(asset){
+ const nodes=[]
+ asset.traverse(o=>{if(o.parent&&/^(Wing[LR]|Head|Tail[1-3]|Jaw)$/.test(o.name))nodes.push(o)})
+ const lines=new T.BufferGeometry()
+ const xyz=new T.Float32BufferAttribute(new Float32Array(nodes.length*6),3)
+ lines.setAttribute('position',xyz)
+ const layer=new T.LineSegments(lines,new T.LineBasicMaterial({color:0x56ffae,depthTest:false,transparent:true}))
+ const points=new T.Points(lines,new T.PointsMaterial({color:0xffae36,depthTest:false,transparent:true,sizeAttenuation:false,size:8}))
+ layer.add(points)
+ layer.renderOrder=100;points.renderOrder=101
+ layer.frustumCulled=points.frustumCulled=false
+ layer.userData.pivots=nodes.length
+ const temp=V()
+ layer.refresh=()=>{
+  nodes.forEach((o,i)=>{
+   o.getWorldPosition(temp);xyz.setXYZ(i*2,temp.x,temp.y,temp.z)
+   o.parent.getWorldPosition(temp);xyz.setXYZ(i*2+1,temp.x,temp.y,temp.z)
+  })
+  xyz.needsUpdate=true
+ }
+ layer.dispose=()=>{lines.dispose();layer.material.dispose();points.material.dispose()}
+ return layer
+}
+export function createStudio(canvas,width,height,load=loadFile){
+ const cpu=load===loadFile&&!canvas.getContext('webgl2',{antialias:true,alpha:true})
+ const renderer=cpu?softwareRenderer(canvas):new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:load!==loadFile})
+ const root=new T.Scene(),camera=new T.PerspectiveCamera(35,width/height,.01,130)
+ const key=new T.DirectionalLight(),fill=new T.HemisphereLight(),rim=new T.DirectionalLight()
+ key.position.set(2,5,4);rim.position.set(-4,2,-6)
+ root.add(key,fill,rim)
+ function lighting(plan){
+  const [k,ki,f,g,fi,r,ri]=lightPlans[plan]
+  key.color.setHex(k);fill.color.setHex(f);fill.groundColor.setHex(g);rim.color.setHex(r)
+  key.intensity=ki;fill.intensity=fi;rim.intensity=ri
+ }
+ lighting('circuit')
+ const floor=new T.GridHelper(36,90,0x6192c4,0x548bbf)
+ floor.material.transparent=true;floor.material.opacity=.22;floor.material.depthWrite=false
+ root.add(floor)
+ const scaleRing=new T.Mesh(new T.RingGeometry(1.43,1.44,128),new T.MeshBasicMaterial({color:0x55d9ed,transparent:true,opacity:.67,side:T.DoubleSide}))
+ scaleRing.rotation.x=-Math.PI/2;scaleRing.position.y=.002;root.add(scaleRing)
+ let current,helper,subject,frame='three',yaw,pitch,zoom,revision=0
+ const stock=new Map(),sources=[]
+ function preset(view){
+  frame=view
+  yaw=({three:.72,front:0,side:Math.PI/2,rear:Math.PI,face:.32})[view]||0
+  pitch=view==='face'?.04:view==='three'?.19:.09;zoom=1
+ }
+ function orbit(dx,dy,mag=1){
+  yaw+=dx;pitch=clamp(pitch+dy,-1.41,1.41);zoom=clamp(zoom*mag,.21,3.3)
+ }
+ function resize(w,h){camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}
+ resize(width,height)
+ function release(){
+  if(helper){helper.removeFromParent();helper.dispose();helper=null}
+  if(!current)return
+  current.object.removeFromParent()
+  if(!current.rider)current.model.dispose()
+  current=null
+ }
+ async function select(id,paint=id,level=0,keepView=false){
+  const ticket=++revision
+  release()
+  subject=id
+  const rider=isRider(id),hero=id==='stardust'
+  if(rider){
+   const code=id+paint
+   if(!stock.has(code)){
+    // Cache at most the four mount/character combinations. Do not share skeletons.
+    const model=await load('models/'+(id==='y'?'Yukira_v8':'yuji-rider')+'.glb')
+    if(ticket!==revision)return
+    const mount=group(null),unit=bike(mount,id,id!==paint)
+    for(const part of unit.body.children.filter(c=>c.isGroup))holo.bake(part)
+    holo.bake(unit.body)
+    unit.bind(model)
+    stock.set(code,{object:mount,rider,unit,model,head:model.getObjectByName('Character1_Head')})
+   }
+   current=stock.get(code)
+   current.model.visible=true
+   helper=new T.SkeletonHelper(current.model)
+   helper.material.depthTest=false;helper.renderOrder=100;helper.visible=false;root.add(helper)
+  }else{
+   const source=hero?await (sources[level]??=load(level===1?'models/stardust-lod1.glb':'models/stardust.glb')):null
+   if(ticket!==revision)return
+   const model=hero?holo.buildHero(source):holo.buildMonster(id)
+   const object=group(null)
+   object.add(model.root);model.root.position.y=hero?2.9:1.2
+   current={object,model,level,rider:false,head:model.root.getObjectByName('Head')}
+   if(hero){helper=pivotGuide(model.root);helper.visible=false;root.add(helper)}
+  }
+  root.add(current.object)
+  floor.scale.setScalar(hero?3:1);scaleRing.scale.setScalar(hero?3.5:1)
+  if(!keepView)preset(rider?'three':'front')
+  return inspect()
+ }
+ function inspect({wire=false,skeleton=false,bikeOnly=false}={}){
+  if(!current)return
+  if(current.rider)current.model.visible=!bikeOnly
+  if(helper)helper.visible=skeleton&&!bikeOnly
+  const info=meshData(current.object)
+  info.pivots=helper?.userData.pivots||0
+  if(subject==='stardust')info.level=current.level
+  for(const material of info.materials)material.wireframe=wire
+  return info
+ }
+ function draw(action,progress){
+  if(!current)return
+  const {rider,model,head,unit}=current,hero=subject==='stardust'
+  const p=clamp(progress,0,1),t=p*duration(action),s=Math.sin(p*Math.PI)
+  if(rider){
+   const speed=action==='acceleration'?4+55*p:action==='brake'?59*(1-p):36
+   unit.update(t,0,speed,action==='corner'?Math.sin(p*2*Math.PI)*.37:0,action in riding?0:s,action,p)
+  }else{
+   model.update(t,action==='reveal'?clamp(p*1.55,0,1):1,action==='attack'?s:0)
+   if(!hero)model.root.position.y=1.2+.09*Math.sin(t*2.4)
+  }
+  if(helper?.visible)helper.refresh?.()
+  const face=frame==='face'&&head&&model.visible!==false
+  const target=face?head.getWorldPosition(V()):V(0,rider?(model.visible?.68:.49):hero?2.9:1.2,0)
+  if(face&&rider){target.y+=.095;target.z+=.04}
+  const wide=clamp(1/camera.aspect,.6,3)
+  const dist=zoom*(face?(hero?4.3:1.04)*Math.max(1,wide):hero?Math.max(11,19*wide):rider?Math.max(4.25,4.45*wide):Math.max(5.16,6.2*wide))
+  camera.position.setFromSphericalCoords(dist,Math.PI/2-pitch,yaw).add(target)
+  camera.lookAt(target);renderer.render(root,camera)
+  return renderer.info.render
+ }
+ return {cpu,select,inspect,preset,orbit,lighting,resize,draw,camera,root,renderer}
+}
+
+// Observe a real, independent AI duel. A failed or negated attempt is never a preview.
+export async function findEvent(kind,cancelled=()=>false){
+ const deck=({stardust:'aurora',synchro:'meridian',fusion:'forge',xyz:'orbit',ritual:'shrine',pendulum:'pulse',link:'horizon'})[kind]
+ if(!decks[deck])throw Error('This deck is unavailable.')
+ for(let attempt=0;attempt<24;attempt++){
+  const game=createLocalDuel({deckY:deck,deckA:deck})
+  let offset=game.events().length
+  for(let step=0;step<160;step++){
+   if(!(step%16)){
+    await new Promise(done=>setTimeout(done,0))
+    if(cancelled())return
+   }
+   const prompt=game.prompt(),before=game.view('y')
+   if(before.result)break
+   const choice=choose(game.view(prompt.player),2+attempt%2)
+   if(!choice||!game.submit(prompt.player,choice.id,prompt.version))throw Error('The simulation rejected an action.')
+   const events=game.events(offset);offset+=events.length
+   const found=events.find(e=>e.type==='summon'&&(kind==='stardust'?e.key===kind&&e.kind==='synchro':e.kind===kind))
+   if(!found)continue
+   const fx=queue(events,{tempo:'Full',flash:.78},new Set).find(item=>item.event.seq===found.seq)
+   if(fx)return {mode:'duel',view:game.view('y'),angle:found.player==='y'?'A':'B',before,fx,speed:177,seed:game.recording().settings.seed}
+  }
+ }
+ throw Error('No matching summon in 24 games. Try another simulation.')
+}
+import {faces} from './world/portraits.mjs'
+const $=id=>document.getElementById(id)
+const show=(tag,yes)=>$(tag).hidden=!yes
+function status(text=''){
+ $('message').textContent=text
+ show('message',!!text)
+}
+function choices(el,options){
+ const previous=el.value
+ el.replaceChildren(...Object.entries(options).map(([id,name])=>new Option(name,id)))
+ if(Object.hasOwn(options,previous))el.value=previous
+}
+function pressed(selector,current){
+ for(const node of document.querySelectorAll(selector))node.setAttribute('aria-pressed',String(Object.values(node.dataset).includes(current)))
+}
+async function getArt(){
+ const images={}
+ async function image(file){
+  const im=new Image()
+  im.src='art/'+file
+  await im.decode()
+  return im
+ }
+ await Promise.allSettled([
+  (async()=>{images.atlas=await image('atlas.webp');images.atlas.hero=await image('hero.webp')})(),
+  ...['y','a'].flatMap(seat=>{
+   const name=seat==='y'?'Yukira':'Agoni'
+   return [
+    image(name+'-front.png').then(im=>images[seat]=portrait(im)),
+    image(name+'-faces.png').then(sheet=>faces(images,seat,sheet))
+   ]
+  })
+ ])
+ return images
+}
+function start(){
+ const canvas=$('studio'),viewport=$('viewport'),clip=$('animation'),range=$('scrub')
+ const studio=createStudio(canvas,1,1),ctx=$('overlay').getContext('2d')
+ let artwork,images
+ let mode='rider',world,sample,ready=false,playing=true,loop=true,dirty=true,token=0,lastTime=0,elapsed=0,frames=120,width=0,height=0
+ function resize(){
+  const density=Math.min(1.65,devicePixelRatio,1800/viewport.clientWidth)
+  width=Math.max(1,Math.round(viewport.clientWidth*density));height=Math.max(1,Math.round(viewport.clientHeight*density))
+  studio.resize(width,height);world?.resize(width,height);dirty=true
+ }
+ new ResizeObserver(resize).observe(viewport);resize()
+ function play(value){
+  playing=value
+  if(playing&&elapsed>=frames)elapsed=0
+  $('play').textContent=playing?'Pause':'Play'
+ }
+ function timeline(seconds){
+  frames=range.max=Math.round(seconds*30)
+  elapsed=0;dirty=true
+ }
+ function setView(id){studio.preset(id);pressed('[data-view]',id);dirty=true}
+ function orbit(...args){studio.orbit(...args);pressed('[data-view]','');dirty=true}
+ function refresh(){
+  const isolated=mode==='rider'&&$('bikeOnly').checked
+  const data=studio.inspect({wire:$('wire').checked,skeleton:$('rig').checked,bikeOnly:isolated})
+  if(!data)return
+  const stats={Triangles:data.triangles,Meshes:data.meshes,...(data.pivots?{Pivots:data.pivots}:{Bones:data.bones}),Materials:data.materials.length,'Mesh LOD':data.level!==undefined?'LOD '+data.level:data.lods===1?'Single level':data.lods+' levels'}
+  $('stats').replaceChildren(...Object.entries(stats).map(([k,v])=>{
+   const pair=document.createElement('div')
+   for(const [tag,text] of [['dt',k],['dd',v.toLocaleString()]]){const cell=document.createElement(tag);cell.textContent=text;pair.append(cell)}
+   return pair
+  }))
+  $('materials').replaceChildren(...data.materials.map(m=>{
+   const row=document.createElement('li')
+   row.textContent=[m.name||m.type.replace('Mesh','').replace('Material',''),m.color?'#'+m.color.getHexString():'',m.map?.image?.width?m.map.image.width+'×'+m.map.image.height:''].filter(Boolean).join(' · ')
+   return row
+  }))
+  $('wire').disabled=studio.cpu;$('lights').disabled=studio.cpu; $('rig').disabled=studio.cpu||!(data.bones||data.pivots)
+  $('rigLabel').textContent=data.pivots?'Pivots':'Skeleton'
+  document.querySelector('[data-view=face]').disabled=isolated||mode==='monster'&&$('monster').value!=='stardust'
+  dirty=true
+ }
+ function clips(){
+  const rider=mode==='rider',isolate=rider&&$('bikeOnly').checked
+  choices(clip,rider?(isolate?riding:actions):$('monster').value==='stardust'?{idle:'Flight',reveal:'Wing reveal',attack:'Attack'}:{idle:'Formation',attack:'Attack'})
+  $('title').textContent=rider?(isolate?$('motorcycle').selectedOptions[0].text:names[$('character').value]):cards[$('monster').value].name
+  $('subtitle').textContent=(rider?'Runtime rig':$('monster').value==='stardust'?'Articulated GLB':'Tier C proxy')+ (studio.cpu?'  /  CPU preview  /  ':'  /  ')+clip.selectedOptions[0].text
+  timeline(duration(clip.value))
+ }
+ async function select(keepView=false){
+  keepView=keepView===true
+  const ticket=++token,rider=mode==='rider',preview=mode==='cinema'
+  pressed('[data-mode]',mode)
+  for(const el of ['views','subject','caption','studio'])show(el,!preview)
+  for(const el of ['simulation','preview'])show(el,preview)
+  show('riders',rider);show('monsters',mode==='monster');show('levels',mode==='monster'&&$('monster').value==='stardust')
+  ready=false;sample=null;show('overlay',false)
+  for(const el of [canvas,$('preview')])el.style.visibility='hidden'
+  status(preview?'Simulating legal turns…':'Loading model…')
+  try{
+   if(preview){
+    $('report').textContent=''
+    images=await (artwork??=getArt())
+    if(ticket!==token)return
+    if(!world)world=scene($('preview'),width,height,{cut:true,cpu:studio.cpu,low:studio.cpu||innerWidth<930,flash:.78,tempo:'Full',cityArt:images})
+    const [event]=await Promise.all([findEvent($('procedure').value,()=>token!==ticket),world.ready])
+    if(token!==ticket||!event)return
+    if(event.fx.event.key==='stardust'&&world.registry?.hero!=='ready')throw Error('The private hero GLB was not loaded.')
+    sample=event;show('overlay',$('showHUD').checked)
+    const e=event.fx.event
+    $('report').textContent=[names[e.player]+' · Turn '+event.view.turn,cards[e.key].name,
+      ...(e.materials||[]).map(c=>cards[c.key]?.name+(c.level?' · Lv '+c.level:'')),
+      'Seed '+event.seed+'  /  Event '+e.seq].join('\n')
+    timeline(event.fx.duration)
+   }else{
+    if(!keepView)clips()
+    await studio.select(rider?$('character').value:$('monster').value,$('motorcycle').value,+$('lod').value,keepView)
+    if(token!==ticket)return
+    refresh();if(!keepView)setView(rider?'three':'front')
+   }
+   status();ready=true;if(!keepView)play(true);dirty=true
+   const activeCanvas=preview?$('preview'):canvas
+   activeCanvas.style.visibility='visible'
+  }catch(e){if(ticket===token)status('Preview unavailable. '+e.message)}
+ }
+ choices($('monster'),Object.fromEntries(Object.entries(cards).filter(([,c])=>c.type==='monster').map(([k,c])=>[k,c.name])))
+ if(cards.stardust)$('monster').value='stardust'
+ for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>{mode=b.dataset.mode;select()}
+ for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>setView(b.dataset.view)
+ for(const id of ['monster','motorcycle','procedure'])$(id).onchange=select
+ $('character').onchange=()=>{$('motorcycle').value=$('character').value;select()}
+ $('lod').onchange=()=>select(true)
+ $('newSample').onclick=select
+ $('showHUD').onchange=e=>{show('overlay',sample&&e.target.checked);dirty=true}
+ $('bikeOnly').onchange=()=>{clips();setView('three');refresh()}
+ $('rig').onchange=$('wire').onchange=refresh
+ $('lights').onchange=e=>{studio.lighting(e.target.value);dirty=true}
+ clip.onchange=()=>{clips();play(true)}
+ $('play').onclick=()=>play(!playing)
+ $('loop').onclick=e=>e.currentTarget.setAttribute('aria-pressed',String(loop=!loop))
+ $('step').onclick=()=>{play(false);elapsed=elapsed>=frames?(loop?0:frames):Math.floor(elapsed)+1;dirty=true}
+ range.oninput=()=>{play(false);elapsed=+range.value;dirty=true}
+ const contacts=new Map()
+ const span=()=>{const [a,b]=contacts.values();return Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))}
+ canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);contacts.set(e.pointerId,e)}
+ canvas.onlostpointercapture=canvas.onpointercancel=canvas.onpointerup=e=>contacts.delete(e.pointerId)
+ canvas.onpointermove=e=>{
+  const prev=contacts.get(e.pointerId);if(!prev)return
+  const pinch=contacts.size>=2?span():0
+  contacts.set(e.pointerId,e)
+  if(pinch)orbit(0,0,pinch/span())
+  else orbit((prev.x-e.x)*.009,(e.y-prev.y)*.009)
+ }
+ canvas.addEventListener('wheel',e=>{e.preventDefault();orbit(0,0,Math.exp(e.deltaY*.001))},{passive:false})
+ canvas.onkeydown=e=>{
+  if(/^Arrow/.test(e.key)){e.preventDefault();orbit(e.key==='ArrowLeft'?-.15:e.key==='ArrowRight'?.15:0,e.key==='ArrowUp'?.1:e.key==='ArrowDown'?-.1:0)}
+  if(e.key===' '){e.preventDefault();play(!playing)}
+ }
+ function tick(now){
+  requestAnimationFrame(tick)
+  const dt=Math.min(.133,(now-lastTime)/1000);lastTime=now
+  if(!ready||document.hidden||(!playing&&!dirty))return
+  const delta=playing?dt*+$('speed').value:0
+  elapsed+=delta*30
+  if(elapsed>=frames&&playing){
+   if(loop)elapsed%=frames
+   else {elapsed=frames;play(false)}
+  }
+  range.value=Math.floor(elapsed)
+  $('frame').textContent=range.value+' / '+frames
+  const p=elapsed/frames
+  try{
+   if(sample){
+    sample.fx.progress=p;sample.distance=110+p*frames/30*sample.speed/3.6
+    sample.previewTime=p*frames/30;world.render(0,sample)
+    if($('showHUD').checked){ctx.clearRect(0,0,1440,810);hud(ctx,images,sample)}
+   }else studio.draw(clip.value,p)
+   dirty=false
+  }catch(e){ready=false;status('Preview interrupted. '+e.message)}
+ }
+ for(const surface of [canvas,$('preview')]){
+  surface.addEventListener('webglcontextlost',e=>{e.preventDefault();play(false);status('Graphics context lost. Waiting for recovery…')})
+  surface.addEventListener('webglcontextrestored',()=>{status();dirty=true})
+ }
+ select();requestAnimationFrame(tick)
+}
+if(globalThis.document?.getElementById?.('studio')){
+ try{start()}catch(e){status('Studio could not start. '+e.message)}
+}

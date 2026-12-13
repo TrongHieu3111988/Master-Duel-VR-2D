@@ -1,3 +1,5 @@
+> Historical V1 boundaries. See V2.md for the current local profile.
+
 # Rules and content boundaries
 
 The browser uses meridian-local-3, card catalog meridian-3 and limits local-curated-1. Main Deck 40–60, Extra Deck 0–15, three copies maximum, Baronne limited to one locally. Draw five from a shuffled deck. The starting player skips their first draw and battle. Failed draws, zero LP and surrender can end the duel.

@@ -1,5 +1,6 @@
-import {T,V,tau,group,mesh,flat,coat,box,ball,ring,rod,panel,glow,haloTex} from './parts.mjs'
-const up=V(0,1,0),X=V(1,0,0),world=o=>o.getWorldPosition(V())
+import {facePose,keyPose,racingMaterial,sweptHair} from './acting.mjs'
+import {T,V,tau,group,mesh,flat,coat,ball,ring,rod,panel,glow,haloTex} from './parts.mjs'
+const X=V(1,0,0),world=o=>o.getWorldPosition(V())
 function turn(b,q){
  let p=b.parent.getWorldQuaternion(new T.Quaternion)
  b.quaternion.premultiply(p.clone().invert().multiply(q).multiply(p));b.updateWorldMatrix(true,false)
@@ -16,40 +17,56 @@ function limb(a,b,c,t,pole){
 }
 export function rig(model,id,mount){
  const rider=group(null);rider.add(model);model.scale.multiplyScalar(id==='a'?.98:1.08)
- const bone=k=>model.getObjectByName('Character1_'+k)
+ const cache=new Map(),bone=k=>{if(!cache.has(k))cache.set(k,model.getObjectByName('Character1_'+k));return cache.get(k)}
  const rest=[],faces=[],hair=[]
  model.traverse(o=>{
   if(o.name.includes('Character1_')||o.name.includes('Hair_'))rest.push([o,o.quaternion.clone()])
   if(o.name.startsWith('J_Hair_Tail_'))hair.push(o)
-  if(o.morphTargetDictionary)faces.push(o)
-  if(o.isMesh){
-   const m=o.material;o.frustumCulled=false
-   if(/Face|Cheek|Iris|Eyeline|Mouth/.test(m.name)){o.material=new T.MeshBasicMaterial({color:m.color,map:m.map,side:T.DoubleSide,alphaTest:m.alphaTest,transparent:m.transparent,depthWrite:m.depthWrite});return}
-   o.material=new T.MeshToonMaterial({color:m.color,map:m.map,side:T.DoubleSide,alphaTest:m.alphaTest,transparent:m.transparent,depthWrite:m.depthWrite,emissiveMap:m.map,emissive:m.map?0x5a5166:0x15102a})
-  }
+  if(o.morphTargetDictionary)faces.push([o.morphTargetInfluences,Object.entries(o.morphTargetDictionary).map(([k,i])=>[k.toLowerCase(),i])])
+  if(o.isMesh){o.frustumCulled=false;o.material=racingMaterial(o)}
  })
  const hips=bone('Hips'),head=bone('Head'),spine=bone('Spine')
  model.position.add(V(0,.88,-.20).sub(world(hips)))
+ if(id==='a')sweptHair(head)
  mount.add(rider)
- let previous=-1
- return (t,pose,lean=0)=>{
-  if(t-previous<.033&&t>=previous)return;previous=t
-  const baseQ=rider.getWorldQuaternion(new T.Quaternion),axis=X.clone().applyQuaternion(baseQ)
-  for(let [o,q] of rest)o.quaternion.copy(q)
-  turn(hips,new T.Quaternion().setFromAxisAngle(axis,.15))
-  turn(spine,new T.Quaternion().setFromAxisAngle(axis,.65-.42*pose+.025*Math.sin(4*t)))
-  turn(head,new T.Quaternion().setFromAxisAngle(axis,-.72+.34*pose))
-  head.rotateY(.12*Math.sin(t*.9)+lean*.2)
-  for(let [i,o] of hair.entries())o.rotateX(.15*Math.cos(t*5+i)+.15)
-  for(let m of faces)for(let [name,i] of Object.entries(m.morphTargetDictionary)){
-   if(/blink|eye_close|eye_def_c/i.test(name))m.morphTargetInfluences[i]=Math.max(0,Math.cos(1.8*t))**250
-   if(/mouth_a|mth_a/i.test(name))m.morphTargetInfluences[i]=pose*(.35+.3*Math.sin(t*22))
+ const wristGrips=id==='a'?[.044,-.7,-.035,.712]:[-.442,-.415,.281,.746]
+ const sides=[-1,1].map(sign=>{
+  const B=s=>bone((sign===1?'Left':'Right')+s)
+  const fingers=[]
+  for(const finger of ['Index','Middle','Ring','Pinky','Thumb'])for(let i=1;i<=3;i++){
+   const digit=B('Hand'+finger+i)
+   if(digit)fingers.push([digit,finger==='Thumb'?.16:i===1?.55:.85])
   }
-  for(let sign of [-1,1]){
-   const k=sign===1?'Left':'Right',B=s=>bone(k+s)
-   let g=sign>0?pose:0
-   limb(B('Arm'),B('ForeArm'),B('Hand'),rider.localToWorld(V(sign*(.30+.04*g),1.014+g*.48,.34+.06*g)),V(sign*.62,-1,-.48).applyQuaternion(baseQ))
-   limb(B('UpLeg'),B('Leg'),B('Foot'),rider.localToWorld(V(sign*.237,.335,-.31)),V(sign*.42,.22,1).applyQuaternion(baseQ))
+  const [x,y,z,w]=wristGrips
+  return {sign,B,fingers,grip:new T.Quaternion(x,sign*y,sign*z,w).normalize()}
+ })
+ let previous=-1,last=''
+ return (t,pose,lean=0,action='ride',progress=.5,v=0,force=false)=>{
+  if(!force&&t-previous<.022&&t>=previous&&action===last)return
+  previous=t;last=action
+  const s=keyPose(action,progress,pose,t,v,lean,id)
+  const baseQ=rider.getWorldQuaternion(new T.Quaternion),axis=X.clone().applyQuaternion(baseQ)
+  const pitch=(b,a)=>turn(b,new T.Quaternion().setFromAxisAngle(axis,a))
+  for(let [o,q] of rest)o.quaternion.copy(q)
+  pitch(hips,.15)
+  pitch(spine,s.tilt)
+  spine.rotateY(s.twist);spine.rotateZ(s.bank*.21)
+  pitch(head,s.lift)
+  head.rotateY(s.look);head.rotateZ(-s.ear*.32)
+  for(let [i,o] of hair.entries()){
+   o.rotateX((i===0?.37:.04)*s.rush+.09*Math.cos(t*6-i*1.22)+.05)
+   o.rotateY(.09*Math.sin(t*4-i*.7)-s.bank*.14)
+  }
+  facePose(faces,t,s)
+  for(let {sign,B,fingers,grip} of sides){
+   const free=sign===s.side?s.stretch:0
+   const target=(sign===s.side?s.wrist:s.contact).clone();target.x*=sign
+   const hand=B('Hand')
+   limb(B('Arm'),B('ForeArm'),hand,rider.localToWorld(target),V(sign*.72,-1,-.56).applyQuaternion(baseQ))
+   const gripQ=hand.parent.getWorldQuaternion(new T.Quaternion).invert().multiply(baseQ).multiply(grip)
+   hand.quaternion.slerp(gripQ,1-free)
+   for(let [digit,curl] of fingers)pitch(digit,curl*(1-free))
+   limb(B('UpLeg'),B('Leg'),B('Foot'),rider.localToWorld(V(sign*.258,.345,-.31)),V(sign*.47,.22,1).applyQuaternion(baseQ))
    const toe=B('ToeBase');if(toe)point(B('Foot'),toe,world(B('Foot')).add(V(0,-.07,.14).applyQuaternion(baseQ)))
   }
  }
@@ -58,45 +75,59 @@ export function bike(parent,id,alt=false){
  let base=group(parent),body=group(base),wheels=[]
  const white=(id==='y')!==alt, neon=white?0x00f8ff:0xd648ff,trim=white?0xd90e35:0x8031c9
  const steel=coat(0x68728a,.58),tire=coat(0x10101b,.03),black=coat(0x171c32),armor=coat(white?0xe2edff:0x312353,.22),stripe=coat(trim,.2),glass=coat(0x202049,.5),light=flat(neon,{side:T.DoubleSide}),gold=coat(0xf6ad51)
+ const tail=flat(white?0xff1a46:0xff31ce,{side:T.DoubleSide})
+ const core=flat(white?0xc0fdff:0xffc4ff,{side:T.DoubleSide})
+ tire.roughness=.61;steel.roughness=.42;glass.metalness=.23
+ armor.emissive.setHex(white?0x172337:0x100425);stripe.emissive.setHex(white?0x470007:0x230844)
+ const suspension=group(body);suspension.name='Suspended chassis'
  for(const i of [-1,1]){
   const w=group(body,0,.348,i*.756);wheels.push(w)
-  let rubber=ring(w,tire,.265,i===1?.082:.096,0,0,0,42);rubber.rotation.y=Math.PI/2;rubber.scale.z=1.28
+  w.name=i===1?'Front wheel':'Rear wheel'
+  w.rotation.order='YXZ'
+  const front=i===1
+  const rubber=mesh(w,new T.TorusGeometry(.257,.091,12,48),tire)
+  rubber.rotation.y=Math.PI/2;rubber.scale.z=front?1.09:1.46
+  const radius=front?.09:.12
+  const at=(s,r,a)=>[s,Math.cos(a)*r,Math.sin(a)*r]
+  for(let j=0;j<30;j++){
+   const a=tau*j/30
+   for(let k of [-1,1])panel(w,black,at(k*radius*.2,.348,a),at(k*radius*.8,.326,a+.1),at(k*radius*.9,.32,a+.14),at(k*radius*.4,.345,a+.048))
+  }
   for(const s of [-1,1]){
-   for(const [m,r,size] of [[steel,.216,.028],[light,.236,.011],[steel,.143,.012],[black,.098,.017]])ring(w,m,r,size,s*.059,0,0,32).rotation.y=Math.PI/2
+   for(const [m,r,size] of [[steel,.196,.02],[light,.209,.012],[light,.161,.004],[black,.117,.017]])ring(w,m,r,size,s*(radius-.009),0,0,32).rotation.y=Math.PI/2
    rod(w,steel,[0,0,0],[s*.107,0,0],.054)
+   for(let j=0;j<10;j++){
+    const a=tau*j/10,x=s*radius
+    panel(w,steel,at(x,.115,a),at(x,.154,a+.16),at(x,.154,a+.55),at(x,.115,a+.62))
+    panel(w,black,at(x*1.01,.128,a+.22),at(x*1.01,.145,a+.26),at(x*1.01,.145,a+.38),at(x*1.01,.128,a+.34))
+   }
    for(let j=0;j<8;j++){
     const a=tau*j/8
-    rod(w,black,[s*.065,0,0],[s*.065,Math.cos(a)*.21,Math.sin(a)*.21],.016,.027,5)
+    rod(w,black,at(s*.05,.033,a),at(s*.068,.20,a-.31),.016,.027,5)
+    panel(w,light,at(s*.061,.042,a),at(s*.072,.169,a-.30),at(s*.072,.16,a-.25))
    }
    if(i===1){
     rod(body,gold,[s*.109,.34,.78],[s*.109,1,.47],.032)
     rod(body,black,[s*.11,.32,.78],[s*.11,.54,.68],.044)
-   }else rod(body,steel,[s*.128,.33,-.76],[s*.127,.46,.06],.045)
-   glow(body,neon,s*.12,.34,i*.756,.73,.7,.29)
+    rod(body,stripe,[s*.145,.295,.724],[s*.145,.435,.65],.035,.044)
+    rod(body,steel,[s*.11,.5,.71],[s*.11,.599,.663],.045,.04)
+   }else{
+    rod(body,black,[s*.144,.352,-.76],[s*.14,.46,.06],.061,.043)
+    rod(body,steel,[s*.147,.383,-.74],[s*.17,.555,-.19],.023)
+    rod(body,light,[s*.194,.332,-.76],[s*.18,.413,-.14],.007)
+    rod(body,steel,[s*.13,.352,-.756],[s*.194,.352,-.756],.041)
+    rod(body,black,[s*.17,.352,-.756],[s*.20,.352,-.756],.023)
+   }
+   glow(body,neon,s*.15,.34,i*.756,.94,.97,.41)
+   for(let j=0;j<12;j++){
+    const t0=-.86+j*.135,t1=t0+.135
+    const f=(x,t,r)=>[x,.348+Math.cos(t)*r,i*.756+Math.sin(t)*r]
+    panel(body,front?armor:black,f(0,t0,.39),f(0,t1,.39),f(s*.1,t1,.354),f(s*.1,t0,.354))
+    panel(body,front?stripe:steel,f(s*.1,t0,.354),f(s*.1,t1,.354),f(s*.118,t1,.331),f(s*.118,t0,.331))
+   }
   }
  }
- ball(body,black,0,.52,0,.23,.28,.52);ball(body,tire,0,.765,-.22,.207,.074,.38)
- ball(body,armor,0,.805,.14,.20,.14,.26)
- for(let s of [-1,1]){
-  const tri=(mat,...coords)=>panel(body,mat,...coords.map(([x,y,z])=>[x*s,y,z]))
-  const P=[0,.83,1.013],Q=[.315,.84,.63],R=[.296,1.021,.46],S=[0,1.177,.38],U=[0,.961,.903],W=[.283,.675,.362],H=[.24,.239,.25],J=[.244,.27,-.395]
-  tri(armor,P,Q,R,U);tri(stripe,[.04,.899,.967],[.237,.893,.741],[.26,.964,.582]);tri(black,[.028,.826,.997],[.20,.821,.773],[.23,.782,.65]);tri(stripe,U,R,S);tri(glass,U,S,[.23,1.117,.365],R)
-  tri(black,P,[.278,.783,.633],Q);tri(light,[.046,.831,.983],[.265,.887,.704],[.27,.827,.685])
-  tri(armor,Q,R,W);tri(stripe,R,[.222,.774,-.13],W);tri(armor,W,[.22,.64,-.34],H);tri(stripe,[.28,.627,.283],[.25,.49,-.099],[.26,.37,.19]);rod(body,light,[s*.282,.663,.36],[s*.229,.617,-.26],.009)
-  tri(black,Q,W,H);tri(stripe,H,J,[.22,.64,-.34]);tri(armor,H,J,[0,.196,-.236])
-  tri(black,Q,R,[.363,.823,.295]);tri(light,W,[.31,.696,.36],[.266,.35,.276])
-  tri(armor,[.23,.69,-.25],[.178,.935,-.93],[.221,.838,-.365]);tri(stripe,[.23,.69,-.25],[.146,.81,-.88],[.178,.935,-.93])
-  tri(armor,[.178,.935,-.93],[0,.948,-.971],[0,.813,-.36],[.221,.838,-.365])
-  tri(black,[.178,.935,-.93],[.15,.807,-.88],[0,.768,-.926],[0,.948,-.971])
-  rod(body,flat(0xff2256),[s*.167,.90,-.94],[0,.84,-.976],.018)
-  rod(body,light,[s*.258,.32,.163],[s*.22,.34,-.37],.012)
-  rod(body,black,[s*.18,.994,.37],[s*.39,1,.36],.026)
-  rod(body,steel,[s*.185,.27,-.21],[s*.282,.27,-.21],.016)
-  rod(body,black,[s*.19,.38,-.35],[s*.175,.665,-.836],.062,.04)
-  rod(body,light,[s*.176,.658,-.84],[s*.175,.665,-.851],.054)
-  glow(body,neon,s*.18,.856,.896,.54,.25)
-  glow(body,0xff2256,0,.86,-.98,.78,.35)
- }
+ coachwork(suspension,white,{armor,black,light,stripe,steel,glass,core,tail,tire,neon})
  const shadow=mesh(base,new T.PlaneGeometry(1.86,4.15),flat(0x000011,{map:haloTex(),transparent:true,opacity:.98,depthWrite:false}),0,.018,0);shadow.rotation.x=-Math.PI/2
  const trail=mesh(base,new T.PlaneGeometry(.68,6),flat(neon,{map:haloTex(),transparent:true,blending:T.AdditiveBlending,depthWrite:false}),0,.03,-2.1);trail.rotation.x=-Math.PI/2
  const lamp=new T.PointLight(neon,1.1,3);lamp.position.set(0,.32,.65);body.add(lamp)
@@ -126,11 +157,125 @@ export function bike(parent,id,alt=false){
   paint=theme;armor.color.setHex(theme==='Chrome'?0xb4cddb:theme==='Midnight'?0x15162c:white?0xe2edff:0x312353)
   armor.metalness=theme==='Chrome'?.66:.22
   stripe.color.setHex(theme==='Chrome'?0x173761:theme==='Midnight'?neon:trim)
- },bind:model=>{animate=rig(model,id,body);dummy.visible=false},update(t,dt,v,angle,pose){
-  body.rotation.z=angle;body.position.y=Math.sin(t*19)*.006
-  wheels[1].rotation.y=angle*.26
-  for(const w of wheels)w.rotation.x+=dt*v/.35
+ },bind:model=>{animate=rig(model,id,suspension);dummy.visible=false},update(t,dt,v,angle,pose=0,action=pose?'activate':'ride',progress=.5){
+  body.rotation.z=angle;body.position.y=.096*(1-Math.cos(angle))
+  wheels[1].rotation.y=angle*.13
+  suspension.position.y=-.008+.004*Math.sin(t*23)*Math.min(1,v/45)
+  suspension.rotation.x=(action==='brake'?.026:action==='acceleration'?-.018:0)*(.72+.28*Math.sin(progress*Math.PI))
+  tail.color.setHex(action==='brake'?0xff7583:white?0xff1a46:0xff31ce)
+  trail.scale.y=.69+v*.017;trail.material.opacity=Math.min(.86,v/57)
+  for(const w of wheels)w.rotation.x=(dt===0?t*v/.35:w.rotation.x+dt*v/.35)%tau
   trail.visible=v>3;lamp.intensity=.77+pose*3
-  animate?.(t,pose,angle)
+  animate?.(t,pose,angle,action,progress,v,dt===0)
  }}
+}
+
+// Double-shell fairing. Each half is authored in X (out), Y (up), Z (forward).
+function coachwork(o,white,{armor,black,light,stripe,steel,glass,core,tail,tire,neon}){
+ ball(o,black,0,.525,0,.214,.224,.395)
+ ball(o,tire,0,.768,-.22,.207,.074,.38)
+ ball(o,armor,0,.805,.14,.20,.14,.26)
+ for(let s of [-1,1]){
+  const side=([x,y,z])=>[s*x,y,z],face=(m,...v)=>panel(o,m,...v.map(side))
+  const pipe=(m,a,b,r,r2=r,n)=>rod(o,m,side(a),side(b),r,r2,n)
+  const edge=(m,a,b,r=.006)=>pipe(m,a,b,r,r,5)
+  const A=[0,.78,1.037],B=[.055,.819,1.008],C=[.132,.922,.791],D=[.221,1.017,.488],E=[.29,.95,.546],F=[.345,.855,.575],G=[.268,.748,.613],H=[.182,.749,.81]
+  const U=[0,.928,.83],W=[0,1.122,.41],R=[.165,1.08,.425]
+  face(armor,A,B,C,U);face(armor,C,D,R,U)
+  face(glass,U,R,W);face(glass,R,D,[.176,1.036,.374])
+  face(steel,W,R,[.116,1.064,.483])
+  face(stripe,C,B,[.222,.93,.65],D)
+  face(black,B,C,E,F,G,H,A)
+  face(armor,H,[.306,.744,.518],[.356,.806,.455],[.285,.806,.652])
+  face(stripe,[.145,.789,.904],[.262,.802,.744],[.355,.803,.451],[.295,.785,.67])
+  face(armor,D,[.207,.902,.709],E)
+  face(stripe,E,F,[.208,.816,.846],[.33,.886,.607])
+  face(black,[.067,.814,.982],[.27,.914,.708],[.331,.87,.607],[.204,.753,.832])
+  const lens=[[.042,.805,1.008],[.285,.882,.753],[.297,.842,.742],[.163,.802,.925]]
+  face(light,...lens)
+  for(let j=0;j<lens.length;j++){
+   const v=lens[j],w=lens[(j+1)%lens.length]
+   const back=([x,y,z])=>[x*.87,y,z-.061]
+   face(black,v,w,back(w),back(v))
+  }
+  face(core,[.091,.811,.987],[.26,.861,.802],[.217,.827,.88])
+  face(armor,[0,.745,.978],A,H,[.238,.711,.613])
+  face(stripe,[0,.745,.978],[.272,.77,.775],[.26,.713,.663],[.096,.724,.802])
+  face(black,[0,.745,.978],[.26,.713,.663],[.157,.743,.458],[0,.77,.366])
+  face(armor,F,G,[.25,.67,.377],[.35,.73,.428])
+  face(armor,F,E,[.262,.842,.213],[.35,.73,.428])
+  face(black,D,E,[.262,.842,.213],[.19,.956,.278])
+  face(stripe,[.339,.879,.58],[.358,.742,.395],[.291,.797,.145])
+  face(light,[.347,.829,.552],[.357,.755,.414],[.301,.785,.18])
+  if(!white){
+   const t=[.407,1.009,.149],v=[.39,.876,.264]
+   face(armor,E,F,v,t);face(black,F,[.351,.734,.431],v)
+   face(stripe,F,t,[.31,.928,.448]);edge(light,F,t)
+  }
+  const T=[.289,.68,.34],J=[.26,.254,.269],K=[.226,.241,-.348],L=[.267,.352,-.157],M=[.235,.625,-.258]
+  face(black,[.234,.735,.61],T,J,[.176,.374,.24])
+  face(black,T,[.27,.831,.149],M,L,J)
+  face(armor,T,[.305,.582,.125],L,J)
+  face(stripe,T,J,[.314,.584,.129])
+  face(stripe,J,L,[.266,.287,-.083],K)
+  edge(light,J,K);edge(steel,T,[.29,.766,.13])
+  for(let j=0;j<3;j++){
+   const h=.446+j*.068
+   face(black,[.313,h,.269],[.321,h+.071,.133],[.311,h+.071,.06],[.315,h+.04,.123])
+   face(steel,[.313,h,.27],[.323,h+.071,.133],[.312,h+.053,.119])
+  }
+  face(black,J,K,[0,.209,-.359],[0,.21,.26])
+  face(black,J,[0,.21,.26],[0,.575,.32],[.214,.541,.282])
+  face(tire,[.204,.57,.291],[0,.57,.335],[0,.745,.39],[.193,.745,.413])
+  for(let i=0;i<6;i++){
+   const h=.416+.055*i
+   edge(steel,[.023,h,.323+.02*i],[.21,h,.298+.019*i],.009)
+  }
+  edge(black,[.21,.41,.297],[.21,.724,.424],.016)
+  face(black,[.14,.703,-.612],[.143,.778,-.836],[0,.79,-.84],[0,.727,-.414])
+  face(steel,J,[.212,.532,.31],[.251,.38,.34])
+  face(black,[.168,.797,-.366],[.197,.682,-.437],[.182,.429,-.345],[.176,.316,-.208],[.177,.713,.12])
+  face(armor,[.206,.793,-.355],[.232,.76,-.317],[.21,.54,-.267],[.168,.64,-.544])
+  face(stripe,[.212,.773,-.388],[.216,.71,-.456],[.211,.627,-.319])
+  edge(light,[.219,.676,-.411],[.227,.754,-.306])
+  // Subframe, seat and upswept pillion cover
+  const N=[.207,.817,-.407],Q=[.157,.969,-.841],O=[0,.998,-.967],P=[.232,.908,-.711],I=[.165,.814,-.798]
+  face(armor,N,P,Q,[.137,.861,-.385])
+  face(armor,[.194,.725,-.239],[.225,.744,-.495],P,N)
+  face(black,[.173,.626,-.3],[.161,.72,-.58],[.225,.744,-.495],[.194,.725,-.239])
+  face(black,[.225,.744,-.495],I,P)
+  face(stripe,[.229,.771,-.466],[.228,.871,-.623],[.213,.793,-.33])
+  edge(light,[.228,.767,-.489],I)
+  face(armor,[.137,.861,-.385],Q,O,[0,.866,-.343])
+  face(stripe,N,I,P);face(black,I,O,Q,P)
+  face(black,[0,.798,-.348],[0,.84,-.878],I,N)
+  face(stripe,[.03,.986,-.937],[.142,.965,-.829],[.079,.923,-.599])
+  face(tail,[0,.924,-.974],Q,[.16,.918,-.895],[0,.86,-.946])
+  face(black,[0,.862,-.947],[.16,.917,-.895],I,[0,.84,-.878])
+  edge(core,[0,.892,-.971],[.148,.938,-.892],.006)
+  edge(black,[.131,1.047,.456],[.212,.99,.475],.01)
+  edge(steel,[.018,.926,.828],[.14,1.066,.453],.004)
+  edge(light,P,N,.009)
+  if(!white){
+   const fin=[.264,1.073,-1.02]
+   face(armor,P,Q,fin);face(stripe,I,P,fin);edge(light,P,fin,.008)
+  }
+  pipe(steel,[.182,.538,-.098],[.163,.792,-.6],.02)
+  pipe(black,[.16,1.019,.26],[.37,1.019,.26],.026)
+  pipe(steel,[.16,1.015,.267],[.135,.91,.408],.025)
+  pipe(black,[.16,1.019,.26],[.194,1.019,.26],.04)
+  pipe(steel,[.194,1.019,.26],[.218,1.019,.26],.036)
+  pipe(steel,[.18,1.019,.263],[.287,1.017,.34],.009)
+  pipe(steel,[.287,1.017,.34],[.369,1.012,.336],.008)
+  pipe(light,[.363,1.019,.26],[.379,1.019,.26],.025)
+  pipe(black,[.171,.278,-.156],[.247,.24,-.244],.029)
+  pipe(steel,[.185,.24,-.225],[.312,.24,-.225],.016)
+  pipe(steel,[.157,.318,-.125],[.192,.444,-.465],.031)
+  pipe(black,[.19,.408,-.373],[.192,.636,-.829],.067,.034)
+  pipe(steel,[.193,.612,-.806],[.194,.648,-.85],.064)
+  pipe(tire,[.194,.648,-.85],[.194,.653,-.86],.051)
+  pipe(light,[.194,.653,-.86],[.194,.657,-.865],.036)
+  glow(o,neon,s*.173,.834,.907,.57,.27)
+ }
+ glow(o,white?0xff2256:0xff2cee,0,.915,-.999,.89,.37)
 }

@@ -5,23 +5,30 @@ import {scene} from '../dist/world/scene.mjs'
 import {createLocalDuel,decks} from '../dist/core/local-duel.mjs'
 import {choose} from '../dist/core/brain.mjs'
 import {queue,useEvent} from '../dist/core/display.mjs'
+import {faces} from '../dist/world/portraits.mjs'
 import {hud,portrait} from '../dist/world/hud.mjs'
 const {GlobalFonts,loadImage}=createRequire(import.meta.url)('@napi-rs/canvas')
 for(const f of ['Orbitron','Rajdhani'])GlobalFonts.registerFromPath('dist/art/'+f.toLowerCase()+'-latin-700-normal.woff2',f)
 const images={};for(let [k,f] of Object.entries({y:'Yukira-front',a:'Agoni-front',atlas:'atlas'}))images[k]=await loadImage('dist/art/'+f+(k==='atlas'?'.webp':'.png'))
 images.y=portrait(images.y);images.a=portrait(images.a)
+for(const k of ['y','a'])faces(images,k,await loadImage('dist/art/'+(k==='y'?'Yukira':'Agoni')+'-faces.png'))
+if(fs.existsSync('dist/art/hero.webp'))images.atlas.hero=await loadImage('dist/art/hero.webp')
 const {seeds}=JSON.parse(fs.readFileSync('qa/regression.json'))
+seeds['summon.synchro']={seed:49,testing:true,deckY:'aurora',deckA:'shrine',step:5,seq:32}
+seeds['alternate']={seed:29,testing:true,deckY:'aurora',deckA:'orbit',step:50,seq:131}
+seeds['third']={seed:139,testing:true,deckY:'aurora',deckA:'shrine',step:8,seq:40}
+const mobile=process.argv.includes('--mobile')
 const match=process.argv.includes('--match'),film=process.argv.includes('--film')||match,folder=match?'match':'frames'
-const W=film?768:1280,H=W*9/16,c=canvas(W,H),settings={capture:true,cut:!match,tempo:match?'Fast':'Full',flash:.85,low:film}
-const s=scene(c,W,H,settings,model);await s.ready
+const W=mobile?915:film?768:1280,H=mobile?412:W*9/16,c=mobile?canvas(Math.round(W*.74),Math.round(H*.74)):canvas(W,H),settings={cityArt:images,capture:true,cut:!match,tempo:match?'Fast':'Full',flash:.85,low:mobile}
+const loading=performance.now(),s=scene(c,W,H,settings,model);await s.ready;const loadMs=performance.now()-loading;console.log(s.registry,loadMs)
 fs.mkdirSync('evidence/'+folder,{recursive:true})
 let n=0,perf=[]
 function frame(name,state,dt=1/30){
  let st=performance.now();s.render(dt,state)
- const out=c.capture(),end=performance.now()
+ let out=c.capture(),end=performance.now();if(mobile){const res=document.createElement("canvas");res.width=W;res.height=H;res.getContext("2d").drawImage(out,0,0,W,H);out=res}
  hud(out.getContext('2d'),images,{...state,paintHand:true})
  fs.writeFileSync('evidence/'+(film?folder+'/'+String(n++).padStart(5,'0'):name)+'.jpg',out.toBuffer('image/jpeg',93))
- perf.push({name,ms:end-st,...s.renderer.info.render})
+ perf.push({name,ms:end-st,bounds:s.bounds(),textures:s.renderer.info.memory.textures,...s.renderer.info.render})
 }
 function sample(key){
  const cfg=seeds[key],g=createLocalDuel(cfg)
@@ -34,11 +41,14 @@ function sample(key){
  const e=events.find(e=>e.seq===cfg.seq)
  if(!e)throw Error(key)
  const fx=queue(events,settings,new Set).find(q=>q.event.seq===e.seq)
- if(fx)fx.progress=.57
+ if(fx)fx.progress=.74
  return {mode:'duel',angle:'A',speed:178,view:g.view('y'),history:g.events().filter(useEvent),fx,prev,before:prev,distance:47}
 }
-if(match){
- const keys=Object.keys(decks),seed=+(process.argv[3]||128),g=createLocalDuel({seed,testing:true,deckY:keys[seed%keys.length],deckA:keys[(seed*7+Math.floor(seed/9))%keys.length]})
+if(mobile){
+ const x=sample('summon.synchro')
+ for(let i=0;i<12;i++)frame('mobile',{...x,fx:null,angle:'A',distance:44+i})
+}else if(match){
+ const keys=Object.keys(decks),seed=+(process.argv[3]||49),g=createLocalDuel({seed,testing:true,deckY:'aurora',deckA:'shrine'})
  let current=0,angle='A',history=[],seen=new Set(),step=0
  function record(events,before,delay=4){
   history.push(...events.filter(useEvent))
@@ -64,12 +74,15 @@ if(match){
  console.log(g.view('y').result,n)
 }else if(!film){
  for(let mode of ['title','aerial','race','grid'])frame(mode,{mode:mode==='grid'?'race':mode,distance:mode==='aerial'?10:67,gap:mode==='grid'?0:-2,counter:mode==='grid'?3:0,speed:mode==='race'?164:0,remaining:600})
- for(let key of ['summon.synchro','summon.link','summon.pendulum','summon.fusion','summon.ritual','summon.xyz','negate-summon','damage','chain2','multi','attack-impact']){
+ for(let key of ['summon.synchro','alternate','third','summon.link','summon.pendulum','summon.fusion','summon.ritual','summon.xyz','negate-summon','damage','chain2','multi','attack-impact']){
   let x=sample(key)
   if(key==='attack-impact')x.view=x.prev
   frame(key,{...x,fx:key==='multi'?null:x.fx})
  }
  let x=sample('summon.synchro')
+ if(x.fx.event.key!=='stardust')throw Error('Wrong hero')
+ fs.writeFileSync('evidence/hero-event.json',JSON.stringify(x.fx.event,null,2))
+ for(const progress of [.08,.23,.45,.62,.83,.96])frame('stage-'+progress,{...x,fx:{...x.fx,progress}})
  for(let angle of ['A','B'])frame('camera-'+angle,{...x,fx:null,angle,showLog:true,info:x.view.hand[0]||x.view.players.y.field[0]})
  const y=sample('multi')
  frame('formation',{...y,fx:null});frame('turn',{...y,fx:{event:{type:'turn',turn:y.view.turn,player:y.view.turnPlayer},progress:.58}})
@@ -85,8 +98,8 @@ if(match){
  for(let k of ['summon.synchro','summon.fusion','summon.xyz','summon.ritual','summon.link','summon.pendulum','attack-impact']){
   const x=sample(k);x.speed=99
   if(k==='attack-impact')x.view=x.prev
-  seq(k,k==='summon.synchro'?60:28,p=>({...x,fx:{...x.fx,progress:p}}))
+  seq(k,k==='summon.synchro'?72:36,p=>({...x,fx:{...x.fx,progress:p}}))
   seq('field',10,()=>({...x,fx:null,angle:k==='summon.link'?'B':'A'}))
  }
 }
-fs.writeFileSync('evidence/'+(match?'match':film?'film':'frames')+'.json',JSON.stringify({W,H,perf},null,2))
+fs.writeFileSync('evidence/'+(mobile?'mobile':match?'match':film?'film':'frames')+'.json',JSON.stringify({W,H,loadMs,perf},null,2))

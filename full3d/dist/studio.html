@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#060c19"><title>Character Work Studio · Meridian Circuit</title>
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<header>
+ <a href="index.html" aria-label="Return to Meridian Circuit"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M17 5 8 14l9 9" fill="none" stroke="currentColor" stroke-width="2"/></svg>Lobby</a>
+ <h1>Character Work Studio</h1><span class="tag">MERIDIAN <b>VR</b></span>
+</header>
+<main>
+ <section class="stage" aria-label="Asset stage">
+  <div class="viewport" id="viewport">
+   <canvas id="studio" aria-label="3D model, drag to orbit or use the view buttons" tabindex="0"></canvas>
+   <canvas id="preview" hidden aria-label="Live summon simulation"></canvas>
+   <canvas id="overlay" width="1440" height="810" hidden aria-hidden="true"></canvas>
+   <div id="caption"><strong id="title">Yukira Fuzinski</strong><span id="subtitle">Rider study</span></div>
+   <nav aria-label="Camera views" id="views"><button data-view="three" aria-pressed="true">¾</button><button data-view="front">Front</button><button data-view="side">Side</button><button data-view="rear">Rear</button><button data-view="face">Face</button></nav>
+   <div id="message" role="status" hidden></div>
+  </div>
+  <div id="transport">
+   <button id="play">Pause</button>
+   <button id="step" title="Advance one frame" aria-label="Advance one frame">+1f</button>
+   <input type="range" id="scrub" aria-label="Animation frame" value="0" min="0" max="120" step="1">
+   <output id="frame">0 / 120</output>
+   <button id="loop" aria-pressed="true">Loop</button>
+   <select id="speed" aria-label="Playback speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+  </div>
+ </section>
+ <aside>
+  <div id="modes" class="buttons"><button data-mode="rider" aria-pressed="true">Rider</button><button data-mode="monster">Monster</button><button data-mode="cinema">Summon</button></div>
+  <section id="subject">
+   <div id="riders">
+    <label>Character<select id="character"><option value="y">Yukira Fuzinski</option><option value="a">Agoni</option></select></label>
+    <label>Motorcycle<select id="motorcycle"><option value="y">White / crimson</option><option value="a">Black / violet</option></select></label>
+    <label class="check"><input type="checkbox" id="bikeOnly">Isolate motorcycle</label>
+   </div>
+   <label id="monsters" hidden>Monster<select id="monster"></select></label>
+   <label id="levels" hidden>Model detail<select id="lod"><option value="0">LOD 0 · Full</option><option value="1">LOD 1 · Reduced</option></select></label>
+   <label>Animation<select id="animation"></select></label>
+   <label>Lighting<select id="lights"><option value="circuit">Circuit</option><option value="neutral">Neutral</option><option value="rim">After dark</option></select></label>
+   <div class="checks"><label class="check"><input type="checkbox" id="wire">Wireframe</label><label class="check"><input type="checkbox" id="rig"><span id="rigLabel">Skeleton</span></label></div>
+   <h2>Inspection</h2>
+   <dl id="stats"></dl>
+   <details><summary>Materials</summary><ul id="materials"></ul></details>
+   <p>Drag to orbit. Pinch or scroll to zoom. Use the arrow keys on the stage to rotate.</p>
+  </section>
+  <section id="simulation" hidden>
+   <label>Summon procedure<select id="procedure"><option value="stardust">Stardust Dragon</option><option value="synchro">Synchro</option><option value="fusion">Fusion</option><option value="xyz">Xyz</option><option value="ritual">Ritual</option><option value="pendulum">Pendulum</option><option value="link">Link</option></select></label>
+   <label class="check"><input type="checkbox" id="showHUD" checked>HUD and cut-in</label>
+   <button id="newSample">Find another event</button>
+   <h2>Event source</h2>
+   <p id="report"></p>
+   <p>Two AI players use the local rules engine. The stage shows a successful summon from their match. Scrubbing changes only the camera and animation.</p>
+  </section>
+ </aside>
+</main>
+<script type="module" src="studio.mjs"></script>
+</body></html>

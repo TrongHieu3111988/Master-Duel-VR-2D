@@ -1,3 +1,5 @@
+> See V2.md for the current build, format and test instructions. The following V1 guide is retained for recovery.
+
 # Meridian Circuit • Full 3D development branch
 
 This unofficial browser card game uses a self-contained local format. Its rules and card IDs are specific to this build. It offers no Konami account, ranked format, official artwork or network PvP. Do not upload the owner package to a public host.

@@ -20,7 +20,7 @@ export function validateDeck(deck){
   deck.main.length>ruleset.mainMax||deck.extra.length>ruleset.extraMax)return false;
  const counts=new Map();
  for(const [ids,extra] of [[deck.main,false],[deck.extra,true]])for(const id of ids){
-  if(!Object.hasOwn(cards,id)||Boolean(cards[id].extra)!==extra)return false;
+  if(typeof id!=='string'||!Object.hasOwn(cards,id)||Boolean(cards[id].extra)!==extra)return false;
   const count=(counts.get(id)??0)+1;
   if(count>(ruleset.limits[id]??3))return false;
   counts.set(id,count);
@@ -38,7 +38,7 @@ function shuffled(entries,random){
 }
 
 export function createLocalDuel({seed,testing=false,first,deckY='highway',deckA='interceptor',cardVersion=ruleset.cardVersion}={}){
- const choices={y:deckY,a:deckA}; const list=p=>typeof choices[p]==='string'?decks[choices[p]]:choices[p];
+ const choices=structuredClone({y:deckY,a:deckA}); const list=p=>typeof choices[p]==='string'?decks[choices[p]]:choices[p];
  const legacy=cardVersion===legacyCardVersion;
  if((!legacy&&cardVersion!==ruleset.cardVersion)||
   (legacy&&Object.values(choices).includes('workshop'))||
@@ -66,11 +66,12 @@ export function createLocalDuel({seed,testing=false,first,deckY='highway',deckA=
    return id;
   };
   const d=list(p);
-  piles[p]={deck:shuffled(d.main.map(k=>add(k,'deck')),random),extra:d.extra.map(k=>add(k,'extra')),hand:[],graveyard:[],banished:[]};
+  // Allocate instances after shuffling so face-down ids cannot reveal preset slots.
+  piles[p]={deck:shuffled(d.main,random).map(k=>add(k,'deck')),extra:d.extra.map(k=>add(k,'extra')),hand:[],graveyard:[],banished:[]};
  }
  const firstPlayer=first??(random()<.5?'y':'a');
  let turn=1,turnPlayer=firstPlayer,phase='draw',normalUsed=false,window=null,resolution=null,result=null,version=0;
- const usage=new Map(),triggers=[];let pending=null;
+ const usage=new Map(),triggers=[],suppressed=new Map();let pending=null;
  const emit=(type,value={})=>journal.push({seq:journal.length+1,type,turn,phase,...value});
  const at=id=>instances.get(id);
  const openCards=p=>Object.values(zones[p]).map(at);
@@ -82,9 +83,16 @@ export function createLocalDuel({seed,testing=false,first,deckY='highway',deckA=
  const isMonster=c=>data(c).type==='monster'&&!c.zone?.startsWith('S');
  const onField=c=>c?.place==='field';
  const faceMonster=c=>onField(c)&&isMonster(c)&&c.face;
+ const suppressedNow=c=>suppressed.get(c.key)>=turn;
+ const provenance=id=>{
+  const c=at(id),d=data(c);
+  return {id,uid:id,key:c.key,place:c.place,zone:c.zone,level:d.level??null,tuner:!!d.tuner,link:d.link??null,rank:d.rank??null};
+ };
  const fieldPayload=c=>({card:c.id,key:c.face?c.key:null,player:c.controller,zone:c.zone});
  function move(c,place,reason,{controller=c.owner,zone=null,face=false,position=null,host=null}={}){
   const before=c.place,fromZone=c.zone;
+  if(before==='graveyard')c.reviveTurn=0;
+  if(place==='extra'||place==='hand')c.proper=false;
   if(before==='field'&&place==='graveyard'&&data(c).scale){place='extra';face=true}
   if(before==='field'&&fromZone&&!fromZone.startsWith('S')&&place==='graveyard'&&c.key==='ember')triggers.push(c);
 
@@ -104,7 +112,8 @@ export function createLocalDuel({seed,testing=false,first,deckY='highway',deckA=
   else piles[c.owner][place].push(c.id);
   Object.assign(c,{place,controller,zone,face,position,host});
   const publicKey=(place==='field'&&face)||['graveyard','banished','material'].includes(place)||(known&&place==='hand')?c.key:null;
-  emit('move',{card:c.id,key:publicKey,player:place==='field'?controller:from,from:before,to:place,fromZone,zone,reason,position});
+  // The order of deck instances must not leak via a draw log.
+  emit('move',{card:before==='deck'&&place==='hand'?null:c.id,key:publicKey,player:place==='field'?controller:from,from:before,to:place,fromZone,zone,reason,position});
   if(before==='field'&&place!=='field'){
    for(const id of c.materials.slice())move(at(id),'graveyard','send-overlay-material');
   }
@@ -193,6 +202,12 @@ export function createLocalDuel({seed,testing=false,first,deckY='highway',deckA=
   }
   return options;
  }
+ function daiChoices(p){
+  // Pick at resolution. The deck is not part of either public view.
+  const names=[...new Set(piles[p].deck.map(at).filter(x=>data(x).normalMonster&&data(x).level<=4).map(x=>x.key))].sort();
+  return names.flatMap(find=>['attack','defense'].flatMap(position=>freeMonsters(p).map(zone=>
+   entry('resolveSummon','Special Summon '+cards[find].name+' • '+position,{find,zone,position,materials:[]}))));
+ }
  function playableSpells(p,speedFloor,ctx,top){
   const sources=[...openCards(p),...(p===turnPlayer?hand(p):[])];
   const choices=[];
@@ -204,6 +219,17 @@ export function createLocalDuel({seed,testing=false,first,deckY='highway',deckA=
    if(def.speed===1&&(ctx||p!==turnPlayer||!mainPhase(phase)))continue;
    if(def.effect==='nullgate'){
     if(pending&&pending.player!==p&&!top&&lp[p]>1000)choices.push(activateItem(c,def.effect,{speed:3,label:'Negate Summon'}));
+    continue;
+   }
+   if(def.effect==='dai'){
+    if(!monsters(p).length&&daiChoices(p).length)for(const zone of c.place==='hand'?spellFree(p):[c.zone])
+     choices.push(activateItem(c,'dai',{zone,speed:1,label:'Summon from Deck'}));
+    continue;
+   }
+   if(def.effect==='called'){
+    for(const target of piles[other(p)].graveyard.map(at).filter(isMonster))
+     for(const zone of c.place==='hand'?spellFree(p):[c.zone])
+      choices.push(activateItem(c,'called',{target:target.id,zone,speed:2,label:'Banish and negate'}));
     continue;
    }
    if(def.effect==='charge'||def.effect==='recall'){
@@ -252,6 +278,17 @@ export function createLocalDuel({seed,testing=false,first,deckY='highway',deckA=
   }
   return choices;
  }
+ // Only effects that would destroy a card on the field can start this response.
+ function fieldDestruction(top,links){
+  if(top.effect==='hole')return field().some(isMonster);
+  if(['traphole','typhoon','baronne-destroy','rotor-destroy','ogre'].includes(top.effect))
+   return onField(at(top.target));
+  if(['baronne-negate','stardust-negate'].includes(top.effect)){
+   const previous=links.find(x=>x.number===top.targetLink);
+   return previous&&onField(at(previous.source));
+  }
+  return false;
+ }
  function quick(p,ctx,links=[]){
   const top=links.at(-1);
   const floor=top?.speed===3?3:2;
@@ -261,7 +298,9 @@ export function createLocalDuel({seed,testing=false,first,deckY='highway',deckA=
   if(!top.cardActivation&&top.player!==p)for(const c of hand(p).filter(c=>c.key==='silence'))
    options.push(activateItem(c,'silence',{targetLink:top.number,speed:2,label:'Negate Effect'}));
   for(const c of openCards(p).filter(faceMonster)){
-   if(data(c).effect==='baronne'&&!c.negateUsed)
+   if(c.key==='stardust'&&fieldDestruction(top,links))
+    options.push(activateItem(c,'stardust-negate',{targetLink:top.number,speed:2,label:'Tribute to negate destruction'}));
+   if(data(c).effect==='baronne'&&!c.negateUsed&&!used(p,'baronne-negate'))
     options.push(activateItem(c,'baronne-negate',{targetLink:top.number,speed:2,label:'Negate Activation'}));
   }
   const target=at(top.source);
@@ -343,7 +382,7 @@ export function createLocalDuel({seed,testing=false,first,deckY='highway',deckA=
     }
    }
   }
-  if(phase==='standby')for(const c of monsters(p).filter(c=>c.face&&c.key==='baronne')){
+  if(phase==='standby')for(const c of monsters(p).filter(c=>c.face&&c.key==='baronne'&&c.standbyUse!==turn)){
    for(const target of piles[p].graveyard.map(at).filter(o=>isMonster(o)&&data(o).level<=9&&
     ((!data(o).extra&&!data(o).ritual)||o.proper))){
     for(const zone of freeMonsters(p,[c.id]).filter(mainZone))
@@ -367,6 +406,20 @@ export function createLocalDuel({seed,testing=false,first,deckY='highway',deckA=
   for(const n of next)options.push(entry('advance',n==='turn'?'End Turn':n==='end'?'Enter End Phase':phases[n],{next:n}));
   return options;
  }
+ // Delayed returns are optional for either seat before hand-size adjustment.
+ // Declining one copy must not decline a second eligible instance.
+ function endReturn(){
+  if(result||window||resolution||phase!=='end')return null;
+  for(const p of [turnPlayer,other(turnPlayer)]){
+   const slots=freeMonsters(p);
+   if(!slots.length)continue;
+   const c=piles[p].graveyard.map(at).find(o=>o.key==='stardust'&&o.proper&&o.reviveTurn===turn);
+   if(c)return {player:p,choices:['attack','defense'].flatMap(position=>slots.map(zone=>
+    activateItem(c,'stardust-return',{zone,position,speed:1,label:'Return in '+position})))
+    .concat([entry('pass','Decline return',{decline:c.id})])};
+  }
+  return null;
+ }
  function legalFor(){
   if(result)return [];
   if(resolution?.summon)return resolution.summon.options;
@@ -376,26 +429,43 @@ export function createLocalDuel({seed,testing=false,first,deckY='highway',deckA=
   return [...quick(window.priority,window.context,window.links),entry('pass','Pass Response')];
  }
  function prompt(){
-  const player=resolution?.summon?.player??window?.priority??turnPlayer;
+  const delayed=endReturn(),player=resolution?.summon?.player??window?.priority??delayed?.player??turnPlayer;
   return {version,player,kind:result?'finished':resolution?.summon?'resolve-summon':window?.replay?'battle-replay':
-   window?'response':phase==='end'&&hand(player).length>6?'mandatory':'open',
-   choices:legalFor().map((action,id)=>({...action,id}))};
+   window||delayed?'response':phase==='end'&&hand(player).length>6?'mandatory':'open',
+   choices:(delayed?.choices??legalFor()).map((action,id)=>structuredClone({...action,id}))};
  }
 
- function summon(c,p,kind,zone,position='attack',ids=[],scales=[]){
+ function summon(c,p,kind,zone,position='attack',materials=[],scales=[]){
   const hidden=kind==='set';
   move(c,'field',kind,{controller:p,zone,face:!hidden,position:hidden?'defense':position});
   Object.assign(c,{joined:turn,negateUsed:false,destroyTurn:0});
   if(Object.hasOwn(extraSummonLabels,kind))c.proper=true;
   if(hidden){emit('set',{card:c.id,player:p,zone});return;}
-  emit('summon',{...fieldPayload(c),kind,position,scales,materials:ids.map(id=>({id,key:at(id).key,zone:journal.findLast(e=>e.card===id&&e.type==='move')?.fromZone}))});
+  emit('summon',{...fieldPayload(c),kind,position,scales,materials});
  }
  function resolve(link,links){
   const c=at(link.source),target=at(link.target);
-  emit('resolve',{card:c.id,key:c.key,player:link.player,chain:link.number,negated:!!link.negated});
+  if(!link.cardActivation&&suppressedNow(c)&&!link.negated){
+   link.negated=true;
+   emit('negate',{card:c.id,key:c.key,player:link.player,chain:link.number,kind:'effect',reason:'called'});
+  }
+  emit('resolve',{card:c.id,key:c.key,player:link.player,chain:link.number,negated:!!link.negated,activationNegated:!!link.activationNegated});
   if(link.negated)return;
   if(link.effect==='nullgate'){if(pending)pending.canceled=true}
-  else if(link.effect==='silence'){const prev=links.find(l=>l.number===link.targetLink);prev.negated=true;emit('negate',{card:prev.source,key:at(prev.source).key,player:link.player,chain:prev.number})}
+  else if(link.effect==='silence'){const prev=links.find(l=>l.number===link.targetLink);prev.negated=true;emit('negate',{card:prev.source,key:at(prev.source).key,player:link.player,chain:prev.number,kind:'effect'})}
+  else if(link.effect==='stardust-return'){
+   if(c.place==='graveyard'&&c.proper&&!zones[link.player][link.zone])
+    summon(c,link.player,'special',link.zone,link.position);
+  }
+  else if(link.effect==='called'&&target?.place==='graveyard'&&target.owner===other(link.player)){
+   move(target,'banished','banish');
+   suppressed.set(target.key,turn+1);
+   emit('suppress',{card:target.id,key:target.key,player:link.player,throughTurn:turn+1});
+  }
+  else if(link.effect==='dai'){
+   const options=daiChoices(link.player);
+   if(options.length)resolution.summon={player:link.player,kind:'dai',options};
+  }
   else if(link.effect==='echo')draw(link.player)
   else if(link.effect==='ember')hit(other(link.player),400)
   else if(link.effect==='flare'){
@@ -414,14 +484,16 @@ export function createLocalDuel({seed,testing=false,first,deckY='highway',deckA=
    emit('position',{...fieldPayload(target),face:false,position:target.position});
   }else if(link.effect==='compulsory'&&onField(target)){
    move(target,data(target).extra?'extra':'hand','return');
-  }else if(['tools','baronne-negate'].includes(link.effect)){
+  }else if(['tools','baronne-negate','stardust-negate'].includes(link.effect)){
    const previous=links.find(item=>item.number===link.targetLink);
-   previous.negated=true;
+   if(link.effect==='stardust-negate'&&c.place==='graveyard'&&c.proper)c.reviveTurn=turn;
+   if(previous.activationNegated)return;
+   previous.negated=true;previous.activationNegated=true;
    const source=at(previous.source);
-   emit('negate',{card:source.id,key:source.key,player:link.player,chain:previous.number});
+   emit('negate',{card:source.id,key:source.key,player:link.player,chain:previous.number,kind:'activation'});
    if(onField(source))move(source,'graveyard','destroy-effect');
   }else if(link.effect==='baronne-revive'&&onField(c)&&target?.place==='graveyard'){
-   if(zones[link.player][link.zone])return;
+   if(zones[link.player][link.zone]&&link.zone!==c.zone)return;
    move(c,'extra','return');
    summon(target,link.player,'special',link.zone);
   }else if(link.effect==='fusion'||link.effect==='ritual'){
@@ -439,7 +511,7 @@ export function createLocalDuel({seed,testing=false,first,deckY='highway',deckA=
    return;
   }
   if(context.target!=null&&!onField(b)||context.target==null&&defenders.length)return;
-  emit('attack-impact',{...fieldPayload(a),target:b?.id??null});
+  emit('attack-impact',{...fieldPayload(a),target:b?.id??null,step:'damage'});
   if(!b)hit(other(a.controller),data(a).atk);
   else{
    if(!b.face){
@@ -449,7 +521,7 @@ export function createLocalDuel({seed,testing=false,first,deckY='highway',deckA=
    const attacking=b.position==='attack',attackerOwner=a.controller;
    const difference=data(a).atk-(attacking?data(b).atk:data(b).def);
    if(difference>0||difference===0&&attacking&&data(a).atk>0)move(b,'graveyard','destroy-battle');
-   if((attacking||a.key==='apex')&&difference>0)hit(other(attackerOwner),difference);
+   if((attacking||a.key==='apex'&&!suppressedNow(a))&&difference>0)hit(other(attackerOwner),difference);
    if(difference<0||difference===0&&attacking&&data(a).atk>0){
     if(attacking)move(a,'graveyard','destroy-battle');
     if(difference<0)hit(attackerOwner,-difference);
@@ -486,10 +558,19 @@ export function createLocalDuel({seed,testing=false,first,deckY='highway',deckA=
  }
  function resolveSummon(action,player){
   const {kind}=resolution.summon;
+  if(kind==='dai'){
+   const deck=piles[player].deck,target=deck.map(at).find(c=>c.key===action.find);
+   summon(target,player,'special',action.zone,action.position);
+   piles[player].deck=shuffled(deck,random);
+   resolution.summon=null;
+   resumeResolution();
+   return;
+  }
+  const materialInfo=action.materials.map(provenance);
   for(const material of action.materials){
    move(at(material),'graveyard',kind==='ritual'?'ritual-tribute':'fusion-material');
   }
-  summon(at(action.target),player,kind,action.zone,'attack',action.materials);
+  summon(at(action.target),player,kind,action.zone,'attack',materialInfo);
   resolution.summon=null;
   resumeResolution();
  }
@@ -518,7 +599,10 @@ export function createLocalDuel({seed,testing=false,first,deckY='highway',deckA=
   if(action.effect==='ogre'){
    use(p,'ogre');move(c,'graveyard','activation-cost');
   }
-  if(action.effect==='baronne-negate')c.negateUsed=true;
+  if(action.effect==='stardust-negate')move(c,'graveyard','tribute-cost');
+  if(action.effect==='stardust-return')c.reviveTurn=0;
+  if(action.effect==='baronne-revive')c.standbyUse=turn;
+  if(action.effect==='baronne-negate'){c.negateUsed=true;use(p,'baronne-negate')}
   if(action.effect==='rotor-destroy')move(at(action.materials[0]),'graveyard','detach-material');
   if(action.effect==='baronne-destroy'||action.effect==='rotor-destroy')c.destroyTurn=turn;
   window??={context:null,passes:0,links:[]};
@@ -529,7 +613,7 @@ export function createLocalDuel({seed,testing=false,first,deckY='highway',deckA=
   autoPass();
  }
  function finishAttempt(){
-  const {a,kind,player,canceled}=pending;pending=null;
+  const {a,kind,player,canceled,materialInfo}=pending;pending=null;
   const ids=a.units||[a.source];
   for(const [i,id] of ids.entries()){
    const c=at(id);
@@ -537,18 +621,24 @@ export function createLocalDuel({seed,testing=false,first,deckY='highway',deckA=
     emit('negate-summon',{card:id,key:c.key,player});
     for(const mid of c.materials.slice())move(at(mid),'graveyard','failed-overlay');
     c.proper=false;move(c,'graveyard','negated-summon');
-   }else summon(c,player,kind,a.destinations?.[i]||a.zone,'attack',a.materials,a.scales);
+   }else if(kind==='flip'){
+    c.face=true;c.position='attack';
+    emit('summon',{...fieldPayload(c),kind,position:c.position,materials:[]});
+   }else summon(c,player,kind,a.destinations?.[i]||a.zone,'attack',materialInfo,a.scales);
   }
-  if(!canceled)beginWindow(kind==='set'?{type:'action'}:{type:'summon',card:a.source,kind});
+  if(!canceled){
+   const context=kind==='set'?{type:'action'}:{type:'summon',card:a.source,kind};
+   if(triggers.length)flushTriggers(context);else beginWindow(context);
+  }
  }
- function flushTriggers(){
+ function flushTriggers(context=null){
   if(result||resolution||pending||window||!triggers.length)return;
   const items=triggers.splice(0).sort((a,b)=>Number(b.owner===turnPlayer)-Number(a.owner===turnPlayer))
   const links=items.map((c,i)=>{
    emit('activate',{card:c.id,key:c.key,player:c.owner,chain:i+1,effect:'ember'})
    return {number:i+1,player:c.owner,source:c.id,effect:'ember',speed:1,cardActivation:false}
   });
-  window={priority:other(links.at(-1).player),passes:0,context:null,links};autoPass()
+  window={priority:other(links.at(-1).player),passes:0,context,links};autoPass()
  }
  function submit(player,choiceId,promptVersion){
   const frame=prompt();
@@ -558,6 +648,7 @@ export function createLocalDuel({seed,testing=false,first,deckY='highway',deckA=
   version++;
   if(a.type==='resolveSummon')resolveSummon(a,player);
   else if(a.type==='activate')activate(a,player);
+  else if(a.type==='pass'&&a.decline)at(a.decline).reviveTurn=0;
   else if(a.type==='pass'){pass();autoPass();}
   else if(a.type==='advance')beginWindow({type:'advance',next:a.next});
   else if(a.type==='discard')move(c,'graveyard','hand-limit');
@@ -566,15 +657,17 @@ export function createLocalDuel({seed,testing=false,first,deckY='highway',deckA=
    const context=window.context;window=null;battle({...context,target:a.target,replayed:true});
   }else if(a.type==='attack'){
    c.attackTurn=turn;
-   emit('attack',{...fieldPayload(c),target:a.target});
+   emit('attack',{...fieldPayload(c),target:a.target,step:'battle'});
    beginWindow({type:'attack',card:c.id,target:a.target,count:monsters(other(player)).length});
   }else if(a.type==='position'||a.type==='flip'){
    c.positionTurn=turn;
-   c.position=c.position==='attack'?'defense':'attack';
    if(a.type==='flip'){
-    c.face=true;emit('summon',{...fieldPayload(c),kind:'flip',position:'attack'});
-    beginWindow({type:'summon',card:c.id,kind:'flip'});
+    pending={a,kind:'flip',player,materialInfo:[]};
+    if(openCards(other(player)).some(o=>o.key==='nullgate'&&!o.face&&o.setTurn<turn)){
+     emit('attempt',{key:c.key,card:c.id,player,kind:'flip'});beginWindow({type:'attempt'},other(player));
+    }else finishAttempt();
    }else{
+    c.position=c.position==='attack'?'defense':'attack';
     emit('position',{...fieldPayload(c),face:true,position:c.position});beginWindow({type:'action'});
    }
   }else if(a.type==='scale'){
@@ -585,6 +678,7 @@ export function createLocalDuel({seed,testing=false,first,deckY='highway',deckA=
    emit('set',{card:c.id,player,zone:a.zone});beginWindow({type:'action'});
   }else{
    const kind=({summon:'normal',setMonster:'set',boost:'special'})[a.type]||a.type;
+   const materialInfo=(a.materials||[]).map(provenance);
    if(kind==='xyz'){
     for(const id of a.materials)move(at(id),'material','xyz-material',{controller:player,face:true,host:c.id});
    }else{
@@ -593,7 +687,7 @@ export function createLocalDuel({seed,testing=false,first,deckY='highway',deckA=
    if(kind==='normal'||kind==='set')normalUsed=true;
    if(a.type==='boost')use(player,c.key);
    if(kind==='pendulum')use(player,kind);
-   pending={a,kind,player};
+   pending={a,kind,player,materialInfo};
    if(kind==='set'||!openCards(other(player)).some(o=>o.key==='nullgate'&&!o.face&&o.setTurn<turn))finishAttempt();
    else {emit('attempt',{key:c.key,card:c.id,player,kind});beginWindow({type:'attempt'},other(player))}
   }
@@ -619,11 +713,11 @@ export function createLocalDuel({seed,testing=false,first,deckY='highway',deckA=
   return {version,turn,turnPlayer,phase,player,prompt:current.player===player?current:{...current,choices:[]},
    players:publicPlayers,hand:hand(player).map(show),extra:piles[player].extra.map(id=>project(at(id))),
    chain:(window?.links??resolution?.links??[]).map(l=>({number:l.number,player:l.player,key:at(l.source).key})),
-   result:result&&{...result}};
+   suppressed:Object.fromEntries([...suppressed].filter(([,end])=>end>=turn)),result:result&&{...result}};
  }
  return {view,prompt,submit,surrender,events(after=0){return structuredClone(journal.slice(after));},
   recording(){return {format:1,ruleset:ruleset.id,cardVersion,limitsVersion:ruleset.limitsVersion,
-   settings:{seed:initialSeed,first,deckY,deckA},decisions:structuredClone(decisions)};}
+   settings:{seed:initialSeed,first,deckY:structuredClone(choices.y),deckA:structuredClone(choices.a)},decisions:structuredClone(decisions)};}
  };
 }
 

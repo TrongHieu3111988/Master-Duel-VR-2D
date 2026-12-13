@@ -2,11 +2,17 @@
 const normal=(name,level,atk,def,tuner=false)=>({name,level,atk,def,tuner,type:'monster'});
 const magic=(name,type,effect,speed,text)=>({name,type,effect,speed,text});
 export const ruleset=Object.freeze({
- id:'meridian-local-3',cardVersion:'meridian-3',limitsVersion:'local-curated-1',
+ id:'meridian-local-4',cardVersion:'meridian-4',limitsVersion:'local-curated-1',
  startingLP:8000,openingHand:5,mainMin:40,mainMax:60,extraMax:15,
  limits:Object.freeze({baronne:1})
 });
+// cid references the Konami TCG card data record, never a passcode or a format limit.
+// https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=en&cid=...
 export const cards=Object.freeze({
+ stardust:{...normal('Stardust Dragon',8,2500,2000),extra:'synchro',effect:'stardust',cid:7734,attribute:'Wind',race:'Dragon',
+  text:'1 Tuner + 1 or more non-Tuners. Quick Effect: Tribute this monster in response to an activation that would destroy a card on the field. Negate that activation and, if successful, destroy its source. In the End Phase of that turn, if the effect was not negated, you may Special Summon this card from your Graveyard.'},
+ dai:{...magic('Unexpected Dai','spell','dai',1,'With no monsters on your side, summon a Normal Monster of Level 4 or lower directly from your Deck by Special Summon.'),cid:11740},
+ called:{...magic('Called by the Grave','quick','called',2,'Choose a monster in the opposing Graveyard and banish it. If banished, negate its effects and all monsters’ activated and on-field effects sharing its original name through the following turn.'),cid:13619},
  alexandrite:normal('Alexandrite Dragon',4,2000,100),
  megalosmasher:normal('Megalosmasher X',4,2000,0),
  luster:normal('Luster Dragon',4,1900,1600),
@@ -25,11 +31,11 @@ export const cards=Object.freeze({
  compulsory:magic('Compulsory Evacuation Device','trap','compulsory',2,'Target a monster on the field and return it to the hand.'),
  traphole:magic('Trap Hole','trap','traphole',2,'When your opponent Normal or Flip Summons a monster with 1000 or more ATK, target and destroy that monster.'),
  tools:magic('Seven Tools of the Bandit','trap','tools',3,'When a Trap Card is activated, pay 1000 LP to negate its activation and destroy it.'),
- ogre:{...normal('Ghost Ogre & Snow Rabbit',3,0,1800,true),effect:'ogre',asset:11708,text:'Once per turn, when a monster on the field activates its effect, send Ghost Ogre from your hand or field to the Graveyard. Destroy that card on the field.'},
+ ogre:{...normal('Ghost Ogre & Snow Rabbit',3,0,1800,true),effect:'ogre',cid:11708,asset:11708,text:'Once per turn, when a monster on the field activates its effect, send Ghost Ogre from your hand or field to the Graveyard. Destroy that card on the field.'},
  gaia:{...normal('Gaia Knight, the Force of Earth',6,2600,800),extra:'synchro',text:'1 Tuner + 1 or more non-Tuners.'},
  archfiend:{...normal('Scrap Archfiend',7,2700,1800),extra:'synchro',text:'1 Tuner + 1 or more non-Tuners.'},
- baronne:{...normal('Baronne de Fleur',10,3000,2400),extra:'synchro',effect:'baronne',asset:16386,
-  text:'Target and destroy a card once per turn. Once while face-up, negate an activation and destroy that card. During Standby, return this card to the Extra Deck to revive a targeted Level 9 or lower monster.'},
+ baronne:{...normal('Baronne de Fleur',10,3000,2400),extra:'synchro',effect:'baronne',cid:16386,asset:16386,
+  text:'Target and destroy a card once per turn. Once while face-up and once per turn by name, negate an activation and destroy that card. During Standby, return this card to the Extra Deck to revive a targeted Level 9 or lower monster.'},
  courier:normal('Circuit Courier',4,1700,1200),
  sentry:normal('Relay Sentry',4,1500,1800),
  mechanic:normal('Track Mechanic',3,1200,1400,true),
@@ -60,7 +66,12 @@ export const cards=Object.freeze({
  silence:{...normal('Static Hare',2,300,1000,true),effect:'silence',text:'When your opponent activates a monster effect, send this card from your hand to the Graveyard to negate that effect.'},
 
 });
-for(const card of Object.values(cards))Object.freeze(card);
+for(const card of Object.values(cards)){
+ // The Meridian scale-only Pilots and Helixes are Normal Pendulum Monsters.
+ if(card.type==='monster')card.normalMonster=!card.extra&&!card.ritual&&!card.effect;
+ if(card.markers)Object.freeze(card.markers);
+ Object.freeze(card);
+}
 
 const makeDeck=(name,sets,extra=['gaia','archfiend','baronne'])=>Object.freeze({
  name,main:Object.freeze(sets.flatMap(([key,n])=>Array(n).fill(key))),
@@ -81,5 +92,10 @@ export const decks=Object.freeze({
  pulse:pack('Twin Pulse • Pendulum','dawn dusk sol luna jet tune velocity alexandrite ember echo recall silence nullgate banish'),
  orbit:pack('Orbit • Xyz','courier sentry jet alexandrite dawn dusk echo ember gene charge recall book nullgate tools'),
  forge:pack('Relay • Fusion','courier sentry splice flare warden ignition jet velocity echo mechanic recall charge banish nullgate'),
- shrine:pack('Lunar • Ritual','warden ignition flare luna dawn dusk sol jet velocity sentry courier splice book nullgate')
+ shrine:pack('Lunar • Ritual','warden ignition flare luna dawn dusk sol jet velocity sentry courier splice book nullgate'),
+ aurora:makeDeck('Aurora • Stardust',[
+  ['dusk',3],['jet',3],['alexandrite',3],['velocity',3],['luna',3],['sol',3],
+  ['dai',3],['charge',3],['recall',3],['water',3],['dawn',3],['soldier',3],
+  ['called',2],['hole',2]
+ ],['stardust','stardust','gaia','archfiend','rotor','rail','baronne'])
 });

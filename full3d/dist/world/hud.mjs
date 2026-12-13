@@ -1,7 +1,9 @@
+import {ramp} from './cinema.mjs'
 import {cards,phases} from '../core/local-duel.mjs'
 import {names,colors,artIndex,type,stat,stats,describe} from '../core/display.mjs'
 const cyan='#56edff',white='#f4fdff',dim='#a1c8dc',amber='#ffd47d',dark='#051025ed'
 export function art(g,img,k,x,y,w,h){
+ if(k==='stardust'&&img?.hero?.width){g.drawImage(img.hero,x,y,w,h);return}
  const i=artIndex[k]??0
  if(img?.width)g.drawImage(img,img.width/4*(i%4)+2,img.height/4*Math.floor(i/4)+2,img.width/4-4,img.height/4-4,x,y,w,h)
 }
@@ -21,18 +23,38 @@ export function hud(g,images,state){
  function copy(s,x,y,w,n=20,col=white,max=7){
   let buf='',used=0;g.font=font(n)
   for(let word of s.split(' ')){
-   if(g.measureText(buf+' '+word).width>w&&buf){label(buf,x,y,n,col);buf='';y+=n+2;if(++used>=max)return}
+   if(g.measureText(buf+' '+word).width>w&&buf){
+    label(used===max-1?buf+'…':buf,x,y,n,col,'left',w)
+    buf='';y+=n+2;if(++used>=max)return
+   }
    buf+=(buf?' ':'')+word
   }
-  if(buf)label(buf,x,y,n,col)
+  if(buf)label(buf,x,y,n,col,'left',w)
  }
  const shade=g.createLinearGradient(0,0,0,810);shade.addColorStop(0,'#0105259c');shade.addColorStop(.21,'#08142700');shade.addColorStop(.6,'#08142700');shade.addColorStop(1,'#030a22dc');g.fillStyle=shade;g.fillRect(0,0,1440,810)
+
+ function gradient(x,y,x2,y2,...stops){
+  const c=g.createLinearGradient(x,y,x2,y2)
+  stops.forEach((color,i)=>c.addColorStop(i/(stops.length-1),color));return c
+ }
  function speedo(){
-  for(let i=0;i<56;i++){
-   const a=3.25+i*.044,hi=i<speed*.202,r=137
-   line([159+r*Math.cos(a),804+r*Math.sin(a),159+(r+16)*Math.cos(a),804+(r+16)*Math.sin(a)],hi?(i<36?cyan:'#ff5790'):'#304665',3.6)
+  const arc=(r,a,b,col,lw)=>{
+   g.beginPath();g.arc(132,781,r,a,b);g.lineWidth=lw;g.strokeStyle=col;g.stroke()
   }
-  label(Math.round(speed),149,760,55,white,'center',163,true);label('KM/H',154,785,20,cyan,'center')
+  g.save()
+  const sweep=gradient(6,744,210,658,'#ef6dff','#66eaff','#1c717e')
+  arc(140,3.17,5.37,'#04122ddb',33)
+  arc(144,3.17,5.37,sweep,3)
+  arc(107,3.2,5.45,'#134973',2)
+  g.shadowColor=cyan;g.shadowBlur=6
+  for(let i=0;i<46;i++){
+   const a=3.21+i*.045,hi=i<speed*.168,r=120
+   line([132+r*Math.cos(a),781+r*Math.sin(a),132+(r+(i%5===0?20:14))*Math.cos(a),781+(r+(i%5===0?20:14))*Math.sin(a)],hi?(i<9?'#f55bd8':cyan):'#264561',4.2)
+  }
+  g.shadowBlur=0
+  label(Math.round(speed),134,752,48,white,'center',142,true)
+  label('KM/H',145,779,19,cyan,'center')
+  g.restore()
  }
  if(mode==='race'){
   label(counter>0?'STARTING GRID':'DUEL HIGHWAY',720,78,33,white,'center',700,true)
@@ -49,43 +71,81 @@ export function hud(g,images,state){
   g.shadowColor=c;g.shadowBlur=9
   line([28,16,387,16,348,94,7,94],c,2,dark);g.shadowBlur=0
   g.save();g.clip()
-  const im=images[id];if(im?.width)g.drawImage(im,im.width*.255,im.height*.014,im.width*.49,im.height*.18,16,13,119,88)
+  const face=images[id==='y'?'facesY':'facesA']?.[0],im=images[id]
+  if(face?.width)g.drawImage(face,0,0,face.width,face.height*.74,2,0,141,106)
+  else if(im?.width)g.drawImage(im,im.width*.255,im.height*.014,im.width*.49,im.height*.18,16,13,119,88)
   g.restore()
-  line([128,94,126+220*q.lp/8000,94],c,6)
+  line([122,94,156,16,374,16],c+'aa',1.3)
+  line([147,51,365,51],gradient(147,0,365,0,c+'15',c,c+'44'),1.2)
+  line([128,94,126+220*Math.min(1,q.lp/8000),94],c,5)
+  for(let j=0;j<3;j++)line([359+10*j,85,371+10*j,62],c,4)
   g.restore()
   const x=a?1304:136,al=a?'right':'left'
   label(names[id].toUpperCase(),x,42,23,c,al,211);label('LP   '+q.lp,x,79,33,white,al,211,true)
  }
- line([514,14,926,14,895,91,546,91],colors[v.turnPlayer],2,dark)
+ line([514,14,926,14,895,91,546,91],colors[v.turnPlayer],1.7,gradient(0,14,0,91,'#041529fa','#062239f7','#021126ec'))
+ line([530,49,909,49],colors[v.turnPlayer]+'90',1.3)
+ for(let x of [560,869])for(let i of [0,8])line([x+i,60,x+i+7,69,x+i,78],colors[v.turnPlayer],3.5)
  label('TURN '+String(v.turn).padStart(2,'0')+'    /    '+names[v.turnPlayer].split(' ')[0].toUpperCase()+(v.chain.length?'    •   CL '+v.chain.length:''),720,40,21,colors[v.turnPlayer],'center')
  label(phases[v.phase].toUpperCase(),720,74,25,white,'center',325,true)
  if(!cut){
   if(showLog){
-   panel(1181,133,243,439,'#47c3e9')
-   label('DUEL HISTORY',1200,169,22,cyan)
+   panel(1181,157,243,425,'#47c3e9')
+   line([1193,193,1418,193,1418,165,1193,165],'#227099',1,'#14426187')
+   label('DUEL HISTORY',1200,186,21,white)
+   label('T'+v.turn,1405,186,18,cyan,'right')
    history.slice(-6).reverse().forEach((e,i)=>{
-    let y=193+62*i
-    line([1196,y-8,1409,y-8],'#336281',1)
-    copy(describe(e),1200,y+15,203,18,colors[e.player]||dim,2)
+    let y=207+61*i
+    const c=colors[e.player]||dim,im=images[e.player],played=cards[e.key]
+    if(i===0)panel(1190,y-7,225,55,c+'9c',c+'1c')
+    else line([1196,y-10,1409,y-10],'#336281',1)
+    if(played)art(g,images.atlas,e.key,1197,y,38,39)
+    else if(im?.width)g.drawImage(im,im.width*.285,im.height*.018,im.width*.431,im.height*.19,1198,y,37,39)
+    const txt=describe(e).replace('chain-complete','Chain resolved').split(' · '),owner=names[e.player]?.split(' ')[0]
+    if(owner&&txt[0]===owner)txt.shift()
+    label((owner?owner+'  ':'')+txt.shift(),1242,y+15,18,e.type==='resolve'?amber:c,'left',164)
+    label(txt.join(' · '),1242,y+37,17,white,'left',164)
    })
   }
   if(info&&cards[info.key]){
    const def=cards[info.key]
-   panel(16,133,243,443,'#47c3e9')
-   label('CARD INFORMATION',33,164,21,cyan);art(g,images.atlas,info.key,38,180,198,158)
+   panel(16,157,243,425,'#47c3e9')
+   line([25,193,250,193,250,165,25,165],'#227099',1,'#14426187')
+   label('CARD INFORMATION',32,186,21,white)
+   line([34,202,240,202,240,343,34,343,34,202],def.type==='monster'?amber:cyan,2)
+   art(g,images.atlas,info.key,38,206,198,133)
    label(def.name,31,370,23,white,'left',210)
    label(type(def).toUpperCase()+'  '+stat(def),31,398,18,cyan,'left',216)
    label(stats(def),31,422,18,amber)
-   copy(def.text||'Normal Monster',31,449,213,18,dim,6)
+   const long=(def.text?.length||0)>138
+   copy(def.text||'Normal Monster',31,448,214,long?16.5:18,dim,long?6:7)
+   if(long)label('Full text in Field',32,571,16,cyan)
   }
-  line([0,642,225,613,432,630,1008,630,1215,613,1440,642,1440,812,0,812],cyan,3,'#021126e8')
-  line([0,652,225,624,474,643,966,643,1215,624,1440,652],'#328eb5',2)
-  line([538,630,565,594,875,594,902,630],cyan,2,dark)
-  label('AUTO PILOT    /    CAM '+angle,720,620,20,cyan,'center',285,true)
+  g.save()
+  g.shadowColor='#00eaff';g.shadowBlur=8
+  line([0,649,136,622,369,622,416,632,1024,632,1071,622,1304,622,1440,649,1440,812,0,812],cyan,2.8,gradient(0,620,0,810,'#0a3350ec','#05132af7','#010b1ce8'))
+  line([0,659,138,630,361,630,409,643,1031,643,1079,630,1302,630,1440,659],'#2a83a4',1.6)
+  for(let s of [1,-1]){
+   g.save()
+   if(s<0){g.translate(1440,0);g.scale(-1,1)}
+   line([1,807,218,785,349,788,401,805,490,805],'#3da9bf',2)
+   line([364,622,416,659,405,790,391,804],cyan,1.5)
+   line([215,679,241,645,364,645,396,663],'#188399',1.6)
+   for(let j=0;j<4;j++)line([312+10*j,636,319+10*j,646],cyan,3)
+   g.restore()
+  }
+  line([519,633,559,594,881,594,921,633],cyan,2,dark)
+  line([547,625,568,601,872,601,893,625,547,625],'#2c92a2',1.4,'#133952cf')
+  label('AUTO PILOT    /    CAM '+angle,720,621,19,cyan,'center',289,true)
+  g.restore()
   speedo()
   const me=v.players[v.player]
   for(const [i,[s,n]] of [['DECK',me.deck],['EXTRA',me.extraCount],['GY',me.graveyard.length],['BANISH',me.banished.length]].entries()){
-   let x=[292,370,1070,1153][i]
+   let x=[260,343,1097,1180][i]
+   line([x-38,680,x-38,769,x-29,778,x+31,778,x+38,769,x+38,680],'#2b607e',1,'#06253aaf')
+   const c=[cyan,cyan,'#a3b7ff','#f37dff'][i]
+   line([x-10,663,x,657,x+10,663,x,670,x-10,663],c,1.6)
+   if(i<=1)line([x-10,668,x,675,x+10,668],c,1.6)
    label(s,x,706,18,dim,'center');label(n,x,745,28,white,'center',63,true)
   }
   if(state.paintHand){
@@ -104,22 +164,69 @@ export function hud(g,images,state){
   const t=fx.progress,alpha=Math.min(1,(1-t)*7,t*10)
   g.globalAlpha=Math.max(0,alpha)
   if(cut){
-   const im=images[p],text=event.kind.toUpperCase()+' SUMMON'
+   const text=event.kind.toUpperCase()+' SUMMON'
+   const faceSeq=images[p==='y'?'facesY':'facesA']
+   const syllable=t<.16?0:t<.27?1:t<.39?2:t<.48?1:t<.77?2:t<.84?1:0
+   const bust=faceSeq?.[syllable]||images[p==='y'?'cutY':'cutA'],im=bust||images[p]
    if(im?.width&&fx.major){
-    g.save();g.translate(-148+Math.min(1,t*6)*120,0)
-    const grad=g.createLinearGradient(0,0,562,0);grad.addColorStop(0,'#090d34ed');grad.addColorStop(1,'#00102100')
-    g.fillStyle=grad;g.fillRect(0,130,563,525)
-    for(let j=0;j<22;j++){const y=144+j*23;line([0,y,Math.sin(j*76)*90+293,y-54],accent+'6e',1.5)}
-    g.shadowColor=accent;g.shadowBlur=26;g.drawImage(im,0,0,im.width,im.height*.42,-33,108,512,466)
+    const intro=ramp(.1,.238,t),exit=ramp(.786,.93,t)
+    g.save();g.globalAlpha*=intro*(1-exit)
+    g.translate(-147+intro*147-exit*111,0)
+    const grad=gradient(0,0,548,0,'#070d3add','#0713406c','#00102100')
+    g.fillStyle=grad;g.fillRect(0,99,548,475)
+    for(let j=0;j<18;j++){
+     const y=151+j*25,r=195+Math.cos(j*3.12)*96
+     line([0,y,r+160*t,y-78],accent+'68',j%4?1:3)
+    }
+    g.shadowColor=accent;g.shadowBlur=18
+    if(bust)g.drawImage(im,-55,88,474,474)
+    else g.drawImage(im,0,0,im.width,im.height*.31,-86,93,569,491)
     g.restore()
    }
-   panel(24,574,540,166,accent)
-   label(names[p].toUpperCase(),48,611,22,accent)
-   label(text,48,655,32,white,'left',485,true)
-   const sub=event.scales?.length?'SCALES '+event.scales.join('  |  ')+'    '+event.group.map(k=>cards[k].name).join(' + '):event.materials?.map(c=>cards[c.key].name+'  '+stat(cards[c.key])).join('  +  ')
-   copy(sub||'Go, '+d.name+'!',48,691,482,20,dim,2)
-   panel(920,639,493,129,accent)
-   label(d.name.toUpperCase(),944,683,28,white,'left',437,true);label(stat(d)+'      '+stats(d),944,733,26,amber,'left',444)
+   const sub=event.scales?.length?'SCALES '+event.scales.join('  |  ')+'    '+(event.group||[event.key]).map(k=>cards[k].name).join(' + '):event.materials?.map(c=>{
+    const piece=cards[c.key]
+    return (c.zone?c.zone+'  ':'')+(piece?.tuner?'Tuner  ':'')+(piece?.name||'Material')+'  '+(piece?.level?'LV '+piece.level:piece?stat(piece):'')
+   }).join('  +  ')
+   if(fx.major){
+    const plate=gradient(0,526,0,700,'#041730e9','#071535e1','#0b254cba')
+    g.save()
+    g.shadowColor=accent;g.shadowBlur=9
+    g.scale(.805,1)
+    line([0,696,61,543,552,543,497,696],accent,1.6,plate)
+    line([12,700,497,700,538,593],accent+'91',2.7)
+    line([25,552,49,512,308,512,282,552],accent,2,dark)
+    label(names[p].toUpperCase(),66,540,22,white,'left',212)
+    g.shadowBlur=0
+    if(event.materials?.length===2&&sub){
+     const [first,second]=sub.split('  +  ')
+     label(first,70,583,21,white,'left',425)
+     label('+  '+second,62,608,21,white,'left',419)
+    }else copy(sub||d.name,70,585,425,21,white,2)
+    label(text,53,644,23,white,'left',440)
+    g.shadowBlur=10
+    label(d.name,39,680,31,accent,'left',445,true)
+    g.restore()
+   }
+   const shift=fx.major?(1-ramp(.46,.62,t))*93:0
+   g.save();g.translate(shift+240,0);g.scale(.8333,1)
+   g.globalAlpha*=fx.major?ramp(.37,.61,t):1
+   line([914,766,967,655,1420,655,1367,766],accent,2,gradient(935,0,1399,0,'#0d1a43ee','#03081bf5','#1c1740dd'))
+   line([944,729,1386,729],accent+'96',1.6)
+   line([1390,737,1416,681],accent,5)
+   label(d.name.toUpperCase(),978,688,26,white,'left',416,true)
+   if(!fx.major)label(text,971,715,18,cyan,'left',218)
+   else if(d.level){
+    for(let i=0;i<d.level;i++){
+     const x=977+21*i,y=709
+     g.beginPath();g.arc(x,y,8.4,0,Math.PI*2);g.fillStyle='#df4c14';g.fill()
+     const coords=[]
+     for(let j=0;j<10;j++){const a=j*Math.PI/5,r=j%2?3.44:7.23;coords.push(x+r*Math.sin(a),y-r*Math.cos(a))}
+     line(coords,'#ffd269',.58,'#ffe65b')
+    }
+   }
+   label(stat(d)||text,1371,716,20,amber,'right',220)
+   label(stats(d),955,757,22,white,'left',392,true)
+   g.restore()
   }else{
    const destination=state.before?.players[p==='y'?'a':'y'].field.find(c=>c.id===event.target)
    const text=event.type==='attack-impact'?d.name+' → '+(event.target?(cards[destination?.key]?.name||'Set monster'):'Direct attack'):event.type==='turn'?names[p].split(' ')[0]+' • TURN '+event.turn:describe(event)
