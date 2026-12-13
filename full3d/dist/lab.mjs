@@ -34,12 +34,23 @@ $('done').onclick=()=>dialog.close()
 $('camera').onclick=()=>{$('camera').textContent='Cam '+(state.angle=state.angle==='A'?'B':'A')}
 $('tempo').onchange=()=>settings.tempo=$('tempo').value
 $('audio').onclick=()=>{audio.start();settings.mute=!settings.mute;$('audio').textContent=settings.mute?'Sound off':'Sound on'}
+const prompts={
+ SELECT_IDLECMD:'Choose a play',SELECT_BATTLECMD:'Battle Step',SELECT_PLACE:'Choose an open zone',
+ SELECT_POSITION:'Choose battle position',SELECT_EFFECTYN:'Optional effect',SELECT_YESNO:'Confirm choice',
+ SELECT_UNSELECT_CARD:'Select or remove materials',SELECT_TRIBUTE:'Choose Tributes',SELECT_CARD:'Choose cards',
+ SELECT_CHAIN:'Respond or pass',SELECT_OPTION:'Choose an effect',SORT_CARD:'Order cards'
+}
 function show(){
  const v=state.view
  if(!v||busy||clips.length||state.fx)return
  const names=xs=>xs.map(c=>cards[c.key]?.name||'Set').join(' · ')
  const last=v.events.at(-1)
- status(v.result?'Finished · '+(v.result.winner==='y'?'Yukira':'Agoni')+' wins':v.request.replaceAll('_',' ')+'   /   '+(last?describe(last):'Your decision')+'   ·   Opponent hand '+v.players.a.handCount)
+ const stack=v.chain.map(e=>'CL'+e.chain+' '+(cards[e.key]?.name||'Effect')).join(' → ')
+ const waiting=v.attempts?.length?'Summon pending · '+names(v.attempts):''
+ const context=[waiting,stack].filter(Boolean).join('  /  ')||(last?describe(last):'Your decision')
+ const result=v.result?.winner?(v.result.winner==='y'?'Yukira':'Agoni')+' wins':'Draw'
+ status(v.result?'Finished · '+result:(prompts[v.request]||'Choose a response')+'   /   '+context+'   ·   Opponent hand '+v.players.a.handCount)
+ $('panel').scrollTop=0
  $('hand').textContent='Hand  /  '+names(v.hand)+'     •     S/T  /  '+names(v.players.y.spells)+'     •     Rival S/T  /  '+names(v.players.a.spells)
  $('choices').replaceChildren()
  for(const action of v.actions){

@@ -5,7 +5,7 @@ export const stat=d=>d.link?'LINK '+d.link+'  '+d.markers.join(' '):d.rank?'RANK
 export const stats=d=>d.level||d.rank||d.link?'ATK '+d.atk+(d.link?'':'   DEF '+d.def):''
 export function describe(e){
  const name=cards[e.key]?.name||'',who=names[e.player]?.split(' ')[0]||''
- const text={summon:e.kind+' summon',draw:'Drew 1 card',search:'Search',set:'Set '+e.zone,turn:'Turn '+e.turn,phase:phases[e.phase],damage:'−'+e.amount+' LP',cost:'Paid '+e.amount+' LP',activate:'Chain '+e.chain,resolve:e.negated?'Negated':'Resolved',negate:'Negated effect','negate-summon':'Summon negated',attack:'Attack',attempt:'Summon attempt',scale:'Scale '+e.scale,position:e.position,result:e.reason,move:e.reason}
+ const text={summon:e.kind+' summon',draw:'Drew 1 card',search:'Search',set:'Set '+e.zone,turn:'Turn '+e.turn,phase:phases[e.phase],damage:'−'+e.amount+' LP',cost:'Paid '+e.amount+' LP',activate:'Chain '+e.chain,resolve:e.negated?(e.negation==='activation'?'Activation negated':e.negation==='effect'?'Effect negated':'Negated'):'Resolved',negate:'Negated effect','negate-summon':'Summon negated',attack:'Attack',attempt:'Summon attempt',scale:'Scale '+e.scale,position:e.position,result:e.reason,move:e.reason}
  return [who,text[e.type]||e.type,name].filter(Boolean).join(' · ')
 }
 export const useEvent=e=>e.type!=='move'||['destroy-effect','destroy-battle','return','banish','detach-material','hand-limit'].includes(e.reason)

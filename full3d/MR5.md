@@ -24,3 +24,7 @@ WebAssembly on the rendering thread risks frame stalls during Lua chains. A dedi
 This adapter covers the Synchron test profile. Handle additional multi-place, sum, sort, announce, counters, multi-tribute, linked zones, exact timing and card revision comparisons before enabling other decks. Numeric option labels and complex multi-selection summaries need localization. Dynamic tuner substitution, slot changes during control swaps and material provenance in unusual simultaneous procedures need further tests. Unavailable CDN, failed Lua verification or unsupported prompts stop the Lab. The original local game remains available. Neither MR5 nor the dated list establishes commercial service equivalence. No access to proprietary game services.
 
 The optional first argument of qa/import-registry.mjs is a JSON array of extra numeric passcodes. This only adds metadata. Script SHA pinning, race and archetype mapping, proof scenarios and the enabled list are independent of the import.
+
+### Summon and activation response regression
+
+Run `node qa/negation.mjs` alongside the interaction suite before release. This exercises two distinct Solemn Warning windows against Junk Meister, pays the real cost, checks the public field before the decision and confirms there is no success event. During that window a face-up attempt is named in the decision panel. It enters the visual formation only after confirmation. CHAIN_NEGATED and CHAIN_DISABLED are reported separately.

@@ -29,7 +29,11 @@ export function engine({O,lib,scripts},seed=1,decks=[deck,deck]){
   case 'NEW_PHASE':phase=({1:'draw',2:'standby',4:'main1',256:'main2',512:'end'})[m.phase]||'battle';break
   case 'MOVE':
    if(m.from.location===4){
-    pending=pending.filter(p=>p.card!==slot(m.from))
+    const attempt=pending.find(p=>p.card===slot(m.from))
+    if(attempt){
+     pending=pending.filter(p=>p!==attempt)
+     if(m.reason&1)emit({type:'negate-summon',player:attempt.player,key:attempt.key,card:attempt.card})
+    }
     const c=db[m.card]
     if(c&&m.reason&8&&m.reason&0x80000&&m.from.position&5)materials.push({id:slot(m.from),key:key(c.code),level:levels.get(slot(m.from))??c.level,tuner:c.line.includes('Tuner'),place:'field',zone:zone(m.from.sequence)})
    }
@@ -43,7 +47,11 @@ export function engine({O,lib,scripts},seed=1,decks=[deck,deck]){
   }
   case 'SPSUMMONED':case 'SUMMONED':case 'FLIPSUMMONED':pending.forEach(emit);pending=[];break
   case 'CHAINING':chain.push({type:'activate',player:seats[m.controller],key:key(m.code),chain:chain.length+1});emit(chain.at(-1));break
-  case 'CHAIN_DISABLED':case 'CHAIN_NEGATED':if(chain[m.chain_size-1])chain[m.chain_size-1].negated=true;break
+  case 'CHAIN_DISABLED':case 'CHAIN_NEGATED':{
+   const link=chain[m.chain_size-1]
+   if(link){link.negated=true;link.negation=n==='CHAIN_DISABLED'?'effect':'activation'}
+   break
+  }
   case 'CHAIN_SOLVED':if(chain.length)emit({...chain.pop(),type:'resolve'});break
   case 'CHAIN_END':chain=[];break
   case 'BATTLE':{
@@ -82,7 +90,7 @@ export function engine({O,lib,scripts},seed=1,decks=[deck,deck]){
   for(const [i,p] of field.players.entries()){
    const s=seats[i]
    const monsters=q(i,4).map((c,j)=>{
-    if(!c)return null
+    if(!c||pending.some(a=>a.card===slot({controller:i,sequence:j})))return null
     const face=!!(c.position&5)
     return {id:slot({controller:i,sequence:j}),controller:s,zone:zone(j),face,position:c.position&3?'attack':'defense',...(face?{key:key(c.code),level:c.level,atk:c.attack,def:c.defense}:{})}
    }).filter(Boolean)
@@ -91,7 +99,7 @@ export function engine({O,lib,scripts},seed=1,decks=[deck,deck]){
   }
   const own=viewer===0||viewer===1
   return {player:seats[viewer],turn,turnPlayer:seats[active],phase,players,hand:own?q(viewer,2).map(c=>({key:key(c.code)})):[],chain:structuredClone(chain),result,
-    events:structuredClone(events),request:own&&viewer===player&&!result?request:null,actions:actions(viewer),step}
+    attempts:pending.map(({player,key})=>({player,key})),events:structuredClone(events),request:own&&viewer===player&&!result?request:null,actions:actions(viewer),step}
  }
  function actions(viewer){
   return viewer===player?options.map(({verb,label,code},i)=>({verb,label,code,id:step+'-'+i})):[]
