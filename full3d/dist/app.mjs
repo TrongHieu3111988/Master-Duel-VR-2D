@@ -36,10 +36,10 @@ function preferences(){
 function lobby(){
  close();g?.close();g=null;busy=false;coach=false;decision=null;handing=false;pinned=false;stack=[];drive={};explore=false
  Object.assign(state,{mode:'title',speed:settings.reduce?0:36,lead:settings.rider,view:null,fx:null,info:null,angle:'A',lane:-1.3,steer:0,gap:5})
- ui.innerHTML='<div class="cover"></div><div class="lobby"><div class="brand"><i></i> MASTER DUEL <b>VR</b></div><div class="lobbyCore"><div class="caps cyan">Neo-Tokyo　 /　 Riding Duel</div><h1>Meridian<span>Circuit</span></h1>'+primary('PLAY DUEL','play').replace('primary','primary go')+'<div class="lobbyLinks">'+btn('Deck builder','decks')+btn('Collection','collection')+btn('Free ride','ride')+btn('Studio','studio')+btn('MR5 Lab','mr5')+'</div></div><div class="lobbyFoot"><span class="dim">UNOFFICIAL　 /　 V2.1 DEV  /  LOCAL RULES 04</span><span class="cyan">'+(software?'WebGL2 unavailable · tactical mode':cpu?'CPU 3D　 •　 BAY ROUTE':'NEO-TOKYO　 •　 BAY ROUTE')+'</span></div></div><div class="corner">'+btn('Card status','coverage')+btn('Settings','settings')+btn('How to play','help')+'</div>'
+ ui.innerHTML='<div class="cover"></div><div class="lobby"><div class="brand"><i></i> MASTER DUEL <b>VR</b></div><div class="lobbyCore"><div class="caps cyan">Neo-Tokyo　 /　 Riding Duel</div><h1>Meridian<span>Circuit</span></h1>'+primary('PLAY DUEL','play').replace('primary','primary go')+'<div class="lobbyLinks">'+btn('Deck builder','decks')+btn('Collection','collection')+btn('Free ride','ride')+btn('Studio','studio')+btn('Legacy 04','legacy')+'</div></div><div class="lobbyFoot"><span class="dim">UNOFFICIAL　 /　 V2.2 DEV  /  MR5</span><span class="cyan">'+(software?'WebGL2 unavailable · tactical mode':cpu?'CPU 3D　 •　 BAY ROUTE':'NEO-TOKYO　 •　 BAY ROUTE')+'</span></div></div><div class="corner">'+btn('MR5 Lab','mr5')+btn('Settings','settings')+btn('How to play','help')+'</div>'
 }
 function setup(){
- modal('Riding Duel','<div class="fields">'+picker('rule','Mode',['Standard','Training','Local 2P','Race for initiative'])+picker('rider','Seat one',names)+picker('deck','Your deck',deckNames())+picker('rival','Opponent deck',deckNames())+picker('paint','Motorcycle trim',['Factory','Chrome','Midnight'])+picker('difficulty','AI level',['Beginner','Normal','Advanced','Expert'])+checkbox('race','Starting grid')+'</div><p>Standard uses a coin toss. Training suggests moves and offers optional AI play. In Local 2P, pass the device behind a privacy screen. Online play is unavailable.</p><p class="gold">Aurora includes Level 8 Synchro routes. Choose Actions to select materials. Local limits apply.</p>'+primary('Start duel','start'))
+ modal('Legacy 04 · Local rules','<div class="fields">'+picker('rule','Mode',['Standard','Training','Local 2P','Race for initiative'])+picker('rider','Seat one',names)+picker('deck','Your deck',deckNames())+picker('rival','Opponent deck',deckNames())+picker('paint','Motorcycle trim',['Factory','Chrome','Midnight'])+picker('difficulty','AI level',['Beginner','Normal','Advanced','Expert'])+checkbox('race','Starting grid')+'</div><p>Standard uses a coin toss. Training suggests moves and offers optional AI play. In Local 2P, pass the device behind a privacy screen. Online play is unavailable.</p><p class="gold">Aurora includes Level 8 Synchro routes. Choose Actions to select materials. Local limits apply.</p>'+primary('Start duel','start'))
  bind(['rule','rider','deck','rival','difficulty','race','paint'])
 }
 function start(){local=settings.rule==='Local 2P';training=settings.rule==='Training';seat=settings.rider;state.lead=seat;state.paint=settings.paint;close();if(settings.race||settings.rule==='Race for initiative')race(false);else toss()}
@@ -203,7 +203,8 @@ function act(str){
  const [a,k]=str.split(':')
  audio.start();audio.click()
  if(a==='close')close()
- if(a==='play')setup()
+ if(['play','decks','collection'].includes(a))location.assign('./ride.html'+(a==='play'?'':'#decks'))
+ if(a==='legacy')setup()
  if(a==='start'){if(!library()[settings.deck])settings.deck='aurora';if(!library()[settings.rival])settings.rival='horizon';start()}
  if(a==='first')duel(k)
  if(a==='rematch'){lobby();start()}
@@ -217,7 +218,7 @@ function act(str){
  if(a==='coverage')dashboard(modal,scene3d?.registry)
  if(a==='ride')race(true)
  if(a==='skiprace')toss(null)
- if(a==='decks'||a==='collection')builder({modal,close,notify,collection:a==='collection',active:settings.deck,choose:k=>{settings.deck=k;if(!library()[settings.rival])settings.rival='horizon';save()}})
+ if(a==='legacy-decks')builder({modal,close,notify,collection:a==='collection',active:settings.deck,choose:k=>{settings.deck=k;if(!library()[settings.rival])settings.rival='horizon';save()}})
  if(a==='reveal'){close();request({op:'reveal'})}
  if(a==='skip'&&state.fx){audio.skip?.();if(stack.some(x=>x.event.type==='turn')&&settings.autoCamera)state.angle=state.view.turnPlayer==='y'?'A':'B';stack=[];state.fx=null;present()}
  if(a==='menu')menu()

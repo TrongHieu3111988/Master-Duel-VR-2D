@@ -1,7 +1,7 @@
 import {requestArt} from './artwork.mjs'
 import {acting,stageSummon,riderBounds} from './direction.mjs'
 import {softwareRenderer} from './cpu.mjs'
-import {manager,bake} from './holo.mjs'
+import {manager,bake,fxColor} from './holo.mjs'
 import {T,V,group} from './parts.mjs'
 import {bike} from './rider.mjs'
 import {city,route} from './city.mjs'
@@ -48,7 +48,7 @@ export function scene(canvas,w,h,settings,loader=async file=>(await new GLTFLoad
   camera.updateProjectionMatrix()
   camera.position.copy(C.applyQuaternion(k.q).add(k.p));camera.up.copy(k.Y);camera.lookAt(L.applyQuaternion(k.q).add(k.p));camera.updateMatrixWorld()
   updateFx(Tm,fx?.event.type==="attack-impact"&&state.before?state.before:view,fx,b,lead,camera,state.before,riders)
-  tick(Tm,camera)
+  tick(Tm,camera,intensity*(fx?.flash??.8)*(.42+.58*Math.exp(-((cut-.543)**2)/.013)),fxColor(fx?.event.kind,fx?.event.player))
   renderer.render(root,camera)
   if(!settings.capture&&!settings.cpu&&dt>0){
    ms=.96*ms+.04*dt*1000

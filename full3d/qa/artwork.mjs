@@ -4,7 +4,7 @@ import {resolve,dirname} from 'node:path'
 import {createHash} from 'node:crypto'
 import {execFileSync} from 'node:child_process'
 import {createCanvas,loadImage,Path2D} from '@napi-rs/canvas'
-import {cards} from '../dist/core/local-duel.mjs'
+import {cards} from '../dist/core/presentation.mjs'
 const job=process.argv[2],j=JSON.parse(read(job)),c=cards[j.key]
 if(!Object.hasOwn(cards,j.key)||c.type!=='monster'||c.name!==j.name||(c.cid??null)!==(j.cid??null)||!['owner-private','public-approved'].includes(j.scope)||!j.provenance||!['S','A','B'].includes(j.tier))throw Error('Check identity, provenance, scope and tier')
 const src=read(resolve(dirname(job),j.source)),im=await loadImage(src)
@@ -27,7 +27,11 @@ const W=r-l+17,H=b-t+17,base='art/holograms/'+(c.cid||j.key),dst='dist/'+base
 mkdirSync(dirname(dst),{recursive:true})
 const master=createCanvas(W,H)
 master.getContext('2d').drawImage(ctx.canvas,8-l,8-t)
-const config={...j,source:undefined,matte:undefined,crop:undefined,mask:undefined,fade:undefined,sourceHash:createHash('sha256').update(src).digest('hex'),width:W,height:H,alpha:base+'-alpha.png',emissive:j.emission?base+'-light.png':null,full:base+'.webp',low:base+'-low.webp',pivot:j.pivot||[.5,.5],offset:j.offset||[0,0],summon:c.extra||'standard',layers:j.layers||[],depth:j.depth||null}
+let cx=0,cy=0
+for(let y=t;y<=b;y++)for(let x=l;x<=r;x++)if(a[(x+y*w)*4+3]){cx+=x;cy+=y}
+const bounds=[l,t,r+1,b+1],edge=l===0||r===w-1||t===0||b===h-1
+const pivot=[.5+(cx/count-l+8-W/2)/W*.23,.5+(cy/count-t+8-H/2)/H*.23]
+const config={bounds,review:edge?'verify crop at source boundary':'reviewed alpha',category:c.raceName||'monster',idle:c.attribute==='WIND'?'flying':'floating',attack:'projectile',cut:W/H>1.6?'wide':H/W>1.4?'tall':'standard',scale:c.level>=7?1.06:c.level<3?.74:.92,tier:'B',...j,source:undefined,matte:undefined,crop:undefined,mask:undefined,fade:undefined,sourceHash:createHash('sha256').update(src).digest('hex'),width:W,height:H,alpha:base+'-alpha.png',emissive:j.emission?base+'-light.png':null,full:base+'.webp',low:base+'-low.webp',pivot:j.pivot||pivot,offset:j.offset||[0,0],summon:c.extra||'standard',layers:j.layers||[],depth:j.depth||null}
 for(const [suffix,scale] of [['',1],['-low',Math.min(1,512/Math.max(W,H))]]){
  const w=Math.round(W*scale),h=Math.round(H*scale),g=createCanvas(w,h).getContext('2d')
  g.imageSmoothingQuality='high';g.drawImage(master,0,0,w,h)

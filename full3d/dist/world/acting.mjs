@@ -31,9 +31,12 @@ export function keyPose(action,p,pose,t,v,lean,id){
  const brake=action==='brake'?g||.5:0
  const tilt=.66+.12*rush+.02*Math.sin(t*4.2)+.13*throttle-.15*brake-.31*effort-.16*hit+.12*down
  const lift=(id==='a'?-.06:0)-tilt-.08-.14*effort+.17*hit+.42*down+.02*Math.sin(t*3.6)
+ const windup=action==='synchro'?smoothstep(p,.04,.18)*(1-smoothstep(p,.18,.34)):0
+ const release=action==='synchro'?smoothstep(p,.25,.41)*(1-smoothstep(p,.52,.77)):0
+ if(g>0){wrist.z+=g*(.064*windup-.09*release);wrist.x+=g*.046*release}
  const stretch=path?g*(.6+.4*Math.sin(Math.PI*p)):0
  return {wrist,side,contact,tilt,lift,hit,down,effort,rush,stretch,
-  twist:-side*stretch*(action==='synchro'?.23-.08*Math.cos(p*9):.18),bank,ear:bank*.6+.05*Math.sin(.99*t)+effort*(.25-.42*p),
+  twist:-side*stretch*(action==='synchro'?.21-.14*windup+.09*release:.18),bank,ear:bank*.6+.05*Math.sin(.99*t)+effort*(.25-.42*p),
   look:bank*.5+.08*Math.sin(.95*t)-side*effort*.24,grin:action==='victory'||action==='draw'?g:0}
 }
 export function facePose(faces,t,s){

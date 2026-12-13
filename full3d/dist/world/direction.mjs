@@ -14,9 +14,11 @@ export function stageSummon(C,L,fx,b,settings){
  const t=fx.progress,k=fx.event.kind,swivel=({xyz:1,fusion:-1,link:.34,ritual:.08,synchro:.5,pendulum:-.58})[k]??0
  const lift=ramp(t,.02,.31)*(1-ramp(t,.86,1)),launch=ramp(t,.27,.53)
  const interval=(t-.61)*swivel,far=b>.5
- const x=1.6+interval*2,z=(far?-5:0)+(far?-1:1)*(5.2+2.08*launch)
+ const run=ramp(t,.22,.47)*(1-ramp(t,.52,.76))
+ const drive=k==='synchro'?1.32*run:k==='fusion'?.58*run:k==='xyz'?-.74*run:0
+ const x=1.6+interval*2-drive*.32,z=(far?-5:0)+(far?-1:1)*(5.2+2.08*launch-drive)
  C.lerp(V(x,k==='ritual'?1.68:.97+Math.cos(t*5)*.18,z),lift)
- L.lerp(V(-.81+interval,1.65+.38*launch,-2.25),lift)
+ L.lerp(V(-.81+interval,1.65+.38*launch+.22*drive,-2.25),lift)
  return lift
 }
 export function riderBounds(camera,bikes){

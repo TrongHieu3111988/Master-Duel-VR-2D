@@ -27,6 +27,28 @@ function disposeTree(o){
  })
 }
 function strike(f,col,animate,style){
+ const tint={fire:0xff752d,ice:0x8cdfff,lightning:0xffe672,magic:0xff7de9,mechanical:0x8be9ff,charge:0xf6ffff}
+ if(tint[style]){
+  col=tint[style]
+  const cargo=group(f)
+  for(let i=0;i<5;i++){
+   const a=i*tau/5
+   if(style==='mechanical'||style==='magic'||style==='charge'){
+    const gate=ring(cargo,flat(i%2?col:0xffffff),.08+i*.055,.012,0,0,-.15*i,style==='mechanical'?6:24)
+    gate.rotation.x=style==='magic'?i*.68:0
+   }else if(style==='lightning'){
+    let start=[0,0,0]
+    for(let j=1;j<=7;j++){
+     const next=[Math.cos(a+j)*.18,Math.sin(a-j)*.17,-.19*j]
+     rod(cargo,flat(i%2?col:0xffffff),start,next,.014);start=next
+    }
+   }else{
+    const shard=mesh(cargo,new T.OctahedronGeometry(.095),flat(i%2?col:0xffffff),Math.cos(a)*.14,Math.sin(a)*.14,-i*.12)
+    shard.scale.z=style==='fire'?4.8:2.5
+   }
+  }
+  animate(p=>{cargo.rotation.z=p*13;cargo.position.z=ramp(.17,.54,p)*4;cargo.visible=p>.15&&p<.66;cargo.scale.setScalar(.15+.92*Math.sin(Math.PI*ramp(.13,.68,p)))})
+ }
  const charge=glow(f,col,0,0,0,1.45,1.45,.9)
  const impact=glow(f,0xffedd0,0,0,4,2.4,2.4,0)
  animate((p,t,strength)=>{
@@ -133,15 +155,21 @@ export function manager(stage,settings={}){
     const f=delta>0&&delta<.16&&!settings.cut&&!settings.reduce?1-Math.exp(-delta*12):1
     const slot=m.slot??={...cell}
     for(const k of Object.keys(cell))slot[k]+=(cell[k]-slot[k])*f
-    const bob=settings.reduce?0:({grounded:0,flying:.017,floating:.01}[rec.idle]||0)*Math.sin(t*2.08+i)
+    const bob=settings.reduce?0:({grounded:.002,flying:.017,floating:.01}[rec.idle]||0)*Math.sin(t*(rec.category==='dragon'?1.29:rec.category==='mechanical'?2.63:2.08)+i)
     let size=Math.min(w*9.45*slot.w/m.width,h*9.45*slot.h/m.height)*rec.scale
-    const pos=locate(slot.x+rec.offset[0],slot.y+bob+rec.offset[1],slot.depth)
+    const hero=!!rec.full,room=units.length===2&&units.filter(x=>x.face&&record(x.key).full).length===1
+    size*=hero?(room?1.26:1):units.length===1?.74:room?.76:.92
+    const offset=room?(hero?-.025:.032)*(i?-1:1)*(seat===lead?-1:1):0
+    const pos=locate(slot.x+rec.offset[0]+offset,slot.y+bob+rec.offset[1]+(units.length===1&&!hero?.028:0),slot.depth)
     let open=active?(major?ramp(.445,.622,p):ramp(0,.45,p)):1
     let roll=c.position==='defense'?-.125:0,energy=pulse+hit
     if(material>=0){
      const u=ramp(.12,.485,p),n=materials.length
      const angle=material*tau/n+u*(e.kind==='fusion'?5.7:e.kind==='xyz'?7.8:.94)
-     const radius=(1-u)*.31
+     const radius=(1-u)*(e.kind==='xyz'?.42:.31)
+     if(e.kind==='ritual')pos.lerp(locate(.19+radius*Math.sin(angle),.02+u*.49,10),u)
+     else if(e.kind==='link')pos.lerp(locate(.2+radius*Math.sign(Math.cos(angle)),.28+radius*Math.sign(Math.sin(angle)),10),u)
+     else
      pos.lerp(locate(.197+radius*Math.cos(angle),.276+radius*Math.sin(angle)*.7,9.7),ramp(0,.52,u))
      size*=1+.25*Math.sin(u*Math.PI)-.62*u
      open=1-ramp(.265,.49,p);energy=.6+u

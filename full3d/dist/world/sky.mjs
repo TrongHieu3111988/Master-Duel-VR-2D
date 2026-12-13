@@ -92,9 +92,11 @@ export function asphalt(low){
    }
  }))
  const mat=flat(0xffffff,{map,side:T.DoubleSide})
+ mat.userData.roadLight={value:new T.Vector3()}
  mat.onBeforeCompile=shader=>{
+  shader.uniforms.roadLight=mat.userData.roadLight
   shader.uniforms.neonMap={value:bands}
-  shader.fragmentShader='uniform sampler2D neonMap;\n'+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+  shader.fragmentShader='uniform vec3 roadLight; uniform sampler2D neonMap;\n'+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
    float edge=abs(vMapUv.x-.5)*2.;
    float s=vMapUv.y;
    float x=vMapUv.x;
@@ -105,8 +107,10 @@ export function asphalt(low){
    float rim=smoothstep(.38,.99,edge);
    float arc=pow(max(0.,cos(4.82*s)),12.);
    vec3 neon=mix(vec3(.02,.48,1.),vec3(.92,.06,.45),smoothstep(.1,.9,sin(s*.84+x*2.)));
+   float stripLight=pow(max(0.,1.-abs(edge-.41+sin(s*65.)*.01)*3.),3.);
+   diffuseColor.rgb+=roadLight*(.025+.69*stripLight*roughness+.13*rim)*(.68+.32*arc);
    diffuseColor.rgb+=neon*(.003+.024*rim+rim*rim*.11)
-    +(glare*1.92+lamp*.88)*(.32+rim*.62)*roughness
+    +(glare*2.12+lamp*1.04)*(.32+rim*.62)*roughness
     +vec3(.21,.36,.63)*arc*(.042+.25*rim)*roughness
     +neon*pow(max(0.,1.-abs(edge-.72)*5.),3.)*(.022+.079*roughness)
       *(.73+.26*sin(s*28.+sin(s*163.)*2.));

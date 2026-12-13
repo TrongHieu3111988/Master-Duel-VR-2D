@@ -127,7 +127,19 @@ export function summonStage(f,e,col,animate,low=false){
    streaks.scale.set(.74+travel*.65,.74+travel*.65,1)
    streaks.material.opacity=Math.sin(travel*Math.PI)*flash*.72
   })
+  // Stardust wakes follow the selected stars into the vanishing point.
   if(e.key==='stardust'){
+   for(let i=0;i<count;i++){
+    const trace=strip(core,(u,j)=>{
+     const a=i*tau/count+u*2.49
+     return radial(.15+u*2.69+j*.034,a,-4.2+u*5.49)
+    },32,i%2?0x58ecff:0xd9fff3,.71)
+    animate((p,t,brightness)=>{
+     const u=ramp(.23,.59,p)
+     trace.visible=u>0&&u<1;trace.rotation.z=1.2*u
+     trace.scale.setScalar(.25+u*.88);trace.material.opacity=brightness*Math.sin(u*Math.PI)*.84
+    })
+   }
    for(let i=0;i<(low?5:11);i++){
     const star=seal(core,'star',i%3?0xbeffff:white,.22)
     animate((p,t,flash)=>{
@@ -158,7 +170,7 @@ export function summonStage(f,e,col,animate,low=false){
     spiral.renderOrder=band
    }
   }
-  animate(p=>{vortex.rotation.z=9*p;vortex.scale.setScalar(.02+ramp(.09,.34,p)*(1-.27*ramp(.45,.72,p)))})
+  animate(p=>{vortex.rotation.z=5*p+6*ramp(.26,.54,p);vortex.position.z=-.86+1.18*ramp(.44,.56,p);vortex.scale.setScalar(.02+ramp(.09,.34,p)*(1-.27*ramp(.45,.72,p)))})
  }else if(k==='xyz'){
   const hole=ball(core,0x090117,0,0,-1.63,1.52)
   const disk=group(core,0,0,-1.48)
@@ -166,7 +178,7 @@ export function summonStage(f,e,col,animate,low=false){
    const band=strip(disk,(u,j)=>radial(1.5+i*.095+j*(i?.027:.17),u*(i?4.8:tau)+i*2,0),65,i%2?0xff9c47:0xffdfbd,i?.7:1)
    if(i>0)band.rotation.x=1.16+.061*i
   }
-  animate(p=>{disk.rotation.z=-p*1.9;hole.scale.setScalar(1.49*(1-.43*ramp(.44,.7,p)));disk.scale.setScalar(1-.26*ramp(.44,.7,p))})
+  animate(p=>{disk.rotation.x=.52*(1-ramp(.18,.53,p));disk.rotation.z=-p*1.9;hole.scale.setScalar(1.49*(1-.43*ramp(.44,.7,p)));disk.scale.setScalar(1-.26*ramp(.44,.7,p))})
  }else if(k==='ritual'){
   for(let i=0;i<3;i++){
    const altar=seal(core,'altar',[0x61f3ff,0xffcb57,0x91a9ff][i],i===1?1.54:2.48,.85)

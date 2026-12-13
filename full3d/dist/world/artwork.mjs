@@ -21,8 +21,9 @@ export function placement(k,value){
 const cache=new Map(),pending=new Map(),badges=new Map()
 export function record(k){
  const d=cards[k],a=catalog[d?.cid||k]
- if(a&&a.key===k&&a.name===d.name&&a.cid===d.cid&&['owner-private','public-approved'].includes(a.scope))return adjusted(k,a)
- return {key:k,cid:d?.cid,tier:'C',scope:'no approved artwork',idle:'floating',cut:'standard',attack:'projectile',pivot:[.5,.5],offset:[0,0],scale:1}
+ if(a&&(a.key===k||d?.code&&k==='ocg'+d.code)&&a.name===d.name&&a.cid===d.cid&&['owner-private','public-approved'].includes(a.scope))return adjusted(k,a)
+ const attack=({FIRE:'fire',WATER:'ice',LIGHT:'lightning',DARK:'magic'})[d?.attribute]
+ return {key:k,cid:d?.cid,tier:'C',scope:'no approved artwork',idle:'floating',cut:'standard',attack:d?.raceName==='Machine'?'mechanical':d?.raceName==='Warrior'?'slash':attack||'projectile',pivot:[.5,.5],offset:[0,0],scale:1}
 }
 export const imageFor=k=>(cache.get(k+false)||cache.get(k+true))?.image
 export function requestArt(k,low=false){

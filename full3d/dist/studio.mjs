@@ -6,8 +6,8 @@ import * as holo from './world/holo.mjs'
 import {scene} from './world/scene.mjs'
 import {hud,portrait} from './world/hud.mjs'
 import {GLTFLoader} from './vendor/addons/loaders/GLTFLoader.js'
-import {cards,decks,createLocalDuel} from './core/local-duel.mjs'
-import {choose} from './core/brain.mjs'
+import {cards} from './core/presentation.mjs'
+
 import {names,queue} from './core/display.mjs'
 
 const riding={ride:'Riding idle',acceleration:'Acceleration',brake:'Braking',corner:'Cornering'}
@@ -149,28 +149,14 @@ export function createStudio(canvas,width,height,load=loadFile){
 
 // Observe a real, independent AI duel. A failed or negated attempt is never a preview.
 export async function findEvent(kind,cancelled=()=>false,tempo="Full"){
- const deck=({attack:'aurora',stardust:'aurora',synchro:'meridian',fusion:'forge',xyz:'orbit',ritual:'shrine',pendulum:'pulse',link:'horizon'})[kind]
- if(!decks[deck])throw Error('This deck is unavailable.')
- for(let attempt=0;attempt<24;attempt++){
-  const game=createLocalDuel({deckY:deck,deckA:deck})
-  let offset=game.events().length
-  for(let step=0;step<160;step++){
-   if(!(step%16)){
-    await new Promise(done=>setTimeout(done,0))
-    if(cancelled())return
-   }
-   const prompt=game.prompt(),before=game.view('y')
-   if(before.result)break
-   const choice=choose(game.view(prompt.player),2+attempt%2)
-   if(!choice||!game.submit(prompt.player,choice.id,prompt.version))throw Error('The simulation rejected an action.')
-   const events=game.events(offset);offset+=events.length
-   const found=events.find(e=>kind==='attack'?e.type==='attack-impact':e.type==='summon'&&(kind==='stardust'?e.key===kind&&e.kind==='synchro':e.kind===kind))
-   if(!found)continue
-   const fx=queue(events,{tempo,flash:.78},new Set).find(item=>item.event.seq===found.seq)
-   if(fx)return {mode:'duel',view:game.view('y'),angle:found.player==='y'?'A':'B',before,fx,speed:177,seed:game.recording().settings.seed}
-  }
- }
- throw Error('No matching summon in 24 games. Try another simulation.')
+ const w=new Worker('./core/mr5-worker.mjs',{type:'module'})
+ let timer
+ try{return await new Promise((resolve,reject)=>{
+  timer=setInterval(()=>{if(cancelled())resolve(null)},150)
+  w.onmessage=({data})=>data.sample?resolve(data.sample):reject(Error(data.error))
+  w.onerror=()=>reject(Error('MR5 Worker unavailable'))
+  w.postMessage({preview:kind,tempo,seed:Number($('sampleSeed').value)||1})
+ })}finally{clearInterval(timer);w.terminate()}
 }
 import {faces} from './world/portraits.mjs'
 const $=id=>document.getElementById(id)
@@ -279,7 +265,7 @@ function start(){
     const e=event.fx.event
     $('report').textContent=[names[e.player]+' · Turn '+event.view.turn,cards[e.key].name,
       ...(e.materials||[]).map(c=>cards[c.key]?.name+(c.level?' · Lv '+c.level:'')),
-      'Seed '+event.seed+'  /  Event '+e.seq].join('\n')
+      'Seed '+event.seed+'  /  MR5 event '+e.eventId].join('\n')
     timeline(event.fx.duration)
    }else{
     if(!keepView)clips()
@@ -320,17 +306,17 @@ function start(){
  for(const id of ['size','px','py','side'])$(id).oninput=()=>dirty=true
  $('angle').onchange=()=>{if(sample)sample.angle=$('angle').value;dirty=true}
  const monsters=Object.entries(cards).filter(([,c])=>c.type==='monster')
- choices($('monster'),Object.fromEntries(monsters.map(([k,c])=>[k,c.name])))
+ choices($('monster'),Object.fromEntries(monsters.map(([k,c])=>[k,(c.code?'MR5 · ':'')+c.name+' · '+record(k).tier])))
  $('lookup').oninput=()=>{
   const q=$('lookup').value.trim().toLowerCase()
   const matches=monsters.filter(([k,c])=>(c.name+' '+(c.cid||'')+' '+k).toLowerCase().includes(q))
   if(!matches.length){$('license').textContent='No matching monster. Showing previous selection.';return}
-  choices($('monster'),Object.fromEntries(matches.map(([k,c])=>[k,c.name])));select()
+  choices($('monster'),Object.fromEntries(matches.map(([k,c])=>[k,(c.code?'MR5 · ':'')+c.name+' · '+record(k).tier])));select()
  }
  if(cards.stardust)$('monster').value='stardust'
  for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>{mode=b.dataset.mode;select()}
  for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>setView(b.dataset.view)
- for(const id of ['monster','motorcycle','procedure'])$(id).onchange=select
+ for(const id of ['monster','motorcycle','procedure','sampleSeed'])$(id).onchange=select
  $('character').onchange=()=>{$('motorcycle').value=$('character').value;select()}
  $('lod').onchange=()=>select(true)
  $('newSample').onclick=select

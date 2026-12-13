@@ -2,8 +2,8 @@ import {db,deck,validate,convert} from './registry.mjs'
 import {choices} from './choices.mjs'
 const seats=['y','a'],zone=n=>'M'+(n+1),key=code=>code===44508094?'stardust':'ocg'+code
 const zoneIndex=c=>1+c.controller*10+c.sequence
-export function engine({O,lib,scripts},seed=1,decks=[deck,deck]){
- decks.forEach(validate)
+export function engine({O,lib,scripts},seed=1,decks=[deck,deck],format){
+ decks.forEach(d=>validate(d,format))
  let state=seed>>>0||1
  const random=()=>{state^=state<<13;state^=state>>>17;state^=state<<5;return state>>>0}
  function shuffle(a){
@@ -13,9 +13,12 @@ export function engine({O,lib,scripts},seed=1,decks=[deck,deck]){
  }
  const team={startingLP:8000,startingDrawCount:5,drawCountPerTurn:1},errors=[],loaded=new Set(),counts={}
  const scriptReader=n=>{if(scripts[n])loaded.add(n);return scripts[n]??null}
+ const reads=new Set()
  const h=lib.createDuel({team1:team,team2:team,flags:O.OcgDuelMode.MODE_MR5,seed:Array.from({length:4},()=>BigInt(random())),
-  cardReader:code=>db[code]?convert(O,db[code]):null,scriptReader,errorHandler:(...a)=>errors.push(a.join(' '))})
+  cardReader:read,scriptReader,errorHandler:(...a)=>errors.push(a.join(' '))})
  let step=0,turn=0,active=0,phase='draw',player,request,pending=[],options=[],events=[],result=null,closed=false,materials=[],seq=0,chain=[]
+ let scales=null
+ function read(code){if(db[code]){reads.add(code);return convert(O,db[code])}return null}
  const identities=new Map(),levels=new Map(),visible=new Map()
  let nextId=100
  const slot=c=>identities.get(zoneIndex(c))??zoneIndex(c)
@@ -27,25 +30,42 @@ export function engine({O,lib,scripts},seed=1,decks=[deck,deck]){
   case 'RETRY':throw Error('Core rejected response to '+request)
   case 'NEW_TURN':active=m.player;emit({type:'turn',player:seats[active],turn:++turn});break
   case 'NEW_PHASE':phase=({1:'draw',2:'standby',4:'main1',256:'main2',512:'end'})[m.phase]||'battle';break
-  case 'MOVE':
+  case 'ATTACK':emit({type:'declare',player:seats[m.card.controller],card:slot(m.card),target:m.target?slot(m.target):null});break
+  case 'ATTACK_DISABLED':emit({type:'attack-interrupted'});break
+  case 'MOVE':{
+   const c=db[m.card],src=m.from.location,dest=m.to.location
+   const known=(src===4||src===8)&&m.from.position&5||src===16||dest===16||dest===32&&m.to.position&5||src&128
+   const material=(m.reason&8)&&([[0x80000,'synchro'],[0x40000,'fusion'],[0x100000,'ritual'],[0x200000,'xyz'],[0x10000000,'link']].find(([bit])=>m.reason&bit)?.[1])
+   if(material==='xyz'&&c&&known)emit({type:'move',reason:'attach-material',player:seats[m.from.controller],key:key(c.code)})
+   if(material&&c&&known){
+    const id=src===4?slot(m.from):++nextId
+    materials.push({id,key:key(c.code),category:material,level:levels.get(id)??c.level,tuner:c.tuner,place:src===4?'field':'off-field',zone:src===4?zone(m.from.sequence):({1:'Deck',16:'GY',2:'Hand',32:'Out'}[src])})
+   }
+   const reason=src&128?'detach-material':material==='xyz'?'attach-material':m.reason&1?m.reason&32?'destroy-battle':'destroy-effect':dest===32?'banish':dest===2&&src!==1?'return':dest===1?'return-deck':null
+   if(known&&reason&&!material&&!pending.some(p=>p.card===slot(m.from)))emit({type:'move',reason,player:seats[m.from.controller],from:src===4?'field':'other',fromZone:src===4?zone(m.from.sequence):null,card:src===4?slot(m.from):null,...(c?{key:key(c.code)}:{})})
    if(m.from.location===4){
     const attempt=pending.find(p=>p.card===slot(m.from))
     if(attempt){
      pending=pending.filter(p=>p!==attempt)
      if(m.reason&1)emit({type:'negate-summon',player:attempt.player,key:attempt.key,card:attempt.card})
     }
-    const c=db[m.card]
-    if(c&&m.reason&8&&m.reason&0x80000&&m.from.position&5)materials.push({id:slot(m.from),key:key(c.code),level:levels.get(slot(m.from))??c.level,tuner:c.line.includes('Tuner'),place:'field',zone:zone(m.from.sequence)})
    }
-   if(m.to.location===4)identities.set(zoneIndex(m.to),++nextId)
+   if(dest===4)identities.set(zoneIndex(m.to),src===4?slot(m.from):++nextId)
    break
+  }
   case 'SPSUMMONING':case 'SUMMONING':case 'FLIPSUMMONING':{
-   const synchro=materials.length&&db[m.code]?.line?.includes('Synchro')
-   if(m.position&5)pending.push({type:'summon',key:key(m.code),card:slot(m),player:seats[m.controller],kind:synchro?'synchro':n==='SUMMONING'?'normal':n==='FLIPSUMMONING'?'flip':'special',materials:synchro?materials:[]})
+   const c=db[m.code],family=c?.family||(c?.ritual?'ritual':null)
+   const chosen=materials.filter(x=>x.category===family)
+   const kind=n==='SUMMONING'?'normal':n==='FLIPSUMMONING'?'flip':scales?'pendulum':chosen.length?family:'special'
+   if(m.position&5){
+    const item={type:'summon',key:key(m.code),card:slot(m),player:seats[m.controller],kind,materials:chosen,...(scales?{scales}:{})}
+    pending.push(item)
+    emit({type:'summon-request',key:item.key,player:item.player})
+   }
    materials=[]
    break
   }
-  case 'SPSUMMONED':case 'SUMMONED':case 'FLIPSUMMONED':pending.forEach(emit);pending=[];break
+  case 'SPSUMMONED':case 'SUMMONED':case 'FLIPSUMMONED':pending.forEach(emit);pending=[];scales=null;break
   case 'CHAINING':chain.push({type:'activate',player:seats[m.controller],key:key(m.code),chain:chain.length+1});emit(chain.at(-1));break
   case 'CHAIN_DISABLED':case 'CHAIN_NEGATED':{
    const link=chain[m.chain_size-1]
@@ -53,7 +73,7 @@ export function engine({O,lib,scripts},seed=1,decks=[deck,deck]){
    break
   }
   case 'CHAIN_SOLVED':if(chain.length)emit({...chain.pop(),type:'resolve'});break
-  case 'CHAIN_END':chain=[];break
+  case 'CHAIN_END':chain=[];materials=[];break
   case 'BATTLE':{
    const card=slot(m.card),code=visible.get(card)
    if(code)emit({type:'attack-impact',key:key(code),card,player:seats[m.card.controller],target:m.target?slot(m.target):null,step:'damage'})
@@ -85,14 +105,14 @@ export function engine({O,lib,scripts},seed=1,decks=[deck,deck]){
   throw Error('Core step budget')
  }
  function snapshot(viewer){
-  const q=(controller,location)=>lib.duelQueryLocation(h,{controller,location,flags:location===4?787:3})
+  const q=(controller,location)=>lib.duelQueryLocation(h,{controller,location,flags:location===4?787|65536:3})
   const players={},field=lib.duelQueryField(h)
   for(const [i,p] of field.players.entries()){
    const s=seats[i]
    const monsters=q(i,4).map((c,j)=>{
     if(!c||pending.some(a=>a.card===slot({controller:i,sequence:j})))return null
     const face=!!(c.position&5)
-    return {id:slot({controller:i,sequence:j}),controller:s,zone:zone(j),face,position:c.position&3?'attack':'defense',...(face?{key:key(c.code),level:c.level,atk:c.attack,def:c.defense}:{})}
+    return {id:slot({controller:i,sequence:j}),controller:s,zone:zone(j),face,position:c.position&3?'attack':'defense',...(face?{key:key(c.code),materials:(c.overlayCards||[]).map(id=>({key:key(id)})),level:c.level,atk:c.attack,def:c.defense}:{})}
    }).filter(Boolean)
    players[s]={lp:Math.max(0,p.lp|0),deck:p.deck_size,extraCount:p.extra_size,handCount:p.hand_size,graveyard:q(i,16).map(c=>({key:key(c.code)})),banished:q(i,32).map(c=>c.position&5?{key:key(c.code)}:{}),field:monsters,
     spells:q(i,8).map((c,j)=>c?{zone:'S'+(j+1),...(c.position&5?{key:key(c.code)}:{})}:null).filter(Boolean)}
@@ -102,11 +122,18 @@ export function engine({O,lib,scripts},seed=1,decks=[deck,deck]){
     attempts:pending.map(({player,key})=>({player,key})),events:structuredClone(events),request:own&&viewer===player&&!result?request:null,actions:actions(viewer),step}
  }
  function actions(viewer){
-  return viewer===player?options.map(({verb,label,code},i)=>({verb,label,code,id:step+'-'+i})):[]
+  return viewer===player?options.map(({response,...item},i)=>({...item,id:step+'-'+i})):[]
  }
  function submit(viewer,id){
   const a=actions(viewer).findIndex(c=>c.id===id)
   if(closed||a<0)throw Error('Wrong player or stale action')
+  if(request==='SELECT_IDLECMD'){
+   scales=null
+   if(options[a].verb==='Special'&&options[a].location===8){
+    const z=lib.duelQueryLocation(h,{controller:viewer,location:8,flags:3})
+    if(z[0]?.position&5&&z[4]?.position&5&&db[z[0].code]?.scale!=null&&db[z[4].code]?.scale!=null)scales=[db[z[0].code].data.lscale,db[z[4].code].data.rscale]
+   }
+  }
   lib.duelSetResponse(h,options[a].response);step++
   try{pump()}catch(e){close();throw e}
  }
@@ -120,5 +147,5 @@ export function engine({O,lib,scripts},seed=1,decks=[deck,deck]){
  }catch(e){close();throw e}
  return {submit,actions,view:snapshot,publicField:()=>snapshot(null),close,
   get current(){return player},get result(){return result},
-  diagnostics:()=>({step,turn,request,counts:{...counts},scripts:[...loaded].filter(x=>/^c\d/.test(x)),result})}
+  diagnostics:()=>({step,turn,request,loaded:[...reads],counts:{...counts},scripts:[...loaded].filter(x=>/^c\d/.test(x)),result})}
 }

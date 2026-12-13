@@ -1,0 +1,22 @@
+@font-face{font-family:Rajdhani;src:url(art/rajdhani-latin-700-normal.woff2)}@font-face{font-family:Orbitron;src:url(art/orbitron-latin-700-normal.woff2)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#030918;color:white;font:clamp(15px,1.24vw,19px) Rajdhani,sans-serif;overflow:hidden;--ice:#82f4ff;--sun:#ffd786}
+canvas,main,#lock{position:absolute;inset:0;width:100%;height:100%}main{pointer-events:none}
+nav,.row,#hand{display:flex;align-items:center;gap:6px;flex-wrap:wrap}nav{position:absolute;left:1.2%;top:13%;z-index:2;gap:3px}
+a,button,input,select{font:inherit;color:#c4f8ff;padding:.42em .7em;background:#041931ed;border:1px solid #246389;text-decoration:none;cursor:pointer;max-width:100%;min-width:0;border-radius:2px}
+button:hover,button:focus-visible,a:hover,.go{background:var(--ice);color:#03152b;box-shadow:0 0 18px #24c4fe55}button:disabled{opacity:.45;cursor:default}.go{font:700 1em Orbitron;padding:.65em 1.2em}#skip,.hint{border-color:var(--sun);color:var(--sun);background:#261747}
+section,dialog{position:absolute;background:linear-gradient(114deg,#021227fa,#072445e8 68%,#082639d6);padding:1.3em 1.55em;border:1px solid #3dabcf;border-left:3px solid var(--ice);color:white;box-shadow:0 18px 60px #010917bb;overflow:auto;scrollbar-color:#1686a8 #001021}
+#entry{left:5%;top:52%;transform:translateY(-45%);width:min(90%,465px);max-height:79dvh;clip-path:polygon(0 0,94% 0,100% 6%,100% 100%,0 100%)}
+body:has(#entry:not([hidden])) nav{top:2%}
+h1{font:900 clamp(23px,3.1vw,47px) Orbitron;letter-spacing:-1px;margin:.22em 0 .45em}em,small,label,#found{color:var(--ice)}small{letter-spacing:.13em}.purple{color:#ebaafa}
+label{display:block;margin:.25em 0;flex:1}label select{width:100%;display:block;color:white}input[type=range]{width:55%;vertical-align:middle;padding:0}p,#status{font-size:.92em;color:#b5cfe6;margin:.45em 0 .8em}output{color:var(--sun);display:block;margin-top:.4em}
+#panel{right:1.3%;top:18%;width:clamp(236px,21vw,388px);max-height:56%;padding:.8em;border-left:1px solid #297a9e;border-right:3px solid var(--ice)}
+#prompt{display:block;font-size:1.25em}#choices{display:grid;gap:4px}#choices button{text-align:left;line-height:1.1;padding:.59em}#choices button[data-kind="Summon"],#choices button[data-kind="Special"],#choices button[data-kind="Attack"]{border-left:3px solid var(--sun)}#choices button[data-kind="Activate"],#choices button[data-kind="Chain"]{border-left:3px solid #bf84ff}
+#hand{position:absolute;bottom:2.5%;height:16%;left:28%;width:44%;justify-content:center;flex-wrap:nowrap;gap:3px;overflow:auto}
+#hand button{height:96%;min-width:14%;flex:1;max-width:25%;border:1px solid #66d9ff;border-top:3px solid var(--sun);font-size:clamp(12px,1.1vw,20px);color:white;overflow-wrap:anywhere;line-height:1.1;padding:.25em;background:linear-gradient(#195c81ee,#020f25f5 74%);clip-path:polygon(0 0,100% 0,100% 92%,90% 100%,0 100%)}#hand button:focus,#hand button:hover,#hand .selected{background:#124c77;box-shadow:inset 0 0 18px #49d6ff}
+#hand span{display:block;color:var(--sun);margin:.3em 0;font-size:.84em}
+dialog{width:min(1100px,96vw);max-height:94dvh}dialog::backdrop{background:#02081ccf}.close{float:right;position:sticky;top:0;z-index:2}
+#cols{display:grid;grid-template-columns:1.6fr 1fr;gap:1.1em;margin-top:.75em}#list,#pile{max-height:50dvh;overflow:auto}#pile{max-height:61dvh}article{border-bottom:1px solid #245178;padding:.35em 0;line-height:1.35;color:#d8e9ff}article button{margin-right:.65em}#builder .row{margin:.35em 0}#builder input{flex:1;min-width:140px}#lock{display:grid;place-content:center;background:#031125;z-index:10}
+@media(max-height:560px),(max-width:740px){body{font-size:14px}nav{top:12.6%;gap:1px}button,a,select,input{padding:5px 6px}#entry{padding:.7em;left:3%;width:min(420px,94%);max-height:83dvh}#entry label{margin:.05em 0}#panel{padding:.43em;top:18%;max-height:59%;width:26%;min-width:185px}#choices button{padding:7px}#status{margin:2px 0}#hand{height:17%;bottom:1%}#hand button{min-width:23%;font-size:12px}#hand{justify-content:safe center}dialog{padding:.7em}}
+@media(orientation:portrait){main{height:48vw;top:10%}nav{top:1%}#panel{top:46%;width:94%;max-height:33%;right:3%}#choices{grid-template-columns:1fr 1fr}#hand{bottom:2%;height:17%;width:95%;left:2%}#cols{display:block}#list,#pile{max-height:30dvh}}
+#hand img{display:block;max-height:44%;max-width:96%;margin:auto;object-fit:contain}#hand button:has(img){font-size:clamp(11px,1vw,17px)}#hand button:has(img) span{display:none}

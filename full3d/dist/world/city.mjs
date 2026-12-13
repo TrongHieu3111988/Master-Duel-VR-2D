@@ -357,7 +357,8 @@ export function city(scene,route,low=false,images){
   }
  }
  districtLights(world,lights)
- return (t,cam)=>{
+ return (t,cam,light=0,tint=0x99ddff)=>{
+  roadMat.userData.roadLight.value.set((tint>>16)/255,((tint>>8)&255)/255,(tint&255)/255).multiplyScalar(light)
   cull(cam);sky.position.copy(cam.position);wheel.rotation.z=.11*t;signs[2].color.setScalar(.96+.16*Math.sin(t*3))
   basin.clock.value=t;drive(t);ads.update(t)
  }

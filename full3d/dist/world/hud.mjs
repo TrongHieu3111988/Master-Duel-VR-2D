@@ -189,7 +189,13 @@ export function hud(g,images,state){
     }
     g.shadowColor=accent;g.shadowBlur=18
     if(bust){
-     const zoom=1+.044*t,drift=Math.sin(Math.PI*t)*8
+     const zoom=.97+.081*intro+.083*punch,drift=Math.sin(Math.PI*t)*14
+     g.save()
+     for(let j=0;j<12;j++){
+      const phase=(j*.381+t*1.62)%1
+      line([phase*510-110,445-220*phase+j*10,phase*510-48,412-220*phase+j*10],j%3?accent+'8c':white,j%3?1:2)
+     }
+     g.restore()
      g.drawImage(im,-55-drift,88-drift*.82,474*zoom,474*zoom)
     }
     else g.drawImage(im,0,0,im.width,im.height*.31,-86,93,569,491)
@@ -208,6 +214,10 @@ export function hud(g,images,state){
     line([12,700,497,700,538,593],accent+'91',2.7)
     line([25,552,49,512,308,512,282,552],accent,2,dark)
     label(names[p].toUpperCase(),66,540,22,white,'left',212)
+    if(t>.18&&t<.56){
+     const cue=({synchro:'Synchronize',fusion:'Converge',ritual:'Answer the call',xyz:'Overlay',link:'Connect',pendulum:'Open the gate'})[event.kind]
+     if(cue){g.save();g.globalAlpha*=ramp(.18,.25,t)*(1-ramp(.48,.56,t));label(cue+'  /  '+d.name,40,497,23,white,'left',436);g.restore()}
+    }
     g.shadowBlur=0
     if(event.materials?.length===2&&sub){
      const [first,second]=sub.split('  +  ')

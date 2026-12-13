@@ -1,3 +1,5 @@
+> V2.1 historical notes. See MR5-22.md for the current default Play Duel, data import and verification.
+
 # MR5 Lab • optional rules profile
 
 The lobby keeps Local 04. The MR5 Lab button starts an isolated module Worker on demand. New games use crypto entropy, a seeded Fisher–Yates shuffle and MR5 flags. The main thread receives only seat 0 views, event snapshots and legal decision handles. A handle expires on the next submitted response. Empty response windows auto-pass. A human selection or a policy in choices.mjs answers the same engine prompts. The session can be hosted by a server later. There is no network PvP. Script loading requires network access unless staged locally. There is no fallback to invented effects.

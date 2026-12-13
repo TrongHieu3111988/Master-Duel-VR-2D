@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Riding Duel · Meridian Circuit</title>
+<link rel="stylesheet" href="ride.css"></head><body>
+<main><canvas id="world"></canvas><canvas id="overlay"></canvas></main>
+<nav><a href="./">Lobby</a><button id="camera">Cam A</button><button id="field" hidden>Field</button><button id="history" hidden>Log</button><select aria-label="Cinematic speed" id="tempo"><option>Full</option><option>Fast</option><option>Competitive</option></select><button id="skip" hidden>Skip</button><button id="audio">Sound on</button><button id="record" hidden title="Record the game canvas without audio">Record</button></nav>
+<section id="entry"><small>NEO-TOKYO　 /　 MR5　 •　 02.2</small><h1>Riding <em>Duel</em></h1>
+<div class="row"><label>Mode<select id="mode"><option value="solo">Player vs AI</option><option value="training">Training · hints</option><option value="local">Local 2P</option></select></label>
+<label>AI level<select id="level"><option>Beginner</option><option selected>Normal</option><option>Hard</option><option>Expert</option></select></label></div>
+<label>Format<select id="format"><option value="community">Community restrictions</option><option value="open">Open · supported cards, three copies</option></select></label>
+<label>01　 Yukira<select id="mine"></select></label><label class="purple">02　 Agoni<select id="rival"></select></label>
+<div class="row"><label><input type="checkbox" id="reduce"> Reduced motion</label><label>Flash <input type="range" id="flash" min="0" max="1" step=".05" value=".75"></label></div>
+<p>Experimental EDOPro · Master Duel legality unverified. Start loads WASM and verified Lua scripts via jsDelivr.</p>
+<div class="row"><button class="go" id="start">Start Duel　 ➤</button><button id="registry">Deck Builder</button></div><output id="loading"></output></section>
+<section id="panel" hidden><small id="latency" style="float:right"></small><small id="seat"></small><strong id="prompt"></strong><div id="status" role="status"></div><input hidden type="search" id="find" placeholder="Filter actions"><div id="choices"></div></section>
+<div id="hand"></div>
+<dialog id="inspect"><button class="close">Close</button><h2 id="title"></h2><div id="detail"></div></dialog>
+<dialog id="builder"><button class="close">Close</button><small>GARAGE　 /　 DECK BUILDER</small>
+<div class="row"><select id="library" aria-label="Saved decks"></select><input id="deckname" placeholder="Deck name" maxlength="48"><button id="save" class="go">Save</button><button id="duplicate">Duplicate</button><button id="rename">Rename</button><button id="delete">Delete</button></div>
+<div class="row"><button id="clear">Clear cards</button><button id="json">↓ JSON</button><button id="ydk">↓ YDK</button><button id="import">Import JSON / YDK</button><input hidden type="file" id="upload" accept=".json,.ydk"></div>
+<output id="count"></output>
+<div id="cols"><div><div class="row"><input id="filter" type="search" placeholder="Name, ID, series, effect terms"><select id="eligible"><option value="yes">Deck eligible</option><option value="all">All records</option><option value="no">Unavailable</option><option value="0">Forbidden</option><option value="1">Limited</option><option value="2">Semi-limited</option></select><select id="attr" aria-label="Attribute"></select><select id="race" aria-label="Monster type"></select><select id="kind" aria-label="Category"></select><select id="rating" aria-label="Rating"></select></div><div id="found"></div><div id="list"></div></div><div id="pile"></div></div>
+</dialog>
+<section id="lock" hidden><h1 id="pass"></h1><button id="reveal" class="go">Reveal my hand</button></section>
+<script type="module" src="ride.mjs"></script></body></html>

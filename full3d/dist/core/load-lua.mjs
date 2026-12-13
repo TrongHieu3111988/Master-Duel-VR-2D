@@ -1,7 +1,8 @@
 import files,{version} from './data/scripts.mjs'
 import {db} from './registry.mjs'
-export async function loadLua(read){
- const scripts={},queue=Object.keys(files).filter(p=>!p.startsWith('official/')||Object.values(db).some(c=>c.enabled&&c.script===p))
+export async function loadLua(read,decks){
+ const active=decks?new Set(decks.flatMap(d=>[...d.main,...d.extra]).map(id=>db[id]?.script)):new Set(Object.values(db).filter(c=>c.supported).map(c=>c.script))
+ const scripts={},queue=Object.keys(files).filter(p=>!p.startsWith('official/')||active.has(p))
  async function worker(){
   while(queue.length){
    const p=queue.shift()
