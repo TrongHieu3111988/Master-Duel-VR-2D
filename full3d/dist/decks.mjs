@@ -1,3 +1,4 @@
+import {record} from './world/artwork.mjs'
 import {cards,decks,validateDeck,ruleset} from './core/local-duel.mjs'
 import {type,stat,artIndex,stats} from './core/display.mjs'
 import {exportDeck,importDeck} from './core/brain.mjs'
@@ -10,7 +11,9 @@ export const attrs={stardust:'Wind',alexandrite:'Light',megalosmasher:'Water',lu
 const local={dawn:'Light',dusk:'Dark',luna:'Dark',sol:'Light',ember:'Fire',apex:'Wind',jet:'Fire',velocity:'Wind',rail:'Light',vector:'Dark',echo:'Light',silence:'Water'}
 export function face(key,action,cls=''){
  const d=cards[key],a=artIndex[key],col=({spell:'#37e8b5',quick:'#30f0ce',trap:'#f378c6',xyz:'#a7b7d5',fusion:'#ca88ff',link:'#609bff',synchro:'#effbff',ritual:'#6ee6ff',pendulum:'#52ffd6'})[type(d)]||'#ffbd6b'
- return button('<strong>'+d.name+'</strong><i class="art" style="--x:'+a%4*100/3+'%;--y:'+Math.floor(a/4)*100/3+'%"></i><small>'+((d.level||d.rank||d.link)?(d.link?'L':d.rank?'R':'★')+(d.level||d.link||d.rank)+'  •  '+d.atk:type(d).toUpperCase())+'</small>',action,'card '+(key==='stardust'?'hero ':'')+cls,'style="--edge:'+col+'" title="'+esc(d.name+' · '+stat(d)+' '+stats(d)+' '+(d.text||''))+'" aria-label="'+esc(d.name)+'"')
+ const art=record(key)
+ const thumb=d.type==='monster'?(art.low?'<i class="art cut" style="background-image:url('+art.low+')"></i>':'<i class="art pending">C · ART PENDING</i>'):'<i class="art" style="--x:'+a%4*100/3+'%;--y:'+Math.floor(a/4)*100/3+'%"></i>'
+ return button('<strong>'+d.name+'</strong>'+thumb+'<small>'+((d.level||d.rank||d.link)?(d.link?'L':d.rank?'R':'★')+(d.level||d.link||d.rank)+'  •  '+d.atk:type(d).toUpperCase())+'</small>',action,'card '+(key==='stardust'?'hero ':'')+cls,'style="--edge:'+col+'" title="'+esc(d.name+' · '+stat(d)+' '+stats(d)+' '+(d.text||''))+'" aria-label="'+esc(d.name)+'"')
 }
 const dbkey='meridian.decks.v3'
 let custom={}

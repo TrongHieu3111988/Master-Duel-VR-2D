@@ -1,3 +1,4 @@
+globalThis.loadArtImage=async path=>{const im=await loadImage("dist/"+path),c=createCanvas(im.width,im.height);c.getContext("2d").drawImage(im,0,0);return c}
 import FS from 'node:fs'
 import {createRequire} from 'node:module'
 const req=createRequire(import.meta.url)
@@ -14,7 +15,6 @@ export function canvas(w,h){
  Object.defineProperty(gl,k,{value:(...a)=>{let i=a.at(-1)
  if(i?.getContext)i=i.getContext('2d').getImageData(0,0,i.width,i.height)
  if(i?.data){if(a.length<9)a.splice(k==='texImage2D'?3:4,0,i.width,i.height,...(k==='texImage2D'?[0]:[]));let pixels=new Uint8Array(i.data.buffer)
- if(gl.getParameter(gl.UNPACK_FLIP_Y_WEBGL)){const tmp=pixels.slice(),b=i.width*4;for(let j=0;j<i.height;j++)pixels.set(tmp.subarray(j*b,j*b+b),(i.height-j-1)*b)}
  a[a.length-1]=pixels}
  return f(...a)}})
  }

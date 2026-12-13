@@ -12,7 +12,6 @@ for(const f of ['Orbitron','Rajdhani'])GlobalFonts.registerFromPath('dist/art/'+
 const images={};for(let [k,f] of Object.entries({y:'Yukira-front',a:'Agoni-front',atlas:'atlas'}))images[k]=await loadImage('dist/art/'+f+(k==='atlas'?'.webp':'.png'))
 images.y=portrait(images.y);images.a=portrait(images.a)
 for(const k of ['y','a'])faces(images,k,await loadImage('dist/art/'+(k==='y'?'Yukira':'Agoni')+'-faces.png'))
-if(fs.existsSync('dist/art/hero.webp'))images.atlas.hero=await loadImage('dist/art/hero.webp')
 const {seeds}=JSON.parse(fs.readFileSync('qa/regression.json'))
 seeds['summon.synchro']={seed:49,testing:true,deckY:'aurora',deckA:'shrine',step:5,seq:32}
 seeds['alternate']={seed:29,testing:true,deckY:'aurora',deckA:'orbit',step:50,seq:131}

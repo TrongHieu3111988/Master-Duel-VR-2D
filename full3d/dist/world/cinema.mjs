@@ -186,24 +186,6 @@ export function summonStage(f,e,col,animate,low=false){
   floor.rotation.x=1.25;floor.position.y=-.75
   animate(p=>floor.rotation.z=p*1.68)
  }
- // Field positions are derived from the exact zones in each accepted event.
- for(const [i,c] of units.entries()){
-  const token=group(f),tuner=c.tuner??cards[c.key]?.tuner
-  const startX=c.zone?.startsWith('M')?(Number(c.zone[1])-3)*.81:(i-(units.length-1)/2)*1.09
-  const startY=c.zone?.startsWith('E')?.89:c.zone?-.48:-1.51
-  const color=tuner?0x64ff87:0xffdb70
-  boxCard(token,color)
-  const spark=glow(token,color,0,0,.08,.89,1.19,.69)
-  animate(p=>{
-   const u=ramp(.14,.52,p),a=i*tau/units.length+u*(k==='fusion'?5.4:k==='xyz'?7.1:.75)
-   const r=(k==='fusion'?2.7:k==='xyz'?2.24:1.86)*(1-u**3)
-   const x=k==='ritual'?startX*(1-u):r*Math.cos(a),y=k==='ritual'?u*1.87-1.24:r*Math.sin(a)*.69
-   token.position.set(mix(startX,x,Math.min(1,u*3.7)),mix(startY,y,Math.min(1,u*3.7)),.75-1.82*u)
-   token.visible=p<.51;token.rotation.set(0,u*3,.1*startX-u*.81)
-   token.scale.setScalar(.92*(1-u**3))
-   spark.material.opacity=.61+u*.3
-  })
- }
  const dust=new T.BufferGeometry(),pos=[],colors=[]
  for(let i=0,n=low?176:436;i<n;i++){
   const a=i*2.4,r=.89+(i*149%211)/82
@@ -220,10 +202,4 @@ export function summonStage(f,e,col,animate,low=false){
   stars.scale.setScalar(.52+.72*ramp(.28,.64,p))
   stars.material.opacity=.32+brightness*.57
  })
-}
-function boxCard(token,color){
- mesh(token,new T.PlaneGeometry(.41,.57),flat(color,{side:T.DoubleSide}))
- mesh(token,new T.PlaneGeometry(.36,.52),flat(0x102747,{side:T.DoubleSide}),0,0,.007)
- const mark=seal(token,'star',color,.22)
- mark.position.z=.01
 }

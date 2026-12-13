@@ -1,9 +1,14 @@
+import {imageFor,badge} from './artwork.mjs'
 import {ramp} from './cinema.mjs'
 import {cards,phases} from '../core/local-duel.mjs'
 import {names,colors,artIndex,type,stat,stats,describe} from '../core/display.mjs'
 const cyan='#56edff',white='#f4fdff',dim='#a1c8dc',amber='#ffd47d',dark='#051025ed'
 export function art(g,img,k,x,y,w,h){
- if(k==='stardust'&&img?.hero?.width){g.drawImage(img.hero,x,y,w,h);return}
+ if(cards[k]?.type==='monster'){
+  const image=imageFor(k)||badge(k,'y').image,scale=Math.min(w/image.width,h/image.height)
+  g.drawImage(image,x+(w-image.width*scale)/2,y+(h-image.height*scale)/2,image.width*scale,image.height*scale)
+  return
+ }
  const i=artIndex[k]??0
  if(img?.width)g.drawImage(img,img.width/4*(i%4)+2,img.height/4*Math.floor(i/4)+2,img.width/4-4,img.height/4-4,x,y,w,h)
 }
@@ -185,7 +190,7 @@ export function hud(g,images,state){
    }
    const sub=event.scales?.length?'SCALES '+event.scales.join('  |  ')+'    '+(event.group||[event.key]).map(k=>cards[k].name).join(' + '):event.materials?.map(c=>{
     const piece=cards[c.key]
-    return (c.zone?c.zone+'  ':'')+(piece?.tuner?'Tuner  ':'')+(piece?.name||'Material')+'  '+(piece?.level?'LV '+piece.level:piece?stat(piece):'')
+    return (c.zone?c.zone+'  ':'')+((c.tuner??piece?.tuner)?'Tuner  ':'')+(piece?.name||'Material')+'  '+((c.level??piece?.level)?'LV '+(c.level??piece.level):piece?stat(piece):'')
    }).join('  +  ')
    if(fx.major){
     const plate=gradient(0,526,0,700,'#041730e9','#071535e1','#0b254cba')
@@ -225,11 +230,12 @@ export function hud(g,images,state){
     }
    }
    label(stat(d)||text,1371,716,20,amber,'right',220)
-   label(stats(d),955,757,22,white,'left',392,true)
+   label(stats(d),955,757,22,white,'left',298,true)
+   if(d.attribute)label(d.attribute.toUpperCase(),1360,757,20,accent,'right',95)
    g.restore()
   }else{
    const destination=state.before?.players[p==='y'?'a':'y'].field.find(c=>c.id===event.target)
-   const text=event.type==='attack-impact'?d.name+' → '+(event.target?(cards[destination?.key]?.name||'Set monster'):'Direct attack'):event.type==='turn'?names[p].split(' ')[0]+' • TURN '+event.turn:describe(event)
+   const text=event.type==='attack-impact'?d.name+' → '+(event.target?((destination?.face&&cards[destination.key]?.name)||'Set monster'):'Direct attack'):event.type==='turn'?names[p].split(' ')[0]+' • TURN '+event.turn:describe(event)
    const y=event.type==='attack-impact'?480:387
    panel(392,y,656,71,accent);label(text.toUpperCase(),720,y+45,27,event.type==='damage'?'#ff7194':white,'center',619,true)
   }

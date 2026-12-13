@@ -1,3 +1,4 @@
+import {requestArt} from './artwork.mjs'
 import {acting,stageSummon,riderBounds} from './direction.mjs'
 import {softwareRenderer} from './cpu.mjs'
 import {manager,bake} from './holo.mjs'
@@ -13,7 +14,7 @@ export function scene(canvas,w,h,settings,loader=async file=>(await new GLTFLoad
  const key=new T.DirectionalLight(0xfff3ed,1.85);key.position.set(2,5,4);root.add(key,new T.HemisphereLight(0xdeeaff,0xa989e2,1.55))
  const rim=new T.DirectionalLight(0x77eaff,2.15);rim.position.set(-4,2,-6);root.add(rim)
  const registry={hero:'loading'}
- const hero=Promise.resolve().then(()=>loader(settings.low?'models/stardust-lod1.glb':'models/stardust.glb')).then(glb=>{updateFx.bindHero(glb);registry.hero='ready'}).catch(()=>{registry.hero='missing'})
+ const hero=requestArt('stardust',!!settings.low).then(map=>registry.hero=map?'ready':'missing')
  const ready=Promise.all([hero,...['y','a'].map(async p=>{riders[p].bind(await loader('models/'+(p==='y'?'Yukira_v8':'yuji-rider')+'.glb'))})])
  let width=w,height=h,blend=0,dist=37,Tm=0,dpr=settings.low?.74:1,ms=16
  const resize=(w,h)=>{width=w;height=h;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(Math.round(w*dpr),Math.round(h*dpr),false)}
@@ -46,7 +47,7 @@ export function scene(canvas,w,h,settings,loader=async file=>(await new GLTFLoad
   camera.fov=(title?31:race?52:aerial?62:37)*Math.max(1,Math.min(2.3,1.62/camera.aspect))
   camera.updateProjectionMatrix()
   camera.position.copy(C.applyQuaternion(k.q).add(k.p));camera.up.copy(k.Y);camera.lookAt(L.applyQuaternion(k.q).add(k.p));camera.updateMatrixWorld()
-  updateFx(Tm,fx?.event.type==="attack-impact"&&state.before?state.before:view,fx,b,lead,camera)
+  updateFx(Tm,fx?.event.type==="attack-impact"&&state.before?state.before:view,fx,b,lead,camera,state.before,riders)
   tick(Tm,camera)
   renderer.render(root,camera)
   if(!settings.capture&&!settings.cpu&&dt>0){

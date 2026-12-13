@@ -1,3 +1,4 @@
+import {entity,record} from './world/artwork.mjs'
 import {softwareRenderer} from './world/cpu.mjs'
 import {T,V,group} from './world/parts.mjs'
 import {bike} from './world/rider.mjs'
@@ -33,30 +34,6 @@ function meshData(root){
  stats.bones=bones.size
  return {...stats,materials:[...materials]}
 }
-// Rigid joint hierarchy, drawn separately from the skinned rider skeleton.
-function pivotGuide(asset){
- const nodes=[]
- asset.traverse(o=>{if(o.parent&&/^(Wing[LR]|Head|Tail[1-3]|Jaw)$/.test(o.name))nodes.push(o)})
- const lines=new T.BufferGeometry()
- const xyz=new T.Float32BufferAttribute(new Float32Array(nodes.length*6),3)
- lines.setAttribute('position',xyz)
- const layer=new T.LineSegments(lines,new T.LineBasicMaterial({color:0x56ffae,depthTest:false,transparent:true}))
- const points=new T.Points(lines,new T.PointsMaterial({color:0xffae36,depthTest:false,transparent:true,sizeAttenuation:false,size:8}))
- layer.add(points)
- layer.renderOrder=100;points.renderOrder=101
- layer.frustumCulled=points.frustumCulled=false
- layer.userData.pivots=nodes.length
- const temp=V()
- layer.refresh=()=>{
-  nodes.forEach((o,i)=>{
-   o.getWorldPosition(temp);xyz.setXYZ(i*2,temp.x,temp.y,temp.z)
-   o.parent.getWorldPosition(temp);xyz.setXYZ(i*2+1,temp.x,temp.y,temp.z)
-  })
-  xyz.needsUpdate=true
- }
- layer.dispose=()=>{lines.dispose();layer.material.dispose();points.material.dispose()}
- return layer
-}
 export function createStudio(canvas,width,height,load=loadFile){
  const cpu=load===loadFile&&!canvas.getContext('webgl2',{antialias:true,alpha:true})
  const renderer=cpu?softwareRenderer(canvas):new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:load!==loadFile})
@@ -76,7 +53,7 @@ export function createStudio(canvas,width,height,load=loadFile){
  const scaleRing=new T.Mesh(new T.RingGeometry(1.43,1.44,128),new T.MeshBasicMaterial({color:0x55d9ed,transparent:true,opacity:.67,side:T.DoubleSide}))
  scaleRing.rotation.x=-Math.PI/2;scaleRing.position.y=.002;root.add(scaleRing)
  let current,helper,subject,frame='three',yaw,pitch,zoom,revision=0
- const stock=new Map(),sources=[]
+ const stock=new Map()
  function preset(view){
   frame=view
   yaw=({three:.72,front:0,side:Math.PI/2,rear:Math.PI,face:.32})[view]||0
@@ -98,7 +75,7 @@ export function createStudio(canvas,width,height,load=loadFile){
   const ticket=++revision
   release()
   subject=id
-  const rider=isRider(id),hero=id==='stardust'
+  const rider=isRider(id)
   if(rider){
    const code=id+paint
    if(!stock.has(code)){
@@ -116,16 +93,15 @@ export function createStudio(canvas,width,height,load=loadFile){
    helper=new T.SkeletonHelper(current.model)
    helper.material.depthTest=false;helper.renderOrder=100;helper.visible=false;root.add(helper)
   }else{
-   const source=hero?await (sources[level]??=load(level===1?'models/stardust-lod1.glb':'models/stardust.glb')):null
-   if(ticket!==revision)return
-   const model=hero?holo.buildHero(source):holo.buildMonster(id)
+   const model=entity({key:id,face:true,controller:'y'},level===1)
+   await model.ready
+   if(ticket!==revision){model.dispose();return}
    const object=group(null)
-   object.add(model.root);model.root.position.y=hero?2.9:1.2
-   current={object,model,level,rider:false,head:model.root.getObjectByName('Head')}
-   if(hero){helper=pivotGuide(model.root);helper.visible=false;root.add(helper)}
+   object.add(model.root)
+   current={object,model,level,rider:false}
   }
   root.add(current.object)
-  floor.scale.setScalar(hero?3:1);scaleRing.scale.setScalar(hero?3.5:1)
+  floor.visible=scaleRing.visible=rider
   if(!keepView)preset(rider?'three':'front')
   return inspect()
  }
@@ -135,11 +111,11 @@ export function createStudio(canvas,width,height,load=loadFile){
   if(helper)helper.visible=skeleton&&!bikeOnly
   const info=meshData(current.object)
   info.pivots=helper?.userData.pivots||0
-  if(subject==='stardust')info.level=current.level
+  if(!current.rider){info.level=current.level;info.art=current.model.loaded?current.model.rec.tier:'C'}
   for(const material of info.materials)material.wireframe=wire
   return info
  }
- function draw(action,progress){
+ function draw(action,progress,options={}){
   if(!current)return
   const {rider,model,head,unit}=current,hero=subject==='stardust'
   const p=clamp(progress,0,1),t=p*duration(action),s=Math.sin(p*Math.PI)
@@ -147,17 +123,25 @@ export function createStudio(canvas,width,height,load=loadFile){
    const speed=action==='acceleration'?4+55*p:action==='brake'?59*(1-p):36
    unit.update(t,0,speed,action==='corner'?Math.sin(p*2*Math.PI)*.37:0,action in riding?0:s,action,p)
   }else{
-   model.update(t,action==='reveal'?clamp(p*1.55,0,1):1,action==='attack'?s:0)
-   if(!hero)model.root.position.y=1.2+.09*Math.sin(t*2.4)
+   const thrust=action==='attack'?s*s:0
+   const reveal=action==='reveal'?p:action==='dissolve'||action==='banish'?1-p:1
+   model.update(t,reveal,['attack','hit','activate'].includes(action)?s:0,options)
+   model.root.position.set(thrust*.37,1.2+(action==='idle'?.05*Math.sin(p*Math.PI*2):0),thrust*.39)
+   model.root.scale.setScalar(Math.min(3.6*camera.aspect,2.05/model.height)*(options.scale||1)*(1+thrust*.07))
   }
   if(helper?.visible)helper.refresh?.()
   const face=frame==='face'&&head&&model.visible!==false
-  const target=face?head.getWorldPosition(V()):V(0,rider?(model.visible?.68:.49):hero?2.9:1.2,0)
+  const target=face?head.getWorldPosition(V()):V(0,rider?(model.visible?.68:.49):1.2,0)
   if(face&&rider){target.y+=.095;target.z+=.04}
   const wide=clamp(1/camera.aspect,.6,3)
-  const dist=zoom*(face?(hero?4.3:1.04)*Math.max(1,wide):hero?Math.max(11,19*wide):rider?Math.max(4.25,4.45*wide):Math.max(5.16,6.2*wide))
+  const dist=zoom*(face?(hero?4.3:1.04)*Math.max(1,wide):rider?Math.max(4.25,4.45*wide):Math.max(5.16,6.2*wide))
   camera.position.setFromSphericalCoords(dist,Math.PI/2-pitch,yaw).add(target)
-  camera.lookAt(target);renderer.render(root,camera)
+  camera.lookAt(target)
+  if(!rider){
+   model.root.quaternion.copy(camera.quaternion)
+   model.root.rotateZ(action==='hit'?s*.13:action==='defense'?-.17:action==='banish'?p*.55:0)
+  }
+  renderer.render(root,camera)
   return renderer.info.render
  }
  return {cpu,select,inspect,preset,orbit,lighting,resize,draw,camera,root,renderer}
@@ -165,7 +149,7 @@ export function createStudio(canvas,width,height,load=loadFile){
 
 // Observe a real, independent AI duel. A failed or negated attempt is never a preview.
 export async function findEvent(kind,cancelled=()=>false){
- const deck=({stardust:'aurora',synchro:'meridian',fusion:'forge',xyz:'orbit',ritual:'shrine',pendulum:'pulse',link:'horizon'})[kind]
+ const deck=({attack:'aurora',stardust:'aurora',synchro:'meridian',fusion:'forge',xyz:'orbit',ritual:'shrine',pendulum:'pulse',link:'horizon'})[kind]
  if(!decks[deck])throw Error('This deck is unavailable.')
  for(let attempt=0;attempt<24;attempt++){
   const game=createLocalDuel({deckY:deck,deckA:deck})
@@ -180,7 +164,7 @@ export async function findEvent(kind,cancelled=()=>false){
    const choice=choose(game.view(prompt.player),2+attempt%2)
    if(!choice||!game.submit(prompt.player,choice.id,prompt.version))throw Error('The simulation rejected an action.')
    const events=game.events(offset);offset+=events.length
-   const found=events.find(e=>e.type==='summon'&&(kind==='stardust'?e.key===kind&&e.kind==='synchro':e.kind===kind))
+   const found=events.find(e=>kind==='attack'?e.type==='attack-impact':e.type==='summon'&&(kind==='stardust'?e.key===kind&&e.kind==='synchro':e.kind===kind))
    if(!found)continue
    const fx=queue(events,{tempo:'Full',flash:.78},new Set).find(item=>item.event.seq===found.seq)
    if(fx)return {mode:'duel',view:game.view('y'),angle:found.player==='y'?'A':'B',before,fx,speed:177,seed:game.recording().settings.seed}
@@ -212,7 +196,7 @@ async function getArt(){
   return im
  }
  await Promise.allSettled([
-  (async()=>{images.atlas=await image('atlas.webp');images.atlas.hero=await image('hero.webp')})(),
+  (async()=>{images.atlas=await image('atlas.webp')})(),
   ...['y','a'].flatMap(seat=>{
    const name=seat==='y'?'Yukira':'Agoni'
    return [
@@ -249,7 +233,7 @@ function start(){
   const isolated=mode==='rider'&&$('bikeOnly').checked
   const data=studio.inspect({wire:$('wire').checked,skeleton:$('rig').checked,bikeOnly:isolated})
   if(!data)return
-  const stats={Triangles:data.triangles,Meshes:data.meshes,...(data.pivots?{Pivots:data.pivots}:{Bones:data.bones}),Materials:data.materials.length,'Mesh LOD':data.level!==undefined?'LOD '+data.level:data.lods===1?'Single level':data.lods+' levels'}
+  const stats={Triangles:data.triangles,Meshes:data.meshes,...(data.pivots?{Pivots:data.pivots}:{Bones:data.bones}),Materials:data.materials.length,'Detail':data.level!==undefined?'Tier '+data.art+' · '+(data.level?'Mobile':'Full'):data.lods===1?'Single level':data.lods+' levels'}
   $('stats').replaceChildren(...Object.entries(stats).map(([k,v])=>{
    const pair=document.createElement('div')
    for(const [tag,text] of [['dt',k],['dd',v.toLocaleString()]]){const cell=document.createElement(tag);cell.textContent=text;pair.append(cell)}
@@ -262,14 +246,14 @@ function start(){
   }))
   $('wire').disabled=studio.cpu;$('lights').disabled=studio.cpu; $('rig').disabled=studio.cpu||!(data.bones||data.pivots)
   $('rigLabel').textContent=data.pivots?'Pivots':'Skeleton'
-  document.querySelector('[data-view=face]').disabled=isolated||mode==='monster'&&$('monster').value!=='stardust'
+  document.querySelector('[data-view=face]').disabled=isolated||mode==='monster'
   dirty=true
  }
  function clips(){
   const rider=mode==='rider',isolate=rider&&$('bikeOnly').checked
-  choices(clip,rider?(isolate?riding:actions):$('monster').value==='stardust'?{idle:'Flight',reveal:'Wing reveal',attack:'Attack'}:{idle:'Formation',attack:'Attack'})
+  choices(clip,rider?(isolate?riding:actions):{idle:'Idle',reveal:'Materialization',activate:'Effect pulse',attack:'Attack motion',hit:'Hit reaction',defense:'Defense',banish:'Banish',dissolve:'Dissolve'})
   $('title').textContent=rider?(isolate?$('motorcycle').selectedOptions[0].text:names[$('character').value]):cards[$('monster').value].name
-  $('subtitle').textContent=(rider?'Runtime rig':$('monster').value==='stardust'?'Articulated GLB':'Tier C proxy')+ (studio.cpu?'  /  CPU preview  /  ':'  /  ')+clip.selectedOptions[0].text
+  $('subtitle').textContent=(rider?'Runtime rig':'Artwork • '+record($('monster').value).tier)+ (studio.cpu?'  /  CPU preview  /  ':'  /  ')+clip.selectedOptions[0].text
   timeline(duration(clip.value))
  }
  async function select(keepView=false){
@@ -278,7 +262,7 @@ function start(){
   pressed('[data-mode]',mode)
   for(const el of ['views','subject','caption','studio'])show(el,!preview)
   for(const el of ['simulation','preview'])show(el,preview)
-  show('riders',rider);show('monsters',mode==='monster');show('levels',mode==='monster'&&$('monster').value==='stardust')
+  show('riders',rider);show('monsters',mode==='monster');show('levels',mode==='monster'&&!!record($('monster').value).full);$('plate').hidden=true
   ready=false;sample=null;show('overlay',false)
   for(const el of [canvas,$('preview')])el.style.visibility='hidden'
   status(preview?'Simulating legal turns…':'Loading model…')
@@ -290,7 +274,7 @@ function start(){
     if(!world)world=scene($('preview'),width,height,{cut:true,cpu:studio.cpu,low:studio.cpu||innerWidth<930,flash:.78,tempo:'Full',cityArt:images})
     const [event]=await Promise.all([findEvent($('procedure').value,()=>token!==ticket),world.ready])
     if(token!==ticket||!event)return
-    if(event.fx.event.key==='stardust'&&world.registry?.hero!=='ready')throw Error('The private hero GLB was not loaded.')
+    event.angle=$('angle').value
     sample=event;show('overlay',$('showHUD').checked)
     const e=event.fx.event
     $('report').textContent=[names[e.player]+' · Turn '+event.view.turn,cards[e.key].name,
@@ -299,6 +283,13 @@ function start(){
     timeline(event.fx.duration)
    }else{
     if(!keepView)clips()
+    if(!rider){
+     const rec=record($('monster').value)
+     choices($('channel'),{shader:studio.cpu?'CPU preview':'Live shader',...Object.fromEntries(['full','alpha','emissive','depth'].filter(k=>rec[k]).map(k=>[k,k==='full'?'Transparent artwork':k+' mask']))})
+     $('license').textContent='Tier '+rec.tier+' · '+rec.scope+' · '+(rec.depth?'Depth available':'No depth map')
+     if(!keepView)resetArt()
+     channel()
+    }
     await studio.select(rider?$('character').value:$('monster').value,$('motorcycle').value,+$('lod').value,keepView)
     if(token!==ticket)return
     refresh();if(!keepView)setView(rider?'three':'front')
@@ -308,7 +299,28 @@ function start(){
    activeCanvas.style.visibility='visible'
   }catch(e){if(ticket===token)status('Preview unavailable. '+e.message)}
  }
- choices($('monster'),Object.fromEntries(Object.entries(cards).filter(([,c])=>c.type==='monster').map(([k,c])=>[k,c.name])))
+ function resetArt(){
+  const rec=record($('monster').value)
+  $('px').value=rec.pivot[0];$('py').value=rec.pivot[1];$('size').value=rec.scale;dirty=true
+ }
+ const plate=document.createElement('img');plate.id='plate';plate.alt='Artwork inspection';plate.hidden=true;viewport.insertBefore(plate,$('caption'))
+ function channel(){
+  const rec=record($('monster').value),path=rec[$('channel').value]
+  plate.hidden=!path
+  if(path)plate.src=path
+  dirty=true
+ }
+ $('channel').onchange=channel;$('resetArt').onclick=resetArt
+ for(const id of ['size','px','py','side'])$(id).oninput=()=>dirty=true
+ $('angle').onchange=()=>{if(sample)sample.angle=$('angle').value;dirty=true}
+ const monsters=Object.entries(cards).filter(([,c])=>c.type==='monster')
+ choices($('monster'),Object.fromEntries(monsters.map(([k,c])=>[k,c.name])))
+ $('lookup').oninput=()=>{
+  const q=$('lookup').value.trim().toLowerCase()
+  const matches=monsters.filter(([k,c])=>(c.name+' '+(c.cid||'')+' '+k).toLowerCase().includes(q))
+  if(!matches.length){$('license').textContent='No matching monster. Showing previous selection.';return}
+  choices($('monster'),Object.fromEntries(matches.map(([k,c])=>[k,c.name])));select()
+ }
  if(cards.stardust)$('monster').value='stardust'
  for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>{mode=b.dataset.mode;select()}
  for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>setView(b.dataset.view)
@@ -359,7 +371,9 @@ function start(){
     sample.fx.progress=p;sample.distance=110+p*frames/30*sample.speed/3.6
     sample.previewTime=p*frames/30;world.render(0,sample)
     if($('showHUD').checked){ctx.clearRect(0,0,1440,810);hud(ctx,images,sample)}
-   }else studio.draw(clip.value,p)
+   }else studio.draw(clip.value,p,{seat:$('side').value,pivot:[+$('px').value,+$('py').value],scale:+$('size').value})
+   const info=(sample?world:studio).renderer.info.render
+   $('runtime').textContent=(studio.cpu?'CPU':'WebGL2')+'   /   '+(info.calls??'–')+' draws   /   '+info.triangles.toLocaleString()+' triangles   /   '+Math.round(1/Math.max(.001,dt))+' Hz loop'
    dirty=false
   }catch(e){ready=false;status('Preview interrupted. '+e.message)}
  }
@@ -367,7 +381,7 @@ function start(){
   surface.addEventListener('webglcontextlost',e=>{e.preventDefault();play(false);status('Graphics context lost. Waiting for recovery…')})
   surface.addEventListener('webglcontextrestored',()=>{status();dirty=true})
  }
- select();requestAnimationFrame(tick)
+ if(location.hash==='#hologram')mode='monster';if(location.hash==='#summon')mode='cinema';select();requestAnimationFrame(tick)
 }
 if(globalThis.document?.getElementById?.('studio')){
  try{start()}catch(e){status('Studio could not start. '+e.message)}

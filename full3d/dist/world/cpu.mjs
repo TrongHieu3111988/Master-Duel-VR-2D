@@ -55,6 +55,8 @@ export function softwareRenderer(canvas){
       const tx=(xy[a+3]*f+xy[b+3]*u+xy[c+3]*v)/iz,ty=(xy[a+4]*f+xy[b+4]*u+xy[c+4]*v)/iz
       value=t.data[Math.floor((ty-Math.floor(ty))*t.h)*t.w+Math.floor((tx-Math.floor(tx))*t.w)]
       if((value>>>24)<86)continue
+      const mask=material.userData.prism
+      if(mask&&1-ty>mask.reveal.value)continue
      }
      z[at]=iz;pix[at]=value
     }
@@ -68,7 +70,7 @@ export function softwareRenderer(canvas){
   proj.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)
   const frustum=new T.Frustum().setFromProjectionMatrix(proj),bound=new T.Sphere
   scene.traverseVisible(o=>{
-   if(!o.isMesh||o.material.isShaderMaterial||o.material.transparent&&!o.isSkinnedMesh)return
+   if(!o.isMesh||o.material.isShaderMaterial||o.material.transparent&&!o.isSkinnedMesh&&!o.material.userData.prism)return
    if(o.isInstancedMesh){
     for(let j=0;j<o.count;j++){
      o.getMatrixAt(j,imat);combined.multiplyMatrices(o.matrixWorld,imat);tmp.setFromMatrixPosition(combined)

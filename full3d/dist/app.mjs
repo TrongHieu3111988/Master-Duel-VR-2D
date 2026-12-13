@@ -288,8 +288,7 @@ async function boot(){
  for(const [k,path] of Object.entries({y:'Yukira-front',a:'Agoni-front',atlas:'atlas'})){
   const img=new Image;img.src='art/'+path+(k==='atlas'?'.webp':'.png');img.decode().then(()=>{
    images[k]=k==='atlas'?img:portrait(img)
-   if(k==='atlas'){const thumb=new Image();thumb.src='art/hero.webp';thumb.decode().then(()=>img.hero=thumb).catch(()=>{})}
-   else{const sheet=new Image();sheet.src='art/'+(k==='y'?'Yukira':'Agoni')+'-faces.png';sheet.decode().then(()=>faces(images,k,sheet)).catch(()=>{})}
+   if(k!=='atlas'){const sheet=new Image();sheet.src='art/'+(k==='y'?'Yukira':'Agoni')+'-faces.png';sheet.decode().then(()=>faces(images,k,sheet)).catch(()=>{})}
   }).catch(()=>{})
  }
  screen.style.background='center/cover url(art/title.jpg)'
