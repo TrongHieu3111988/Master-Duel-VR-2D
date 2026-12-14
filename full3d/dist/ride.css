@@ -20,3 +20,28 @@ dialog{width:min(1100px,96vw);max-height:94dvh}dialog::backdrop{background:#0208
 @media(max-height:560px),(max-width:740px){body{font-size:14px}nav{top:12.6%;gap:1px}button,a,select,input{padding:5px 6px}#entry{padding:.7em;left:3%;width:min(420px,94%);max-height:83dvh}#entry label{margin:.05em 0}#panel{padding:.43em;top:18%;max-height:59%;width:26%;min-width:185px}#choices button{padding:7px}#status{margin:2px 0}#hand{height:17%;bottom:1%}#hand button{min-width:23%;font-size:12px}#hand{justify-content:safe center}dialog{padding:.7em}}
 @media(orientation:portrait){main{height:48vw;top:10%}nav{top:1%}#panel{top:46%;width:94%;max-height:33%;right:3%}#choices{grid-template-columns:1fr 1fr}#hand{bottom:2%;height:17%;width:95%;left:2%}#cols{display:block}#list,#pile{max-height:30dvh}}
 #hand img{display:block;max-height:44%;max-width:96%;margin:auto;object-fit:contain}#hand button:has(img){font-size:clamp(11px,1vw,17px)}#hand button:has(img) span{display:none}
+/* Windshield rail and pilot instrumentation */
+#options{width:min(410px,95vw)}#options label{padding:.4rem}#options input{float:right}
+#meters{position:fixed;left:1.5%;right:1.5%;bottom:23%;pointer-events:none;text-align:center;font:700 14px Rajdhani,sans-serif;background:#000c;color:#93ffe4;z-index:9}
+#entry{background:linear-gradient(120deg,#020919fa 30%,#091b38ee 65%,#091f31d9);border-left:4px solid #47e4ff;max-height:87dvh;transform:translateY(-48%);box-shadow:inset 0 1px #79f9ff}
+#entry h1{font-size:clamp(27px,3.1vw,43px);letter-spacing:-.06em}#entry select{border-color:#42799c;background:linear-gradient(108deg,#102749,#091629);color:white}option{background:#071529}
+#entry .go{flex:1;clip-path:polygon(0 0,100% 0,96% 100%,0 100%)}
+nav{font-size:clamp(14px,1.03vw,18px);padding:3px 10px 3px 5px;background:#010a1fbb;left:0;max-width:98%;clip-path:polygon(0 0,100% 0,calc(100% - 9px) 100%,0 100%)}
+nav>*{border:0;border-bottom:1px solid #5ae9ff77;background:#082039bb;padding:.32em .63em}
+#recent{font-size:.94em;padding:.4em .35em;white-space:pre-line;color:#c8c9fa;border-left:2px solid #b092fb;background:#23193f99;margin-bottom:.45em}
+#panel{background:linear-gradient(120deg,#010619db,#051431ed);box-shadow:inset -4px 0 14px #0ddddd19,0 7px 18px #01041569;top:19%;max-height:55%;border-right:2px solid var(--ice);border-top:2px solid #4785a8}
+#choices button{background:linear-gradient(110deg,#0c2e4bba,#051c33cc);border-color:#3d708c;color:#eafcfe;letter-spacing:.015em}
+#choices button.hint{color:#ffe5a3;border-color:#efc988;background:linear-gradient(115deg,#492c2e,#150f24)}
+#choices button:hover,#choices button:focus-visible{color:#031629;background:#83f3fc}
+#choices button[data-kind="End"]{border-color:#df85ba;color:#ffbed7}
+#choices button[data-kind="Battle"]{border-color:#ffb65a;color:#ffd697}
+#hand{scrollbar-width:thin;justify-content:safe center}
+#hand button{position:relative;border-radius:3px;border-top:3px solid var(--suit,#ffc474);background:linear-gradient(145deg,#194365dd,#06162bee 64%),repeating-linear-gradient(40deg,#041d36 0 4px,#27475c 4px 5px);box-shadow:inset 0 0 14px #4588aa55;transition:transform .14s,border .14s}
+#hand button:hover,#hand button.selected{transform:translateY(-3px);border-color:#fffac3;background:#143f61;box-shadow:inset 0 0 14px #68fdff88}
+#hand button[data-type=spell]{--suit:#40f2ca}#hand button[data-type=trap]{--suit:#f874cb}
+#hand button:before{content:attr(data-slot);display:block;font-size:11px;letter-spacing:.1em;color:var(--suit,#ffd595);margin-bottom:3px}
+#hand button:has(img):before{display:none}
+#hand button span{color:var(--suit,#ffe0ac)}
+@media(max-height:580px){nav>*{padding:3px 5px}#hand button:before,#recent{display:none}#panel{top:21%;font-size:14px}#entry{top:55%}#hand button{padding:2px}}
+@media(orientation:portrait){#panel{top:46%;max-height:32%}#entry{top:53%;max-height:78dvh}#recent{display:none}}
+body:has(#skip:not([hidden])) nav>*:not(#skip):not(#record){display:none}

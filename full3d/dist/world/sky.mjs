@@ -64,6 +64,23 @@ export function asphalt(low){
    shadow.addColorStop(0,'#01071b00');shadow.addColorStop(.5,'#01071b66');shadow.addColorStop(1,'#01071b00')
    g.save();g.translate(i*168+dx-24,0);g.fillStyle=shadow;g.fillRect(0,0,64,h);g.restore()
   }
+  // Longitudinal wet tracks remain visible on the canvas fallback.
+  for(let i=0;i<115;i++){
+   const x=rnd()*w,y=rnd()*h,spread=12+rnd()*142
+   const hue=['#63c9ff','#4497ff','#9f65df','#fc5995','#ffd09e'][i%5]
+   const stripe=g.createLinearGradient(0,y-spread,0,y+spread)
+   stripe.addColorStop(0,hue+'00');stripe.addColorStop(.5,hue+'4f');stripe.addColorStop(1,hue+'00')
+   g.fillStyle=stripe;g.fillRect(x,y-spread,1+rnd()*6,spread*2)
+  }
+  // Asphalt expansion joints and flush amber corner markers.
+  for(let i of [192,704]){
+   g.fillStyle='#0813248a';g.fillRect(0,i,w,2)
+   g.fillStyle='#597abb82';g.fillRect(0,i+2,w,1)
+   for(const x of [34,983]){
+    g.fillStyle='#ffd68f'
+    for(let j=0;j<3;j++)g.fillRect(x,i+12+j*9,10,5)
+   }
+  }
   for(let i of [14,1006,176,344,512,680,848]){
    const edge=i===14||i===1006
    g.fillStyle=edge?'#84ddf5':'#c9ddff';g.shadowBlur=edge?8:3;g.shadowColor='#528ffa'
@@ -91,29 +108,77 @@ export function asphalt(low){
     }
    }
  }))
+ // Repeating tangent-space ripple normals. Interpolate derivatives using
+ // mipmaps so distant highlights do not turn into high-frequency shimmer.
+ const ripple=repeat(texture(256,256,(g,w,h)=>{
+  const pixels=g.createImageData(w,h)
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   const j=(x+y*w)*4,u=x*Math.PI/128,v=y*Math.PI/128
+   pixels.data[j]=126+22*Math.sin(14*u+7*v+Math.cos(17*v+4*u))+121*(rnd()-.5)
+   pixels.data[j+1]=126+31*Math.sin(27*v+2*Math.sin(u*4+7*v))+151*(rnd()-.5)
+   pixels.data[j+2]=126+49*Math.sin(3*u+5*v)+33*Math.sin(4*u+10*v)+65*(rnd()-.5)
+   pixels.data[j+3]=255
+  }
+  g.putImageData(pixels,0,0)
+ }))
+ ripple.colorSpace=T.NoColorSpace
  const mat=flat(0xffffff,{map,side:T.DoubleSide})
  mat.userData.roadLight={value:new T.Vector3()}
+ mat.userData.moto={value:[new T.Vector4(),new T.Vector4()]}
+ mat.userData.axis={value:new T.Vector3(0,0,1)}
  mat.onBeforeCompile=shader=>{
-  shader.uniforms.roadLight=mat.userData.roadLight
-  shader.uniforms.neonMap={value:bands}
-  shader.fragmentShader='uniform vec3 roadLight; uniform sampler2D neonMap;\n'+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+  Object.assign(shader.uniforms,{roadLight:mat.userData.roadLight,neonMap:{value:bands},
+    rippleMap:{value:ripple},bikePos:mat.userData.moto,laneAxis:mat.userData.axis})
+  shader.vertexShader='varying vec3 roadPoint;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+    '#include <begin_vertex>\nroadPoint=(modelMatrix*vec4(position,1.)).xyz;')
+  shader.fragmentShader=`
+   uniform vec3 roadLight, laneAxis;
+   uniform vec4 bikePos[2];
+   uniform sampler2D neonMap,rippleMap;
+   varying vec3 roadPoint;
+   vec3 wheelLight(vec3 base, vec4 bike, vec3 tint, float grain){
+    vec3 d=roadPoint-bike.xyz;
+    float z=dot(d,laneAxis);
+    float crossDist=max(0.,dot(d,d)-z*z);
+    float lat=sqrt(crossDist);
+    float ao=.71*exp2(-6.*crossDist-1.75*z*z)+.85*exp2(-57.*crossDist-32.*pow(abs(abs(z)-.76),2.));
+    float bloom=exp2(-7.*crossDist-.47*z*z);
+    float beam=exp2(-crossDist/(.42+.031*z*z)-.097*(z-3.)*(z-3.))*smoothstep(.8,1.6,z);
+    float tail=exp2(-13.*crossDist-.32*(z+1.9)*(z+1.9))*smoothstep(.8,1.45,-z);
+    float twin=exp2(-84.*(lat-.21)*(lat-.21)-.13*(z+2.)*(z+2.));
+    vec3 light=tint*(.27*bloom+.19*twin)+mix(vec3(.67,.88,1.),tint,.61)*beam*.45+vec3(.74,.034,.18)*tail;
+    return (base+light*bike.w*grain)*(1.-clamp(ao*bike.w,0.,.92));
+   }
+  `+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
    float edge=abs(vMapUv.x-.5)*2.;
    float s=vMapUv.y;
    float x=vMapUv.x;
-   float roughness=clamp(diffuseColor.b*10.,.28,.85);
-   vec2 p=vec2(x+roughness*.011+.0022*sin(s*79.)+.0009*sin(s*385.),s*.32);
+   float dist=distance(roadPoint,cameraPosition);
+   float near=1.-smoothstep(10.,86.,dist);
+   vec3 normalTex=texture2D(rippleMap,vMapUv*vec2(1.74,3.1)).rgb;
+   vec2 tilt=(normalTex.xy-.5)*near;
+   float glaze=clamp(.19+normalTex.b*.69+tilt.y*.68,.13,1.);
+   // Specular strips from overhead lamps and both rows of coloured rails.
+   vec2 p=vec2(x+tilt.x*.013+tilt.y*.008,s*.29+.027*tilt.y);
    vec3 glare=texture2D(neonMap,p).rgb;
-   vec3 lamp=texture2D(neonMap,vec2(x*.9-.018+roughness*.004,s*.063)).rgb;
-   float rim=smoothstep(.38,.99,edge);
-   float arc=pow(max(0.,cos(4.82*s)),12.);
-   vec3 neon=mix(vec3(.02,.48,1.),vec3(.92,.06,.45),smoothstep(.1,.9,sin(s*.84+x*2.)));
-   float stripLight=pow(max(0.,1.-abs(edge-.41+sin(s*65.)*.01)*3.),3.);
-   diffuseColor.rgb+=roadLight*(.025+.69*stripLight*roughness+.13*rim)*(.68+.32*arc);
-   diffuseColor.rgb+=neon*(.003+.024*rim+rim*rim*.11)
-    +(glare*2.12+lamp*1.04)*(.32+rim*.62)*roughness
-    +vec3(.21,.36,.63)*arc*(.042+.25*rim)*roughness
-    +neon*pow(max(0.,1.-abs(edge-.72)*5.),3.)*(.022+.079*roughness)
-      *(.73+.26*sin(s*28.+sin(s*163.)*2.));
+   vec3 lamp=texture2D(neonMap,vec2(x*1.75+.008*tilt.x-.123,s*.147+.017*tilt.y)).rgb;
+   float rim=smoothstep(.32,.98,edge);
+   float arc=pow(max(0.,cos(4.82*s+tilt.y)),7.);
+   vec3 neon=mix(vec3(.02,.54,1.),vec3(1.,.036,.46),smoothstep(.38,.62,x));
+   float wobble=edge+.026*tilt.x+.019*tilt.y;
+   float stripLight=pow(max(0.,1.-abs(wobble-.41)*3.),3.);
+   float railGlint=pow(max(0.,1.-abs(wobble-.71)*4.5),4.);
+   float scatter=(.31+.69*glaze)*(.29+.71*near);
+   diffuseColor.rgb*=.64+glaze*.36;
+   diffuseColor.rgb+=roadLight*(.024+.69*stripLight*glaze+.17*rim)*(.72+.28*arc);
+   diffuseColor.rgb+=neon*(.003+.034*rim+rim*rim*.08)
+    +(glare*2.96+lamp*1.84)*(.45+rim*.6)*scatter
+    +vec3(.68,.75,1.)*arc*(.016+.23*rim)*glaze
+    +neon*railGlint*(.087+.47*glaze)*(.75+.25*sin(s*28.+tilt.y*4.));
+   if(dist<25.){
+    diffuseColor.rgb=wheelLight(diffuseColor.rgb,bikePos[0],vec3(.026,.75,1.),glaze*.86);
+    diffuseColor.rgb=wheelLight(diffuseColor.rgb,bikePos[1],vec3(.84,.094,1.),glaze*.86);
+   }
   `)
  }
  return mat
@@ -164,10 +229,14 @@ export function windowGlass(i){
    vMapUv=uv*vec2(mix(size.z,size.x,abs(normal.z))/21.,size.y/40.);
   `)
   shader.fragmentShader='varying vec3 panes;\n'+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
-    float halo=pow(1.-panes.z,2.);
+    float halo=pow(max(0.,1.-panes.z),2.);
+    // Fresnel spill from illuminated neighbouring facades on unlit panes.
+    vec2 reflected=vec2(-vMapUv.x*.62+panes.z*.95, vMapUv.y*.78);
+    vec3 proxy=texture2D(map,reflected).rgb;
+    diffuseColor.rgb+=proxy*halo*.41;
     float street=1.-smoothstep(8.,57.,panes.y);
     float blue=sin(vMapUv.x*6.2+panes.z*18.)*.5+.5;
-    diffuseColor.rgb=diffuseColor.rgb*(panes.x*1.19)+vec3(.017,.052,.14)*halo+
+    diffuseColor.rgb=diffuseColor.rgb*(panes.x*1.45)+vec3(.012,.029,.082)*halo+
       mix(vec3(.026,.004,.046),vec3(.001,.024,.069),blue)*street;
   `)
  }

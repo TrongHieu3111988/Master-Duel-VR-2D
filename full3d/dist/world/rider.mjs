@@ -1,4 +1,4 @@
-import {facePose,keyPose,racingMaterial,sweptHair} from './acting.mjs'
+import {facePose,keyPose,racingMaterial,sweptHair,roadFinish} from './acting.mjs'
 import {T,V,tau,group,mesh,flat,coat,ball,ring,rod,panel,glow,haloTex} from './parts.mjs'
 const X=V(1,0,0),world=o=>o.getWorldPosition(V())
 function turn(b,q){
@@ -35,7 +35,7 @@ export function rig(model,id,mount){
   const fingers=[]
   for(const finger of ['Index','Middle','Ring','Pinky','Thumb'])for(let i=1;i<=3;i++){
    const digit=B('Hand'+finger+i)
-   if(digit)fingers.push([digit,finger==='Thumb'?.16:i===1?.55:.85])
+   if(digit)fingers.push([digit,finger==='Thumb'?.16:i===1?.55:.85,finger])
   }
   const [x,y,z,w]=wristGrips
   return {sign,B,fingers,grip:new T.Quaternion(x,sign*y,sign*z,w).normalize()}
@@ -50,11 +50,14 @@ export function rig(model,id,mount){
   for(let [o,q] of rest)o.quaternion.copy(q)
   pitch(hips,.15)
   pitch(spine,s.tilt)
-  spine.rotateY(s.twist);spine.rotateZ(s.bank*.21)
+  spine.rotateY(s.twist*.69);spine.rotateZ(s.bank*.18)
+  const collar=bone('Spine1')
+  if(collar){collar.rotateY(s.twist*.31);collar.rotateZ(-s.side*.047*s.stretch)}
+  else spine.rotateY(s.twist*.31)
   pitch(head,s.lift)
   head.rotateY(s.look);head.rotateZ(-s.ear*.32)
   for(let [i,o] of hair.entries()){
-   o.rotateX((i===0?.37:.04)*s.rush+.09*Math.cos(t*6-i*1.22)+.05)
+   o.rotateX((i===0?.77:.068)*s.rush+(.024+.068*s.rush)*Math.cos(t*6-i*1.22)+.055+.05*s.stamp)
    o.rotateY((.045+.065*s.rush)*Math.sin(t*4-i*.7)-s.bank*.14-s.twist*.29*Math.sin(progress*5-i*.38))
   }
   facePose(faces,t,s)
@@ -65,7 +68,12 @@ export function rig(model,id,mount){
    limb(B('Arm'),B('ForeArm'),hand,rider.localToWorld(target),V(sign*.72,-1,-.56).applyQuaternion(baseQ))
    const gripQ=hand.parent.getWorldQuaternion(new T.Quaternion).invert().multiply(baseQ).multiply(grip)
    hand.quaternion.slerp(gripQ,1-free)
-   for(let [digit,curl] of fingers)pitch(digit,curl*(1-free))
+   // Flex in the palm frame during a release, retain the grip on the opposite hand.
+   for(let [digit,curl,name] of fingers){
+    if(free<1)pitch(digit,curl*(1-free))
+    const closure=name==='Index'&&action==='attack'?0:1-s.handOpen
+    if(free>0)digit.rotateZ(-sign*curl*closure*free)
+   }
    limb(B('UpLeg'),B('Leg'),B('Foot'),rider.localToWorld(V(sign*.258,.345,-.31)),V(sign*.47,.22,1).applyQuaternion(baseQ))
    const toe=B('ToeBase');if(toe)point(B('Foot'),toe,world(B('Foot')).add(V(0,-.07,.14).applyQuaternion(baseQ)))
   }
@@ -77,7 +85,10 @@ export function bike(parent,id,alt=false){
  const steel=coat(0x68728a,.58),tire=coat(0x10101b,.03),black=coat(0x171c32),armor=coat(white?0xe2edff:0x312353,.22),stripe=coat(trim,.2),glass=coat(0x202049,.5),light=flat(neon,{side:T.DoubleSide}),gold=coat(0xf6ad51)
  const tail=flat(white?0xff1a46:0xff31ce,{side:T.DoubleSide})
  const core=flat(white?0xc0fdff:0xffc4ff,{side:T.DoubleSide})
- tire.roughness=.61;steel.roughness=.42;glass.metalness=.23
+ tire.roughness=.84;steel.roughness=.27;glass.metalness=.5
+ armor.roughness=.29;glass.roughness=.16;black.roughness=.53
+ const sweep={value:0}
+ for(const [m,k] of [[armor,white?.36:.52],[glass,.72],[stripe,.31],[black,.16],[steel,.54],[tire,.06]])roadFinish(m,white,sweep,k)
  armor.emissive.setHex(white?0x172337:0x100425);stripe.emissive.setHex(white?0x470007:0x230844)
  const suspension=group(body);suspension.name='Suspended chassis'
  for(const i of [-1,1]){
@@ -95,6 +106,11 @@ export function bike(parent,id,alt=false){
   }
   for(const s of [-1,1]){
    for(const [m,r,size] of [[steel,.196,.02],[light,.209,.012],[light,.161,.004],[black,.117,.017]])ring(w,m,r,size,s*(radius-.009),0,0,32).rotation.y=Math.PI/2
+   // Segmented light guides sit just proud of the brake rotor.
+   for(let j=0;j<16;j++){
+    const a=tau*j/16,x=s*(radius+.004)
+    panel(w,light,at(x,.19,a),at(x,.19,a+.27),at(x,.183,a+.32),at(x,.183,a+.095))
+   }
    rod(w,steel,[0,0,0],[s*.107,0,0],.054)
    for(let j=0;j<10;j++){
     const a=tau*j/10,x=s*radius
@@ -118,7 +134,12 @@ export function bike(parent,id,alt=false){
     rod(body,steel,[s*.13,.352,-.756],[s*.194,.352,-.756],.041)
     rod(body,black,[s*.17,.352,-.756],[s*.20,.352,-.756],.023)
    }
-   glow(body,neon,s*.15,.34,i*.756,.94,.97,.41)
+   glow(body,neon,s*.15,.34,i*.756,.86,.88,.53)
+   if(!front){
+    // Floating rear axle guide, bolted to the swing arm.
+    ring(body,light,.068,.006,s*.191,.352,-.756,24).rotation.y=Math.PI/2
+    rod(body,light,[s*.197,.352,-.756],[s*.202,.352,-.756],.013)
+   }
    for(let j=0;j<12;j++){
     const t0=-.86+j*.135,t1=t0+.135
     const f=(x,t,r)=>[x,.348+Math.cos(t)*r,i*.756+Math.sin(t)*r]
@@ -129,6 +150,14 @@ export function bike(parent,id,alt=false){
  }
  coachwork(suspension,white,{armor,black,light,stripe,steel,glass,core,tail,tire,neon})
  const shadow=mesh(base,new T.PlaneGeometry(1.86,4.15),flat(0x000011,{map:haloTex(),transparent:true,opacity:.98,depthWrite:false}),0,.018,0);shadow.rotation.x=-Math.PI/2
+ const contactMap=haloTex()
+ const occlusion=flat(0x010012,{map:contactMap,transparent:true,opacity:1,depthWrite:false})
+ for(const z of [-.756,.756]){
+  const point=mesh(base,new T.PlaneGeometry(.94,1.29),occlusion,0,.016,z)
+  point.rotation.x=-Math.PI/2
+ }
+ const beam=mesh(base,new T.PlaneGeometry(1.56,6.82),flat(white?0xb8f8ff:0xe0a4ff,{map:contactMap,transparent:true,opacity:.45,blending:T.AdditiveBlending,depthWrite:false}),0,.026,2.7)
+ beam.rotation.x=-Math.PI/2
  const trail=mesh(base,new T.PlaneGeometry(.68,6),flat(neon,{map:haloTex(),transparent:true,blending:T.AdditiveBlending,depthWrite:false}),0,.03,-2.1);trail.rotation.x=-Math.PI/2
  const lamp=new T.PointLight(neon,1.1,3);lamp.position.set(0,.32,.65);body.add(lamp)
  // An original helmeted mannequin keeps the public, asset-free checkout playable.
@@ -158,13 +187,17 @@ export function bike(parent,id,alt=false){
   armor.metalness=theme==='Chrome'?.66:.22
   stripe.color.setHex(theme==='Chrome'?0x173761:theme==='Midnight'?neon:trim)
  },bind:model=>{animate=rig(model,id,suspension);dummy.visible=false},update(t,dt,v,angle,pose=0,action=pose?'activate':'ride',progress=.5){
-  body.rotation.z=angle;body.position.y=.096*(1-Math.cos(angle))
+  body.rotation.z=angle;body.position.y=.091*(1-Math.cos(angle))
   wheels[1].rotation.y=angle*.13
-  suspension.position.y=-.008+.004*Math.sin(t*23)*Math.min(1,v/45)
+  sweep.value=(dt===0?t*v*.24:sweep.value+v*dt*.24)%tau
+  beam.rotation.z=angle*.16;beam.position.x=-angle*.38
+  beam.material.opacity=.25+.12*Math.min(1,v/50)+.07*Math.sin(sweep.value)
+  const travel=Math.min(1,v/45)
+  suspension.position.y=-.008+(.004*Math.sin(t*19)+.002*Math.sin(t*27))*travel
   suspension.rotation.x=(action==='brake'?.026:action==='acceleration'?-.018:0)*(.72+.28*Math.sin(progress*Math.PI))
   tail.color.setHex(action==='brake'?0xff7583:white?0xff1a46:0xff31ce)
   trail.scale.y=.69+v*.017;trail.material.opacity=Math.min(.86,v/57)
-  for(const w of wheels)w.rotation.x=(dt===0?t*v/.35:w.rotation.x+dt*v/.35)%tau
+  for(const w of wheels)w.rotation.x=(dt===0?t*v/.348:w.rotation.x+dt*v/.348)%tau
   trail.visible=v>3;lamp.intensity=.77+pose*3
   animate?.(t,pose,angle,action,progress,v,dt===0)
  }}
@@ -183,6 +216,12 @@ function coachwork(o,white,{armor,black,light,stripe,steel,glass,core,tail,tire,
   const U=[0,.928,.83],W=[0,1.122,.41],R=[.165,1.08,.425]
   face(armor,A,B,C,U);face(armor,C,D,R,U)
   face(glass,U,R,W);face(glass,R,D,[.176,1.036,.374])
+  face(glass,D,R,[.181,1.038,.395]);face(black,[.181,1.038,.395],D,[.19,.956,.278])
+  // Recessed windscreen rail and sculpted intake surround.
+  edge(black,[.156,1.081,.43],[.043,.928,.841],.009)
+  edge(steel,[.157,1.086,.435],[.052,.94,.817],.0035)
+  edge(stripe,[.185,1.043,.462],[.129,.922,.798],.011)
+  edge(black,[.131,.919,.803],[.066,.837,.997],.008)
   face(steel,W,R,[.116,1.064,.483])
   face(stripe,C,B,[.222,.93,.65],D)
   face(black,B,C,E,F,G,H,A)
@@ -199,6 +238,14 @@ function coachwork(o,white,{armor,black,light,stripe,steel,glass,core,tail,tire,
    face(black,v,w,back(w),back(v))
   }
   face(core,[.091,.811,.987],[.26,.861,.802],[.217,.827,.88])
+  edge(steel,[.056,.796,1.01],[.163,.797,.935],.006)
+  edge(light,[.159,.797,.934],[.292,.838,.75],.005)
+  edge(core,[.074,.819,.993],[.284,.885,.760],.004)
+  edge(stripe,[.138,.753,.853],[.29,.756,.588],.009)
+  for(let i=0;i<3;i++){
+   const dz=.04*i
+   edge(steel,[.28+i*.017,.891-i*.012,.752-dz],[.307+i*.016,.879-i*.01,.697-dz],.005)
+  }
   face(armor,[0,.745,.978],A,H,[.238,.711,.613])
   face(stripe,[0,.745,.978],[.272,.77,.775],[.26,.713,.663],[.096,.724,.802])
   face(black,[0,.745,.978],[.26,.713,.663],[.157,.743,.458],[0,.77,.366])
@@ -253,6 +300,13 @@ function coachwork(o,white,{armor,black,light,stripe,steel,glass,core,tail,tire,
   face(tail,[0,.924,-.974],Q,[.16,.918,-.895],[0,.86,-.946])
   face(black,[0,.862,-.947],[.16,.917,-.895],I,[0,.84,-.878])
   edge(core,[0,.892,-.971],[.148,.938,-.892],.006)
+  edge(steel,I,[.224,.75,-.514],.007)
+  edge(stripe,[.023,.986,-.95],[.171,.889,-.638],.011)
+  edge(tail,[.156,.915,-.899],[.225,.906,-.716],.007)
+  for(let j=0;j<4;j++){
+   const x=.02+.03*j
+   edge(black,[x,.878+j*.01,-.957+.011*j],[x+.017,.922+j*.01,-.979+.015*j],.004)
+  }
   edge(black,[.131,1.047,.456],[.212,.99,.475],.01)
   edge(steel,[.018,.926,.828],[.14,1.066,.453],.004)
   edge(light,P,N,.009)

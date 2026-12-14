@@ -24,7 +24,7 @@ run('summon.synchro',({g,events})=>{
  assert.equal(e.materials.reduce((a,c)=>a+cards[c.key].level,0),cards[e.key].level)
  const original=g.view('y')
  const durations=['Full','Fast','Competitive'].map(tempo=>queue(events,{tempo},new Set()).find(f=>f.event.type==='summon').duration)
- assert.deepEqual(durations,[6,2.35,.34])
+ assert.deepEqual(durations,[6.5,2.35,.34])
  assert.deepEqual(g.view('y'),original)
 })
 run('summon.xyz',({events})=>{assert.equal(events.filter(e=>e.to==='material').length,2)})

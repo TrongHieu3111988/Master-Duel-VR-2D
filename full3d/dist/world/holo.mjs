@@ -104,6 +104,55 @@ export function slots(units,mine,anchor=0){
    depth:(mine?9.45:10.48)+row*1.18+.16*(i%2),w:(n===1?.576:.51/count),h:n>3?.19:.327}
  })
 }
+// Maximum span in route-local metres. Keep the same scale across both cameras.
+// A smaller cell may cap a silhouette on crowded fields, never stretch either axis.
+const profiles={
+ small:[1.06,.027,2.82,.027],humanoid:[1.36,.003,1.63,.004],
+ champion:[1.74,.005,1.5,.007],mechanical:[1.65,.012,2.35,.012],
+ magical:[1.54,.017,1.76,.014],flying:[1.48,.024,2.06,.026],
+ dragon:[3.16,.014,1.39,.014],boss:[2.03,.009,1.52,.011],
+ marker:[1.66,0,1,0]
+}
+export function profile(k){
+ const c=cards[k],r=record(k)
+ if(!r.full)return 'marker'
+ if(r.category==='dragon')return 'dragon'
+ if(r.category==='mechanical')return 'mechanical'
+ if(r.category==='humanoid')return c?.level>=7?'champion':'humanoid'
+ if(r.category==='bird'||r.cut==='small'&&r.idle==='floating')return 'small'
+ if(r.cut==='boss'||r.cut==='tall')return 'boss'
+ return r.idle==='flying'?'flying':'magical'
+}
+// Reserve the broad upper lane for actual illustrations. Keep Tier C markers
+// lower and pack them either side of the head instead of covering the face.
+export function formation(units,mine,anchor=0){
+ const out=slots(units,mine,anchor),sign=mine?-1:1
+ const art=[],other=[]
+ for(let i=0;i<units.length;i++){
+  const c=units[i]
+  if(c.face&&record(c.key).full)art.push(i)
+  else other.push(i)
+ }
+ if(!art.length||art.length>3||other.length>4){
+  if(units.length<=3)for(const cell of out)cell.y=.56
+  return out
+ }
+ const cx=.315+T.MathUtils.clamp(anchor*sign*.15-.047,-.027,.03)
+ const sw=.571/art.length
+ for(const [i,id] of art.entries()){
+  out[id]={x:sign*(cx+(i-(art.length-1)/2)*sw),y:.537,depth:(mine?9.55:10.22)+.22*(i%2),w:sw-.012,h:.315}
+ }
+ if(!other.length)return out
+ const head=T.MathUtils.clamp(anchor*sign,.09,.605),count=other.length
+ const left=Math.max(0,head-.122),right=Math.max(0,.544-head)
+ const a=Math.round(count*left/(left+right))
+ for(const [i,id] of other.entries()){
+  const before=i<a,n=before?a:count-a,j=before?i:i-a
+  const width=Math.min(.229,(before?left:right)/n)
+  out[id]={x:sign*(before?.032+(j+.5)*width:.634-(j+.5)*width),y:.245,depth:(mine?9.74:10.51)+.16*(j%2),w:width*.945,h:.155}
+ }
+ return out
+}
 export function manager(stage,settings={}){
  const models=new Map(),light=new T.PointLight(0x89ffff,0,19)
  stage.add(light)
@@ -137,7 +186,7 @@ export function manager(stage,settings={}){
     units.push(source||{...mat,controller:seat,face:!!mat.key})
    }
    const anchor=riders?.[seat]?.base.getWorldPosition(V()).project(cam).x||0
-   const cells=slots(units,seat===lead,anchor)
+   const cells=formation(units,seat===lead,anchor)
    for(const [i,c] of units.entries()){
     const material=materials.findIndex(m=>m.id===c.id)
     const key=[c.face?c.key:'set',seat,c.face?c.materials?.length||0:0].join('/')
@@ -155,16 +204,18 @@ export function manager(stage,settings={}){
     const f=delta>0&&delta<.16&&!settings.cut&&!settings.reduce?1-Math.exp(-delta*12):1
     const slot=m.slot??={...cell}
     for(const k of Object.keys(cell))slot[k]+=(cell[k]-slot[k])*f
-    const bob=settings.reduce?0:({grounded:.002,flying:.017,floating:.01}[rec.idle]||0)*Math.sin(t*(rec.category==='dragon'?1.29:rec.category==='mechanical'?2.63:2.08)+i)
-    let size=Math.min(w*9.45*slot.w/m.width,h*9.45*slot.h/m.height)*rec.scale
-    const hero=!!rec.full,room=units.length===2&&units.filter(x=>x.face&&record(x.key).full).length===1
-    size*=hero?(room?1.26:1):units.length===1?.74:room?.76:.92
-    const offset=room?(hero?-.025:.032)*(i?-1:1)*(seat===lead?-1:1):0
-    const pos=locate(slot.x+rec.offset[0]+offset,slot.y+bob+rec.offset[1]+(units.length===1&&!hero?.028:0),slot.depth)
-    let open=active?(major?ramp(.445,.622,p):ramp(0,.45,p)):1
-    let roll=c.position==='defense'?-.125:0,energy=pulse+hit
+    const hero=!!rec.full
+    const [span,height,rate,bank]=profiles[hero?profile(c.key):'marker']
+    const phase=rate*t+i*1.8+(seat==='y'?0:2.59)
+    const motion=settings.reduce||!hero?0:1
+    const bob=height*Math.sin(phase)*motion
+    let size=Math.min(span,w*9.45*slot.w/m.width,h*9.45*slot.h/m.height)*rec.scale
+    size*=hero?1+.007*Math.cos(phase)*motion:.94
+    const pos=locate(slot.x+rec.offset[0],slot.y+bob+rec.offset[1],slot.depth+.121*Math.sin(phase*.87)*motion)
+    let open=active?(major?ramp(.55,.665,p):ramp(0,.45,p)):1
+    let roll=(c.position==='defense'?-.105:0),energy=pulse+hit
     if(material>=0){
-     const u=ramp(.12,.485,p),n=materials.length
+     const u=ramp(.21,.485,p),n=materials.length
      const angle=material*tau/n+u*(e.kind==='fusion'?5.7:e.kind==='xyz'?7.8:.94)
      const radius=(1-u)*(e.kind==='xyz'?.42:.31)
      if(e.kind==='ritual')pos.lerp(locate(.19+radius*Math.sin(angle),.02+u*.49,10),u)
@@ -175,10 +226,10 @@ export function manager(stage,settings={}){
      open=1-ramp(.265,.49,p);energy=.6+u
     }else if(active&&major){
      const n=subjects.length,wide=rec.cut==='wide'||m.width/m.height>2.7
-     const impactZoom=.94+.1*Math.exp(-((p-.626)**2)/.004)+.046*ramp(.58,.81,p)
+     const impactZoom=.93+.113*Math.exp(-((p-.677)**2)/.003)+.054*ramp(.62,.81,p)
      const spot=locate(.197+(index-(n-1)/2)*1.05/n,.276+(wide?.04:0)+.09*(.7-p),10.1)
      pos.lerp(spot,fly)
-     const limit=m.loaded?({wide:1.26,dragon:1.19,flying:1.17,mechanical:1.04,humanoid:.87,boss:1.15,small:.62,tall:.78}[rec.cut]||1.08):.73
+     const limit=m.loaded?({wide:1.26,dragon:1.19,flying:1.17,mechanical:1.04,humanoid:.87,boss:1.15,small:.62,tall:.78}[rec.cut]||1.08):.54
      size=T.MathUtils.lerp(size,Math.min(limit*w*10.1/(m.width*n),.836*h*10.1/m.height)*impactZoom,fly)
      roll*=1-fly;energy=.5*Math.sin(open*Math.PI)
     }else if(major)size*=1-.72*fly
@@ -193,10 +244,14 @@ export function manager(stage,settings={}){
      size=T.MathUtils.lerp(size,Math.min(.93*w*9.7/m.width,.49*h*9.7/m.height),pulse)
      if(!c.zone)open=ramp(0,.2,p)*(1-ramp(.72,1,p))
     }
+    if(m.loaded){
+     m.plane.rotation.z=bank*Math.sin(phase*.73)*motion*(1-fly)
+     m.plane.rotation.y=.036*Math.sin(phase*.5)*motion*(1-fly)
+    }
     obj.position.copy(pos);obj.quaternion.copy(q);obj.rotateZ(roll)
     obj.scale.setScalar(Math.max(.0001,size))
     obj.userData={slot:c.zone,owner:seat,card:c.face?c.key:null}
-    m.update(t,open,energy*(fx?.flash??.8),{dissolve:gone===c||material>=0,far:!active&&slot.depth>11})
+    m.update(t,open,energy*(fx?.flash??.8),{dissolve:gone===c||material>=0,far:!active&&slot.depth>11,compact:units.length>1&&!active&&material<0,reduce:settings.reduce,opacity:major&&!active&&material<0?1-ramp(.15,.4,p)*(1-ramp(.87,1,p)):1})
     if(active||attack)focus=obj
    }
   }

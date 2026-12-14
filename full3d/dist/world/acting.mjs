@@ -15,7 +15,8 @@ const paths={
  negate:[[.20,.25,1.36,.22],[.65,.065,1.27,.21]]
 }
 export function keyPose(action,p,pose,t,v,lean,id){
- const path=paths[action],g=clamp(pose||0,0,1),rush=clamp(v/70,0,1)
+ const path=paths[action]||(['normal','special','flip'].includes(action)?paths.activate:null)
+ const g=clamp(pose||0,0,1),rush=clamp(v/70,0,1)
  const side=action==='attack'||action==='draw'?-1:1
  const contact=V(.286,id==='a'?1.048:1.032,.197),wrist=contact.clone()
  if(path){
@@ -29,57 +30,102 @@ export function keyPose(action,p,pose,t,v,lean,id){
  const effort=path?g:0,bank=clamp(lean,-.65,.65)
  const throttle=action==='acceleration'?g||.5:0
  const brake=action==='brake'?g||.5:0
- const tilt=.66+.12*rush+.02*Math.sin(t*4.2)+.13*throttle-.15*brake-.31*effort-.16*hit+.12*down
+ const inhale=.014*Math.sin(t*3.92)+.008*Math.sin(t*5.37+.55)
+ const impulse=hit*Math.sin(Math.PI*clamp(p*1.6,0,1))
+ const tilt=.68+.14*rush+inhale+.11*throttle-.14*brake-.29*effort-.18*impulse+.12*down
  const lift=(id==='a'?-.06:0)-tilt-.08-.14*effort+.17*hit+.42*down+.02*Math.sin(t*3.6)
  const windup=action==='synchro'?smoothstep(p,.04,.18)*(1-smoothstep(p,.18,.34)):0
  const release=action==='synchro'?smoothstep(p,.25,.41)*(1-smoothstep(p,.52,.77)):0
  if(g>0){wrist.z+=g*(.064*windup-.09*release);wrist.x+=g*.046*release}
- const stretch=path?g*(.6+.4*Math.sin(Math.PI*p)):0
+ const stretch=path?smoothstep(g,.01,.9):0
+ const handOpen=action==='victory'?.07:action==='attack'?.5:action==='draw'?.42:action==='synchro'?1-windup*.9:.9
+ const stamp=action==='synchro'?release:action==='attack'?smoothstep(p,.25,.45)*(1-smoothstep(p,.6,.85)):0
+ const twist=-side*stretch*(action==='synchro'?.21-.19*windup+.11*release:action==='attack'?.27-.29*(1-stamp):.18)
+ const chant=(path&&action!=='draw'&&action!=='victory')?g*(.52+.48*stamp):0
  return {wrist,side,contact,tilt,lift,hit,down,effort,rush,stretch,
-  twist:-side*stretch*(action==='synchro'?.21-.14*windup+.09*release:.18),bank,ear:bank*.6+.05*Math.sin(.99*t)+effort*(.25-.42*p),
-  look:bank*.5+.08*Math.sin(.95*t)-side*effort*.24,grin:action==='victory'||action==='draw'?g:0}
+  handOpen,stamp,chant,twist,bank,ear:bank*.6+.05*Math.sin(.99*t)+effort*(.25-.42*p),
+  look:bank*.5+.08*Math.sin(.95*t)-side*effort*(.25-.20*stamp),grin:action==='victory'||action==='draw'?g:0}
 }
 export function facePose(faces,t,s){
- const {hit,down,grin,effort}=s
+ const {hit,down,grin,effort,chant}=s
  const blink=Math.max(Math.pow(Math.max(0,Math.cos(1.65*t+1.07)),260),hit*.52,down*.73)
- const chant=effort*(1-grin),pulse=.5+.5*Math.sin(t*17)
+ const pulse=clamp(.52+.32*Math.sin(t*15)+.17*Math.sin(t*21.55),0,1)
  for(const [a,keys] of faces){
   for(const [k,i] of keys){
    let w=0
    if(/eye_def_c$|eye_close1[rl]$|blink$/.test(k))w=blink
-   else if(/blw_ang1|brw_ang[rl]|eye_ang1/.test(k))w=chant*.55*(1-blink)
+   else if(/blw_ang1|brw_ang[rl]|eye_ang1/.test(k))w=(.12+chant*.55+hit*.17)*(1-blink)
    else if(/blw_sap|brw_sad[rl]/.test(k))w=down*.7
    else if(/mth_smile1|mth_r1/.test(k))w=grin*.75
-   else if(/mth_a$/.test(k))w=chant*(.19+pulse*.4)+hit*.18
-   else if(/mth_o$/.test(k))w=chant*(1-pulse)*.32
-   else if(/mth_i$/.test(k))w=hit*.3
+   else if(/mth_a$/.test(k))w=chant*(.12+pulse*.5)+hit*.16
+   else if(/mth_o$/.test(k))w=chant*(1-pulse)*.23
+   else if(/mth_i$/.test(k))w=hit*.22
+   else if(/mth_e$/.test(k))w=chant*(1-pulse)*.16
+   else if(/eye_smile1|eye_lgh[rl]$|blw_smile1/.test(k))w=grin*.43*(1-blink)
+   else if(/mth_sap$/.test(k))w=down*.55
    a[i]=w
   }
  }
 }
-export function racingMaterial(o){
- const m=o.material,name=m.name,skin=/Face|Cheek|Iris|Eyeline|Mouth|Skin/.test(name)
- const params={color:m.color,map:m.map,side:T.DoubleSide,alphaTest:m.alphaTest,transparent:m.transparent,depthWrite:m.depthWrite}
- if(skin){
-  if(!/yuji_Skin/.test(name))return new T.MeshBasicMaterial(params)
-  const m=new T.MeshToonMaterial(params)
-  m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <opaque_fragment>',`
-   float cheek=smoothstep(-.28,-.06,dot(normal,normalize(vec3(.36,.65,.5))));
-   vec3 skinColor=diffuseColor.rgb*mix(vec3(.86,.69,.91),vec3(1.16,1.09,1.21),cheek);
-   float rim=pow(1.-abs(dot(normal,normalize(vViewPosition))),3.);
-   outgoingLight=mix(skinColor,outgoingLight,.18)+rim*vec3(.37,.16,.53);
-   #include <opaque_fragment>`)}
-  return m
+// Thin-lacquer reflection approximation. Sample two directions of light bars
+// in the moving vehicle's view, without allocating another scene capture.
+export function roadFinish(m,white,sweep,amount){
+ const accent=white?'vec3(.05,.77,1.)':'vec3(.76,.18,1.)'
+ m.customProgramCacheKey=()=>accent+':'+amount
+ m.onBeforeCompile=shader=>{
+  shader.uniforms.travel=sweep
+  shader.fragmentShader='uniform float travel;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+    vec3 Vdir=normalize(vViewPosition);
+    vec3 reflected=reflect(-Vdir,normal);
+    float fres=1.-clamp(abs(dot(Vdir,normal)),0.,1.);
+    fres=fres*fres;
+    float horiz=reflected.y+reflected.x*.14;
+    float soft=1.-smoothstep(.0,.24,abs(horiz-.12));
+    float signBand=1.-smoothstep(.01,.048,abs(horiz-.18));
+    float lamp=pow(max(.0,cos(5.*reflected.x-1.6*reflected.y+travel)),14.);
+    vec3 wet=(soft*.23+signBand*.45+fres*.85)*${accent};
+    wet+=vec3(.81,.87,1.)*(.03+lamp*.27)*smoothstep(-.08,.92,reflected.y);
+    wet+=vec3(.68,.11,.43)*smoothstep(.77,.99,-reflected.y)*.22;
+    outgoingLight=outgoingLight*(1.-.14*${amount.toFixed(3)})+wet*${amount.toFixed(3)};
+    #include <opaque_fragment>`)
  }
- const hair=/Hair/.test(name),violet=name.startsWith('yuji')
- const mat=new T.MeshToonMaterial({...params,emissiveMap:m.map,emissive:m.map?0x5a5166:0x15102a})
- const color=violet?'vec3(.49,.16,.89)':hair?'vec3(.79,.12,.23)':'vec3(.12,.46,.66)'
- mat.customProgramCacheKey=()=>color+hair
+}
+export function racingMaterial(o){
+ const m=o.material,name=m.name,skin=/Face|Skin/.test(name)
+ const params={color:m.color,map:m.map,side:T.DoubleSide,alphaTest:m.alphaTest,transparent:m.transparent,depthWrite:m.depthWrite,name}
+ // Respect authored transparent face layers. No geometry added over the eyes.
+ if(/Cheek|Iris|Eyeline|Mouth/.test(name)){
+  const face=new T.MeshBasicMaterial(params)
+  if(name.includes('Iris'))face.color.multiplyScalar(1.15)
+  return face
+ }
+ const hair=/Hair/.test(name),violet=name.startsWith('yuji'),metal=name.includes('BodyMetal')
+ const mat=new T.MeshToonMaterial(params)
+ const edge=violet?'vec3(.58,.18,.91)':hair?'vec3(.82,.12,.24)':'vec3(.08,.56,.94)'
+ mat.customProgramCacheKey=()=>[edge,skin,hair,metal].join()
  mat.onBeforeCompile=sh=>{
   sh.fragmentShader=sh.fragmentShader.replace('#include <opaque_fragment>',`
-   float edge = pow(1.-abs(dot(normal,normalize(vViewPosition))),3.);
-   outgoingLight+=${color}*edge*${hair?'.60':'.29'};
-   ${violet&&hair?'outgoingLight+=vec3(.072,.035,.15)*smoothstep(-.16,.72,normal.y);':''}
+   vec3 v=normalize(vViewPosition);
+   float rim=1.-clamp(abs(dot(v,normal)),0.,1.);
+   float edge=rim*rim*rim;
+   float key=dot(normal,normalize(vec3(.36,.65,.63)));
+   float diffuseStep=smoothstep(-.18,-.04,key);
+   vec3 albedo=diffuseColor.rgb;
+   ${skin?`
+     vec3 tone=mix(vec3(.84,.61,.75),vec3(1.08,1.015,1.04),diffuseStep);
+     outgoingLight=albedo*tone+edge*vec3(.17,.07,.20);
+   `:hair?`
+     float crown=dot(normal,normalize(vec3(-.25,.77,.19)));
+     float ribbon=1.-smoothstep(.015,.105,abs(crown-.54));
+     outgoingLight=albedo*(.76+.36*diffuseStep)+outgoingLight*.21;
+     outgoingLight+=ribbon*vec3(.28,.21,.34)*(.44+.44*diffuseStep);
+     outgoingLight+=edge*${edge}*.6+vec3(.05,.1,.21)*smoothstep(.85,1.,-normal.x);
+   `:`
+     float hit=pow(clamp(dot(normal,normalize(vec3(.42,.77,.38)+v)),0.,1.),${metal?'40.':'16.'});
+     vec3 toon=albedo*mix(vec3(.55,.60,.85),vec3(1.09,1.05,1.09),diffuseStep);
+     outgoingLight=mix(toon,outgoingLight,.24)+hit*vec3(.87,.83,1.)*${metal?'.54':'.073'};
+     outgoingLight+=${edge}*edge*.61+vec3(.10,.23,.36)*edge*smoothstep(.1,.85,-normal.x);
+   `}
    #include <opaque_fragment>`)
  }
  return mat

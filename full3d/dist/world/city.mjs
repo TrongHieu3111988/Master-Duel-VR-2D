@@ -12,12 +12,22 @@ export function route(){
  return {len,frame,path}
 }
 import {nightSky,asphalt,windowGlass,barrier,water} from './sky.mjs'
-function panels(images){
+function panels(images={}){
+ // Preload the private city atlas once. Late repaints must also refresh
+ // CPU rendering, whose texture cache is keyed by the canvas object.
+ if(typeof Image!=='undefined'&&!images.atlas){
+  const source=new Image()
+  images.atlas=source
+  source.src=new URL('../art/atlas.webp',import.meta.url).href
+ }
  const tags=['ORBIT','STRATOS','AURORA','RELAY','MIDNIGHT','PULSE']
  const screens=tags.map((label,i)=>{
   const map=texture(256,352,()=>{}),mat=flat(0xffffff,{map})
   map.anisotropy=4;map.flipY=false
-  function paint(){
+  function paint(refresh=false){
+   if(refresh)map.image=document.createElement('canvas')
+   if(refresh){map.image.width=256;map.image.height=352}
+
    const g=map.image.getContext('2d'),col=['#ff449b','#41d9ff','#b44cff','#fc6942','#9988ff','#ff51ef'][i]
    g.save();g.translate(0,352);g.scale(1,-1);g.fillStyle='#0c173e';g.fillRect(0,0,256,352)
    if(images?.atlas?.width){
@@ -29,7 +39,10 @@ function panels(images){
     for(let j=0;j<8;j++){g.beginPath();g.arc(128,162,108-j*10,.4*j,Math.PI*1.6+j*.4);g.strokeStyle=col;g.lineWidth=4;g.stroke()}
    }
    g.strokeStyle=g.shadowColor=col;g.shadowBlur=11;g.lineWidth=8;g.strokeRect(5,5,246,342)
-   g.fillStyle=col;g.fillRect(8,286,240,54)
+   const footer=g.createLinearGradient(8,0,248,0)
+   footer.addColorStop(0,col);footer.addColorStop(.19,'#172053');footer.addColorStop(1,'#101935')
+   g.fillStyle=footer;g.fillRect(8,286,240,54)
+   g.fillStyle=col;g.fillRect(8,286,240,3);g.fillRect(8,335,240,2)
    g.font='italic bold 37px sans-serif';g.textAlign='center';g.fillStyle='#fff';g.fillText(label,128,326,226)
    g.font='bold 15px sans-serif';g.fillText('N E O   /   T O K Y O',128,26)
    g.shadowBlur=0;g.fillStyle='#050e3430'
@@ -40,9 +53,9 @@ function panels(images){
   return {mat,paint}
  })
  let loaded=!!images?.atlas?.width
- return {list:screens.map(s=>s.mat),update(t){
-  if(!loaded&&images?.atlas?.width){screens.forEach(s=>s.paint());loaded=true}
-  for(let i=0;i<screens.length;i++)screens[i].mat.color.setScalar(1.17+.15*Math.sin(t*1.47+i))
+ return {list:screens.map(s=>s.mat),update(t,light){
+  if(!loaded&&images?.atlas?.width){screens.forEach(s=>s.paint(true));loaded=true}
+  for(let i=0;i<screens.length;i++)screens[i].mat.color.setScalar((1.04+.12*Math.sin(t*1.47+i))*(1-.82*Math.min(1,light*2.5)))
  }}
 }
 
@@ -103,7 +116,7 @@ export function city(scene,route,low=false,images){
  let seed=111,rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
  const {frame,len}=route,world=group(scene),jobs=new Map(),lights=[],cyan=0x60f5ff,pink=0xff55cf,white=0xffe0a8
  world.name='Meridian • Bayside ring'
- scene.background=new T.Color(0x0b1238);scene.fog=new T.FogExp2(0x353f8d,.00236)
+ scene.background=new T.Color(0x0b1238);scene.fog=new T.FogExp2(0x2e438c,.00266)
  const sky=nightSky(world)
  function inst(mat,p,w,h,d,q){
   if(!jobs.has(mat))jobs.set(mat,[])
@@ -228,6 +241,15 @@ export function city(scene,route,low=false,images){
      inst(tower[(m+1)%8],V(a-w*.45,height*.37,b),w*.32,height*.74,d*.8)
      inst(pink,V(a-w*.45,height*.74,b),w*.36,.38,d*.84)
     }
+    if((m===7||m===6)&&!low){
+     // Alternating setback terraces. Avoid uniform tower silhouettes
+     // without adding a draw call to the district batches.
+     for(let j=1;j<=3;j++){
+      const level=height*(.33+.165*j),over=3.8-.78*j
+      inst(0x182448,V(a,level,b),w+over,.85,d+over)
+      inst(j===3?tint:0x485180,V(a,level+.44,b),w+over+.13,.17,d+over+.13)
+     }
+    }
     if(m===0||m===5)for(let j=0;j<3;j++)inst(0x42518a,V(a,height*.81+j*1.4,b),w+.91,.42,d+.91)
     const dx=anchor.x-a,dz=anchor.z-b,side=Math.abs(dx)>Math.abs(dz),dir=Math.sign(side?dx:dz),sx=side?d:w
     const vertical=height>28&&rand()>.36
@@ -250,6 +272,11 @@ export function city(scene,route,low=false,images){
    inst(0x293454,k.at(sign*9.12,.53),.39,1.2,ds+.47,k.q)
    inst(sign>0?pink:cyan,k.at(sign*8.99,1.17),.44,.048,ds+.43,k.q)
    inst(i%14<7?0x558bff:0xfe578c,k.at(sign*8.74,.076),.08,.06,ds+.45,k.q)
+   if(i%3===0){
+    // Staggered beacon fins create parallax in both directions.
+    inst(0x293454,k.at(sign*8.94,1.07),.34,1.87,.22,k.q)
+    inst(i%6?white:sign===1?pink:cyan,k.at(sign*8.73,1.59),.17,.72,.24,k.q)
+   }
    if(lamp||gate){
     inst(0x39416b,k.at(sign*9,3.25),.18,6.5,.22,k.q)
     inst(0x434f82,k.at(sign*7.75,6.51),2.7,.17,.36,k.q)
@@ -278,6 +305,56 @@ export function city(scene,route,low=false,images){
    inst(0x303755,k.at(d*9.25,4.44),.56,7.88,.75,k.q)
    inst(i%2?cyan:pink,k.at(d*8.94,4.44),.15,7.88,.21,k.q)
   }
+ }
+ // Overlapping skyways on shallow diagonals. Segment frames follow the
+ // turn of the road, with an independent arch and suspended guide lamps.
+ for(let i=0;i<7;i++){
+  const station=i===0?56:i===1?223:i*len/7,dir=i%2===0?1:-1,shade=dir===1?pink:cyan
+  const centre=t=>{
+   const k=frame(station+t)
+   return k.at(dir*t*.68,14.8+Math.cos(t*.049)*1.65+2.15*(i%3))
+  }
+  const A=V(0,1,0)
+  for(let j=-8;j<=8;j++){
+   const t=j*6,lo=centre(t-3),hi=centre(t+3),p=lo.clone().lerp(hi,.5)
+   const Z=hi.clone().sub(lo).normalize(),X=A.clone().cross(Z).normalize(),Y=Z.clone().cross(X)
+   const q=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(X,Y,Z)),span=lo.distanceTo(hi)+.35
+   const bar=(mat,x,y,b,h,l=span)=>inst(mat,p.clone().addScaledVector(Y,y).addScaledVector(X,x),b,h,l,q)
+   bar(0x161d39,0,.15,6.78,1.12)
+   bar(0x343d66,0,-.41,6.85,.19)
+   for(const m of [-1,1]){
+    bar(0x39416b,m*3.3,1,.27,1.02)
+    bar(shade,m*3.46,1.4,.06,.16)
+    bar(white,m*3.45,-.05,.12,.11,span*.85)
+    if(!low)bar(shade,m*2.97,-.56,.15,.08,span*.51)
+   }
+   // Enclose both ends in station buildings so a crossing never
+   // terminates in open air on the waterfront or a long straight.
+   if(Math.abs(j)===8){
+    const height=p.y+8
+    bar(tower[(i+3)%8],0,8-height/2,11,height,11)
+    bar(0x39416b,0,8,11.8,.75,11.8)
+    bar(shade,0,7.38,11.65,.2,11.65)
+    bar(0x161d39,0,2,7.6,4.7,11.35)
+    bar(white,0,4.4,7.6,.12,11.46)
+   }
+   if(j%2===0)lights.push([p.clone().addScaledVector(Y,-.62),shade,4.75,.72])
+  }
+ }
+ // Driver-facing advertising pylons along the outside of the service
+ // corridor. Cant both faces inward, leaving the central line of sight open.
+ for(let j=0;j<24;j++){
+  const k=frame((j+.16)*len/24),q=k.q.clone().multiply(new T.Quaternion().setFromAxisAngle(V(0,1,0),.46))
+  const col=j%3?pink:cyan,H=9.8+1.1*(j%4)
+  const mount=(mat,x,y,z,w,h,d)=>inst(mat,k.at(-17.2,0).add(V(0,y,0)).add(V(x,0,z).applyQuaternion(q)),w,h,d,q)
+  mount(0x161d39,0,-14,0,1.45,41,1.2)
+  mount(0x293454,0,9.5,0,H*.74+.44,H+.51,1.03)
+  mount(ads.list[(j*5+1)%6],0,9.5,0,H*.74,H,1.21)
+  for(const sign of [-1,1]){
+   mount(col,sign*(H*.37+.19),9.5,0,.09,H+.51,1.26)
+   mount(white,0,9.5+sign*(H*.5+.33),0,H*.74,.13,1.24)
+  }
+  lights.push([k.at(-15.2,7.5,1.2),col,H*1.35,.54])
  }
  const basin=water()
  const bay=mesh(world,new T.PlaneGeometry(1960,1960),basin.material,125,0,0)
@@ -357,9 +434,19 @@ export function city(scene,route,low=false,images){
   }
  }
  districtLights(world,lights)
- return (t,cam,light=0,tint=0x99ddff)=>{
+ const carPosition=V()
+ return (t,cam,light=0,tint=0x99ddff,riders)=>{
+  const positions=roadMat.userData.moto.value
+  for(let i=0;i<2;i++){
+   const car=riders?.[i?'a':'y']?.base
+   positions[i].w=0
+   if(!car?.visible)continue
+   car.getWorldPosition(carPosition)
+   positions[i].set(carPosition.x,carPosition.y,carPosition.z,1)
+   if(i===0)roadMat.userData.axis.value.set(0,0,1).transformDirection(car.matrixWorld)
+  }
   roadMat.userData.roadLight.value.set((tint>>16)/255,((tint>>8)&255)/255,(tint&255)/255).multiplyScalar(light)
   cull(cam);sky.position.copy(cam.position);wheel.rotation.z=.11*t;signs[2].color.setScalar(.96+.16*Math.sin(t*3))
-  basin.clock.value=t;drive(t);ads.update(t)
+  basin.clock.value=t;drive(t);ads.update(t,light)
  }
 }

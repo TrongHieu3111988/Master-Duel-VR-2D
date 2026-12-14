@@ -1,3 +1,4 @@
+import {command,impact} from './command.mjs'
 import {imageFor,badge} from './artwork.mjs'
 import {ramp} from './cinema.mjs'
 import {cards,phases} from '../core/presentation.mjs'
@@ -94,7 +95,7 @@ export function hud(g,images,state){
  for(let x of [560,869])for(let i of [0,8])line([x+i,60,x+i+7,69,x+i,78],colors[v.turnPlayer],3.5)
  label('TURN '+String(v.turn).padStart(2,'0')+'    /    '+names[v.turnPlayer].split(' ')[0].toUpperCase()+(v.chain.length?'    •   CL '+v.chain.length:''),720,40,21,colors[v.turnPlayer],'center')
  label(phases[v.phase].toUpperCase(),720,74,25,white,'center',325,true)
- if(!cut){
+ if(!cut&&!event){
   if(showLog){
    panel(1181,157,243,425,'#47c3e9')
    line([1193,193,1418,193,1418,165,1193,165],'#227099',1,'#14426187')
@@ -113,7 +114,7 @@ export function hud(g,images,state){
     label(txt.join(' · '),1242,y+37,17,white,'left',164)
    })
   }
-  if(info&&cards[info.key]){
+  if(info&&cards[info.key]&&!event){
    const def=cards[info.key]
    panel(16,157,243,425,'#47c3e9')
    line([25,193,250,193,250,165,25,165],'#227099',1,'#14426187')
@@ -124,8 +125,8 @@ export function hud(g,images,state){
    label(type(def).toUpperCase()+'  '+stat(def),31,398,18,cyan,'left',216)
    label(stats(def),31,422,18,amber)
    const long=(def.text?.length||0)>138
-   copy(def.text||'Normal Monster',31,448,214,long?16.5:18,dim,long?6:7)
-   if(long)label('Full text in Field',32,571,16,cyan)
+   copy(def.text||'Description unavailable',31,448,214,long?16.5:18,dim,long?6:7)
+   if(long)label('Inspect in Deck Builder',32,571,16,cyan)
   }
   g.save()
   g.shadowColor='#00eaff';g.shadowBlur=8
@@ -174,7 +175,8 @@ export function hud(g,images,state){
    const faceSeq=images[p==='y'?'facesY':'facesA']
    const syllable=t<.16?0:t<.27?1:t<.39?2:t<.48?1:t<.77?2:t<.84?1:0
    const bust=faceSeq?.[syllable]||images[p==='y'?'cutY':'cutA'],im=bust||images[p]
-   if(im?.width&&fx.major){
+   if(images.command?.width&&fx.major)command(g,images,fx)
+   else if(im?.width&&fx.major){
     const intro=ramp(.059,.192,t),exit=ramp(.48,.68,t)
     g.save();g.globalAlpha*=intro*(1-exit)
     g.translate(-147+intro*147-exit*142,0)
@@ -201,6 +203,7 @@ export function hud(g,images,state){
     else g.drawImage(im,0,0,im.width,im.height*.31,-86,93,569,491)
     g.restore()
    }
+   if(fx.major)impact(g,fx)
    const sub=event.scales?.length?'SCALES '+event.scales.join('  |  ')+'    '+(event.group||[event.key]).map(k=>cards[k].name).join(' + '):event.materials?.map(c=>{
     const piece=cards[c.key]
     return (c.zone?c.zone+'  ':'')+((c.tuner??piece?.tuner)?'Tuner  ':'')+(piece?.name||'Material')+'  '+((c.level??piece?.level)?'LV '+(c.level??piece.level):piece?stat(piece):'')
@@ -229,9 +232,9 @@ export function hud(g,images,state){
     label(d.name,39,680,31,accent,'left',445,true)
     g.restore()
    }
-   const shift=fx.major?(1-ramp(.46,.62,t))*93:0
+   const shift=fx.major?(1-ramp(.565,.684,t))*93:0
    g.save();g.translate(shift+240,0);g.scale(.8333,1)
-   g.globalAlpha*=fx.major?ramp(.37,.61,t):1
+   g.globalAlpha*=fx.major?ramp(.55,.68,t):1
    line([914,766,967,655,1420,655,1367,766],accent,2,gradient(935,0,1399,0,'#0d1a43ee','#03081bf5','#1c1740dd'))
    line([944,729,1386,729],accent+'96',1.6)
    line([1390,737,1416,681],accent,5)
@@ -254,7 +257,24 @@ export function hud(g,images,state){
    const destination=state.before?.players[p==='y'?'a':'y'].field.find(c=>c.id===event.target)
    const text=event.type==='attack-impact'?d.name+' → '+(event.target?((destination?.face&&cards[destination.key]?.name)||'Set monster'):'Direct attack'):event.type==='turn'?names[p].split(' ')[0]+' • TURN '+event.turn:describe(event)
    const y=event.type==='attack-impact'?480:387
-   panel(392,y,656,71,accent);label(text.toUpperCase(),720,y+45,27,event.type==='damage'?'#ff7194':white,'center',619,true)
+   if(event.type==='turn'){
+    const u=ramp(0,.28,t)*(1-ramp(.74,1,t))
+    g.save();g.translate((p==='y'?-1:1)*210*(1-u),0)
+    line([308,347,1149,347,1110,436,269,436],accent,2,gradient(308,0,1149,0,'#030b2650','#060c24fb',accent+'69'))
+    label('TURN   '+String(event.turn).padStart(2,'0'),687,406,41,white,'right',307,true)
+    label(names[p].toUpperCase(),734,403,34,accent,'left',339)
+    g.restore()
+   }else if(event.type==='activate'&&event.key&&d){
+    const u=ramp(.01,.28,t),q=ramp(.8,1,t)
+    g.save();g.translate(720,376+(1-u)*340-q*131);g.rotate((1-u)*-.24)
+    panel(-116,-132,232,222,accent);art(g,images.atlas,event.key,-100,-117,200,162)
+    label('CHAIN   '+event.chain,0,75,22,accent,'center',204,true)
+    panel(-243,96,486,57,accent);label(d.name,0,134,30,white,'center',460)
+    g.restore()
+   }else{
+    const neg=event.type==='negate-summon'||event.negated
+    panel(392,y,656,71,neg?'#ff7194':accent);label(text.toUpperCase(),720,y+45,27,event.type==='damage'||neg?'#ff7194':white,'center',619,true)
+   }
   }
  }
  if(!fx&&v.result){

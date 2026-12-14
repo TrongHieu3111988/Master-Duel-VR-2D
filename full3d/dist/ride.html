@@ -1,16 +1,23 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Riding Duel · Meridian Circuit</title>
 <link rel="stylesheet" href="ride.css"></head><body>
 <main><canvas id="world"></canvas><canvas id="overlay"></canvas></main>
-<nav><a href="./">Lobby</a><button id="camera">Cam A</button><button id="field" hidden>Field</button><button id="history" hidden>Log</button><select aria-label="Cinematic speed" id="tempo"><option>Full</option><option>Fast</option><option>Competitive</option></select><button id="skip" hidden>Skip</button><button id="audio">Sound on</button><button id="record" hidden title="Record the game canvas without audio">Record</button></nav>
-<section id="entry"><small>NEO-TOKYO　 /　 MR5　 •　 02.2</small><h1>Riding <em>Duel</em></h1>
+<nav><a href="./">Lobby</a><button id="camera">Cam A</button><button id="field" hidden>Field</button><button id="history" hidden>Log</button><select aria-label="Cinematic speed" id="tempo"><option>Full</option><option>Fast</option><option>Competitive</option><option>Skip</option></select><button id="skip" hidden>Skip</button><button id="audio">Sound on</button><button id="record" hidden title="Record the canvas and game audio">Record</button><button id="tune">Settings</button><button id="bench">Benchmark</button></nav>
+<dialog id="options"><button class="close">Close</button><h2>Ride settings</h2>
+<label>Cinematic frequency<select id="frequency"><option value="Every">Every major summon</option><option value="Heroes">Heroes with artwork</option><option value="First">First appearance per monster</option><option value="Category">First per category</option><option value="Off">No major sequences</option></select></label>
+<label>Resolution<select id="quality"><option>Auto</option><option>Low</option><option>Medium</option><option>High</option><option>Ultra</option></select></label>
+<label>Music <input type="range" min="0" max="1" step=".01" value=".18" id="music"></label>
+<label>Road <input type="range" min="0" max="1" step=".01" value=".42" id="ambience"></label>
+<label>Effects <input type="range" min="0" max="1" step=".01" value=".42" id="sfx"></label></dialog>
+<output id="meters" hidden></output>
+<section id="entry"><small>NEO-TOKYO　 /　 MR5　 •　 02.3</small><h1>Riding <em>Duel</em></h1>
 <div class="row"><label>Mode<select id="mode"><option value="solo">Player vs AI</option><option value="training">Training · hints</option><option value="local">Local 2P</option></select></label>
 <label>AI level<select id="level"><option>Beginner</option><option selected>Normal</option><option>Hard</option><option>Expert</option></select></label></div>
 <label>Format<select id="format"><option value="community">Community restrictions</option><option value="open">Open · supported cards, three copies</option></select></label>
 <label>01　 Yukira<select id="mine"></select></label><label class="purple">02　 Agoni<select id="rival"></select></label>
 <div class="row"><label><input type="checkbox" id="reduce"> Reduced motion</label><label>Flash <input type="range" id="flash" min="0" max="1" step=".05" value=".75"></label></div>
-<p>Experimental EDOPro · Master Duel legality unverified. Start loads WASM and verified Lua scripts via jsDelivr.</p>
-<div class="row"><button class="go" id="start">Start Duel　 ➤</button><button id="registry">Deck Builder</button></div><output id="loading"></output></section>
-<section id="panel" hidden><small id="latency" style="float:right"></small><small id="seat"></small><strong id="prompt"></strong><div id="status" role="status"></div><input hidden type="search" id="find" placeholder="Filter actions"><div id="choices"></div></section>
+<label><input id="autoPass" type="checkbox"> Pass when no Chain response is available</label><p>Experimental EDOPro · Master Duel legality unverified. Start loads WASM and verified Lua scripts via jsDelivr.</p>
+<div class="row"><button class="go" id="start">Start Duel</button><button id="registry">Deck Builder</button></div><output id="loading"></output></section>
+<section id="panel" hidden><small id="latency" style="float:right"></small><small id="seat"></small><strong id="prompt"></strong><div id="status" role="status"></div><input hidden type="search" id="find" placeholder="Filter actions"><div id="recent"></div><div id="choices"></div></section>
 <div id="hand"></div>
 <dialog id="inspect"><button class="close">Close</button><h2 id="title"></h2><div id="detail"></div></dialog>
 <dialog id="builder"><button class="close">Close</button><small>GARAGE　 /　 DECK BUILDER</small>

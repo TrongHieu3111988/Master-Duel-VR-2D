@@ -182,7 +182,7 @@ async function getArt(){
   return im
  }
  await Promise.allSettled([
-  (async()=>{images.atlas=await image('atlas.webp')})(),
+  (async()=>{images.atlas=await image('atlas.webp');images.command=await image('command23.png').catch(()=>null)})(),
   ...['y','a'].flatMap(seat=>{
    const name=seat==='y'?'Yukira':'Agoni'
    return [

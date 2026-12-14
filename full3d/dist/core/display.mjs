@@ -14,9 +14,14 @@ export function queue(events,settings,seen){
  for(const e of events.filter(useEvent)){
   if(e.type==='summon'&&e.kind==='pendulum'&&list.at(-1)?.event.type==='summon'&&list.at(-1).event.kind==='pendulum'){list.at(-1).event.group.push(e.key);list.at(-1).event.groupIds.push(e.card);seen.add(e.key);continue}
   const full=settings.tempo==='Full',short=settings.tempo==='Competitive'||settings.reduce,hero=['synchro','link','fusion','ritual','pendulum','xyz'].includes(e.kind)
-  const big=e.type==='summon'&&hero&&(!settings.once||!seen.has(e.key))
-  let duration=({turn:1.25,draw:.36,activate:.76,resolve:.38,negate:.94,'negate-summon':1.12,'attack-impact':1.17,damage:.82,move:.45,scale:.52,search:.61,attempt:.68,summon:big?(full?6:2.35):1.04})[e.type]
-  if(!duration)continue
+  const frequency=settings.frequency||(settings.once?'First':'Every')
+  const category='kind:'+e.kind
+  const big=e.type==='summon'&&hero&&frequency!=='Off'&&
+   (frequency!=='Heroes'||settings.heroes?.has(e.key))&&
+   (frequency!=='First'||!seen.has(e.key))&&(frequency!=='Category'||!seen.has(category))
+  if(e.type==='summon'&&hero)seen.add(category)
+  let duration=({turn:1.25,draw:.36,activate:1.08,resolve:.38,negate:.94,'negate-summon':1.12,'attack-impact':1.17,damage:.82,move:.45,scale:.52,search:.61,attempt:.68,summon:big?(full?(e.kind==='synchro'?6.5:6):2.35):1.04})[e.type]
+  if(!duration||settings.tempo==='Skip')continue
   if(e.type==='summon')seen.add(e.key)
   if(!full&&!big)duration*=.72
   if(short)duration=e.type==='summon'?.34:.16

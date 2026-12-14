@@ -78,7 +78,7 @@ export function summonStage(f,e,col,animate,low=false){
  const core=group(f),flare=glow(core,col,0,0,-.9,6,6,.46)
  const pulse=glow(core,white,0,0,-.12,4,4,.6)
  animate((p,t,brightness)=>{
-  pulse.material.opacity=brightness*.76*Math.exp(-((p-.49)**2)/.002)
+  pulse.material.opacity=brightness*.76*Math.exp(-((p-.605)**2)/.002)
   flare.material.opacity=(.12+.38*brightness)*Math.sin(p*Math.PI)
   core.visible=p>.07
  })
@@ -151,6 +151,31 @@ export function summonStage(f,e,col,animate,low=false){
      star.material.opacity=flash*Math.sin(k*Math.PI)
     })
    }
+  }
+  // A bank of curved light ribbons converges along the camera axis. One buffer per bank.
+  for(let bank=0;bank<2;bank++){
+   const geo=new T.BufferGeometry(),xyz=[],indices=[]
+   const n=low?14:32
+   for(let i=0;i<n;i++){
+    const alpha=i*tau/n+bank*.08
+    for(let j=0;j<=16;j++){
+     const u=j/16,a=alpha+.42*u*u,r=(1.45+.82*u)*(1+.075*Math.sin(i*7))
+     const width=(.01+.048*u)*(i%3?1:1.7)
+     const s=xyz.length/3
+     xyz.push(...radial(r,a,-9+13*u),...radial(r,a+width,-9+13*u))
+     if(j)indices.push(s-2,s-1,s,s,s-1,s+1)
+    }
+   }
+   geo.setAttribute('position',new T.Float32BufferAttribute(xyz,3));geo.setIndex(indices)
+   const jet=mesh(core,geo,ink(bank?0x66ffb6:0x60eaff))
+   animate((p,t,brightness)=>{
+    const u=ramp(.335,.636,p)
+    jet.visible=u>0&&u<1
+    jet.scale.set(.32+1.6*u,.32+1.6*u,1)
+    jet.rotation.z=bank?u*1.33:-u*.93
+    jet.position.z=u*4
+    jet.material.opacity=Math.sin(Math.PI*u)*brightness*.38
+   })
   }
   const tunnel=group(core)
   for(let i=0;i<6;i++){

@@ -21,14 +21,14 @@ export function session(env,seed,decks=[deck,deck],config={}){
   for(let n=0;n<900;n++){
    const view=game.view(viewer)
    if(view.events.length||!before){
-    const {events,actions,request,...rest}=view
+    const {events,actions,request,selection,notice,...rest}=view
     const now={...rest,hand:shared?[]:view.hand}
     for(const e of events)queued.push({...e,frame:e.type==='attack-impact'&&before?before:now,before})
     before=now
    }
    if(game.result)return deliver()
    const p=game.current,own=game.view(p)
-   if(own.actions.length===1&&own.actions[0].verb==='Pass'){game.submit(p,own.actions[0].id);continue}
+   if((config.autoPass===true||(!shared&&p!==viewer))&&own.actions.length===1&&own.actions[0].verb==='Pass'){game.submit(p,own.actions[0].id);continue}
    if(shared&&viewer!==p){viewer=p;waiting=true;return {handoff:p?'a':'y'}}
    if(p===viewer)return deliver()
    const option=config.level===undefined?decide(own.actions,own.step):pilot(own,config.level)

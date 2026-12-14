@@ -1,7 +1,7 @@
 // All tones are synthesized locally. Voices started by a presentation event
 // are tracked separately from the music and drivetrain so skip can stop them.
 export function sound(settings){
- let ctx,fx,music,motor,gain,ambient,wind,beat=0
+ let tap,ctx,fx,music,motor,gain,ambient,wind,beat=0
  const voices=new Set()
  function note(f,d,v=.11,wave='sine',wait=0,to=f,bus=fx){
   if(!ctx||settings.mute)return
@@ -20,7 +20,10 @@ export function sound(settings){
   if(!window.AudioContext)return
   if(ctx){ctx.resume();return}
   ctx=new AudioContext();fx=ctx.createGain();music=ctx.createGain();fx.connect(ctx.destination);music.connect(ctx.destination)
-  motor=ctx.createOscillator();motor.type='triangle';gain=ctx.createGain();gain.gain.value=0;motor.connect(gain);motor.start();ambient=ctx.createGain();gain.connect(ambient);ambient.connect(ctx.destination)
+  if(ctx.createMediaStreamDestination){
+   tap=ctx.createMediaStreamDestination();fx.connect(tap);music.connect(tap)
+  }
+  motor=ctx.createOscillator();motor.type='triangle';gain=ctx.createGain();gain.gain.value=0;motor.connect(gain);motor.start();ambient=ctx.createGain();gain.connect(ambient);ambient.connect(ctx.destination);if(tap)ambient.connect(tap)
   const noise=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),samples=noise.getChannelData(0)
   for(let i=0;i<samples.length;i++)samples[i]=2*Math.random()-1
   const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter()
@@ -39,6 +42,9 @@ export function sound(settings){
   const d=duration??(settings.reduce||settings.tempo==='Competitive'?.34:settings.tempo==='Full'?6:2.35)
   if(d<1.08){note(390,.21,.07,'sine',0,780);return}
   const tone=(f,at,span,volume,wave='sine',end=f)=>note(f,span*d,volume,wave,at*d,end)
+  tone(82,.035,.16,.11,'triangle',164)
+  tone(98,.605,.31,.14,'sine',39)
+  tone(1175,.62,.27,.045,'sine',1568)
   switch(e.kind){
    case 'synchro':{
     const n=(e.materials||[]).filter(c=>c.tuner).reduce((n,c)=>n+(c.level||0),0)||1
@@ -72,7 +78,7 @@ export function sound(settings){
    default:note(292,.28,.096,'triangle',0,585)
   }
  }
- return {start,skip,tick(speed,cinema){
+ return {start,skip,stream:()=>tap?.stream,tick(speed,cinema){
   if(!ctx)return
   fx.gain.value=settings.mute?0:settings.sfx;music.gain.value=settings.mute?0:settings.music*(cinema?.34:1)
   ambient.gain.value=settings.mute?0:(settings.ambience??.5)*(cinema?.46:1)
@@ -81,6 +87,15 @@ export function sound(settings){
  },click(){note(610,.092,.06,'sine',0,1030)},play(e,duration){
   skip()
   if(e.type==='summon')summon(e,duration)
+  else if(e.type==='activate'){
+   note(523,.18,.09,'triangle',0,1046)
+   note(658,.33,.07,'sine',.12,784)
+  }else if(e.type==='attack'){
+   note(106,.24,.12,'triangle',0,524)
+  }else if(e.type==='negate-summon'||e.type==='negate'){
+   note(390,.42,.11,'triangle',0,73)
+   note(494,.24,.05,'sawtooth',.07,68)
+  }
   else if(e.type==='attack-impact'||e.type==='damage'||e.type==='move')note(180,.4,.23,'triangle',0,33)
   else if(e.type==='resolve')note(e.negated?174:659,.29,.08,'sine',0,e.negated?62:988)
   else if(e.type==='result')[262,330,392,523].forEach((f,i)=>note(e.winner===settings.rider?f:520-f*.8,.55,.07,'triangle',i*.15))

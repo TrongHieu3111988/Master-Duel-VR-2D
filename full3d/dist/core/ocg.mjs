@@ -17,7 +17,7 @@ export function engine({O,lib,scripts},seed=1,decks=[deck,deck],format){
  const h=lib.createDuel({team1:team,team2:team,flags:O.OcgDuelMode.MODE_MR5,seed:Array.from({length:4},()=>BigInt(random())),
   cardReader:read,scriptReader,errorHandler:(...a)=>errors.push(a.join(' '))})
  let step=0,turn=0,active=0,phase='draw',player,request,pending=[],options=[],events=[],result=null,closed=false,materials=[],seq=0,chain=[]
- let scales=null
+ let scales=null,prompt=null,revision=0,notice=null
  function read(code){if(db[code]){reads.add(code);return convert(O,db[code])}return null}
  const identities=new Map(),levels=new Map(),visible=new Map()
  let nextId=100
@@ -27,7 +27,7 @@ export function engine({O,lib,scripts},seed=1,decks=[deck,deck],format){
  function process(n,m){
   counts[n]=(counts[n]||0)+1
   switch(n){
-  case 'RETRY':throw Error('Core rejected response to '+request)
+  case 'RETRY':break
   case 'NEW_TURN':active=m.player;emit({type:'turn',player:seats[active],turn:++turn});break
   case 'NEW_PHASE':phase=({1:'draw',2:'standby',4:'main1',256:'main2',512:'end'})[m.phase]||'battle';break
   case 'ATTACK':emit({type:'declare',player:seats[m.card.controller],card:slot(m.card),target:m.target?slot(m.target):null});break
@@ -84,10 +84,18 @@ export function engine({O,lib,scripts},seed=1,decks=[deck,deck],format){
   }
  }
  function pump(){
-  options=[];events=[]
+  const previous=options
+  options=[];events=[];notice=null
   for(let i=0;i<5000;i++){
    const status=lib.duelProcess(h),messages=lib.duelGetMessage(h)
    for(const m of messages)process(O.OcgMessageType[m.type],m)
+   if(messages.some(m=>m.type===O.OcgMessageType.RETRY)&&prompt){
+    // A retry keeps the original pending Core request and its reversible
+    // selection. Never advance to another action on the player's behalf.
+    notice='Core rejected this response · change the selection or undo'
+    options=previous
+    return
+   }
    if(errors.length)throw Error(errors.join(' / '))
    if(result)return
    if(status===1){
@@ -97,6 +105,15 @@ export function engine({O,lib,scripts},seed=1,decks=[deck,deck],format){
      if(c?.position&5)visible.set(slot({controller,sequence}),c.code)
      if(c?.level)levels.set(slot({controller,sequence}),c.level)
     })
+    // Some tribute, counter and sort requests omit position. Never trust
+    // a code alone when the other seat controls an unrevealed field card.
+    const opponentFields=new Map()
+    for(const group of Object.values(m))if(Array.isArray(group))for(const c of group){
+     if(c?.controller!==1-player||c.position!==undefined||![4,8,32].includes(c.location))continue
+     if(!opponentFields.has(c.location))opponentFields.set(c.location,lib.duelQueryLocation(h,{controller:c.controller,location:c.location,flags:3}))
+     c.position=opponentFields.get(c.location)[c.sequence]?.position??8
+    }
+    prompt=m;revision=0
     options=choices(O,request,m)
     return
    }
@@ -119,14 +136,22 @@ export function engine({O,lib,scripts},seed=1,decks=[deck,deck],format){
   }
   const own=viewer===0||viewer===1
   return {player:seats[viewer],turn,turnPlayer:seats[active],phase,players,hand:own?q(viewer,2).map(c=>({key:key(c.code)})):[],chain:structuredClone(chain),result,
+    ...(own&&viewer===player&&!result?{selection:options.selection,notice}:{}),
     attempts:pending.map(({player,key})=>({player,key})),events:structuredClone(events),request:own&&viewer===player&&!result?request:null,actions:actions(viewer),step}
  }
  function actions(viewer){
-  return viewer===player?options.map(({response,...item},i)=>({...item,id:step+'-'+i})):[]
+  return viewer===player?options.map(({response,edit,...item},i)=>({...item,id:step+'-'+i+(revision?'.'+revision:'')})):[]
  }
  function submit(viewer,id){
   const a=actions(viewer).findIndex(c=>c.id===id)
   if(closed||a<0)throw Error('Wrong player or stale action')
+  // Draft updates only change presentation choices. Invalidate old IDs
+  // without counting an additional Core decision or replaying prior events.
+  if(options[a].edit){
+   options=choices(O,request,prompt,options[a].edit)
+   revision++;events=[];notice=null
+   return
+  }
   if(request==='SELECT_IDLECMD'){
    scales=null
    if(options[a].verb==='Special'&&options[a].location===8){

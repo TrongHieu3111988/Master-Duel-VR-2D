@@ -39,18 +39,33 @@ export function scene(canvas,w,h,settings,loader=async file=>(await new GLTFLoad
   if(race){C.set(lane-.85,1.68,-4.25);L.set(lane*.83,1.01,1.7)}
   if(aerial){C.set(46,65,-106);L.set(8,32,80)}
   
+  if(!title&&!aerial&&!race&&!settings.reduce){
+   const pace=Math.min(1,v/55)
+   C.y+=pace*(.004*Math.sin(Tm*21)+.003*Math.cos(Tm*37))
+   if(fx?.event.type==='turn'){
+    const shift=Math.sin(Math.PI*cut)
+    C.y+=shift*.36;L.x+=shift*(fx.event.player==='a'?.52:-.44)
+   }
+  }
   const intensity=stageSummon(C,L,fx,b,settings)
   rim.color.setHex(intensity>.01?fx.event.player==='y'?0x95ffda:0xf9a8ff:0x77eaff)
   rim.intensity=2.15+intensity*(settings.flash??.8)*1.9
   const narrow=T.MathUtils.clamp(1.68/camera.aspect-1,0,1)
   if(!title&&!race&&!aerial)C.lerp(L,-narrow*.2)
   camera.fov=(title?31:race?52:aerial?62:37)*Math.max(1,Math.min(2.3,1.62/camera.aspect))
+  if(fx?.major&&!settings.reduce){
+   const t=fx.progress
+   camera.fov+=5.6*Math.exp(-((t-.524)**2)/.011)-3.4*Math.exp(-((t-.68)**2)/.006)
+  }
   camera.updateProjectionMatrix()
   camera.position.copy(C.applyQuaternion(k.q).add(k.p));camera.up.copy(k.Y);camera.lookAt(L.applyQuaternion(k.q).add(k.p));camera.updateMatrixWorld()
   updateFx(Tm,fx?.event.type==="attack-impact"&&state.before?state.before:view,fx,b,lead,camera,state.before,riders)
-  tick(Tm,camera,intensity*(fx?.flash??.8)*(.42+.58*Math.exp(-((cut-.543)**2)/.013)),fxColor(fx?.event.kind,fx?.event.player))
+  tick(Tm,camera,intensity*(fx?.flash??.8)*(.42+.58*Math.exp(-((cut-.613)**2)/.013)),fxColor(fx?.event.kind,fx?.event.player),riders)
   renderer.render(root,camera)
-  if(!settings.capture&&!settings.cpu&&dt>0){
+  if(settings.quality&&settings.quality!=='Auto'&&!settings.cpu){
+   const desired={Low:.6,Medium:.82,High:1,Ultra:1.25}[settings.quality]||1
+   if(desired!==dpr){dpr=desired;resize(width,height)}
+  }else if(!settings.capture&&!settings.cpu&&dt>0){
    ms=.96*ms+.04*dt*1000
    if(ms>38&&dpr>.61||ms<19&&dpr<.98&&!settings.low){dpr=T.MathUtils.clamp(dpr+(ms>38?-.08:.055),.6,1);resize(width,height);ms=26}
   }
