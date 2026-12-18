@@ -1,0 +1,203 @@
+// Shared framing coordinates in normalized device space, identical for the material and its wake.
+export function materialSocket(i,n){
+ const row=n>4?Math.floor(i/Math.ceil(n/2)):0
+ const count=n>4?(row?Math.floor(n/2):Math.ceil(n/2)):n
+ const col=i-row*Math.ceil(n/2)
+ return [.197+(col-(count-1)/2)*Math.min(.63,1.02/Math.max(1,count-1)),.242-.205*row]
+}
+
+import {T,V,mesh,flat,tau,texture,glow} from './parts.mjs'
+import {cards} from '../core/presentation.mjs'
+const smooth=(a,b,p)=>T.MathUtils.smoothstep(p,a,b)
+const blend=T.MathUtils.lerp
+const beat=(t,k,w)=>Math.exp(-Math.pow((t-k)/w,2))
+const profiles={
+ synchro:{focus:0x081833,accent:0x57ffc4,sparks:[94,212],roll:.38},
+ fusion:{focus:0x140b37,accent:0x97a8ff,sparks:[84,181],roll:1.33},
+ xyz:{focus:0x080616,accent:0xffc450,sparks:[95,222],roll:-1.04},
+ ritual:{focus:0x0f1e48,accent:0xffde81,sparks:[68,174],roll:.65},
+ link:{focus:0x031640,accent:0x65eaff,sparks:[62,140],roll:0},
+ pendulum:{focus:0x120939,accent:0x74f0ff,sparks:[62,134],roll:.39}
+}
+export const vfxProfile=(e,low)=>{
+ const v=profiles[e.kind]
+ return v?{...v,owner:e.player,quality:low?'low':'full',particleLimit:v.sparks[low?0:1],sound:e.kind,impact:.605}:null
+}
+let fieldMap,ringMap
+// This layer attenuates competing city luminance behind the subject only.
+// A foreground rider still occludes the projection by depth.
+export function chamber(parent,v,animate){
+ fieldMap??=texture(256,256,g=>{
+  const a=g.createRadialGradient(128,128,0,128,128,128)
+  for(const [p,b] of [[0,1],[.32,.98],[.55,.71],[.82,.13],[1,0]])a.addColorStop(p,'rgba(255,255,255,'+b+')')
+  g.fillStyle=a;g.fillRect(0,0,256,256)
+ })
+ const shade=mesh(parent,new T.PlaneGeometry(1,1),flat(v.focus,{map:fieldMap,transparent:true,depthWrite:false}),0,-.28,-1.86)
+ shade.renderOrder=-1
+ const ray=glow(parent,v.accent,0,0,-.58,6,.4,0)
+ animate((p,t,b)=>{
+  const wake=smooth(.17,.43,p)*(1-smooth(.82,.97,p)),hit=beat(p,v.impact,.033)
+  shade.visible=wake>0;shade.scale.set(17+hit*2,10+1.74*wake,1)
+  shade.material.opacity=wake*(.63+.24*beat(p,.49,.12))
+  ray.visible=hit>.01&&b>0;ray.material.opacity=b*hit;ray.scale.set(2+13*smooth(.56,.66,p),.08+.6*hit,1)
+ })
+}
+function hoopMap(){
+ return ringMap??=texture(1024,1024,g=>{
+  g.translate(512,512)
+  const radial=g.createRadialGradient(0,0,328,0,0,500)
+  for(const [x,c] of [[0,0],[.29,.045],[.484,.27],[.59,.74],[.61,1],[.647,.28],[1,0]])
+   radial.addColorStop(x,'rgba(145,255,201,'+c+')')
+  g.fillStyle=radial;g.fillRect(-512,-512,1024,1024)
+  g.strokeStyle=g.fillStyle='white'
+  function hoop(radius,start,end,width){
+   g.beginPath();g.arc(0,0,radius,start,end);g.lineWidth=width;g.stroke()
+  }
+  hoop(434,0,tau,5);hoop(412,0,tau,2)
+  for(let i=0;i<18;i++){
+   g.rotate(tau/18)
+   hoop(459,.014,.31,2)
+   if(!(i%3)){
+    hoop(448,.076,.323,8)
+    g.beginPath();g.moveTo(476,0);g.lineTo(432,11);g.lineTo(376,0);g.lineTo(432,-11);g.fill()
+   }else hoop(403,.04,.292,2)
+   for(let j=0;j<10;j++){
+    g.rotate(tau/180);g.fillRect(465,-1.6,j%5?7:16,3.2)
+   }
+   g.rotate(-tau/18)
+  }
+ })
+}
+// A single reusable buffer follows the same trajectories as the heads. Segments
+// taper in width and lose luminance toward the tail, even when seeking backwards.
+function wakes(parent,tracks,steps,animate){
+ const pos=new T.BufferAttribute(new Float32Array(tracks.length*(steps+1)*6),3)
+ const colors=[],index=[],geom=new T.BufferGeometry()
+ pos.setUsage(T.DynamicDrawUsage)
+ for(const [i,path] of tracks.entries()){
+  const c=new T.Color(path.color)
+  for(let j=0;j<=steps;j++){
+   const a=(i*(steps+1)+j)*2,u=j/steps
+   for(let side=0;side<2;side++)colors.push(c.r*u*u,c.g*u*u,c.b*u*u)
+   if(j>0)index.push(a-2,a-1,a,a,a-1,a+1)
+  }
+ }
+ geom.setAttribute('position',pos);geom.setAttribute('color',new T.Float32BufferAttribute(colors,3));geom.setIndex(index)
+ const layer=mesh(parent,geom,flat(0xffffff,{transparent:true,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending,vertexColors:true}))
+ layer.frustumCulled=false;layer.material.forceSinglePass=true;layer.renderOrder=1
+ const v=V(),prev=V()
+ animate((p,t,flash)=>{
+  layer.visible=p>.18&&p<.606
+  if(!layer.visible)return
+  layer.material.opacity=(.5+.5*flash)*(1-smooth(.54,.606,p))
+  let cursor=0
+  for(const path of tracks){
+   for(let j=0;j<=steps;j++){
+    const u=j/steps
+    path.at(v,p-(1-u)*.078)
+    const dx=v.x-prev.x,dy=v.y-prev.y
+    const width=path.width*u/Math.max(.002,Math.hypot(dx,dy))
+    pos.setXYZ(cursor++,v.x-width*dy,v.y+width*dx,v.z)
+    pos.setXYZ(cursor++,v.x+width*dy,v.y-width*dx,v.z)
+    prev.copy(v)
+   }
+  }
+  pos.needsUpdate=true
+ })
+}
+// The path starts at the accepted material's own projection. Each unit of
+// effective level gets a distinct trajectory, regardless of the material split.
+export function synchro(parent,e,animate,low,seal,ink){
+ const tracks=[],parts=e.materials||[]
+ let tuners=0,stars=0
+ for(const [index,m] of parts.entries()){
+  const level=m.level??cards[m.key]?.level
+  if(!Number.isInteger(level)||level<=0)continue
+  const tuner=m.tuner??cards[m.key]?.tuner
+  const [x,y]=materialSocket(index,parts.length)
+  for(let i=0;i<level;i++){
+   tracks.push({tuner,idx:tuner?tuners++:stars++,x:(x-.197)*6.1,y:(y-.276)*3.42,width:tuner?.028:.044,color:tuner?0x24ffaf:0xfff3cc})
+  }
+ }
+ for(const track of tracks){
+  const {idx:i,x,y,tuner}=track,n=tuner?tuners:stars
+  const depth=(i+.5)/n,start=.19+.158*i/n,a=i*tau/n
+  const mat=tuner?ink(i%2?0x35ffad:0x6effb4):null
+  if(mat){mat.map=hoopMap();mat.forceSinglePass=true}
+  const head=tuner?mesh(parent,new T.PlaneGeometry(2,2),mat):seal(parent,'star',0xfffee7,.43)
+  head.renderOrder=tuner?2:4
+  const crown=glow(parent,tuner?0x36ffbb:0xffe99c,x,y,0,.72,.72)
+  track.at=(v,p)=>{
+   const q=smooth(start,.41+.048*depth,p),ease=Math.sin(q*Math.PI)
+   const collapse=smooth(.465+.024*depth,.585,p)
+   const theta=a+(tuner?1.52:-1.17)+q*(tuner?1.4:2.3)
+   const radius=tuner?0:1.34+.25*Math.sin(a)
+   const horiz=blend(x,-.52+radius*Math.cos(theta),q)+Math.cos(theta)*ease*.82
+   const vert=blend(y,-.44+radius*Math.sin(theta),q)+Math.sin(theta)*ease*1.03
+   const z=tuner?blend(-8.8,1.13,depth):-.23+.62*Math.sin(a)
+   return v.set(horiz*(1-collapse),vert*(1-collapse),blend(.38,z,q)+ease*.65-(tuner?0:collapse*2.1))
+  }
+  animate((p,t,b)=>{
+   const active=smooth(start,start+.044,p)*(1-smooth(tuner?.472+.076*(1-depth):.539,.599,p))
+   head.visible=crown.visible=active>.001
+   if(!head.visible)return
+   track.at(head.position,p)
+   const open=smooth(start+.014,.399+.03*depth,p),v=beat(p,start+.043,.025)
+   crown.position.copy(head.position);crown.material.opacity=active*(tuner?v:.53)*(.48+b*.5)
+   if(tuner){
+    const sweep=smooth(.414+.051*(1-depth),.591,p)
+    head.position.z+=sweep*(15-depth*7.6)
+    head.rotation.set((1-open)*.57+.055,(1-open)*.82+.16*(1-sweep),p*(i%2?-1:1)*3+i)
+    head.scale.setScalar(.11+.29*v+open*(2.49+.2*depth+.53*sweep))
+   }else{
+    head.rotation.z=2.9*p+i*.46
+    head.scale.setScalar(.67+.72*v+.42*beat(p,.424,.06)+.13*Math.sin(p*24+a))
+   }
+   head.material.opacity=active*(.62+.34*b)
+  })
+ }
+ if(tracks.length)wakes(parent,tracks,low?12:23,animate)
+ // Paired accelerating rails share one mesh, with perspective set by real depth.
+ const xyz=[],indices=[],colors=[],n=low?22:50
+ for(let i=0;i<n;i++){
+  const width=(i%4?.017:.045),base=i*2.399963,radius=1.62+.098*(i%9)
+  const tint=new T.Color(i%7?i%3?0x38ffc3:0x54b8ff:0xfffadc)
+  for(let j=0;j<=12;j++){
+   const u=j/12,theta=base+.42*u*u,r=radius*(.83+.27*u),s=xyz.length/3
+   const a=width*u*(i%3?.73:1.4)
+   for(const edge of [theta,theta+a]){
+    xyz.push(r*Math.cos(edge),r*Math.sin(edge),-10+u*12+.12*(i%11))
+    colors.push(tint.r*u,tint.g*u,tint.b*u)
+   }
+   if(j)indices.push(s-2,s-1,s,s,s-1,s+1)
+  }
+ }
+ const geo=new T.BufferGeometry()
+ geo.setAttribute('position',new T.Float32BufferAttribute(xyz,3));geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));geo.setIndex(indices)
+ const rail=mesh(parent,geo,ink(0xffffff));rail.material.vertexColors=true;rail.material.forceSinglePass=true
+ animate((p,t,b)=>{
+  const u=smooth(.345,.619,p);rail.visible=u>0&&u<1
+  if(!rail.visible)return
+  rail.position.set(-.52*(1-u),-.44*(1-u),7.2*u)
+  rail.scale.set(.39+u*1.09,.39+u*1.09,1)
+  rail.rotation.z=u*.61;rail.material.opacity=Math.sin(u*Math.PI)*(.21+.4*b)
+ })
+ // A shallow angled light curtain splits at the horizon, leaving the reveal clear.
+ for(const side of [-1,1]){
+  const wing=glow(parent,0x55ffda,0,0,-.52,.5,4)
+  const streak=glow(parent,0xeefff6,0,0,-.46,.1,3.9)
+  const base=glow(parent,0x6be9ff,0,0,-.69,5,.6)
+  animate((p,t,b)=>{
+   const u=smooth(.542,.707,p),strength=smooth(.515,.57,p)*(1-smooth(.598,.705,p))
+   wing.visible=streak.visible=strength>0
+   const tilt=side*(.049+u*.84)
+   for(const ray of [wing,streak]){
+    ray.position.x=side*4.94*u;ray.material.rotation=-tilt
+    ray.material.opacity=b*strength
+   }
+   base.position.set(side*(1.98+.64*u),-1.03,-.69)
+   base.material.rotation=side*.18
+   base.material.opacity=smooth(.57,.67,p)*(1-smooth(.74,.87,p))*b*.5
+  })
+ }
+}

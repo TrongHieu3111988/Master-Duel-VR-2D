@@ -2,14 +2,16 @@
 <link rel="stylesheet" href="ride.css"></head><body>
 <main><canvas id="world"></canvas><canvas id="overlay"></canvas></main>
 <nav><a href="./">Lobby</a><button id="camera">Cam A</button><button id="field" hidden>Field</button><button id="history" hidden>Log</button><select aria-label="Cinematic speed" id="tempo"><option>Full</option><option>Fast</option><option>Competitive</option><option>Skip</option></select><button id="skip" hidden>Skip</button><button id="audio">Sound on</button><button id="record" hidden title="Record the canvas and game audio">Record</button><button id="tune">Settings</button><button id="bench">Benchmark</button></nav>
+<dialog id="leave"><h2>Leave this duel?</h2><p>The current match will end.</p><form method="dialog"><button autofocus>Continue duel</button> <button value="exit">Leave for lobby</button></form></dialog>
 <dialog id="options"><button class="close">Close</button><h2>Ride settings</h2>
 <label>Cinematic frequency<select id="frequency"><option value="Every">Every major summon</option><option value="Heroes">Heroes with artwork</option><option value="First">First appearance per monster</option><option value="Category">First per category</option><option value="Off">No major sequences</option></select></label>
 <label>Resolution<select id="quality"><option>Auto</option><option>Low</option><option>Medium</option><option>High</option><option>Ultra</option></select></label>
+<label>Optics<select id="optics"><option>Film</option><option>Clean</option><option>Off</option></select></label>
 <label>Music <input type="range" min="0" max="1" step=".01" value=".18" id="music"></label>
 <label>Road <input type="range" min="0" max="1" step=".01" value=".42" id="ambience"></label>
-<label>Effects <input type="range" min="0" max="1" step=".01" value=".42" id="sfx"></label></dialog>
+<label>Effects <input type="range" min="0" max="1" step=".01" value=".42" id="sfx"></label><button id="exportBench" hidden>Save benchmark JSON</button></dialog>
 <output id="meters" hidden></output>
-<section id="entry"><small>NEO-TOKYO　 /　 MR5　 •　 02.3</small><h1>Riding <em>Duel</em></h1>
+<section id="entry"><small>NEO-TOKYO　 /　 MR5　 •　 02.5</small><h1>Riding <em>Duel</em></h1>
 <div class="row"><label>Mode<select id="mode"><option value="solo">Player vs AI</option><option value="training">Training · hints</option><option value="local">Local 2P</option></select></label>
 <label>AI level<select id="level"><option>Beginner</option><option selected>Normal</option><option>Hard</option><option>Expert</option></select></label></div>
 <label>Format<select id="format"><option value="community">Community restrictions</option><option value="open">Open · supported cards, three copies</option></select></label>

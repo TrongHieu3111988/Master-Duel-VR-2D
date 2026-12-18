@@ -4,11 +4,20 @@ const hues={synchro:'#48ffbf',fusion:'#bc81ff',xyz:'#ffb95d',ritual:'#ffe19d',pe
 export function command(g,images,fx){
  const {event:e,progress:t,major,flash=.75}=fx
  const y=e.player==='y',sheet=images.command,seq=images[y?'facesY':'facesA']
- if(!seq||!sheet?.width||t>.47||!major)return
+ if(!seq||!sheet?.width||t>.88||!major)return
  const c=y?'#60ecff':'#ef73ff',h=hues[e.kind]||c
- const intro=ramp(.015,.104,t),strike=ramp(.125,.204,t),exit=ramp(.297,.448,t),force=Math.exp(-((t-.20)**2)/.001)
+ const reprise=t>.52&&e.kind==='synchro'&&fx.duration>3
+ const intro=reprise?ramp(.586,.672,t):ramp(.046,.102,t)
+ const strike=ramp(.125,.204,t),exit=reprise?ramp(.768,.868,t):ramp(.258,.36,t)
+ const force=Math.exp(-((t-(reprise?.644:.20))**2)/.001)
+ if(!intro||exit===1)return
  g.save()
  g.globalAlpha*=intro*(1-exit)
+ if(reprise){
+  // The hand stops short of the hero's leftmost extent.
+  g.translate(-7-30*(1-intro),82-22*intro)
+  g.scale(.76,.76)
+ }
  const fade=g.createLinearGradient(0,0,924,0);fade.addColorStop(0,'#020421f5');fade.addColorStop(.53,'#0c174da6');fade.addColorStop(1,'#06163900')
  g.beginPath();g.moveTo(0,140);g.lineTo(899,94);g.lineTo(740,493);g.lineTo(0,615);g.fillStyle=fade;g.fill()
  // Background speed strokes have different lengths and a different origin from the foreground.
@@ -20,8 +29,8 @@ export function command(g,images,fx){
  g.restore()
  g.save()
  g.shadowColor=c;g.shadowBlur=13
- if(t<.148){
-  const im=seq[t<.075?0:t<.105?1:2]
+ if(t<.132){
+  const im=seq[t<.089?0:t<.115?1:2]
   g.drawImage(im,-267+144*intro,99,492,492)
  }else{
   const w=737+70*force-68*exit,sy=y?0:627

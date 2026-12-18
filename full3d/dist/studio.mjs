@@ -1,3 +1,4 @@
+import {inspection,expressions,vowels,joints} from './inspect25.mjs'
 import {entity,record,placement} from './world/artwork.mjs'
 import {softwareRenderer} from './world/cpu.mjs'
 import {T,V,group} from './world/parts.mjs'
@@ -11,7 +12,7 @@ import {cards} from './core/presentation.mjs'
 import {names,queue} from './core/display.mjs'
 
 const riding={ride:'Riding idle',acceleration:'Acceleration',brake:'Braking',corner:'Cornering'}
-const actions={...riding,draw:'Draw',activate:'Activation',synchro:'Synchro',fusion:'Fusion',xyz:'Xyz',ritual:'Ritual',pendulum:'Pendulum',link:'Link',attack:'Attack command',negate:'Negation',damage:'Impact',victory:'Victory',defeat:'Defeat'}
+const actions={...riding,start:'Starting grid',select:'Select card',normal:'Normal summon',special:'Special summon',spell:'Spell',trap:'Trap',chain:'Chain response',turn:'Turn transition',draw:'Draw',activate:'Activation',synchro:'Synchro',fusion:'Fusion',xyz:'Xyz',ritual:'Ritual',pendulum:'Pendulum',link:'Link',attack:'Attack command',negate:'Negation',damage:'Impact',victory:'Victory',defeat:'Defeat'}
 const duration=action=>action==='ride'?4:action in riding?3:action==='draw'?1.5:2.6
 const clamp=T.MathUtils.clamp
 const lightPlans={
@@ -41,10 +42,10 @@ export function createStudio(canvas,width,height,load=loadFile){
  const key=new T.DirectionalLight(),fill=new T.HemisphereLight(),rim=new T.DirectionalLight()
  key.position.set(2,5,4);rim.position.set(-4,2,-6)
  root.add(key,fill,rim)
- function lighting(plan){
+ function lighting(plan,keyGain=1,rimGain=1){
   const [k,ki,f,g,fi,r,ri]=lightPlans[plan]
   key.color.setHex(k);fill.color.setHex(f);fill.groundColor.setHex(g);rim.color.setHex(r)
-  key.intensity=ki;fill.intensity=fi;rim.intensity=ri
+  key.intensity=ki*keyGain;fill.intensity=fi;rim.intensity=ri*rimGain
  }
  lighting('circuit')
  const floor=new T.GridHelper(36,90,0x6192c4,0x548bbf)
@@ -53,7 +54,8 @@ export function createStudio(canvas,width,height,load=loadFile){
  const scaleRing=new T.Mesh(new T.RingGeometry(1.43,1.44,128),new T.MeshBasicMaterial({color:0x55d9ed,transparent:true,opacity:.67,side:T.DoubleSide}))
  scaleRing.rotation.x=-Math.PI/2;scaleRing.position.y=.002;root.add(scaleRing)
  let current,helper,subject,frame='three',yaw,pitch,zoom,revision=0
- const stock=new Map()
+ const stock=new Map(),tools=inspection(root)
+ let lastError=null
  function preset(view){
   frame=view
   yaw=({three:.72,front:0,side:Math.PI/2,rear:Math.PI,face:.32})[view]||0
@@ -65,28 +67,31 @@ export function createStudio(canvas,width,height,load=loadFile){
  function resize(w,h){camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}
  resize(width,height)
  function release(){
+  tools.clear()
   if(helper){helper.removeFromParent();helper.dispose();helper=null}
   if(!current)return
   current.object.removeFromParent()
   if(!current.rider)current.model.dispose()
   current=null
  }
- async function select(id,paint=id,level=0,keepView=false){
+ async function select(id,paint=id,level=0,keepView=false,source=false){
   const ticket=++revision
   release()
   subject=id
   const rider=isRider(id)
   if(rider){
-   const code=id+paint
+   const code=id+paint+(source?'source':'runtime')
    if(!stock.has(code)){
-    // Cache at most the four mount/character combinations. Do not share skeletons.
+    // Keep each source/runtime mount separate. Do not share skeletons.
     const model=await load('models/'+(id==='y'?'Yukira_v8':'yuji-rider')+'.glb')
     if(ticket!==revision)return
     const mount=group(null),unit=bike(mount,id,id!==paint)
     for(const part of unit.body.children.filter(c=>c.isGroup))holo.bake(part)
     holo.bake(unit.body)
+    const chassis=unit.body.getObjectByName('Suspended chassis')||unit.body
+    unit.body.userData.performance25=chassis.userData.performance25={original:source}
     unit.bind(model)
-    stock.set(code,{object:mount,rider,unit,model,head:model.getObjectByName('Character1_Head')})
+    stock.set(code,{object:mount,mount:chassis,rider,unit,model,head:model.getObjectByName('Character1_Head')})
    }
    current=stock.get(code)
    current.model.visible=true
@@ -119,9 +124,14 @@ export function createStudio(canvas,width,height,load=loadFile){
   if(!current)return
   const {rider,model,head,unit}=current,hero=subject==='stardust'
   const p=clamp(progress,0,1),t=p*duration(action),s=Math.sin(p*Math.PI)
+  tools.clear();lastError=null
   if(rider){
+   const performance=unit.body.userData.performance25
+   Object.assign(performance,{expression:options.expression||'auto',viseme:options.viseme||'auto',strength:options.strength??1})
    const speed=action==='acceleration'?4+55*p:action==='brake'?59*(1-p):36
-   unit.update(t,0,speed,action==='corner'?Math.sin(p*2*Math.PI)*.37:0,action in riding?0:s,action,p)
+   const bank=action==='corner'?Math.sin(p*2*Math.PI)*.37:0,pose=action in riding?0:s
+   unit.update(t,0,speed,bank,pose,action,p)
+   if(options.contacts&&model.visible&&!cpu)lastError=tools.contacts(current,action,p,t,pose,bank,speed,subject)
   }else{
    const thrust=action==='attack'?s*s:0
    const reveal=action==='reveal'?p:action==='dissolve'||action==='banish'?1-p:1
@@ -141,10 +151,11 @@ export function createStudio(canvas,width,height,load=loadFile){
    model.root.quaternion.copy(camera.quaternion)
    model.root.rotateZ(action==='hit'?s*.13:action==='defense'?-.17:action==='banish'?p*.55:0)
   }
-  renderer.render(root,camera)
+  if(cpu)renderer.render(root,camera)
+  else tools.render(current,options,()=>renderer.render(root,camera))
   return renderer.info.render
  }
- return {cpu,select,inspect,preset,orbit,lighting,resize,draw,camera,root,renderer}
+ return {contacts:()=>lastError,cpu,select,inspect,preset,orbit,lighting,resize,draw,camera,root,renderer}
 }
 
 // Observe a real, independent AI duel. A failed or negated attempt is never a preview.
@@ -182,7 +193,8 @@ async function getArt(){
   return im
  }
  await Promise.allSettled([
-  (async()=>{images.atlas=await image('atlas.webp');images.command=await image('command23.png').catch(()=>null)})(),
+  image('atlas.webp').then(im=>images.atlas=im),
+  image('command23.png').then(im=>images.command=im),
   ...['y','a'].flatMap(seat=>{
    const name=seat==='y'?'Yukira':'Agoni'
    return [
@@ -195,6 +207,10 @@ async function getArt(){
 }
 function start(){
  const canvas=$('studio'),viewport=$('viewport'),clip=$('animation'),range=$('scrub')
+ for(const [id,names] of [['expression',expressions],['viseme',vowels],['bone',joints]]){
+  choices($(id),Object.fromEntries(names.map(k=>[k,k.charAt(0).toUpperCase()+k.slice(1)])))
+ }
+ $('bone').value='LeftHand'
  const studio=createStudio(canvas,1,1),ctx=$('overlay').getContext('2d')
  let artwork,images
  let mode='rider',world,sample,ready=false,playing=true,loop=true,dirty=true,token=0,lastTime=0,elapsed=0,frames=120,width=0,height=0
@@ -219,6 +235,13 @@ function start(){
   const isolated=mode==='rider'&&$('bikeOnly').checked
   const data=studio.inspect({wire:$('wire').checked,skeleton:$('rig').checked,bikeOnly:isolated})
   if(!data)return
+  show('performance',!isolated);show('shading',mode==='rider'&&!studio.cpu)
+  $('contact').disabled=studio.cpu
+  const weights=$('pass').querySelector('option[value=weights]')
+  weights.disabled=isolated
+  if(isolated&&$('pass').value==='weights')$('pass').value='beauty'
+  show('bonePick',$('pass').value==='weights')
+  choices($('material'),{'':'All materials',...Object.fromEntries(data.materials.map((m,i)=>[m.uuid,(i+1)+' · '+(m.name||m.type.replace('Mesh','').replace('Material',''))+(m.color?' · #'+m.color.getHexString():'')]))})
   const stats={Triangles:data.triangles,Meshes:data.meshes,...(data.pivots?{Pivots:data.pivots}:{Bones:data.bones}),Materials:data.materials.length,'Detail':data.level!==undefined?'Tier '+data.art+' · '+(data.level?'Mobile':'Full'):data.lods===1?'Single level':data.lods+' levels'}
   $('stats').replaceChildren(...Object.entries(stats).map(([k,v])=>{
    const pair=document.createElement('div')
@@ -276,7 +299,7 @@ function start(){
      if(!keepView)resetArt()
      channel()
     }
-    await studio.select(rider?$('character').value:$('monster').value,$('motorcycle').value,+$('lod').value,keepView)
+    await studio.select(rider?$('character').value:$('monster').value,$('motorcycle').value,+$('lod').value,keepView,rider&&$('source').checked)
     if(token!==ticket)return
     refresh();if(!keepView)setView(rider?'three':'front')
    }
@@ -323,7 +346,10 @@ function start(){
  $('showHUD').onchange=e=>{show('overlay',sample&&e.target.checked);dirty=true}
  $('bikeOnly').onchange=()=>{clips();setView('three');refresh()}
  $('rig').onchange=$('wire').onchange=refresh
- $('lights').onchange=e=>{studio.lighting(e.target.value);dirty=true}
+ $('source').onchange=()=>select(true)
+ for(const id of ['key','rim','lights'])$(id).oninput=()=>{studio.lighting($('lights').value,+$('key').value,+$('rim').value);dirty=true}
+ $('pass').onchange=()=>{$('material').value='';refresh()}
+ for(const id of ['bone','material','expression','viseme','strength','contact'])$(id).oninput=()=>{dirty=true}
  clip.onchange=()=>{clips();play(true)}
  $('play').onclick=()=>play(!playing)
  $('loop').onclick=e=>e.currentTarget.setAttribute('aria-pressed',String(loop=!loop))
@@ -347,7 +373,7 @@ function start(){
  }
  function tick(now){
   requestAnimationFrame(tick)
-  const dt=Math.min(.133,(now-lastTime)/1000);lastTime=now
+  const actual=(now-lastTime)/1000,dt=Math.min(.133,actual);lastTime=now
   if(!ready||document.hidden||(!playing&&!dirty))return
   const delta=playing?dt*+$('speed').value:0
   elapsed+=delta*30
@@ -361,11 +387,20 @@ function start(){
   try{
    if(sample){
     sample.fx.progress=p;sample.distance=110+p*frames/30*sample.speed/3.6
-    sample.previewTime=p*frames/30;world.render(0,sample)
-    if($('showHUD').checked){ctx.clearRect(0,0,1440,810);hud(ctx,images,sample)}
-   }else studio.draw(clip.value,p,{seat:$('side').value,pivot:[+$('px').value,+$('py').value],scale:+$('size').value})
+    sample.previewTime=p*frames/30
+    const live=p>=1?{...sample,fx:null}:sample
+    world.render(0,live)
+    if($('showHUD').checked){ctx.clearRect(0,0,1440,810);hud(ctx,images,live)}
+   }else{
+    studio.draw(clip.value,p,{seat:$('side').value,pivot:[+$('px').value,+$('py').value],scale:+$('size').value,
+      pass:$('pass').value,wire:$('wire').checked,focus:$('material').value,joint:$('bone').value,contacts:$('contact').checked,
+      expression:$('expression').value,viseme:$('viseme').value,strength:+$('strength').value})
+    const errors=studio.contacts()
+    show('errors',!!errors)
+    if(errors)$('errors').textContent='IK error (mm)   '+Object.entries(errors).map(([name,v])=>name+' '+v).join('   ·   ')
+   }
    const info=(sample?world:studio).renderer.info.render
-   $('runtime').textContent=(studio.cpu?'CPU':'WebGL2')+'   /   '+(info.calls??'–')+' draws   /   '+info.triangles.toLocaleString()+' triangles   /   '+Math.round(1/Math.max(.001,dt))+' Hz loop'
+   $('runtime').textContent=(studio.cpu?'CPU':'WebGL2')+'   /   '+(info.calls??'–')+' draws   /   '+info.triangles.toLocaleString()+' triangles   /   '+(playing?Math.round(actual*1000)+' ms frame':'Paused')
    dirty=false
   }catch(e){ready=false;status('Preview interrupted. '+e.message)}
  }

@@ -1,3 +1,4 @@
+import {optics} from './optics25.mjs'
 import {requestArt} from './artwork.mjs'
 import {acting,stageSummon,riderBounds} from './direction.mjs'
 import {softwareRenderer} from './cpu.mjs'
@@ -8,6 +9,7 @@ import {city,route} from './city.mjs'
 import {GLTFLoader} from '../vendor/addons/loaders/GLTFLoader.js'
 export function scene(canvas,w,h,settings,loader=async file=>(await new GLTFLoader().loadAsync(file)).scene){
  const renderer=settings.cpu?softwareRenderer(canvas):new T.WebGLRenderer({canvas,antialias:!settings.low,alpha:false,powerPreference:'high-performance',preserveDrawingBuffer:!!settings.capture})
+ const post=optics(renderer,settings)
  const root=new T.Scene(),road=route(),camera=new T.PerspectiveCamera(36,w/h,.05,1200)
  const tick=city(root,road,settings.low,settings.cityArt),stage=group(root),riders={y:bike(stage,'y'),a:bike(stage,'a')}
  const updateFx=manager(stage,settings);for(let rider of Object.values(riders)){for(let w of rider.body.children.filter(c=>c.isGroup))bake(w);bake(rider.body)}
@@ -47,7 +49,11 @@ export function scene(canvas,w,h,settings,loader=async file=>(await new GLTFLoad
     C.y+=shift*.36;L.x+=shift*(fx.event.player==='a'?.52:-.44)
    }
   }
-  const intensity=stageSummon(C,L,fx,b,settings)
+  if(mode==='district'){
+   const {azimuth=0,elevation=12,radius=22,aim=4}=state
+   L.set(0,aim,0);C.set(radius*Math.sin(azimuth),elevation,radius*Math.cos(azimuth))
+  }
+  const intensity=stageSummon(C,L,fx,b,settings,riders)
   rim.color.setHex(intensity>.01?fx.event.player==='y'?0x95ffda:0xf9a8ff:0x77eaff)
   rim.intensity=2.15+intensity*(settings.flash??.8)*1.9
   const narrow=T.MathUtils.clamp(1.68/camera.aspect-1,0,1)
@@ -61,7 +67,8 @@ export function scene(canvas,w,h,settings,loader=async file=>(await new GLTFLoad
   camera.position.copy(C.applyQuaternion(k.q).add(k.p));camera.up.copy(k.Y);camera.lookAt(L.applyQuaternion(k.q).add(k.p));camera.updateMatrixWorld()
   updateFx(Tm,fx?.event.type==="attack-impact"&&state.before?state.before:view,fx,b,lead,camera,state.before,riders)
   tick(Tm,camera,intensity*(fx?.flash??.8)*(.42+.58*Math.exp(-((cut-.613)**2)/.013)),fxColor(fx?.event.kind,fx?.event.player),riders)
-  renderer.render(root,camera)
+  if(post)post.render(root,camera,fx,dpr)
+  else renderer.render(root,camera)
   if(settings.quality&&settings.quality!=='Auto'&&!settings.cpu){
    const desired={Low:.6,Medium:.82,High:1,Ultra:1.25}[settings.quality]||1
    if(desired!==dpr){dpr=desired;resize(width,height)}
@@ -70,5 +77,8 @@ export function scene(canvas,w,h,settings,loader=async file=>(await new GLTFLoad
    if(ms>38&&dpr>.61||ms<19&&dpr<.98&&!settings.low){dpr=T.MathUtils.clamp(dpr+(ms>38?-.08:.055),.6,1);resize(width,height);ms=26}
   }
  }
- return {ready,render,resize,renderer,camera,root,stage,riders,road,registry,bounds:()=>riderBounds(camera,riders)}
+ return {ready,render,resize,renderer,camera,root,stage,riders,road,registry,
+  stats:()=>({district:tick.stats?.(),post:post?.stats(),dpr}),
+  dispose(){post?.dispose();updateFx.dispose();tick.dispose?.();renderer.dispose?.()},
+  bounds:()=>riderBounds(camera,riders)}
 }

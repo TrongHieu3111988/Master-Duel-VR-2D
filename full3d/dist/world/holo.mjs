@@ -1,3 +1,4 @@
+import {materialSocket} from './vfx25.mjs'
 import {ramp,summonStage} from './cinema.mjs'
 import {T,V,group,mesh,flat,box,ball,ring,rod,panel,tau,glow} from './parts.mjs'
 import {cards} from '../core/presentation.mjs'
@@ -218,12 +219,16 @@ export function manager(stage,settings={}){
      const u=ramp(.21,.485,p),n=materials.length
      const angle=material*tau/n+u*(e.kind==='fusion'?5.7:e.kind==='xyz'?7.8:.94)
      const radius=(1-u)*(e.kind==='xyz'?.42:.31)
-     if(e.kind==='ritual')pos.lerp(locate(.19+radius*Math.sin(angle),.02+u*.49,10),u)
+     if(e.kind==='synchro'){
+      const [x,y]=materialSocket(material,n)
+      pos.lerp(locate(x,y,10.1),ramp(.145,.225,p))
+      pos.lerp(locate(.197,.27,10.1),ramp(.29,.39,p))
+     }else if(e.kind==='ritual')pos.lerp(locate(.19+radius*Math.sin(angle),.02+u*.49,10),u)
      else if(e.kind==='link')pos.lerp(locate(.2+radius*Math.sign(Math.cos(angle)),.28+radius*Math.sign(Math.sin(angle)),10),u)
      else
      pos.lerp(locate(.197+radius*Math.cos(angle),.276+radius*Math.sin(angle)*.7,9.7),ramp(0,.52,u))
      size*=1+.25*Math.sin(u*Math.PI)-.62*u
-     open=1-ramp(.265,.49,p);energy=.6+u
+     open=1-(e.kind==='synchro'?ramp(.29,.39,p):ramp(.265,.49,p));energy=.48+u
     }else if(active&&major){
      const n=subjects.length,wide=rec.cut==='wide'||m.width/m.height>2.7
      const impactZoom=.93+.113*Math.exp(-((p-.677)**2)/.003)+.054*ramp(.62,.81,p)

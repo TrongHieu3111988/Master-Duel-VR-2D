@@ -15,27 +15,36 @@ function limb(a,b,c,t,pole){
  const elbow=from.clone().addScaledVector(dir,h).addScaledVector(pole.addScaledVector(dir,-pole.dot(dir)).normalize(),Math.sqrt(Math.max(0,l*l-h*h)))
  point(a,b,elbow);point(b,c,t)
 }
+import {bindDigits,articulate} from './glove25.mjs'
 export function rig(model,id,mount){
+ const controls=()=>mount.userData.performance25||mount.parent?.userData.performance25||{}
+ const original=controls().original
+ if(id==='y'&&!original)bindDigits(model)
  const rider=group(null);rider.add(model);model.scale.multiplyScalar(id==='a'?.98:1.08)
  const cache=new Map(),bone=k=>{if(!cache.has(k))cache.set(k,model.getObjectByName('Character1_'+k));return cache.get(k)}
- const rest=[],faces=[],hair=[]
+ const rest=[],faces=[],hair=[],fringe=[],coatMotion=[]
  model.traverse(o=>{
-  if(o.name.includes('Character1_')||o.name.includes('Hair_'))rest.push([o,o.quaternion.clone()])
+  if(o.name.includes('Character1_')||o.name.includes('Hair_')||/^J_1_/.test(o.name))rest.push([o,o.quaternion.clone()])
   if(o.name.startsWith('J_Hair_Tail_'))hair.push(o)
+  if(/HairFront_0[01]$/.test(o.name))fringe.push(o)
+  if(/Cape(Back|Front|Side).*0[1-4]$/.test(o.name))coatMotion.push(o)
   if(o.morphTargetDictionary)faces.push([o.morphTargetInfluences,Object.entries(o.morphTargetDictionary).map(([k,i])=>[k.toLowerCase(),i])])
   if(o.isMesh){o.frustumCulled=false;o.material=racingMaterial(o)}
  })
  const hips=bone('Hips'),head=bone('Head'),spine=bone('Spine')
  model.position.add(V(0,.88,-.20).sub(world(hips)))
- if(id==='a')sweptHair(head)
+ if(id==='a'&&!original)sweptHair(head)
  mount.add(rider)
- const wristGrips=id==='a'?[.044,-.7,-.035,.712]:[-.442,-.415,.281,.746]
+ const wristGrips=id==='a'?[-.03181,-.70639,.03181,.70639]:[-.3067,-.68294,.32117,.57998]
  const sides=[-1,1].map(sign=>{
   const B=s=>bone((sign===1?'Left':'Right')+s)
   const fingers=[]
   for(const finger of ['Index','Middle','Ring','Pinky','Thumb'])for(let i=1;i<=3;i++){
    const digit=B('Hand'+finger+i)
-   if(digit)fingers.push([digit,finger==='Thumb'?.16:i===1?.55:.85,finger])
+   if(digit){
+    const curve=finger==='Thumb'?[.05,.34,.28]:id==='a'?[.49,.90,.65]:[.43,.82,.77]
+    fingers.push([digit,curve[i-1],finger,i])
+   }
   }
   const [x,y,z,w]=wristGrips
   return {sign,B,fingers,grip:new T.Quaternion(x,sign*y,sign*z,w).normalize()}
@@ -43,6 +52,7 @@ export function rig(model,id,mount){
  let previous=-1,last=''
  return (t,pose,lean=0,action='ride',progress=.5,v=0,force=false)=>{
   if(!force&&t-previous<.022&&t>=previous&&action===last)return
+  const step=t-previous,blend=force||previous<0||step<=0?1:1-Math.exp(-step*20)
   previous=t;last=action
   const s=keyPose(action,progress,pose,t,v,lean,id)
   const baseQ=rider.getWorldQuaternion(new T.Quaternion),axis=X.clone().applyQuaternion(baseQ)
@@ -54,25 +64,44 @@ export function rig(model,id,mount){
   const collar=bone('Spine1')
   if(collar){collar.rotateY(s.twist*.31);collar.rotateZ(-s.side*.047*s.stretch)}
   else spine.rotateY(s.twist*.31)
-  pitch(head,s.lift)
+  const neck=bone('Neck')
+  if(neck)pitch(neck,s.lift*.30)
+  pitch(head,s.lift*(neck?.70:1))
   head.rotateY(s.look);head.rotateZ(-s.ear*.32)
   for(let [i,o] of hair.entries()){
    o.rotateX((i===0?.77:.068)*s.rush+(.024+.068*s.rush)*Math.cos(t*6-i*1.22)+.055+.05*s.stamp)
    o.rotateY((.045+.065*s.rush)*Math.sin(t*4-i*.7)-s.bank*.14-s.twist*.29*Math.sin(progress*5-i*.38))
   }
-  facePose(faces,t,s)
+  const gazeX=s.look*.22+.018*Math.sin(t*4.1),gazeY=.028*s.stamp-.017*s.down
+  for(const eye of [bone('LeftEye'),bone('RightEye')])if(eye){eye.rotateY(gazeX);eye.rotateX(gazeY)}
+  // Bounded phase offsets are independent of refresh rate and remain seekable in Studio.
+  for(const [i,b] of fringe.entries()){
+   b.rotateX(.035*Math.sin(7*t+i*.9)+s.stamp*.05+s.twist*.15)
+   b.rotateY(.055*Math.cos(t*4.7-i*.9)*s.rush)
+  }
+  for(const b of coatMotion){
+   const i=Number(b.name.at(-1)),sign=b.name.includes('_R_')?-1:1
+   b.rotateZ(sign*(.034*Math.sin(t*4.8-i*.84)*s.rush+.026*s.hit-.021*s.stamp))
+   b.rotateY(.018*Math.sin(t*3.2-i*.76)+s.twist*.076-s.bank*.04)
+  }
+  facePose(faces,t,s,controls(),blend)
   for(let {sign,B,fingers,grip} of sides){
    const free=sign===s.side?s.stretch:0
    const target=(sign===s.side?s.wrist:s.contact).clone();target.x*=sign
    const hand=B('Hand')
    limb(B('Arm'),B('ForeArm'),hand,rider.localToWorld(target),V(sign*.72,-1,-.56).applyQuaternion(baseQ))
-   const gripQ=hand.parent.getWorldQuaternion(new T.Quaternion).invert().multiply(baseQ).multiply(grip)
-   hand.quaternion.slerp(gripQ,1-free)
-   // Flex in the palm frame during a release, retain the grip on the opposite hand.
-   for(let [digit,curl,name] of fingers){
-    if(free<1)pitch(digit,curl*(1-free))
-    const closure=name==='Index'&&action==='attack'?0:1-s.handOpen
-    if(free>0)digit.rotateZ(-sign*curl*closure*free)
+   // Swing off the grip into the forearm line. Avoid a discontinuous half-turn
+   // by interpolating in the vehicle frame rather than flipping between Euler poses.
+   const pivot=new T.Quaternion().setFromEuler(new T.Euler(
+    -free*(action==='attack'?.11:.4+.51*s.stamp),sign*free*(action==='attack'?-.18:.21),
+    sign*free*(action==='draw'?.32:-.68),'YXZ'))
+   hand.quaternion.copy(hand.parent.getWorldQuaternion(new T.Quaternion).invert().multiply(baseQ).multiply(pivot).multiply(grip))
+   for(const [digit,curl,name,index] of fingers){
+    const pointer=action==='attack'||action==='select'||action==='link'
+    const closure=pointer?(name==='Index'?.08:name==='Thumb'?.22:.94):1-s.handOpen
+    const amount=1-free*(1-closure)
+    const spread=index===1?({Index:-.14,Middle:-.04,Ring:.045,Pinky:.145,Thumb:-.27})[name]*(1-amount):0
+    articulate(digit,curl*amount,baseQ,pivot,sign,spread,name==='Thumb')
    }
    limb(B('UpLeg'),B('Leg'),B('Foot'),rider.localToWorld(V(sign*.258,.345,-.31)),V(sign*.47,.22,1).applyQuaternion(baseQ))
    const toe=B('ToeBase');if(toe)point(B('Foot'),toe,world(B('Foot')).add(V(0,-.07,.14).applyQuaternion(baseQ)))
@@ -88,7 +117,7 @@ export function bike(parent,id,alt=false){
  tire.roughness=.84;steel.roughness=.27;glass.metalness=.5
  armor.roughness=.29;glass.roughness=.16;black.roughness=.53
  const sweep={value:0}
- for(const [m,k] of [[armor,white?.36:.52],[glass,.72],[stripe,.31],[black,.16],[steel,.54],[tire,.06]])roadFinish(m,white,sweep,k)
+ for(const [m,k] of [[armor,'shell'],[glass,'visor'],[stripe,'paint'],[black,'carbon'],[steel,'alloy'],[tire,'rubber']])roadFinish(m,white,sweep,k)
  armor.emissive.setHex(white?0x172337:0x100425);stripe.emissive.setHex(white?0x470007:0x230844)
  const suspension=group(body);suspension.name='Suspended chassis'
  for(const i of [-1,1]){
@@ -315,15 +344,16 @@ function coachwork(o,white,{armor,black,light,stripe,steel,glass,core,tail,tire,
    face(armor,P,Q,fin);face(stripe,I,P,fin);edge(light,P,fin,.008)
   }
   pipe(steel,[.182,.538,-.098],[.163,.792,-.6],.02)
-  pipe(black,[.16,1.019,.26],[.37,1.019,.26],.026)
+  pipe(black,[.16,1.019,.26],[.37,1.019,.26],white?.026:.018)
   pipe(steel,[.16,1.015,.267],[.135,.91,.408],.025)
   pipe(black,[.16,1.019,.26],[.194,1.019,.26],.04)
   pipe(steel,[.194,1.019,.26],[.218,1.019,.26],.036)
   pipe(steel,[.18,1.019,.263],[.287,1.017,.34],.009)
   pipe(steel,[.287,1.017,.34],[.369,1.012,.336],.008)
   pipe(light,[.363,1.019,.26],[.379,1.019,.26],.025)
-  pipe(black,[.171,.278,-.156],[.247,.24,-.244],.029)
-  pipe(steel,[.185,.24,-.225],[.312,.24,-.225],.016)
+  const [pegY,pegZ]=white?[.248,-.225]:[.238,-.240]
+  pipe(black,[.171,.278,-.156],[.20,pegY,pegZ],.023)
+  pipe(steel,[.185,pegY,pegZ],[.312,pegY,pegZ],.016)
   pipe(steel,[.157,.318,-.125],[.192,.444,-.465],.031)
   pipe(black,[.19,.408,-.373],[.192,.636,-.829],.067,.034)
   pipe(steel,[.193,.612,-.806],[.194,.648,-.85],.064)

@@ -9,7 +9,7 @@ export function acting(p,fx,state,bank){
   ramp(progress,0,.2)*(1-ramp(progress,.38,.86)):['ride','brake','acceleration','corner'].includes(action)?0:Math.sin(Math.PI*progress)
  return [pose,action,progress]
 }
-export function stageSummon(C,L,fx,b,settings){
+export function stageSummon(C,L,fx,b,settings,riders){
  if(!fx?.major||fx.event.type!=='summon'||settings.reduce)return 0
  const t=fx.progress,k=fx.event.kind,swivel=({xyz:1,fusion:-1,link:.34,ritual:.08,synchro:.5,pendulum:-.58})[k]??0
  const lift=ramp(t,.02,.31)*(1-ramp(t,.86,1)),launch=ramp(t,.27,.53)
@@ -19,6 +19,32 @@ export function stageSummon(C,L,fx,b,settings){
  const x=1.6+interval*2-drive*.32,z=(far?-5:0)+(far?-1:1)*(5.2+2.08*launch-drive)
  C.lerp(V(x,k==='ritual'?1.68:.97+Math.cos(t*5)*.18,z),lift)
  L.lerp(V(-.81+interval,1.65+.38*launch+.22*drive,-2.25),lift)
+ // Camera moves on the same side of the route as the selected composition.
+ // In shared play the physical seat may be swapped, so resolve the subject
+ // from the current bike, never from a fixed Player 1 / Player 2 assumption.
+ const rider=riders?.[fx.event.player]?.base?.position
+ const hold=ramp(t,0,.104)*(1-ramp(t,.154,.325))
+ if(rider&&hold>0){
+   const side=far?-1:1,reach=ramp(t,.03,.21)
+   const offset=far?-1:1
+   const focal=V(rider.x+.435*offset,1.347,rider.z+.19)
+   const dolly=V(rider.x+offset*(1.32-.48*reach),1.31+.16*reach,rider.z+side*(1.94-.37*reach))
+   // The rider stays on the right of the action cel framing.
+   focal.x-=.83*offset
+   const visibility=ramp(Math.abs(b-.5),.32,.48)
+   C.lerp(dolly,hold*visibility)
+   L.lerp(focal,hold*visibility)
+ }
+ if(k==='synchro'){
+   const charge=ramp(t,.305,.525)*(1-ramp(t,.532,.676))
+   const settle=ramp(t,.50,.656)*(1-ramp(t,.78,.987))
+   const sweep=(far?-1:1)
+   C.x+=sweep*(-1.07*charge+1.08*settle)
+   C.z+=sweep*(-1.60*charge+.67*settle)
+   C.y+=.28*charge+.31*settle
+   L.y-=.32*charge+.34*settle
+   L.x+=.28*sweep*charge
+ }
  return lift
 }
 export function riderBounds(camera,bikes){

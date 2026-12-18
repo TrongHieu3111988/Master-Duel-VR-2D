@@ -1,4 +1,5 @@
 import {T,V,tau,flat,mesh,ring,group,box,glow,texture,rod} from './parts.mjs'
+import {harbor} from './harbor.mjs'
 export function route(){
  const path=new T.CatmullRomCurve3([[-80,18,-270],[20,21,-90],[27,16,165],[112,23,304],[271,35,310],[346,31,115],[287,25,-45],[335,19,-263],[158,14,-395],[-52,19,-377]].map(p=>V(...p)),true)
  path.arcLengthDivisions=1600
@@ -84,6 +85,7 @@ function districtLights(parent,lights){
    float r=dot(uv,uv);
    float a=.29*exp(-17.*r)+.53*exp(-98.*r)+.35*exp(-675.*r);
    gl_FragColor=vec4(col,a*(1.-smoothstep(.17,.25,r)));
+   #include <colorspace_fragment>
   }`
  })
  parent.add(new T.Points(geo,mat))
@@ -117,12 +119,12 @@ export function city(scene,route,low=false,images){
  const {frame,len}=route,world=group(scene),jobs=new Map(),lights=[],cyan=0x60f5ff,pink=0xff55cf,white=0xffe0a8
  world.name='Meridian • Bayside ring'
  scene.background=new T.Color(0x0b1238);scene.fog=new T.FogExp2(0x2e438c,.00266)
- const sky=nightSky(world)
+ const sky=nightSky(world),quarter=harbor(world,route,low)
  function inst(mat,p,w,h,d,q){
   if(!jobs.has(mat))jobs.set(mat,[])
   jobs.get(mat).push(new T.Matrix4().compose(p,q||new T.Quaternion,V(w,h,d)))
  }
- const roadMat=asphalt(low),count=low?660:890,span=len/count
+ const roadMat=asphalt(low,len),count=low?660:890,span=len/count
  const samples=Array.from({length:count},(_,i)=>frame(i*span))
  // Offset a continuous two-way flyover. Keep the gameplay sky corridor clear.
  const deck=samples.map((k,i)=>{
@@ -147,6 +149,14 @@ export function city(scene,route,low=false,images){
   }
   let geo=new T.BufferGeometry()
   geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new T.Float32BufferAttribute(coords,2));geo.setIndex(ix)
+  if(uv!=='rail'){
+   const axes=[]
+   for(let i=0;i<=count;i++){
+    const X=track[i%count].X
+    axes.push(...X.toArray(),...X.toArray())
+   }
+   geo.setAttribute('roadCross',new T.Float32BufferAttribute(axes,3))
+  }
   return mesh(world,geo,mat)
  }
  strip(samples,[-9,0],[9,0],roadMat)
@@ -258,15 +268,43 @@ export function city(scene,route,low=false,images){
     const mat=vertical?ads.list[Math.floor(rand()*6)]:signs[[0,1,2,3,6,7][Math.floor(rand()*6)]]
     const normal=side?V(dir,0,0):V(0,0,dir),center=V(a,y,b).addScaledVector(normal,(side?w:d)*.5+.94)
     const q=new T.Quaternion().setFromUnitVectors(V(0,0,1),normal)
+    if((vertical&&m%3!==0)||(!vertical&&m%2===0))continue
     inst(0x11192e,center.clone().addScaledVector(normal,-.54),ww+.85,hh+.72,1.18,q)
     inst(mat,center.clone().addScaledVector(normal,.27),ww,hh,.19,q)
     lights.push([center.clone().addScaledVector(normal,.82),tint,hh*1.6,.43])
    }
   }
  }
+ // Paired outriggers at the station. Braces are mounted beyond the
+ // shoulder at constant local clearance even on the banked approach.
+ for(const station of [69,183,823,1197,1647]){
+  const k=frame(station),shade=station===69||station===823?pink:cyan
+  const cross=(x,y,z,a,b,c,w,h,col)=>{
+   const start=k.at(x,y,z),end=k.at(a,b,c)
+   const Z=end.clone().sub(start).normalize(),X=k.Z.clone().cross(Z).normalize(),Y=Z.clone().cross(X)
+   const q=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(X,Y,Z))
+   inst(col,start.clone().lerp(end,.5),w,h,start.distanceTo(end),q)
+  }
+  for(const d of [-1,1]){
+   for(const z of [-1.9,1.9]){
+    cross(d*9.68,0,z,d*7.64,6,z,.71,.52,0x384978)
+    cross(d*7.64,6,z,d*4.43,8,z,.72,.53,0x506295)
+    cross(d*4.43,8,z,d*0,8,z,.73,.53,0x344574)
+    cross(d*9.28,.06,z,d*7.27,5.74,z,.14,.51,shade)
+    cross(d*7.27,5.74,z,d*4.24,7.58,z,.14,.51,shade)
+    cross(d*4.24,7.58,z,0,7.58,z,.14,.51,shade)
+   }
+   for(const [x,y] of [[9.1,2],[8.1,5],[6.88,6.6],[5.2,7.6],[3.3,8],[1.5,8]]){
+    inst(0x36406b,k.at(d*x,y),.33,.32,4,k.q)
+    inst(white,k.at(d*x,y-.17),.27,.044,3.31,k.q)
+   }
+   inst(0x162042,k.at(d*5.96,7.52),.42,.38,4.9,k.q)
+   lights.push([k.at(d*5.96,7.1),shade,6.68,.88])
+  }
+ }
  const ds=len/Math.ceil(len/5)
  for(let i=0;i<Math.ceil(len/5);i++){
-  const k=frame(ds*i),lamp=i%6===0,gate=i%37===0
+  const k=frame(ds*i),lamp=i%6===0,gate=i%37===0&&i!==37
   inst(0x161d39,k.at(0,-.86),18.7,1.32,ds+.45,k.q)
   for(const sign of [-1,1]){
    inst(0x293454,k.at(sign*9.12,.53),.39,1.2,ds+.47,k.q)
@@ -344,6 +382,7 @@ export function city(scene,route,low=false,images){
  // Driver-facing advertising pylons along the outside of the service
  // corridor. Cant both faces inward, leaving the central line of sight open.
  for(let j=0;j<24;j++){
+  if(j<4||j%3===1)continue
   const k=frame((j+.16)*len/24),q=k.q.clone().multiply(new T.Quaternion().setFromAxisAngle(V(0,1,0),.46))
   const col=j%3?pink:cyan,H=9.8+1.1*(j%4)
   const mount=(mat,x,y,z,w,h,d)=>inst(mat,k.at(-17.2,0).add(V(0,y,0)).add(V(x,0,z).applyQuaternion(q)),w,h,d,q)
@@ -435,7 +474,8 @@ export function city(scene,route,low=false,images){
  }
  districtLights(world,lights)
  const carPosition=V()
- return (t,cam,light=0,tint=0x99ddff,riders)=>{
+ const update=(t,cam,light=0,tint=0x99ddff,riders)=>{
+  quarter.update(cam)
   const positions=roadMat.userData.moto.value
   for(let i=0;i<2;i++){
    const car=riders?.[i?'a':'y']?.base
@@ -449,4 +489,7 @@ export function city(scene,route,low=false,images){
   cull(cam);sky.position.copy(cam.position);wheel.rotation.z=.11*t;signs[2].color.setScalar(.96+.16*Math.sin(t*3))
   basin.clock.value=t;drive(t);ads.update(t,light)
  }
+
+ update.stats=()=>({...quarter.state,cells:cells.size,visibleCells:[...cells.values()].filter(c=>c.visible).length,instances:batches.reduce((n,{batch})=>n+batch.count,0)})
+ return update
 }

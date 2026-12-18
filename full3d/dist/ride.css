@@ -45,3 +45,5 @@ nav>*{border:0;border-bottom:1px solid #5ae9ff77;background:#082039bb;padding:.3
 @media(max-height:580px){nav>*{padding:3px 5px}#hand button:before,#recent{display:none}#panel{top:21%;font-size:14px}#entry{top:55%}#hand button{padding:2px}}
 @media(orientation:portrait){#panel{top:46%;max-height:32%}#entry{top:53%;max-height:78dvh}#recent{display:none}}
 body:has(#skip:not([hidden])) nav>*:not(#skip):not(#record){display:none}
+/* Keep the skip hit area clear of Lobby, even in the frame the clip finishes. */
+body:has(#skip:not([hidden])) nav{left:auto;right:1.4%;flex-direction:row-reverse}

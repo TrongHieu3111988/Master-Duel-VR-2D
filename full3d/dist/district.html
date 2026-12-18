@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>District workshop · Meridian Circuit</title>
+<style>
+@font-face{font-family:Orbit;src:url(art/orbitron-latin-700-normal.woff2)}
+*{box-sizing:border-box}body{background:#070d22;color:#e6f3ff;margin:0;font:15px system-ui;display:grid;grid-template-columns:minmax(0,1fr) 282px;height:100dvh}section{position:relative;overflow:hidden}canvas{width:100%;height:100%;touch-action:none}aside{overflow:auto;border-left:1px solid #184363;padding:24px 18px;background:linear-gradient(167deg,#102445,#060e21 65%)}
+h1,b,strong{font-family:Orbit,sans-serif}h1{font-size:20px;margin:22px 0}b,a{color:#65e5ff;font-size:12px;text-decoration:none}a{margin-right:16px}button,select{font:inherit;color:#effdff;background:#0c233d;border:1px solid #396188;padding:8px;max-width:100%}button{color:#99ffff;cursor:pointer}label{display:flex;align-items:center;justify-content:space-between;margin:13px 0;gap:6px;font-size:13px}input{width:56%;accent-color:#4cdffe}small,output{display:block;font-size:13px;color:#a6bedc;line-height:1.65}output{white-space:pre-wrap;font-variant-numeric:tabular-nums;margin-top:14px;padding-top:14px;border-top:1px solid #214869}strong{position:absolute;bottom:18px;left:18px;background:#051532df;padding:10px 16px;border-left:3px solid cyan;pointer-events:none}
+@media(max-width:720px) and (orientation:portrait){body{grid-template-columns:100%;grid-template-rows:42dvh 58dvh}aside{padding:14px 22px}h1{margin:9px 0}}
+</style></head><body><section><canvas></canvas><strong>Loading route…</strong></section><aside><a href="./">Lobby</a><a href="studio.html">Character studio</a><a href="ride.html">Play Duel</a>
+<h1>District workshop</h1>
+<b>01 &nbsp; / &nbsp; MERIDIAN LOOP</b>
+<label>Station<select id="station"><option value="55">Hoshimi platform</option><option value="236">Sail crown</option><option value="475">Bay crossing</option><option value="807">East terraces</option><option value="1681">South approach</option></select></label>
+<label>Route <input type="range" id="at" value="55" step=".25" min="0"></label>
+<button id="play">Play route</button>
+<label>Camera<select id="view"><option>Orbit</option><option>Aerial</option><option>A</option><option>B</option><option>Asphalt</option></select></label>
+<small>Drag to orbit and scroll to dolly.</small>
+<label>Look height<input type="range" min="0" max="70" value="6" id="aim"></label>
+<b>02 &nbsp; / &nbsp; SURFACE</b>
+<label>Inspect<select id="pass"><option>Beauty</option><option>Wireframe</option><option>Normals</option><option>Clay</option></select></label>
+<label>Optics<select id="optics"><option>Film</option><option>Clean</option><option>Off</option></select></label>
+<label>Light<input type="range" id="key" value="1" min="0" max="2" step=".02"></label>
+<label>Quality<select id="quality"><option>High</option><option>Ultra</option><option>Medium</option><option>Low</option><option>Auto</option></select></label>
+<label>Chunk bounds<input type="checkbox" id="chunks"></label>
+<output></output></aside><script type="module" src="district.mjs"></script></body></html>

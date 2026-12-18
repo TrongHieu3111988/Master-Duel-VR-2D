@@ -1,3 +1,4 @@
+import {profiler} from './world/profiler25.mjs'
 import {requestArt,record} from './world/artwork.mjs'
 import {selection} from './garage.mjs'
 import {scene} from './world/scene.mjs'
@@ -10,6 +11,13 @@ import {sound} from './sound.mjs'
 const $=id=>document.getElementById(id),images={},settings={low:innerWidth<960,tempo:'Full',flash:.78,cityArt:images,ambience:.42,sfx:.42,music:.18},audio=sound(settings)
 const state={angle:'A',speed:146,mode:'title',history:[],paintHand:false},seen=new Set(),dialog=document.querySelector('dialog')
 let world,worker,busy=false,clips=[],last=0,config=structuredClone(deck)
+const lobby=document.querySelector('nav a')
+lobby.onclick=e=>{
+ if(!worker||state.view?.result)return
+ e.preventDefault()
+ $('leave').showModal()
+}
+$('leave').onclose=()=>{if($('leave').returnValue==='exit')location.assign(lobby.href)}
 $('camera').onclick=()=>{$('camera').textContent='Cam '+(state.angle=state.angle==='A'?'B':'A')}
 $('tempo').onchange=()=>settings.tempo=$('tempo').value
 $('audio').onclick=()=>{audio.start();settings.mute=!settings.mute;$('audio').textContent=settings.mute?'Sound off':'Sound on'}
@@ -17,7 +25,7 @@ const cmd=new Image();cmd.onload=()=>images.command=cmd;cmd.src='art/command23.p
 settings.heroes=new Set(Object.keys(cards).filter(k=>record(k).full))
 $('tune').onclick=()=>$('options').showModal()
 $('options').querySelector('.close').onclick=()=>$('options').close()
-for(const id of ['frequency','quality','music','ambience','sfx']){
+for(const id of ['frequency','quality','optics','music','ambience','sfx']){
  const el=$(id)
  try{const value=localStorage.getItem('ride23:'+id);if(value!==null)el.value=value}catch{}
  el.oninput=()=>{
@@ -27,10 +35,19 @@ for(const id of ['frequency','quality','music','ambience','sfx']){
  el.oninput()
 }
 let sample=null,hoverUntil=0,choice='',resultsPlayed=false
+let meter
+$('exportBench').onclick=()=>{
+ if(!sample?.times.length)return
+ const url=URL.createObjectURL(new Blob([JSON.stringify({...meter.report(),...sample,quality:settings.quality,optics:settings.optics,resolution:[$('world').width,$('world').height]},null,2)],{type:'application/json'}))
+ const a=document.createElement('a');a.href=url;a.download='Meridian-25-benchmark.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000)
+}
 $('bench').onclick=()=>{
  const show=$('meters').hidden
  $('meters').hidden=!show
- sample=show?{times:[],last:0,peak:0,tris:0}:null
+ $('exportBench').hidden=!show
+ meter?.dispose()
+ meter=show?profiler(world):null
+ sample=show?{times:[],roundtrips:[],last:0,peak:0,tris:0}:null
  $('meters').textContent='Collecting frame times …'
 }
 function benchmark(dt){
@@ -41,9 +58,11 @@ function benchmark(dt){
  if(a.times.length>600)a.times.shift()
  if(++a.last%12)return
  const t=[...a.times].sort((a,b)=>a-b),q=p=>Math.round(t[Math.floor(p*t.length)])
+ const perf=meter.report()
+ Object.assign(a,{p50:q(.5),p95:q(.95),fps:1000*t.length/t.reduce((a,b)=>a+b)})
  $('meters').textContent=[settings.cpu?'CPU 3D':'WebGL2',settings.quality,$('world').width+'×'+$('world').height,
  (1000*t.length/t.reduce((a,b)=>a+b)).toFixed(1)+' FPS','P50 '+q(.5)+' ms','P95 '+q(.95)+' ms',
- (a.peak||'—')+' calls',a.tris+' triangles',t.length+' frames'].join('   ·   ')
+ (a.peak||'—')+' calls',a.tris+' triangles',t.length+' frames',perf.district?.district,perf.gpuMs===null?'GPU —':'GPU '+perf.gpuMs+' ms'].join('   ·   ')
 }
 const prompts={
  SELECT_SUM:'Choose the required total',SORT_CHAIN:'Set trigger order',SELECT_COUNTER:'Allocate counters',SELECT_DISFIELD:'Select zones',
@@ -202,6 +221,7 @@ $('start').onclick=()=>{
  worker.onmessage=({data})=>{
   if(data.error)return error(data.error)
   busy=false;$('entry').hidden=true
+  if(sample&&waiting){sample.roundtrips.push(Math.round(performance.now()-waiting));if(sample.roundtrips.length>600)sample.roundtrips.shift()}
   $('latency').textContent=Math.round(performance.now()-waiting)+' ms'
   $('record').hidden=config.mode==='local'||!window.MediaRecorder||!recorder.captureStream
   const v=data.view
@@ -253,7 +273,8 @@ function frame(now){
  if(!settings.cpu||now-lastWorld>=(state.fx?150:360)){
   if(Number.isFinite(lastWorld)&&previousDraw)benchmark((now-previousDraw)/1000)
   previousDraw=now
-  world?.render(Math.min(.1,dt),display)
+  meter?.begin()
+  try{world?.render(Math.min(.1,dt),display)}finally{meter?.end()}
   lastWorld=settings.cpu?performance.now():now
  }
  if(display.view&&state.angle!==display.angle)$('camera').textContent='Cam '+state.angle

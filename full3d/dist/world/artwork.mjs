@@ -76,7 +76,16 @@ export function badge(k,seat,compact=false){
    if(!k){g.font='bold 54px Rajdhani, sans-serif';g.fillText('◇   SET   ◇',320,125);return}
    const d=cards[k]
    if(compact){
-    g.fillStyle='#fff';g.font='bold 96px Rajdhani, sans-serif';g.fillText(d.name,320,121,546)
+    g.fillStyle='#fff';g.font='bold 92px Rajdhani, sans-serif'
+    const wrap=d.name.split(' ').slice(1).reduce((a,_,i)=>{
+     const j=d.name.split(' ').slice(0,i+1).join(' ').length
+     return Math.abs(d.name.length/2-j)<Math.abs(d.name.length/2-a)?j:a
+    },0)
+    if(wrap&&d.name.length>15){
+     g.font='bold 63px Rajdhani, sans-serif'
+     g.fillText(d.name.slice(0,wrap),334,80,526)
+     g.fillText(d.name.slice(wrap+1),318,137,552)
+    }else g.fillText(d.name,320,121,546)
     g.fillStyle=tint;g.font='bold 58px Rajdhani, sans-serif';g.fillText('C    /    '+stats(d),304,196,450)
     return
    }
@@ -98,7 +107,7 @@ function film(map,seat){
  const m=new T.MeshBasicMaterial({map,transparent:true,depthTest:true,depthWrite:false,toneMapped:false,alphaTest:.012})
  m.name='Prism • alpha edge'
  const u=m.userData.prism={isArt:{value:0},lightMap23:{value:map},maskOn:{value:0},detail:{value:1},outgoing:{value:0},clock:{value:0},sideTint:{value:new T.Color(tint(seat))},reveal:{value:1},power:{value:0}}
- m.customProgramCacheKey=()=> 'edge-artwork-v23'
+ m.customProgramCacheKey=()=> 'edge-artwork-v25'
  m.onBeforeCompile=s=>{
   Object.assign(s.uniforms,u)
   s.fragmentShader='uniform float clock,reveal,power,detail,outgoing,isArt,maskOn; uniform sampler2D lightMap23; uniform vec3 sideTint;\n'+s.fragmentShader.replace('#include <map_fragment>',`
@@ -133,12 +142,14 @@ function film(map,seat){
   vec3 energy=sideTint*(rim*(.78+.21*sin(clock*4.+coord.y*12.))+.09*band+flare*.88+power*.33);
   float spark=pow(max(0.,sin(23.*coord.x+7.*coord.y-clock*3.7)),8.);
   vec3 ice=mix(sideTint,vec3(1.),.55);
-  energy+=ice*(rim*(.35+.65*spark)+ridge*.62+fault*.13+flare*.36);
+  energy+=ice*(rim*(.35+.65*spark)+ridge*.15+fault*.13+flare*.36);
   energy*=mix(.26,1.,isArt);
-  energy+=ice*(light+isArt*(pulse*rim*.68+flare*.25+ridge*.18));
+  energy+=ice*(light+isArt*(pulse*rim*.68+flare*.25+ridge*.07));
   vec3 body=art.rgb*(.988+.018*lines+.009*cos(clock*11.));
   diffuseColor.rgb=mix(body,vec3(.16,.25,.44),.11*distanceFade)+energy;
-  diffuseColor.a*=min(1.,art.a*.975+rim*.42+ridge*.24)*smoothstep(-.03,.03,sweep);
+  float keyline=isArt*smoothstep(.038,.38,ridge)*(1.-smoothstep(.06,.64,art.a+rim*.39));
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.006,.012,.053),keyline*.96);
+  diffuseColor.a*=min(1.,art.a*.982+rim*.38+keyline*.86)*smoothstep(-.03,.03,sweep);
   `)
  }
  return m
