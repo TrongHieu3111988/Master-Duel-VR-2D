@@ -1,3 +1,5 @@
+import {brakes,duct} from './cycle251.mjs'
+import {refineProfile} from './portrait251.mjs'
 import {facePose,keyPose,racingMaterial,sweptHair,roadFinish} from './acting.mjs'
 import {T,V,tau,group,mesh,flat,coat,ball,ring,rod,panel,glow,haloTex} from './parts.mjs'
 const X=V(1,0,0),world=o=>o.getWorldPosition(V())
@@ -29,6 +31,7 @@ export function rig(model,id,mount){
   if(/HairFront_0[01]$/.test(o.name))fringe.push(o)
   if(/Cape(Back|Front|Side).*0[1-4]$/.test(o.name))coatMotion.push(o)
   if(o.morphTargetDictionary)faces.push([o.morphTargetInfluences,Object.entries(o.morphTargetDictionary).map(([k,i])=>[k.toLowerCase(),i])])
+  if(id==='a'&&!original&&o.name==='head_Def')refineProfile(o)
   if(o.isMesh){o.frustumCulled=false;o.material=racingMaterial(o)}
  })
  const hips=bone('Hips'),head=bone('Head'),spine=bone('Spine')
@@ -108,6 +111,8 @@ export function rig(model,id,mount){
   }
  }
 }
+// Shaft placement follows the boot sole, even when swapping bike liveries.
+export const footpeg=id=>id==='a'?[.2159,-.240]:[.2233,-.225]
 export function bike(parent,id,alt=false){
  let base=group(parent),body=group(base),wheels=[]
  const white=(id==='y')!==alt, neon=white?0x00f8ff:0xd648ff,trim=white?0xd90e35:0x8031c9
@@ -125,6 +130,7 @@ export function bike(parent,id,alt=false){
   w.name=i===1?'Front wheel':'Rear wheel'
   w.rotation.order='YXZ'
   const front=i===1
+  brakes(w,body,front,white,{steel,black,light,stripe,tire,armor})
   const rubber=mesh(w,new T.TorusGeometry(.257,.091,12,48),tire)
   rubber.rotation.y=Math.PI/2;rubber.scale.z=front?1.09:1.46
   const radius=front?.09:.12
@@ -141,11 +147,6 @@ export function bike(parent,id,alt=false){
     panel(w,light,at(x,.19,a),at(x,.19,a+.27),at(x,.183,a+.32),at(x,.183,a+.095))
    }
    rod(w,steel,[0,0,0],[s*.107,0,0],.054)
-   for(let j=0;j<10;j++){
-    const a=tau*j/10,x=s*radius
-    panel(w,steel,at(x,.115,a),at(x,.154,a+.16),at(x,.154,a+.55),at(x,.115,a+.62))
-    panel(w,black,at(x*1.01,.128,a+.22),at(x*1.01,.145,a+.26),at(x*1.01,.145,a+.38),at(x*1.01,.128,a+.34))
-   }
    for(let j=0;j<8;j++){
     const a=tau*j/8
     rod(w,black,at(s*.05,.033,a),at(s*.068,.20,a-.31),.016,.027,5)
@@ -163,7 +164,7 @@ export function bike(parent,id,alt=false){
     rod(body,steel,[s*.13,.352,-.756],[s*.194,.352,-.756],.041)
     rod(body,black,[s*.17,.352,-.756],[s*.20,.352,-.756],.023)
    }
-   glow(body,neon,s*.15,.34,i*.756,.86,.88,.53)
+   glow(body,neon,s*.15,.34,i*.756,.74,.76,.30)
    if(!front){
     // Floating rear axle guide, bolted to the swing arm.
     ring(body,light,.068,.006,s*.191,.352,-.756,24).rotation.y=Math.PI/2
@@ -177,7 +178,7 @@ export function bike(parent,id,alt=false){
    }
   }
  }
- coachwork(suspension,white,{armor,black,light,stripe,steel,glass,core,tail,tire,neon})
+ coachwork(suspension,white,id,{armor,black,light,stripe,steel,glass,core,tail,tire,neon})
  const shadow=mesh(base,new T.PlaneGeometry(1.86,4.15),flat(0x000011,{map:haloTex(),transparent:true,opacity:.98,depthWrite:false}),0,.018,0);shadow.rotation.x=-Math.PI/2
  const contactMap=haloTex()
  const occlusion=flat(0x010012,{map:contactMap,transparent:true,opacity:1,depthWrite:false})
@@ -233,7 +234,7 @@ export function bike(parent,id,alt=false){
 }
 
 // Double-shell fairing. Each half is authored in X (out), Y (up), Z (forward).
-function coachwork(o,white,{armor,black,light,stripe,steel,glass,core,tail,tire,neon}){
+function coachwork(o,white,id,{armor,black,light,stripe,steel,glass,core,tail,tire,neon}){
  ball(o,black,0,.525,0,.214,.224,.395)
  ball(o,tire,0,.768,-.22,.207,.074,.38)
  ball(o,armor,0,.805,.14,.20,.14,.26)
@@ -295,11 +296,7 @@ function coachwork(o,white,{armor,black,light,stripe,steel,glass,core,tail,tire,
   face(stripe,T,J,[.314,.584,.129])
   face(stripe,J,L,[.266,.287,-.083],K)
   edge(light,J,K);edge(steel,T,[.29,.766,.13])
-  for(let j=0;j<3;j++){
-   const h=.446+j*.068
-   face(black,[.313,h,.269],[.321,h+.071,.133],[.311,h+.071,.06],[.315,h+.04,.123])
-   face(steel,[.313,h,.27],[.323,h+.071,.133],[.312,h+.053,.119])
-  }
+  duct(o,s,white,{black,tire,steel,armor,light,stripe})
   face(black,J,K,[0,.209,-.359],[0,.21,.26])
   face(black,J,[0,.21,.26],[0,.575,.32],[.214,.541,.282])
   face(tire,[.204,.57,.291],[0,.57,.335],[0,.745,.39],[.193,.745,.413])
@@ -344,21 +341,28 @@ function coachwork(o,white,{armor,black,light,stripe,steel,glass,core,tail,tire,
    face(armor,P,Q,fin);face(stripe,I,P,fin);edge(light,P,fin,.008)
   }
   pipe(steel,[.182,.538,-.098],[.163,.792,-.6],.02)
-  pipe(black,[.16,1.019,.26],[.37,1.019,.26],white?.026:.018)
+  pipe(black,[.16,1.019,.26],[.37,1.019,.26],id==='y'?.026:.018,id==='y'?.026:.018,24)
   pipe(steel,[.16,1.015,.267],[.135,.91,.408],.025)
   pipe(black,[.16,1.019,.26],[.194,1.019,.26],.04)
   pipe(steel,[.194,1.019,.26],[.218,1.019,.26],.036)
   pipe(steel,[.18,1.019,.263],[.287,1.017,.34],.009)
   pipe(steel,[.287,1.017,.34],[.369,1.012,.336],.008)
-  pipe(light,[.363,1.019,.26],[.379,1.019,.26],.025)
-  const [pegY,pegZ]=white?[.248,-.225]:[.238,-.240]
+  // Recessed switch cap with an insulated bezel. Keep the gripping
+  // surface cylindrical across the full span used by the IK checks.
+  const cap=(mat,x,X,r,R=r,n=20)=>pipe(mat,[x,1.019,.26],[X,1.019,.26],r,R,n)
+  cap(steel,.37,.378,.029,.031)
+  cap(light,.378,.381,.0305)
+  cap(black,.381,.387,.0305,.026)
+  cap(steel,.387,.388,.021)
+  cap(black,.388,.389,.014,.014,8)
+  cap(light,.389,.39,.007)
+  for(let j=0;j<3;j++)cap(tire,.351+j*.006,.354+j*.006,id==='y'?.0263:.0183)
+  const [pegY,pegZ]=footpeg(id)
   pipe(black,[.171,.278,-.156],[.20,pegY,pegZ],.023)
-  pipe(steel,[.185,pegY,pegZ],[.312,pegY,pegZ],.016)
+  pipe(steel,[.185,pegY,pegZ],[.312,pegY,pegZ],.016,.016,28)
+  for(const [mat,x,X,r] of [[black,.312,.32,.0175],[steel,.32,.322,.015],[black,.322,.323,.009]])
+   pipe(mat,[x,pegY,pegZ],[X,pegY,pegZ],r,r,12)
   pipe(steel,[.157,.318,-.125],[.192,.444,-.465],.031)
-  pipe(black,[.19,.408,-.373],[.192,.636,-.829],.067,.034)
-  pipe(steel,[.193,.612,-.806],[.194,.648,-.85],.064)
-  pipe(tire,[.194,.648,-.85],[.194,.653,-.86],.051)
-  pipe(light,[.194,.653,-.86],[.194,.657,-.865],.036)
   glow(o,neon,s*.173,.834,.907,.57,.27)
  }
  glow(o,white?0xff2256:0xff2cee,0,.915,-.999,.89,.37)

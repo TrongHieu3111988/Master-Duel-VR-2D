@@ -13,7 +13,7 @@ for(const [id,src,who] of [['y','Yukira_v8','Yukira'],['a','yuji-rider','Agoni']
  const f='models/'+src+'.glb',m=await model(f),file=fs.readFileSync('dist/'+f)
  const end=20+file.readUInt32LE(12),g=JSON.parse(file.subarray(20,end))
  const bin=[file.subarray(end+8)],nodes=new Map()
- m.traverse(o=>{if(o.name)nodes.set(o.name,o)})
+ m.traverse(o=>{if(o.name)nodes.set(o.name,o);if(o.userData.name)nodes.set(o.userData.name,o)})
  const move=rig(m,id,group(null))
  let bytes=bin[0].length
  function append(data,type,n=1,bounds=false){
@@ -56,6 +56,11 @@ for(const [id,src,who] of [['y','Yukira_v8','Yukira'],['a','yuji-rider','Agoni']
   a.JOINTS_0=append(new Uint16Array(skinIndex.array),'VEC4',4)
   a.WEIGHTS_0=append(skinWeight.array,'VEC4',4)
  }else{
+  // Write the same rest positions used in play. The original morph targets
+  // are relative, so they remain valid for the retouched nose and chin.
+  const face=m.getObjectByName('head_Def'),node=g.nodes.find(x=>g.meshes[x.mesh]?.name===face.name)
+  assert(node&&g.meshes[node.mesh].primitives[0].targets?.length,'missing face blendshapes')
+  g.meshes[node.mesh].primitives[0].attributes.POSITION=append(face.geometry.attributes.position.array,'VEC3',3,true)
   const l=m.getObjectByName('Agoni swept locks'),a=l.geometry.attributes
   const attributes={POSITION:append(a.position.array,'VEC3',3,true),NORMAL:append(a.normal.array,'VEC3',3),COLOR_0:append(a.color.array,'VEC3',3)}
   const material=g.materials.push({name:'Violet hair • vertex pigment',doubleSided:true,pbrMetallicRoughness:{metallicFactor:0,roughnessFactor:.74}})-1
@@ -67,8 +72,15 @@ for(const [id,src,who] of [['y','Yukira_v8','Yukira'],['a','yuji-rider','Agoni']
   const o=nodes.get(name)
   if(!o)return
   if(o.isBone||/^Character1_|^J_|^Hair_/.test(name))tracks.push({node,o,path:'rotation'})
-  if(o.morphTargetInfluences)tracks.push({node,o,path:'weights'})
+  // GLTFLoader places blendshapes on child primitives, whereas glTF
+  // weight channels target their shared parent. Preserve the source name.
+  if(g.meshes[g.nodes[node].mesh]?.primitives[0].targets){
+   const driver=o.morphTargetInfluences?o:o.children.find(c=>c.morphTargetInfluences)
+   assert(driver,name)
+   tracks.push({node,o:driver,path:'weights'})
+  }
  })
+ assert.equal(tracks.filter(t=>t.path==='weights').length,id==='y'?4:1)
  g.animations=[]
  for(const action of ['ride','corner','acceleration','brake','draw','select','activate','spell','trap','normal','special','chain','synchro','fusion','ritual','link','xyz','pendulum','negate','attack','damage','victory','defeat']){
   const cycle=['ride','corner','acceleration','brake'].includes(action)
@@ -97,6 +109,7 @@ for(const [id,src,who] of [['y','Yukira_v8','Yukira'],['a','yuji-rider','Agoni']
    const output=append(keys.flat(),rotation?'VEC4':'SCALAR',rotation?4:1)
    anim.channels.push({sampler:anim.samplers.push({input,output,interpolation:'LINEAR'})-1,target:{node,path}})
   }
+  if(action==='synchro')assert(anim.channels.some(c=>c.target.path==='weights'))
   g.animations.push(anim)
  }
  g.buffers[0].byteLength=bytes

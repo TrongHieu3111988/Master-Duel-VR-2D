@@ -10,7 +10,7 @@ const bounds=new Map()
 function chunks(){
  const visible=new Set()
  if($('#chunks').checked) s.root.traverseVisible(m=>{
-  if(!m.isMesh||!/^(Hoshimi platform|Sail crown).*frame$/.test(m.name))return
+  if(!m.isMesh||!/^(Hoshimi platform|Sail crown).*frame$|^Hoshimi interchange .*structure$/.test(m.name))return
   visible.add(m)
  })
  for(const [m,b] of bounds)if(!visible.has(m)){dirty=true;b.removeFromParent();b.dispose();bounds.delete(m)}
@@ -19,7 +19,10 @@ function chunks(){
  }
 }
 $('#at').max=s.road.len
-$('#station').onchange=e=>{station=+e.target.value;$('#at').value=station;dirty=true}
+$('#station').onchange=e=>{station=+e.target.value;$('#at').value=station
+ const gallery=station===286
+ radius=gallery?100:26;elevation=gallery?42:10;azimuth=gallery?3.02:2.7
+ $('#aim').value=gallery?36:6;$('#view').value='Orbit';dirty=true}
 $('#at').oninput=e=>station=+e.target.value
 $('#play').onclick=e=>{play=!play;e.target.textContent=play?'Pause':'Play route'}
 document.oninput=()=>dirty=true

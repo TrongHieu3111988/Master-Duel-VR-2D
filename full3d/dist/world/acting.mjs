@@ -70,21 +70,32 @@ export {racingMaterial,roadFinish}
 // Additional swept locks for the existing short-haired Agoni rig.
 // Control points live in the source GLB's centimetre head coordinates.
 export function sweptHair(head){
- const pos=[],cols=[]
- const tri=(a,b,c,m)=>{pos.push(...a,...b,...c);const x=new T.Color(m);for(let i=0;i<3;i++)cols.push(x.r,x.g,x.b)}
+ // A continuous curved blade, ridge and narrow reflected band along each lock.
+ // Work indexed while computing smooth normals. Expand for the DCC writer.
+ const pos=[],cols=[],index=[]
  function lock(a,b,c,width,normal,shade){
   const curve=new T.QuadraticBezierCurve3(V(...a),V(...b),V(...c))
+  const section=[[-1,-.10,.3],[-.83,.065,.62],[-.45,.285,.78],[.04,.44,1],[.24,.48,1.05],[.405,.42,.91],[.47,.397,1.23],[.535,.36,1.04],[.9,.084,.78],[1,-.04,.5],[.36,-.38,.43],[-.44,-.34,.36]]
+  const n=section.length,guide=V(...normal).normalize(),tone=new T.Color(shade)
+  const h=new T.Color(0xae76fb), base=new T.Color(0x271346)
   let prev
-  for(let i=0;i<=5;i++){
-   const t=i/5,p=curve.getPoint(t),forward=curve.getTangent(t)
-   const tangent=forward.clone().cross(V(...normal)).normalize()
-   const n=tangent.clone().cross(forward)
-   const w=width*(1-t)*(.82+.55*Math.sin(t*Math.PI))
-   const row=[[1,0],[.42,.38],[.16,.48],[-.75,.17],[-1,-.14],[0,-.63]].map(([u,v])=>p.clone().addScaledVector(tangent,w*u).addScaledVector(n,w*v).toArray())
-   if(prev)for(let j=0;j<6;j++){
-    const idx=(j+1)%6,col=[shade,0x905bc5,0x693499,0x582281,0x32185b,0x432267][j]
-    tri(prev[j],prev[idx],row[j],col)
-    if(i!==5)tri(row[j],prev[idx],row[idx],col)
+  for(let i=0;i<=10;i++){
+   const t=i/10,p=curve.getPoint(t),forward=curve.getTangent(t)
+   const cross=forward.clone().cross(guide).normalize(),axis=cross.clone().cross(forward)
+   const w=width*(1-t)*(.89+.48*Math.sin(t*Math.PI)),row=pos.length/3
+   const gleam=Math.exp(-((t-.52)**2)/.023)
+   const count=i===10?1:n
+   for(let j=0;j<count;j++){
+    const [u,v,f]=section[j]
+    const color=base.clone().lerp(tone,.49+.51*smoothstep(t,0,.34))
+     .lerp(h,(.09+.38*gleam+.13*t)*Math.max(0,v+.41)).multiplyScalar(f)
+    const q=p.clone().addScaledVector(cross,w*u).addScaledVector(axis,w*v)
+    pos.push(q.x,q.y,q.z);cols.push(color.r,color.g,color.b)
+   }
+   if(i)for(let j=0;j<n;j++){
+    const k=(j+1)%n
+    if(i===10)index.push(prev+j,row,prev+k)
+    else index.push(prev+j,row+j,prev+k,prev+k,row+j,row+k)
    }
    prev=row
   }
@@ -99,6 +110,8 @@ export function sweptHair(head){
   lock(root([3,14,4.5]),root([9.5,15,8]),root([13.2,9,-1]),3.75,[sign*.55,.24,.85],0x7d56a6)
   lock(root([7,12,1.7]),root([9.3,9.7,-4.8]),root([14,4.3,-10]),2.8,[sign,0,0],0x5e3d86)
   lock(root([6,9,-2]),root([8.9,6.4,-8]),root([9.5,2,-14]),2.8,[sign,0,0],0x553680)
+  lock(root([5.8,13.7,5.8]),root([9.8,12.4,9.7]),root([10.1,6.4+delta,5.2]),1.14,[sign*.55,.18,.85],0x824aca)
+  lock(root([4,12,2]),root([10.8,12,-4.8]),root([15.4,7.6+delta,-12.8]),1.23,[sign*.78,.5,.18],0x723db0)
   lock(root([2,15,6]),root([4.6,13.7,12.8]),root([7.9,7.4+delta,9.6]),2.5,[0,.08,1],0xaa78ca)
   lock(root([1,12,-6]),root([2,11,-15]),root([8,8+delta,-19]),3.4,[0,.2,-1],0x73439b)
  }
@@ -107,6 +120,6 @@ export function sweptHair(head){
  const g=new T.BufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
  g.setAttribute('color',new T.Float32BufferAttribute(cols,3))
- g.computeVertexNormals()
- const m=new T.Mesh(g,new T.MeshToonMaterial({vertexColors:true,side:T.DoubleSide,name:"yuji_HairSweep"}));m.name='Agoni swept locks';m.material=racingMaterial(m);head.add(m)
+ g.setIndex(index);g.computeVertexNormals()
+ const m=new T.Mesh(g.toNonIndexed(),new T.MeshToonMaterial({vertexColors:true,side:T.DoubleSide,name:"yuji_HairSweep"}));m.name='Agoni swept locks';m.material=racingMaterial(m);head.add(m)
 }

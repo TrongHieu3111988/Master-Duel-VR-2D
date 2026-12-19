@@ -1,3 +1,4 @@
+import {concourse} from './concourse251.mjs'
 // Hoshimi transit quarter. Geometry is in metres, stations along the racing line.
 // Base shells use one indexed trim sheet, with detailed hardware streamed separately.
 import {T,V,mesh,texture,flat,tau} from './parts.mjs'
@@ -188,6 +189,12 @@ export function harbor(parent,route,low){
   [lantern,318,1,0],[lantern,397,1,1],[lantern,721,-1,1],[lantern,807,-1,0],
   [lantern,999,-1,1],[lantern,1486,-1,0],[lantern,1681,1,1],[lantern,1850,-1,1]
  ]
+ // These landmark silhouettes remain resident to avoid skyline pop-in.
+ const landmark=concourse(loft,low).map((g,i)=>{
+  const m=mesh(parent,g,i?windows:solids)
+  m.name='Hoshimi interchange / '+(i?'gallery':'structure')
+  return m
+ })
  const chunks=data.map(([build,s,...args])=>{
   const pos=route.frame(s+(build===station?30:0)).p
   return {pos,s,objects:null,create:()=>build(route,s,...args,low).map((g,i)=>{
@@ -199,8 +206,10 @@ export function harbor(parent,route,low){
  const state={detailChunks:0,visibleChunks:0,district:''}
  const frustum=new T.Frustum(),vp=new T.Matrix4()
  function update(camera){
-  state.detailChunks=state.visibleChunks=0
+  state.detailChunks=1;state.visibleChunks=0
   frustum.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
+  for(const m of landmark)m.visible=frustum.intersectsObject(m)
+  if(landmark.some(m=>m.visible))state.visibleChunks++
   const d=camera.position,view=low?145:320
   for(const c of chunks){
    const r=d.distanceTo(c.pos)

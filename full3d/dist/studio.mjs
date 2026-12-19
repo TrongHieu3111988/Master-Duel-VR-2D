@@ -58,7 +58,7 @@ export function createStudio(canvas,width,height,load=loadFile){
  let lastError=null
  function preset(view){
   frame=view
-  yaw=({three:.72,front:0,side:Math.PI/2,rear:Math.PI,face:.32})[view]||0
+  yaw=({three:.72,front:0,side:Math.PI/2,rear:Math.PI,face:.32,grip:1.34,boot:1.48,fork:1.12})[view]||0
   pitch=view==='face'?.04:view==='three'?.19:.09;zoom=1
  }
  function orbit(dx,dy,mag=1){
@@ -143,8 +143,10 @@ export function createStudio(canvas,width,height,load=loadFile){
   const face=frame==='face'&&head&&model.visible!==false
   const target=face?head.getWorldPosition(V()):V(0,rider?(model.visible?.68:.49):1.2,0)
   if(face&&rider){target.y+=.095;target.z+=.04}
+  const detail=rider&&({grip:[.29,1.032,.259,.49],boot:[.254,.298,-.232,.61],fork:[.12,.39,.743,1.09]})[frame]
+  if(detail)unit.body.localToWorld(target.set(...detail.slice(0,3)))
   const wide=clamp(1/camera.aspect,.6,3)
-  const dist=zoom*(face?(hero?4.3:1.04)*Math.max(1,wide):rider?Math.max(4.25,4.45*wide):Math.max(5.16,6.2*wide))
+  const dist=zoom*(detail?detail[3]*Math.max(1,wide):face?(hero?4.3:1.04)*Math.max(1,wide):rider?Math.max(4.25,4.45*wide):Math.max(5.16,6.2*wide))
   camera.position.setFromSphericalCoords(dist,Math.PI/2-pitch,yaw).add(target)
   camera.lookAt(target)
   if(!rider){
@@ -255,6 +257,7 @@ function start(){
   }))
   $('wire').disabled=studio.cpu;$('lights').disabled=studio.cpu; $('rig').disabled=studio.cpu||!(data.bones||data.pivots)
   $('rigLabel').textContent=data.pivots?'Pivots':'Skeleton'
+  for(const v of ['grip','boot','fork'])document.querySelector('[data-view='+v+']').hidden=mode==='monster'
   document.querySelector('[data-view=face]').disabled=isolated||mode==='monster'
   dirty=true
  }

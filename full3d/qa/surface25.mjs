@@ -2,7 +2,7 @@
 // cylinders and footpeg shafts. This is a vertex sample, not a pressure model.
 import {model} from './head.mjs'
 import {V,group} from '../dist/world/parts.mjs'
-import {rig} from '../dist/world/rider.mjs'
+import {rig,footpeg} from '../dist/world/rider.mjs'
 import {keyPose} from '../dist/world/acting.mjs'
 import assert from 'node:assert/strict'
 for(const id of ['y','a']){
@@ -36,7 +36,7 @@ for(const id of ['y','a']){
      o.getVertexPosition(j,p).applyMatrix4(o.matrixWorld)
      const x=sign*p.x
      if(x<(hand?.218:.185)||x>(hand?.37:.312))continue
-     const gap=1000*Math.hypot(p.y-(hand?1.019:id==='a'?.238:.248),p.z-(hand?.26:id==='a'?-.240:-.225))-(hand?(id==='a'?18:26):16)
+     const gap=1000*Math.hypot(p.y-(hand?1.019:footpeg(id)[0]),p.z-(hand?.26:footpeg(id)[1]))-(hand?(id==='a'?18:26):16)
      near=Math.min(Math.abs(gap),near)
      if(gap<0)inside++
      if(gap<-5)deep++

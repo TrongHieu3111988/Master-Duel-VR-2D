@@ -1,3 +1,4 @@
+import {irisLight,faceShadows} from './portrait251.mjs'
 import {T} from './parts.mjs'
 
 // Linear RGB, before the shared output transform. Use the scene's own key and
@@ -25,20 +26,6 @@ const skin = `
  outgoingLight=pigment*blush*(.93+.08*max(0.,normal.y))+.078*glow;
  outgoingLight+=vec3(1.,.72,.62)*(.021*pow(ndh,25.)+.021*lit);
  outgoingLight+=edge*kick*vec3(.10,.16,.21);
-`
-// Atlas coordinates are those of the supplied yuji_Skin material. Keep the
-// painted eye shape, darken the limbus and restore contrast against the sclera.
-const jade = `
- #ifdef USE_MAP
-   vec2 ij=(vMapUv-vec2(.855,.094))/.043;
-   float radius=length(ij);
-   float inside=(1.-smoothstep(.86,1.04,radius))*smoothstep(.03,.12,pigment.g-pigment.r);
-   vec3 jade=mix(vec3(.025,.076,.116),vec3(.105,.82,.73),smoothstep(-.56,.86,ij.y));
-   jade*=.28+.72*(1.-smoothstep(.68,.94,radius));
-   jade*=.21+.79*smoothstep(.24,.41,length(ij-vec2(0.,-.16)));
-   jade+=vec3(1.)*(1.-smoothstep(.11,.22,length(ij-vec2(.32,-.34))));
-   outgoingLight=mix(outgoingLight,jade,inside);
- #endif
 `
 // Derive a flow axis in the deformed vertex frame, avoiding seams between
 // unconnected atlas islands. The dual band follows the projected lock tangent.
@@ -86,8 +73,8 @@ export function racingMaterial(o){
  const role=/Iris/.test(name)?'iris':/Face|Skin/.test(name)?'skin':
   /Hair/.test(name)?'hair':/BodyMetal/.test(name)?'hardware':'suit'
  const mat=role==='iris'?new T.MeshBasicMaterial(params):new T.MeshToonMaterial(params)
- const locks=name==='yuji_HairSweep'
- mat.customProgramCacheKey=()=>['Meridian25',role,agoni,locks].join()
+ const locks=name==='yuji_HairSweep', eyes=o.name==='Eyeball', face=o.name==='head_Def'
+ mat.customProgramCacheKey=()=>['Meridian25',role,agoni,locks,eyes,face].join()
  mat.userData.finish=role
  mat.onBeforeCompile=sh=>{
   if(role==='iris'){
@@ -115,7 +102,12 @@ export function racingMaterial(o){
    sh.fragmentShader=varying+sh.fragmentShader
   }
   const color=agoni?'vec3(.68,.28,1.)':role==='hair'?'vec3(1.,.16,.31)':'vec3(.07,.57,.99)'
-  const style={skin:skin+(agoni?jade:''),suit,hair,hardware}[role]
+  if(face){
+   const varying='varying vec3 vFaceRest;\n'
+   sh.vertexShader=varying+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvFaceRest=position;')
+   sh.fragmentShader=varying+sh.fragmentShader
+  }
+  const style={skin:skin+(eyes?irisLight:face?faceShadows:''),suit,hair,hardware}[role]
   sh.fragmentShader=sh.fragmentShader.replace('#include <opaque_fragment>',
    lighting+'\nvec3 signColor='+color+';\n'+style+'\n#include <opaque_fragment>')
  }

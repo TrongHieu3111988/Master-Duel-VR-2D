@@ -1,3 +1,4 @@
+import {reserve} from './concourse251.mjs'
 import {T,V,tau,flat,mesh,ring,group,box,glow,texture,rod} from './parts.mjs'
 import {harbor} from './harbor.mjs'
 export function route(){
@@ -120,7 +121,9 @@ export function city(scene,route,low=false,images){
  world.name='Meridian • Bayside ring'
  scene.background=new T.Color(0x0b1238);scene.fog=new T.FogExp2(0x2e438c,.00266)
  const sky=nightSky(world),quarter=harbor(world,route,low)
+ let reserved=false
  function inst(mat,p,w,h,d,q){
+  if(reserved)return
   if(!jobs.has(mat))jobs.set(mat,[])
   jobs.get(mat).push(new T.Matrix4().compose(p,q||new T.Quaternion,V(w,h,d)))
  }
@@ -218,6 +221,7 @@ export function city(scene,route,low=false,images){
   let height=14+Math.pow(rand(),1.75)*floors,w=12+rand()*9,d=11+rand()*10,m=Math.floor(rand()*8)
   const tint=[cyan,pink,white,0xb673ff][m%4],close=dist<115
   const podium=close?5+rand()*6:0
+  reserved=reserve(a,b)
   inst(tower[m],V(a,height/2,b),w,height,d)
   inst(0x182448,V(a,height+.32,b),w+.42,.79,d+.42)
   if(dist<159||height>87){
@@ -241,7 +245,7 @@ export function city(scene,route,low=false,images){
      let l=2+rand()*10,s=a+w*.28*(j-1)
      inst(0x5d709b,V(s,height+top+l*.5,b),.28,l,.28)
      inst(0xff558e,V(s,height+top+l,b),.36,.77,.36)
-     if(j===0)lights.push([V(s,height+top+l,b),0xff2368,6,.9])
+     if(!reserved&&j===0)lights.push([V(s,height+top+l,b),0xff2368,6,.9])
     }
    }
    if(close){
@@ -271,10 +275,11 @@ export function city(scene,route,low=false,images){
     if((vertical&&m%3!==0)||(!vertical&&m%2===0))continue
     inst(0x11192e,center.clone().addScaledVector(normal,-.54),ww+.85,hh+.72,1.18,q)
     inst(mat,center.clone().addScaledVector(normal,.27),ww,hh,.19,q)
-    lights.push([center.clone().addScaledVector(normal,.82),tint,hh*1.6,.43])
+    if(!reserved)lights.push([center.clone().addScaledVector(normal,.82),tint,hh*1.6,.43])
    }
   }
  }
+ reserved=false
  // Paired outriggers at the station. Braces are mounted beyond the
  // shoulder at constant local clearance even on the banked approach.
  for(const station of [69,183,823,1197,1647]){
