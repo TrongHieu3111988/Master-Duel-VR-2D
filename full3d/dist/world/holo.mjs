@@ -1,3 +1,4 @@
+import {allocate} from './framing26.mjs'
 import {materialSocket} from './vfx25.mjs'
 import {ramp,summonStage} from './cinema.mjs'
 import {T,V,group,mesh,flat,box,ball,ring,rod,panel,tau,glow} from './parts.mjs'
@@ -111,7 +112,7 @@ const profiles={
  small:[1.06,.027,2.82,.027],humanoid:[1.36,.003,1.63,.004],
  champion:[1.74,.005,1.5,.007],mechanical:[1.65,.012,2.35,.012],
  magical:[1.54,.017,1.76,.014],flying:[1.48,.024,2.06,.026],
- dragon:[3.16,.014,1.39,.014],boss:[2.03,.009,1.52,.011],
+ dragon:[3.66,.014,1.39,.014],boss:[2.03,.009,1.52,.011],
  marker:[1.66,0,1,0]
 }
 export function profile(k){
@@ -157,6 +158,7 @@ export function formation(units,mine,anchor=0){
 export function manager(stage,settings={}){
  const models=new Map(),light=new T.PointLight(0x89ffff,0,19)
  stage.add(light)
+ let pack,stamp
  let last=null,fxRoot=null,anim=[],prior=0
  const animate=fn=>anim.push(fn),inv=new T.Matrix4(),transform=new T.Matrix4(),q=new T.Quaternion()
  function draw(t,v,fx,b,lead,cam,before,riders){
@@ -171,6 +173,15 @@ export function manager(stage,settings={}){
   const heroPos=locate(.197,.276,10.1)
   const fly=major?ramp(.12,.32,p)*(1-ramp(.835,.997,p)):0
   let focus
+  if(v&&riders){
+   const roster=['y','a'].flatMap(id=>v.players[id].field.filter(c=>/^[EM]/.test(c.zone)))
+   const art=c=>!!c.face&&!!record(c.key).full
+   const next=[lead,b>.5,cam.fov.toFixed(1),settings.lens?.range,settings.lens?.track,settings.lens?.rise,cam.aspect.toFixed(2),...roster.map(c=>[c.id,c.controller,c.zone,art(c)].join('/'))].join(':')
+   if(next!==stamp||(!fx&&pack?.transient)){
+    stamp=next;pack=allocate(roster,cam,riders,lead,cam.aspect,art)
+    pack.transient=!!fx
+   }
+  }
   for(const seat of ['y','a']){
    const units=v?.players[seat].field.filter(c=>/^[EM]/.test(c.zone))||[]
    const previous=before?.players[seat]?.field||[]
@@ -196,7 +207,7 @@ export function manager(stage,settings={}){
     if(m?.key!==key){
      m?.dispose();m=entity(c,!!settings.low);models.set(c.id,m);m.key=key;stage.add(m.root)
     }
-    const obj=m.root,rec=m.rec,cell=cells[i],index=subjects.indexOf(c.id)
+    const obj=m.root,rec=m.rec,cell=pack?.get(c.id)||cells[i],index=subjects.indexOf(c.id)
     const active=summoning&&index!==-1,attack=impact&&e.card===c.id,target=impact&&e.target===c.id
     const effect=e?.type==='activate'&&e.card===c.id
     const thrust=attack?ramp(.22,.59,p)*(1-ramp(.64,1,p)):0
@@ -210,10 +221,10 @@ export function manager(stage,settings={}){
     const phase=rate*t+i*1.8+(seat==='y'?0:2.59)
     const motion=settings.reduce||!hero?0:1
     const bob=height*Math.sin(phase)*motion
-    let size=Math.min(span,w*9.45*slot.w/m.width,h*9.45*slot.h/m.height)*rec.scale
+    let size=Math.min(span,w*slot.depth*slot.w/m.width,h*slot.depth*slot.h/m.height)*rec.scale
     size*=hero?1+.007*Math.cos(phase)*motion:.94
     const pos=locate(slot.x+rec.offset[0],slot.y+bob+rec.offset[1],slot.depth+.121*Math.sin(phase*.87)*motion)
-    let open=active?(major?ramp(.55,.665,p):ramp(0,.45,p)):1
+    let open=active?(major?ramp(.505,.604,p):ramp(0,.45,p)):1
     let roll=(c.position==='defense'?-.105:0),energy=pulse+hit
     if(material>=0){
      const u=ramp(.21,.485,p),n=materials.length
@@ -231,12 +242,17 @@ export function manager(stage,settings={}){
      open=1-(e.kind==='synchro'?ramp(.29,.39,p):ramp(.265,.49,p));energy=.48+u
     }else if(active&&major){
      const n=subjects.length,wide=rec.cut==='wide'||m.width/m.height>2.7
-     const impactZoom=.93+.113*Math.exp(-((p-.677)**2)/.003)+.054*ramp(.62,.81,p)
-     const spot=locate(.197+(index-(n-1)/2)*1.05/n,.276+(wide?.04:0)+.09*(.7-p),10.1)
+     // The projection travels out of the tunnel, holds, then docks in its own zone.
+     const drive=ramp(.506,.647,p),settle=ramp(.668,.827,p)
+     const fromDepth=13.8-6.6*drive+1.65*settle
+     const peak=Math.exp(-(((p-.646)/.04)**2))
+     const heroX=.253+(index-(n-1)/2)*1.07/n
+     const spot=locate(heroX+.061*(1-drive)-.041*settle,.315+.083*(1-drive)-.048*settle,fromDepth)
      pos.lerp(spot,fly)
-     const limit=m.loaded?({wide:1.26,dragon:1.19,flying:1.17,mechanical:1.04,humanoid:.87,boss:1.15,small:.62,tall:.78}[rec.cut]||1.08):.54
-     size=T.MathUtils.lerp(size,Math.min(limit*w*10.1/(m.width*n),.836*h*10.1/m.height)*impactZoom,fly)
-     roll*=1-fly;energy=.5*Math.sin(open*Math.PI)
+     const limit=m.loaded?(wide?1.205:rec.cut==='small'?.69:1.05):.54
+     const frame=Math.min(limit*w*fromDepth/(m.width*n),.935*h*fromDepth/m.height)
+     size=T.MathUtils.lerp(size,frame*(.56+.426*drive+.05*peak-.09*settle),fly)
+     roll*=1-fly;energy=.2*Math.sin(open*Math.PI)
     }else if(major)size*=1-.72*fly
     if(gone===c){open=1-ramp(.05,.98,p);roll+=e.reason==='banish'?p*.54:0;energy=p}
     if(attack||target||effect){
@@ -256,7 +272,7 @@ export function manager(stage,settings={}){
     obj.position.copy(pos);obj.quaternion.copy(q);obj.rotateZ(roll)
     obj.scale.setScalar(Math.max(.0001,size))
     obj.userData={slot:c.zone,owner:seat,card:c.face?c.key:null}
-    m.update(t,open,energy*(fx?.flash??.8),{dissolve:gone===c||material>=0,far:!active&&slot.depth>11,compact:units.length>1&&!active&&material<0,reduce:settings.reduce,opacity:major&&!active&&material<0?1-ramp(.15,.4,p)*(1-ramp(.87,1,p)):1})
+    m.update(t,open,energy*(fx?.flash??.8),{silhouette:active&&major&&m.loaded?1-ramp(.591,.66,p):0,dissolve:gone===c||material>=0,far:!active&&slot.depth>11,compact:units.length>1&&!active&&material<0,reduce:settings.reduce,opacity:major&&!active&&material<0?1-ramp(.15,.4,p)*(1-ramp(.87,1,p)):1})
     if(active||attack)focus=obj
    }
   }

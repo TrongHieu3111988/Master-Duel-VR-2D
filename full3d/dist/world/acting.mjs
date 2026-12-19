@@ -59,7 +59,10 @@ export function keyPose(action,p,pose,t,v,lean,id){
  const chant=(path&&!['draw','victory','select'].includes(action))?g*(.52+.48*stamp):0
  const scan=action==='turn'?-.36*g:action==='select'?.18*g:0
  const gaze=action==='select'?.18*g:action==='draw'?.11*g:-.085*stamp
- return {action,progress:p,wrist,side,contact,tilt,lift:lift+gaze,hit,down,effort,rush,stretch,
+ // Anticipate the wrist, then carry the chin through the hit and let it settle.
+ const leadIn=effort*Math.exp(-(((p-.122)/.075)**2))
+ const recover=effort*Math.sin((p-.29)*11)*smoothstep(p,.25,.4)*(1-smoothstep(p,.48,.81))
+ return {rival:id==='a',action,progress:p,wrist,side,contact,tilt:tilt+.084*leadIn-.042*recover,lift:lift+gaze-.082*leadIn+.052*recover,hit,down,effort,rush,stretch,
   handOpen,stamp,chant,twist,bank,ear:bank*.6+.05*Math.sin(.99*t)+effort*(.25-.42*p),
   look:scan+bank*.5+.08*Math.sin(.95*t)-side*effort*(.25-.20*stamp),grin:action==='victory'||action==='draw'?g:0}
 }

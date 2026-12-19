@@ -47,3 +47,15 @@ nav>*{border:0;border-bottom:1px solid #5ae9ff77;background:#082039bb;padding:.3
 body:has(#skip:not([hidden])) nav>*:not(#skip):not(#record){display:none}
 /* Keep the skip hit area clear of Lobby, even in the frame the clip finishes. */
 body:has(#skip:not([hidden])) nav{left:auto;right:1.4%;flex-direction:row-reverse}
+@media(orientation:landscape){
+ body:has(#entry[hidden]):has(#skip[hidden]) nav{width:98%;top:12.25%;left:1%;max-width:none;clip-path:none;background:none;padding:0;flex-wrap:nowrap;pointer-events:none;gap:.18vw}
+ body:has(#entry[hidden]) nav>*{pointer-events:auto;font-size:clamp(12px,1.02vw,18px);padding:.34em .43vw;background:linear-gradient(120deg,#021127ed,#113553dc);border:1px solid #52dbff5e;min-height:26px}
+ body:has(#entry[hidden]) #tempo{margin-left:auto;width:6.3vw;min-width:68px}
+ #panel{width:19.55%;right:.97%;top:max(19%,calc(12.25% + 31px));max-height:53%;min-width:0}
+ #choices button{overflow-wrap:anywhere}
+ @media(max-width:960px){#panel{width:23.5%;font-size:13px;padding:.48em}}
+}
+#calibrate{margin:.9em 0;border-block:1px solid #316785;padding:.65em 0}
+#calibrate summary{color:var(--ice);cursor:pointer;letter-spacing:.055em}
+#calibrate output{margin-left:1em;color:var(--sun)}
+#calibrate input[type=range]{width:47%}

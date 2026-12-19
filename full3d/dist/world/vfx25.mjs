@@ -27,6 +27,7 @@ let fieldMap,ringMap
 // This layer attenuates competing city luminance behind the subject only.
 // A foreground rider still occludes the projection by depth.
 export function chamber(parent,v,animate){
+ if(v.sound==='synchro')aperture(parent,animate)
  fieldMap??=texture(256,256,g=>{
   const a=g.createRadialGradient(128,128,0,128,128,128)
   for(const [p,b] of [[0,1],[.32,.98],[.55,.71],[.82,.13],[1,0]])a.addColorStop(p,'rgba(255,255,255,'+b+')')
@@ -200,4 +201,45 @@ export function synchro(parent,e,animate,low,seal,ink){
    base.material.opacity=smooth(.57,.67,p)*(1-smooth(.74,.87,p))*b*.5
   })
  }
+}
+
+// The aperture sits behind the projection and in front of the skyline.
+// One derivative-filtered pass. Only the radial corona writes transparency.
+function aperture(parent,animate){
+ const phase={value:0},power={value:1}
+ const mat=new T.ShaderMaterial({
+  uniforms:{phase,power},depthWrite:false,transparent:true,
+  vertexShader:`varying vec2 coord;
+   void main(){coord=(uv-.5)*2.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`varying vec2 coord;uniform float phase,power;
+  float stroke(float x,float width){float band=max(.0003,fwidth(x));return 1.-smoothstep(width,width+band,abs(x));}
+  void main(){
+    float t=phase;vec2 d=coord;float r=length(d);
+    float angle=atan(d.y,d.x);
+    float outer=.62+.12*smoothstep(.5,.69,t);
+    float fade=(1.-smoothstep(.52,.99,r))*smoothstep(.504,.61,t)*(1.-smoothstep(.785,.939,t));
+    float f=angle*8.-11.*t;
+    float engraved=stroke(r-outer,.0025)*.48+stroke(r-outer+.062,.005)*smoothstep(-.35,.2,cos(f))+
+     stroke(r-outer+.029,.013)*smoothstep(.73,.88,cos(f*12.));
+    float rib=exp2(-34.*abs(r-outer+.062));
+    float beam=pow(max(0.,cos(angle*24.+5.*t)),10.)*.23+pow(max(0.,cos(angle*8.-3.*t)),28.)*.37;
+    float slit=exp2(-58.*abs(d.x+.13*d.y))+.55*exp2(-60.*abs(d.y));
+    float flare=1.-smoothstep(.005,.11,abs(t-.603));
+    vec3 c=vec3(.002,.007,.039)+vec3(.005,.046,.114)*(.52+r+beam);
+    c+=vec3(.11,.93,.62)*(engraved+rib*.44+beam*.29+slit*flare)*power;
+    c+=vec3(.49,.94,1.)*(.27+flare*1.14)*exp2(-3.*r)*power;
+    gl_FragColor=vec4(c,fade*.94*smoothstep(-.88,-.45,d.y));
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }`
+ })
+ const disk=mesh(parent,new T.PlaneGeometry(1,1),mat,0,.01,-.46)
+ disk.renderOrder=1
+ animate((p,t,flash)=>{
+  phase.value=p;power.value=.32+.67*flash
+  disk.visible=p>.504&&p<.939
+  const open=smooth(.49,.68,p)
+  disk.scale.set(6.4+5*open,2.6+1.74*open,1)
+  disk.rotation.z=.18-.20*open
+ })
 }

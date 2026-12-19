@@ -106,11 +106,11 @@ const tint=seat=>seat==='a'?0xe353ff:0x36eaff
 function film(map,seat){
  const m=new T.MeshBasicMaterial({map,transparent:true,depthTest:true,depthWrite:false,toneMapped:false,alphaTest:.012})
  m.name='Prism • alpha edge'
- const u=m.userData.prism={isArt:{value:0},lightMap23:{value:map},maskOn:{value:0},detail:{value:1},outgoing:{value:0},clock:{value:0},sideTint:{value:new T.Color(tint(seat))},reveal:{value:1},power:{value:0}}
- m.customProgramCacheKey=()=> 'edge-artwork-v25'
+ const u=m.userData.prism={silhouette:{value:0},isArt:{value:0},lightMap23:{value:map},maskOn:{value:0},detail:{value:1},outgoing:{value:0},clock:{value:0},sideTint:{value:new T.Color(tint(seat))},reveal:{value:1},power:{value:0}}
+ m.customProgramCacheKey=()=> 'iris26'
  m.onBeforeCompile=s=>{
   Object.assign(s.uniforms,u)
-  s.fragmentShader='uniform float clock,reveal,power,detail,outgoing,isArt,maskOn; uniform sampler2D lightMap23; uniform vec3 sideTint;\n'+s.fragmentShader.replace('#include <map_fragment>',`
+  s.fragmentShader='uniform float silhouette,clock,reveal,power,detail,outgoing,isArt,maskOn; uniform sampler2D lightMap23; uniform vec3 sideTint;\n'+s.fragmentShader.replace('#include <map_fragment>',`
   vec2 coord=vMapUv;
   float distanceFade=smoothstep(8.5,16.,gl_FragCoord.w>0.?1./gl_FragCoord.w:10.);
   float band=1.-smoothstep(.0,.085,abs(coord.y-fract(clock*.31)));
@@ -147,6 +147,9 @@ function film(map,seat){
   energy+=ice*(light+isArt*(pulse*rim*.68+flare*.25+ridge*.07));
   vec3 body=art.rgb*(.988+.018*lines+.009*cos(clock*11.));
   diffuseColor.rgb=mix(body,vec3(.16,.25,.44),.11*distanceFade)+energy;
+  float wipe=smoothstep(.02,.32,silhouette-.19*(coord.x-.5)+.16*(coord.y-.5));
+  vec3 backlight=vec3(.016,.026,.086)+ice*(rim*1.33+ridge*.23+flare*.08);
+  diffuseColor.rgb=mix(diffuseColor.rgb,backlight,wipe*step(.0001,silhouette));
   float keyline=isArt*smoothstep(.038,.38,ridge)*(1.-smoothstep(.06,.64,art.a+rim*.39));
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.006,.012,.053),keyline*.96);
   diffuseColor.a*=min(1.,art.a*.982+rim*.38+keyline*.86)*smoothstep(-.03,.03,sweep);
@@ -228,7 +231,7 @@ export function entity(c,low=false){
    u.maskOn.value=mask&&!low&&!opt.far?1:0
    u.lightMap23.value=mask||plane.material.map
   }
-  u.outgoing.value=opt.dissolve?1:0;u.detail.value=low||opt.far?0:1;u.clock.value=opt.reduce?0:t;u.reveal.value=open;u.power.value=charge;u.sideTint.value.setHex(tint(opt.seat||seat))
+  u.silhouette.value=opt.silhouette||0;u.outgoing.value=opt.dissolve?1:0;u.detail.value=low||opt.far?0:1;u.clock.value=opt.reduce?0:t;u.reveal.value=open;u.power.value=charge;u.sideTint.value.setHex(tint(opt.seat||seat))
   plane.material.opacity=opt.opacity??1
   root.visible=open>.001&&plane.material.opacity>.01
   orbits.forEach((m,i)=>{const a=(opt.reduce?0:t)*2.4+i*tau/orbits.length;m.position.set(.49*Math.cos(a),.28*Math.sin(a),.31*Math.sin(a))})

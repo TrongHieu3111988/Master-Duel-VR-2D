@@ -40,8 +40,13 @@ export function facePose(faces,t,s,control={},blend=1){
  const m=manual||moods[mood],strength=clamp(control.strength??1,0,1)
  const amount=manual?strength:Math.max(hit,down,grin,effort),weights=m.map((v,i)=>v*amount+(manual?0:moods.focused[i]*(1-amount)))
  const [angry,tense,smile,worry,surprise,close,open]=weights
- const phase=1.72*t+.34*Math.sin(t*.71)+1.07
- const blink=Math.max(Math.pow(Math.max(0,Math.cos(phase)),198),close)
+ // The closing lid moves faster than the opening lid. Reserve the apex of a gesture for eye contact.
+ const phase=(t+.54+.07*Math.sin(t*1.2)+(s.rival?.93:0))%3.87
+ const lid=smoothstep(phase,0,.055)*(1-smoothstep(phase,.078,.202))
+ const blink=Math.max(lid*(1-.94*stamp)*(1-.77*surprise),close)
+ const accent=smoothstep(progress,.04,.17)*(1-smoothstep(progress,.3,.62))
+ const arch=accent*(s.rival?.26:.11)*effort
+ const smirk=s.rival&&!hit&&!down&&action!=='attack'?(1-effort)*.21+.15*accent:0
  const cues=control.cues||speech[action]||(['spell','trap','chain'].includes(action)?speech.activate:speech.summon)
  const explicit=control.viseme&&control.viseme!=='auto'
  const lip=explicit?{[control.viseme]:.73*strength}:control.cues||!manual&&chant>0?
@@ -51,13 +56,13 @@ export function facePose(faces,t,s,control={},blend=1){
   for(const [k,i] of keys){
    let w=0
    if(/eye_def_c$|eye_close1[rl]$|blink$/.test(k))w=blink
-   else if(/blw_ang1|brw_ang[rl]/.test(k))w=angry
+   else if(/blw_ang1|brw_ang[rl]/.test(k))w=clamp(angry+.16*stamp,0,1)
    else if(/eye_ang1/.test(k))w=tense*(1-blink)
    else if(/eye_conf|eye_open[rl]/.test(k))w=surprise*(1-blink)*.68
    else if(/blw_sap|brw_sad[rl]/.test(k))w=worry
-   else if(/blw_conf|brw_sup[rl]/.test(k))w=surprise*.74
-   else if(/mth_smile1|mth_r1/.test(k))w=smile*rest
-   else if(/mth_[aiueo]$/.test(k))w=lip[k.at(-1).toUpperCase()]||0
+   else if(/blw_conf|brw_sup[rl]/.test(k))w=surprise*.74+arch
+   else if(/mth_smile1|mth_r1/.test(k))w=Math.min(.93,smile+smirk)*rest
+   else if(/mth_[aiueo]$/.test(k))w=Math.min(.61,(lip[k.at(-1).toUpperCase()]||0)*(k.endsWith("_a")?.78:.89))
    else if(/eye_smile1|eye_lgh[rl]$/.test(k))w=smile*.48*(1-blink)
    else if(/blw_smile1/.test(k))w=smile*.38
    else if(/mth_sap$/.test(k))w=worry*.73*rest

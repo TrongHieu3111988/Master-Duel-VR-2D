@@ -44,6 +44,9 @@ export function stageSummon(C,L,fx,b,settings,riders){
    C.y+=.28*charge+.31*settle
    L.y-=.32*charge+.34*settle
    L.x+=.28*sweep*charge
+   const sweepOut=ramp(t,.51,.651)*(1-ramp(t,.777,.973))
+   C.lerp(V(3.63,.79,far?-11.86:6.06),sweepOut)
+   L.lerp(V(far?.39:-.78,1.93,-2.37),sweepOut)
  }
  return lift
 }

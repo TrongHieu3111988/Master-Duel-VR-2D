@@ -20,9 +20,9 @@ function chunks(){
 }
 $('#at').max=s.road.len
 $('#station').onchange=e=>{station=+e.target.value;$('#at').value=station
- const gallery=station===286
- radius=gallery?100:26;elevation=gallery?42:10;azimuth=gallery?3.02:2.7
- $('#aim').value=gallery?36:6;$('#view').value='Orbit';dirty=true}
+ const gallery=station===286,quay=station===135
+ radius=gallery?100:quay?14:26;elevation=gallery?42:quay?6:10;azimuth=gallery?3.02:quay?1.51:2.7
+ $('#aim').value=gallery?36:quay?9:6;$('#view').value='Orbit';dirty=true}
 $('#at').oninput=e=>station=+e.target.value
 $('#play').onclick=e=>{play=!play;e.target.textContent=play?'Pause':'Play route'}
 document.oninput=()=>dirty=true
@@ -41,12 +41,12 @@ function draw(t){
  s.root.overrideMaterial=modes[pass]||null
  key.intensity=gain*Number($('#key').value)
  s.render(play?dt:0,{distance:station,mode:v==='Aerial'?'aerial':v.length===1?'duel':'district',angle:v,speed:play?151:0,
-  ...v==='Asphalt'?{radius:6,azimuth:Math.PI-.4,elevation:.49,aim:.035}:{radius,azimuth,elevation,aim:+$('#aim').value}})
+  ...v==='Asphalt'?{radius:6,azimuth:Math.PI-.4,elevation:.49,aim:.035}:{radius,azimuth,elevation,aimX:station===135?-21:0,aim:+$('#aim').value}})
  chunks()
  const {district:d,dpr,post}=s.stats(),r=s.renderer.info
  label.textContent=d.district+'   /   '+Math.round(station)+' m'
  $('output').textContent=[cpu?'CPU fallback • beauty only':'WebGL2   /   '+Math.round(dpr*100)+'% scale',
- d.visibleCells+' / '+d.cells+' cells visible',d.visibleChunks+' / '+d.detailChunks+' detail chunks visible',d.instances+' instances',
+ d.visibleCells+' / '+d.cells+' cells visible',d.visibleChunks+' / '+d.detailChunks+' detail chunks visible',d.instances+' instances',d.railCars+' rail units · '+d.quayCars+' vehicles in view',d.transportDraws+' transport calls · '+d.transportTriangles+' tris',s.stats().station?.near+' close station kits',
  (r.render.calls??'—')+' calls   ·   '+r.render.triangles+' triangles',(r.memory?.textures??'—')+' textures   ·   '+((post?.bytes||0)/1048576).toFixed(1)+' MiB optics'].join('\n')
 }
 if(cpu)for(const id of ['chunks','pass','quality','optics'])$('#'+id).disabled=true

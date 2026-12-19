@@ -1,3 +1,5 @@
+import {reserveStation} from './station26.mjs'
+import {transit26,reserveTransit} from './transit26.mjs'
 import {reserve} from './concourse251.mjs'
 import {T,V,tau,flat,mesh,ring,group,box,glow,texture,rod} from './parts.mjs'
 import {harbor} from './harbor.mjs'
@@ -221,7 +223,7 @@ export function city(scene,route,low=false,images){
   let height=14+Math.pow(rand(),1.75)*floors,w=12+rand()*9,d=11+rand()*10,m=Math.floor(rand()*8)
   const tint=[cyan,pink,white,0xb673ff][m%4],close=dist<115
   const podium=close?5+rand()*6:0
-  reserved=reserve(a,b)
+  reserved=reserve(a,b)||reserveStation(a,b)||reserveTransit(a,b)
   inst(tower[m],V(a,height/2,b),w,height,d)
   inst(0x182448,V(a,height+.32,b),w+.42,.79,d+.42)
   if(dist<159||height>87){
@@ -351,7 +353,7 @@ export function city(scene,route,low=false,images){
  }
  // Overlapping skyways on shallow diagonals. Segment frames follow the
  // turn of the road, with an independent arch and suspended guide lamps.
- for(let i=0;i<7;i++){
+ for(let i=2;i<7;i++){
   const station=i===0?56:i===1?223:i*len/7,dir=i%2===0?1:-1,shade=dir===1?pink:cyan
   const centre=t=>{
    const k=frame(station+t)
@@ -478,9 +480,9 @@ export function city(scene,route,low=false,images){
   }
  }
  districtLights(world,lights)
- const carPosition=V()
+ const carPosition=V(),tx=transit26(world,route,low)
  const update=(t,cam,light=0,tint=0x99ddff,riders)=>{
-  quarter.update(cam)
+  quarter.update(cam);tx.update(t,cam)
   const positions=roadMat.userData.moto.value
   for(let i=0;i<2;i++){
    const car=riders?.[i?'a':'y']?.base
@@ -495,6 +497,7 @@ export function city(scene,route,low=false,images){
   basin.clock.value=t;drive(t);ads.update(t,light)
  }
 
- update.stats=()=>({...quarter.state,cells:cells.size,visibleCells:[...cells.values()].filter(c=>c.visible).length,instances:batches.reduce((n,{batch})=>n+batch.count,0)})
+ update.dispose=()=>tx.dispose()
+ update.stats=()=>({...tx.stats(),...quarter.state,cells:cells.size,visibleCells:[...cells.values()].filter(c=>c.visible).length,instances:batches.reduce((n,{batch})=>n+batch.count,0)})
  return update
 }

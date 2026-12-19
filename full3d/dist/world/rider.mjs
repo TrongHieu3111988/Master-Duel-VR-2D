@@ -75,7 +75,8 @@ export function rig(model,id,mount){
    o.rotateX((i===0?.77:.068)*s.rush+(.024+.068*s.rush)*Math.cos(t*6-i*1.22)+.055+.05*s.stamp)
    o.rotateY((.045+.065*s.rush)*Math.sin(t*4-i*.7)-s.bank*.14-s.twist*.29*Math.sin(progress*5-i*.38))
   }
-  const gazeX=s.look*.22+.018*Math.sin(t*4.1),gazeY=.028*s.stamp-.017*s.down
+  const fixate=T.MathUtils.smoothstep(progress,.015,.12)*(1-T.MathUtils.smoothstep(progress,.58,.85))
+  const gazeX=s.look*.22+.011*Math.sin(t*3.6)+(s.side*.079*s.effort-.048*s.hit)*fixate,gazeY=.054*s.stamp-.027*s.down-.064*s.effort*fixate
   for(const eye of [bone('LeftEye'),bone('RightEye')])if(eye){eye.rotateY(gazeX);eye.rotateX(gazeY)}
   // Bounded phase offsets are independent of refresh rate and remain seekable in Studio.
   for(const [i,b] of fringe.entries()){
@@ -92,12 +93,22 @@ export function rig(model,id,mount){
    const free=sign===s.side?s.stretch:0
    const target=(sign===s.side?s.wrist:s.contact).clone();target.x*=sign
    const hand=B('Hand')
-   limb(B('Arm'),B('ForeArm'),hand,rider.localToWorld(target),V(sign*.72,-1,-.56).applyQuaternion(baseQ))
+   limb(B('Arm'),B('ForeArm'),hand,rider.localToWorld(target),V(sign*(id==='y'?1.64-.83*free:.72),id==='y'?-.36-.66*free:-1,-.56).applyQuaternion(baseQ))
    // Swing off the grip into the forearm line. Avoid a discontinuous half-turn
    // by interpolating in the vehicle frame rather than flipping between Euler poses.
    const pivot=new T.Quaternion().setFromEuler(new T.Euler(
     -free*(action==='attack'?.11:.4+.51*s.stamp),sign*free*(action==='attack'?-.18:.21),
     sign*free*(action==='draw'?.32:-.68),'YXZ'))
+   // Correct swing in vehicle space while preserving palm pronation. The
+   // supplied hand bind axes differ, so measure the metacarpal, not Euler X.
+   if(free>0){
+    const ray=B('HandMiddle1').position.clone().normalize().applyQuaternion(grip).applyQuaternion(pivot)
+    const arm=world(hand).sub(world(B('ForeArm'))).normalize().applyQuaternion(baseQ.clone().invert())
+    const angle=arm.angleTo(ray)
+    const correction=new T.Quaternion().setFromUnitVectors(ray,arm)
+    const amount=free*(.25+.65*T.MathUtils.smoothstep(angle,.21,1.43))
+    pivot.premultiply(new T.Quaternion().slerp(correction,amount))
+   }
    hand.quaternion.copy(hand.parent.getWorldQuaternion(new T.Quaternion).invert().multiply(baseQ).multiply(pivot).multiply(grip))
    for(const [digit,curl,name,index] of fingers){
     const pointer=action==='attack'||action==='select'||action==='link'
@@ -236,7 +247,7 @@ export function bike(parent,id,alt=false){
 // Double-shell fairing. Each half is authored in X (out), Y (up), Z (forward).
 function coachwork(o,white,id,{armor,black,light,stripe,steel,glass,core,tail,tire,neon}){
  ball(o,black,0,.525,0,.214,.224,.395)
- ball(o,tire,0,.768,-.22,.207,.074,.38)
+ ball(o,tire,0,id==='y'?.689:.6905,-.22,.164,.048,.29)
  ball(o,armor,0,.805,.14,.20,.14,.26)
  for(let s of [-1,1]){
   const side=([x,y,z])=>[s*x,y,z],face=(m,...v)=>panel(o,m,...v.map(side))
@@ -349,7 +360,7 @@ function coachwork(o,white,id,{armor,black,light,stripe,steel,glass,core,tail,ti
   pipe(steel,[.287,1.017,.34],[.369,1.012,.336],.008)
   // Recessed switch cap with an insulated bezel. Keep the gripping
   // surface cylindrical across the full span used by the IK checks.
-  const cap=(mat,x,X,r,R=r,n=20)=>pipe(mat,[x,1.019,.26],[X,1.019,.26],r,R,n)
+  const cap=(mat,x,X,r,R=r,n=20)=>pipe(mat,[x,1.019,.26],[X,1.019,.26],r*(id==="a"?.78:1),R*(id==="a"?.78:1),n)
   cap(steel,.37,.378,.029,.031)
   cap(light,.378,.381,.0305)
   cap(black,.381,.387,.0305,.026)
@@ -360,7 +371,7 @@ function coachwork(o,white,id,{armor,black,light,stripe,steel,glass,core,tail,ti
   const [pegY,pegZ]=footpeg(id)
   pipe(black,[.171,.278,-.156],[.20,pegY,pegZ],.023)
   pipe(steel,[.185,pegY,pegZ],[.312,pegY,pegZ],.016,.016,28)
-  for(const [mat,x,X,r] of [[black,.312,.32,.0175],[steel,.32,.322,.015],[black,.322,.323,.009]])
+  for(const [mat,x,X,r] of [[black,.312,.32,.0138],[steel,.32,.322,.0115],[black,.322,.323,.009]])
    pipe(mat,[x,pegY,pegZ],[X,pegY,pegZ],r,r,12)
   pipe(steel,[.157,.318,-.125],[.192,.444,-.465],.031)
   glow(o,neon,s*.173,.834,.907,.57,.27)

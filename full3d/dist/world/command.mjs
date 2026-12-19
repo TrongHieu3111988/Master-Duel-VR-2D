@@ -16,7 +16,7 @@ export function command(g,images,fx){
  if(reprise){
   // The hand stops short of the hero's leftmost extent.
   g.translate(-7-30*(1-intro),82-22*intro)
-  g.scale(.76,.76)
+  g.scale(.82,.82)
  }
  const fade=g.createLinearGradient(0,0,924,0);fade.addColorStop(0,'#020421f5');fade.addColorStop(.53,'#0c174da6');fade.addColorStop(1,'#06163900')
  g.beginPath();g.moveTo(0,140);g.lineTo(899,94);g.lineTo(740,493);g.lineTo(0,615);g.fillStyle=fade;g.fill()

@@ -1,3 +1,4 @@
+import {guides} from "./world/guides26.mjs"
 import {profiler} from './world/profiler25.mjs'
 import {requestArt,record} from './world/artwork.mjs'
 import {selection} from './garage.mjs'
@@ -11,6 +12,7 @@ import {sound} from './sound.mjs'
 const $=id=>document.getElementById(id),images={},settings={low:innerWidth<960,tempo:'Full',flash:.78,cityArt:images,ambience:.42,sfx:.42,music:.18},audio=sound(settings)
 const state={angle:'A',speed:146,mode:'title',history:[],paintHand:false},seen=new Set(),dialog=document.querySelector('dialog')
 let world,worker,busy=false,clips=[],last=0,config=structuredClone(deck)
+const drawGuides=guides($,state,settings,()=>world)
 const lobby=document.querySelector('nav a')
 lobby.onclick=e=>{
  if(!worker||state.view?.result)return
@@ -39,7 +41,7 @@ let meter
 $('exportBench').onclick=()=>{
  if(!sample?.times.length)return
  const url=URL.createObjectURL(new Blob([JSON.stringify({...meter.report(),...sample,quality:settings.quality,optics:settings.optics,resolution:[$('world').width,$('world').height]},null,2)],{type:'application/json'}))
- const a=document.createElement('a');a.href=url;a.download='Meridian-25-benchmark.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000)
+ const a=document.createElement('a');a.href=url;a.download='Meridian-26-benchmark.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000)
 }
 $('bench').onclick=()=>{
  const show=$('meters').hidden
@@ -280,18 +282,19 @@ function frame(now){
  if(display.view&&state.angle!==display.angle)$('camera').textContent='Cam '+state.angle
  const g=$('overlay').getContext('2d');g.clearRect(0,0,g.canvas.width,g.canvas.height)
  if(display.view)hud(g,images,display)
+ drawGuides(g,now)
  if(saving?.state==='recording'&&$('mode').value!=='local'){
   ctx.drawImage($('world'),0,0,1280,720)
   if(display.view){
    hud(ctx,images,{...display,paintHand:true,tip:state.fx||display.view.result?null:($('prompt').textContent+'    /    '+choice)})
    if(!busy&&!state.fx&&!display.view.result){
     const actions=[...$('choices').children].filter(el=>el.offsetTop+el.offsetHeight>$('panel').scrollTop)
-    ctx.save();ctx.fillStyle='#020e21ed';ctx.fillRect(981,131,288,52+32*Math.min(10,actions.length))
+    ctx.save();ctx.fillStyle='#020e21ed';ctx.fillRect(1010,131,259,52+32*Math.min(10,actions.length))
     ctx.font='bold 17px Rajdhani, sans-serif';ctx.fillStyle='#96f5ff'
-    ctx.fillText($('prompt').textContent,995,160,255)
+    ctx.fillText($('prompt').textContent,1020,160,237)
     actions.slice(0,10).forEach((el,i)=>{
      ctx.fillStyle=el.classList.contains('hint')?'#ffce73':'#d3f4ff'
-     ctx.fillText(el.textContent,995,195+i*32,258)
+     ctx.fillText(el.textContent,1020,195+i*32,238)
     })
     ctx.restore()
    }

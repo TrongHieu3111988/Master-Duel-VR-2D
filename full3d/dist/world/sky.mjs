@@ -252,12 +252,19 @@ export function asphalt(low,len=1968.38){
    vec3 gate=(abs(mark-69.)<16.||abs(mark-823.)<16.)?vec3(1.,.031,.42):vec3(.035,.67,1.);
    mirror+=gate*(.51+.86*pool)*exp2(-1.67*pow(abs(gap-1.9),2.))*(1.-smoothstep(4.,8.,abs(acrossGate)));
    diffuseColor.rgb*=1.-glaze*.38;
-   diffuseColor.rgb+=mirror;
+   // Long Fresnel lobes split by tread and puddle breakup in road UV space.
+   float grainBand=sin(283.*x+2.7*mask)+sin(81.*x+.46*s+1.5*mask);
+   float trafficWear=smoothstep(.56,.98,abs(sin((x-.5)*16.7+.09*mask)));
+   vec3 reflectedDeck=texture2D(neonMap,vec2((hit+tilt.x*3.5)*.004,clamp(rise*.035,.01,.96))).rgb;
+   float lowAngle=pow(1.-abs(dot(E,up)),4.);
+   diffuseColor.rgb*=1.-trafficWear*near*(.10+.049*grainBand);
+   diffuseColor.rgb+=mirror*(.85+.34*pool)+reflectedDeck*attenuation*lowAngle*(.19+.6*pool);
+   diffuseColor.rgb+=vec3(.014,.037,.077)*pool*lowAngle*(1.-trafficWear*.44);
    
    diffuseColor.rgb*=.64+glaze*.36;
    diffuseColor.rgb+=roadLight*(.024+.69*stripLight*glaze+.17*rim)*(.72+.28*arc);
    diffuseColor.rgb+=neon*(.003+.034*rim+rim*rim*.08)
-    +(glare*1.72+lamp*1.04)*(.45+rim*.6)*scatter
+    +(glare*1.13+lamp*.79)*(.45+rim*.6)*scatter
     +vec3(.68,.75,1.)*arc*(.016+.23*rim)*glaze
     +neon*railGlint*(.087+.47*glaze)*(.75+.25*sin(s*28.+tilt.y*4.));
    if(dist<25.){
@@ -322,12 +329,12 @@ export function windowGlass(i){
     vec3 proxy=texture2D(map,reflected).rgb;
     float film=sin(vMapUv.x*23.+vMapUv.y*6.)*.5+.5;
     diffuseColor.rgb+=proxy*halo*(.11+.19*film);
-    diffuseColor.rgb*=.75+.17*film;
+    diffuseColor.rgb*=.64+.21*film;
     diffuseColor.rgb+=vec3(.015,.04,.12)*halo*smoothstep(20.,110.,panes.y);
    
     float street=1.-smoothstep(8.,57.,panes.y);
     float blue=sin(vMapUv.x*6.2+panes.z*18.)*.5+.5;
-    diffuseColor.rgb=diffuseColor.rgb*(panes.x*1.45)+vec3(.012,.029,.082)*halo+
+    diffuseColor.rgb=diffuseColor.rgb*(panes.x*1.02)+vec3(.012,.029,.082)*halo+
       mix(vec3(.026,.004,.046),vec3(.001,.024,.069),blue)*street;
   `)
  }
