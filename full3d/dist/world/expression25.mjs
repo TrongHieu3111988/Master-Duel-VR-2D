@@ -15,6 +15,7 @@ export const speech={
  start:[[.08,'E',.54],[.23,'I',.32],[.31,'rest',0],[.39,'U',.42],[.58,'E',.78],[.75,'U',.29]],
  synchro:[[.085,'I',.48],[.14,'E',.22],[.205,'O',.65],[.25,'rest',0],[.315,'A',.69],[.353,'rest',0],[.43,'U',.61],[.53,'I',.21],[.62,'rest',0]],
  fusion:[[.085,'U',.42],[.145,'I',.23],[.19,'O',.44],[.25,'rest',0],[.32,'A',.68],[.38,'rest',0],[.45,'U',.55],[.55,'rest',0]],
+ negate:[[.12,'O',.28],[.27,'rest',0],[.39,'E',.55],[.48,'I',.31],[.56,'rest',0]],
  attack:[[.12,'A',.35],[.27,'rest',0],[.41,'A',.83],[.54,'E',.51],[.7,'rest',0]],
  activate:[[.07,'A',.33],[.16,'I',.3],[.23,'A',.48],[.3,'I',.22],[.45,'E',.66],[.56,'I',.21],[.61,'rest',0],[.68,'A',.47],[.76,'I',.31],[.83,'E',.53]],
  summon:[[.105,'E',.36],[.2,'I',.45],[.25,'rest',0],[.36,'A',.76],[.41,'rest',0],[.52,'U',.54],[.61,'rest',0]]
@@ -43,7 +44,10 @@ export function facePose(faces,t,s,control={},blend=1){
  // The closing lid moves faster than the opening lid. Reserve the apex of a gesture for eye contact.
  const phase=(t+.54+.07*Math.sin(t*1.2)+(s.rival?.93:0))%3.87
  const lid=smoothstep(phase,0,.055)*(1-smoothstep(phase,.078,.202))
- const blink=Math.max(lid*(1-.94*stamp)*(1-.77*surprise),close)
+ const recoil=action==='negate'?effort*smoothstep(progress,.085,.17)*(1-smoothstep(progress,.175,.33)):0
+ const focus=effort*smoothstep(progress,.18,.29)*(1-smoothstep(progress,.31,.44))
+ const lower=clamp(close+.38*recoil+.105*focus,0,.86)
+ const blink=lower+(1-lower)*lid*(1-.96*stamp)*(1-.77*surprise)
  const accent=smoothstep(progress,.04,.17)*(1-smoothstep(progress,.3,.62))
  const arch=accent*(s.rival?.26:.11)*effort
  const smirk=s.rival&&!hit&&!down&&action!=='attack'?(1-effort)*.21+.15*accent:0
@@ -56,11 +60,11 @@ export function facePose(faces,t,s,control={},blend=1){
   for(const [k,i] of keys){
    let w=0
    if(/eye_def_c$|eye_close1[rl]$|blink$/.test(k))w=blink
-   else if(/blw_ang1|brw_ang[rl]/.test(k))w=clamp(angry+.16*stamp,0,1)
-   else if(/eye_ang1/.test(k))w=tense*(1-blink)
-   else if(/eye_conf|eye_open[rl]/.test(k))w=surprise*(1-blink)*.68
+   else if(/blw_ang1|brw_ang[rl]/.test(k))w=clamp(angry+.16*stamp*effort+.14*focus,0,1)
+   else if(/eye_ang1/.test(k))w=(tense+.15*focus)*(1-blink)
+   else if(/eye_conf|eye_open[rl]/.test(k))w=(surprise*.68+.12*stamp*effort)*(1-blink)
    else if(/blw_sap|brw_sad[rl]/.test(k))w=worry
-   else if(/blw_conf|brw_sup[rl]/.test(k))w=surprise*.74+arch
+   else if(/blw_conf|brw_sup[rl]/.test(k))w=Math.min(1,surprise*.74+arch+.21*recoil)
    else if(/mth_smile1|mth_r1/.test(k))w=Math.min(.93,smile+smirk)*rest
    else if(/mth_[aiueo]$/.test(k))w=Math.min(.61,(lip[k.at(-1).toUpperCase()]||0)*(k.endsWith("_a")?.78:.89))
    else if(/eye_smile1|eye_lgh[rl]$/.test(k))w=smile*.48*(1-blink)

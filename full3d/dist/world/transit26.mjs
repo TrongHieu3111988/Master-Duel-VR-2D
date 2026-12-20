@@ -208,7 +208,7 @@ function fleet(stage,material,line,trams,low){
  batch.name=trams?'Aurora • four unit trains':'Quay • passenger vehicles'
  batch.frustumCulled=false;batch.instanceMatrix.setUsage(T.DynamicDrawUsage);stage.add(batch)
  const q=new T.Matrix4(),s=V(),dir=V(),cross=V(),up=V(),center=V(),roadY=V(0,1,0)
- function update(t,cam,frustum){
+ function update(t,cam,frustum,range){
   let j=0
   for(let train=0;train<count;train++){
    const d=train%2?-1:1,speed=trams?(d>0?21:17):(d>0?13:10)
@@ -218,7 +218,7 @@ function fleet(stage,material,line,trams,low){
     const u=T.MathUtils.euclideanModulo(train/count+(t*speed-car*7.94)*d/line.len,1)*line.n
     const i=Math.floor(u),a=line.pointsAt[i],b=line.pointsAt[i+1]
     center.lerpVectors(a,b,u-i)
-    if(cam.position.distanceToSquared(center)>(low?175:320)**2||!frustum.containsPoint(center))continue
+    if(cam.position.distanceToSquared(center)>range**2||!frustum.containsPoint(center))continue
     dir.subVectors(b,a).normalize().multiplyScalar(d)
     cross.crossVectors(roadY,dir).normalize();up.crossVectors(dir,cross)
     s.copy(center).addScaledVector(cross,-2.01).addScaledVector(up,.09)
@@ -238,18 +238,19 @@ export function transit26(root,road,low=false){
  const vp=new T.Matrix4(),frustum=new T.Frustum()
  const readout={transportDraws:0,transportTriangles:0,railCars:0,quayCars:0}
  return {
-  update(t,cam){
+  update(t,cam,quality){
+   const range=({Low:115,Medium:170,High:255,Ultra:345})[quality]??(low?160:235)
    const r=readout
    frustum.setFromProjectionMatrix(vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse))
    r.transportDraws=0;r.transportTriangles=0
    for(const sector of sectors){
     const {object,detail,bounds,triangles}=sector
     const d=bounds.distanceToPoint(cam.position)
-    object.visible=d<(detail?105:low?220:430)&&frustum.intersectsBox(bounds)
+    object.visible=d<(detail?Math.min(130,range*.43):Math.min(480,range*1.65))&&frustum.intersectsBox(bounds)
     if(object.visible){r.transportDraws++;r.transportTriangles+=triangles}
    }
    for(const f of fleets){
-    f.update(t,cam,frustum)
+    f.update(t,cam,frustum,range)
     if(f.batch.visible){r.transportDraws++;r.transportTriangles+=f.batch.count*f.batch.geometry.index.count/3}
    }
    r.railCars=fleets[0].batch.count;r.quayCars=fleets[1].batch.count

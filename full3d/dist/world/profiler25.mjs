@@ -2,6 +2,9 @@
 export function profiler(world){
  const r=world?.renderer,gl=r?.isWebGLRenderer?r.getContext():null
  const ext=gl?.getExtension('EXT_disjoint_timer_query_webgl2')
+ const dbg=gl?.getExtension('WEBGL_debug_renderer_info')
+ const renderer=gl?.getParameter(dbg?.UNMASKED_RENDERER_WEBGL||gl.RENDERER)||'Canvas 2D'
+ const backend=!gl?'CPU fallback':/swiftshader|llvmpipe|softpipe|software|warp/i.test(renderer)?'Software WebGL2':'WebGL2 (verify device)'
  const pending=[],times=[]
  let active=null
  function dispose(){for(const q of pending)gl.deleteQuery(q);pending.length=0}
@@ -23,7 +26,7 @@ export function profiler(world){
   if(active){gl.endQuery(ext.TIME_ELAPSED_EXT);pending.push(active);active=null}
  }
  function report(){
-  return {...world?.stats(),renderer:gl?.getParameter(gl.RENDERER)||'CPU',buffers:{...r?.info?.memory},
+  return {...world?.stats(),renderer,backend,version:gl?.getParameter(gl.VERSION),buffers:{...r?.info?.memory},
    gpuMs:times.length?+(times.reduce((a,b)=>a+b,0)/times.length).toFixed(2):null,gpuSamples:times.length}
  }
  return {begin,end,report,dispose}

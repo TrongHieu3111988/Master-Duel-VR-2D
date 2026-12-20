@@ -1,4 +1,4 @@
-import {allocate} from './framing26.mjs'
+import {allocate,overlap,extend,project} from './framing26.mjs'
 import {materialSocket} from './vfx25.mjs'
 import {ramp,summonStage} from './cinema.mjs'
 import {T,V,group,mesh,flat,box,ball,ring,rod,panel,tau,glow} from './parts.mjs'
@@ -172,11 +172,21 @@ export function manager(stage,settings={}){
   const locate=(x,y,z)=>V(x*w*z,y*h*z,-z).applyMatrix4(transform)
   const heroPos=locate(.197,.276,10.1)
   const fly=major?ramp(.12,.32,p)*(1-ramp(.835,.997,p)):0
+  // Account for camera travel and pose drift between slot allocations.
+  const blocked=[],labels=[]
+  if(riders&&v)for(const {body} of Object.values(riders)){
+   const head=project(body.localToWorld(V(0,1.44,.19)),cam)
+   const x=head[0],y=head[1],r=.046*Math.max(1,1.7/cam.aspect)
+   blocked.push([x-r,y-.061,x+r,y+.084])
+   const rect=[2,2,-2,-2]
+   for(const y of [.01,1.15])for(const z of [-1.27,1.18])for(const x of [-.40,.40])extend(rect,project(body.localToWorld(V(x,y,z)),cam))
+   blocked.push(rect)
+  }
   let focus
   if(v&&riders){
    const roster=['y','a'].flatMap(id=>v.players[id].field.filter(c=>/^[EM]/.test(c.zone)))
    const art=c=>!!c.face&&!!record(c.key).full
-   const next=[lead,b>.5,cam.fov.toFixed(1),settings.lens?.range,settings.lens?.track,settings.lens?.rise,cam.aspect.toFixed(2),...roster.map(c=>[c.id,c.controller,c.zone,art(c)].join('/'))].join(':')
+   const next=[lead,b>.5,cam.fov.toFixed(1),JSON.stringify(settings.rig),b<.015||b>.985,cam.aspect.toFixed(2),...roster.map(c=>[c.id,c.controller,c.zone,art(c)].join('/'))].join(':')
    if(next!==stamp||(!fx&&pack?.transient)){
     stamp=next;pack=allocate(roster,cam,riders,lead,cam.aspect,art)
     pack.transient=!!fx
@@ -243,11 +253,11 @@ export function manager(stage,settings={}){
     }else if(active&&major){
      const n=subjects.length,wide=rec.cut==='wide'||m.width/m.height>2.7
      // The projection travels out of the tunnel, holds, then docks in its own zone.
-     const drive=ramp(.506,.647,p),settle=ramp(.668,.827,p)
-     const fromDepth=13.8-6.6*drive+1.65*settle
+     const drive=ramp(.51,.64,p),settle=ramp(.72,.84,p)
+     const fromDepth=14.8-7.45*drive+1.27*settle
      const peak=Math.exp(-(((p-.646)/.04)**2))
-     const heroX=.253+(index-(n-1)/2)*1.07/n
-     const spot=locate(heroX+.061*(1-drive)-.041*settle,.315+.083*(1-drive)-.048*settle,fromDepth)
+     const heroX=.224+(index-(n-1)/2)*1.07/n
+     const spot=locate(heroX+.061*(1-drive)-.041*settle,.284+.112*(1-drive)-.028*settle,fromDepth)
      pos.lerp(spot,fly)
      const limit=m.loaded?(wide?1.205:rec.cut==='small'?.69:1.05):.54
      const frame=Math.min(limit*w*fromDepth/(m.width*n),.935*h*fromDepth/m.height)
@@ -272,9 +282,47 @@ export function manager(stage,settings={}){
     obj.position.copy(pos);obj.quaternion.copy(q);obj.rotateZ(roll)
     obj.scale.setScalar(Math.max(.0001,size))
     obj.userData={slot:c.zone,owner:seat,card:c.face?c.key:null}
-    m.update(t,open,energy*(fx?.flash??.8),{silhouette:active&&major&&m.loaded?1-ramp(.591,.66,p):0,dissolve:gone===c||material>=0,far:!active&&slot.depth>11,compact:units.length>1&&!active&&material<0,reduce:settings.reduce,opacity:major&&!active&&material<0?1-ramp(.15,.4,p)*(1-ramp(.87,1,p)):1})
+    m.update(t,open,energy*(fx?.flash??.8),{silhouette:active&&major&&m.loaded?1-ramp(.574,.642,p):0,dissolve:gone===c||material>=0,far:!active&&slot.depth>11,compact:units.length>1&&!active&&material<0,reduce:settings.reduce,opacity:major&&!active?material<0?1-ramp(.01,.065,p)*(1-ramp(.87,1,p)):ramp(.172,.214,p):1})
+    if(obj.visible){
+     const rect=[2,2,-2,-2]
+     for(const x of [-.5,.5])for(const y of [-.5,.5])extend(rect,project(m.plane.localToWorld(V(x,y,0)),cam))
+     labels.push({obj,rect,art:m.loaded,hero:active&&major,priority:active||attack||target||effect||material>=0,m})
+    }
     if(active||attack)focus=obj
    }
+  }
+  // Prioritize the reveal then active cards and hero artwork. Check the
+  // projected quad after bank, defense tilt, pivot and attack displacement.
+  const used=[],toCamera=transform.clone().invert()
+  const rank=v=>4*+v.hero+2*+v.priority+ +v.art
+  for(const item of labels.sort((a,b)=>rank(b)-rank(a))){
+   const {obj,rect,art,hero,priority,m}=item
+   const intersects=r=>blocked.some((box,i)=>(!art||i%2===0)&&overlap(box,r)>0)||used.some(other=>overlap(other,r)>0)
+   // Hero artwork has its own framed camera. Keep the player-visible
+   // material transformation clear while the rest of the field fades.
+   const cinematic=major&&p>.125&&p<.884
+   let dest=rect
+   if(!(hero&&art&&cinematic)&&intersects(rect)){
+    const ww=rect[2]-rect[0],hh=rect[3]-rect[1]
+    const cx=(rect[2]+rect[0])/2,cy=(rect[3]+rect[1])/2
+    let best=Infinity
+    dest=null
+    const consider=(x,y,bonus)=>{
+     const cost=(cx-x)**2+.58*(cy-y)**2-bonus
+     if(cost>=best||x-ww/2<.197||x+ww/2>.749||y-hh/2<.126||y+hh/2>.705)return
+     const r=[x-ww/2,y-hh/2,x+ww/2,y+hh/2]
+     if(!intersects(r)){best=cost;dest=r}
+    }
+    if(m.alternate)consider(...m.alternate,.014)
+    for(const y of [.132+hh/2,.201,.234,.27,.31,.37,.45,.56,.65]){
+     for(let j=0;j<=16;j++)consider(.20+ww/2+(.545-ww)*j/16,y,0)
+    }
+    if(!dest){obj.visible=false;continue}
+    const z=-obj.position.clone().applyMatrix4(toCamera).z
+    obj.position.add(V((dest[0]-rect[0])*2*w*z,(rect[1]-dest[1])*2*h*z,0).applyQuaternion(q))
+    m.alternate=[dest[0]+ww/2,dest[1]+hh/2]
+   }else m.alternate=null
+   used.push([dest[0]-.003,dest[1]-.005,dest[2]+.003,dest[3]+.005])
   }
   for(const [id,m] of models)if(!ids.has(id)){m.dispose();models.delete(id)}
   if(e!==last){

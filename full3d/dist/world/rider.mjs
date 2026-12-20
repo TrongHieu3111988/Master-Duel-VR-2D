@@ -76,7 +76,7 @@ export function rig(model,id,mount){
    o.rotateY((.045+.065*s.rush)*Math.sin(t*4-i*.7)-s.bank*.14-s.twist*.29*Math.sin(progress*5-i*.38))
   }
   const fixate=T.MathUtils.smoothstep(progress,.015,.12)*(1-T.MathUtils.smoothstep(progress,.58,.85))
-  const gazeX=s.look*.22+.011*Math.sin(t*3.6)+(s.side*.079*s.effort-.048*s.hit)*fixate,gazeY=.054*s.stamp-.027*s.down-.064*s.effort*fixate
+  const gazeX=-s.look*.31+.008*Math.sin(t*3.6)+s.side*(.116*s.focus-.087*s.stamp)-.048*s.hit*fixate,gazeY=-.081*s.stamp-.027*s.down+.122*s.focus
   for(const eye of [bone('LeftEye'),bone('RightEye')])if(eye){eye.rotateY(gazeX);eye.rotateX(gazeY)}
   // Bounded phase offsets are independent of refresh rate and remain seekable in Studio.
   for(const [i,b] of fringe.entries()){
@@ -106,14 +106,17 @@ export function rig(model,id,mount){
     const arm=world(hand).sub(world(B('ForeArm'))).normalize().applyQuaternion(baseQ.clone().invert())
     const angle=arm.angleTo(ray)
     const correction=new T.Quaternion().setFromUnitVectors(ray,arm)
-    const amount=free*(.25+.65*T.MathUtils.smoothstep(angle,.21,1.43))
+    const amount=T.MathUtils.smoothstep(free,.03,.80)*(.27+.65*T.MathUtils.smoothstep(angle,.18,1.27))
     pivot.premultiply(new T.Quaternion().slerp(correction,amount))
    }
    hand.quaternion.copy(hand.parent.getWorldQuaternion(new T.Quaternion).invert().multiply(baseQ).multiply(pivot).multiply(grip))
    for(const [digit,curl,name,index] of fingers){
     const pointer=action==='attack'||action==='select'||action==='link'
     const closure=pointer?(name==='Index'?.08:name==='Thumb'?.22:.94):1-s.handOpen
-    const amount=1-free*(1-closure)
+    // Fingers follow the palm in a fan. Keep the original grip weights at rest.
+    const delay=({Thumb:0,Index:.025,Middle:.056,Ring:.094,Pinky:.133})[name]+(index-1)*.018
+    const opening=T.MathUtils.smoothstep(free,delay,.75+delay)
+    const amount=1-opening*(1-closure)
     const spread=index===1?({Index:-.14,Middle:-.04,Ring:.045,Pinky:.145,Thumb:-.27})[name]*(1-amount):0
     articulate(digit,curl*amount,baseQ,pivot,sign,spread,name==='Thumb')
    }

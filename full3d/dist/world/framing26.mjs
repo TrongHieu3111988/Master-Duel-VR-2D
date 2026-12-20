@@ -33,7 +33,7 @@ export function overlap(a,b){
  return Math.max(0,Math.min(a[2],b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[3],b[3])-Math.max(a[1],b[1]))
 }
 // Precise projection of the animated vertices, for QA only. Exclude glow sprites, contact decals and trails.
-export function measure(camera,riders,lead,angle,stage){
+export function measure(camera,riders,lead,angle,stage,stride=1){
  const boxes={},rev=angle==='B',include=()=>[Infinity,Infinity,-Infinity,-Infinity]
  stage.updateWorldMatrix(true,true)
  for(const [id,r] of Object.entries(riders)){
@@ -45,7 +45,7 @@ export function measure(camera,riders,lead,angle,stage){
    const human=o.isSkinnedMesh||!!o.parent?.isBone||o.getObjectByName('Character1_Hips')
    const head=/head_Def|Face_DEF|eye_def|EYE_DEF|Face_Def|head_def/i.test(o.name)
    const m=new T.Matrix4().multiplyMatrices(vp,o.matrixWorld)
-   for(let i=0;i<o.geometry.attributes.position.count;i++){
+   for(let i=0;i<o.geometry.attributes.position.count;i+=head?1:stride){
     o.getVertexPosition(i,p).applyMatrix4(m)
     const q=[.5+.5*p.x,.5-.5*p.y]
     extend(human?body:vehicle,q)
@@ -70,8 +70,13 @@ export function allocate(roster,cam,riders,lead,aspect,hasArt){
   const bike=riders[id]
   const [x,y]=project(bike.body.localToWorld(V(0,1.43,.2)),cam)
   const v=Math.round(y*40)/40,u=Math.round(x*40)/40
-  const w=.041*Math.max(1,1.63/aspect)
-  return [u-w,v-.075,u+w,v+.075]
+  const w=.046*Math.max(1,1.63/aspect)
+  return [u-w,v-.067,u+w,v+.102]
+ })
+ const bikes=seats.map(id=>{
+  const b=riders[id].body,box=[2,2,-2,-2]
+  for(const y of [.2,.99])for(const z of [-1.03,.94])for(const x of [-.37,.37])extend(box,project(b.localToWorld(V(x,y,z)),cam))
+  return box
  })
  const beds=new Map(),taken=[],crowd=roster.length,wide=aspect>1.96
  const order=roster.slice().sort((a,b)=>Number(hasArt(b))-Number(hasArt(a)))
@@ -89,7 +94,7 @@ export function allocate(roster,cam,riders,lead,aspect,hasArt){
      const rect=[x-w*.5,y-h*.5,x+w*.5,y+h*.5]
      const cost=i*.107+Math.abs(x-target)+Math.abs(y-(art?.21:.24))*.82+(left?x>.506:x<.474)*.23
      if(cost>=best||rect[1]<.126||rect[3]>.7)continue
-     if(heads.some(b=>overlap(b,rect))||taken.some(b=>overlap(b,rect)))continue
+     if(bikes.some(b=>overlap(b,rect))||heads.some(b=>overlap(b,rect))||taken.some(b=>overlap(b,rect)))continue
      if(y>.32&&heads.some(([l,,r])=>x+w*.5>l-.045&&x-w*.5<r+.045))continue
      best=cost;chosen={x,y,w,h,rect}
     }

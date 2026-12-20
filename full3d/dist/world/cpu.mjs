@@ -16,12 +16,13 @@ export function softwareRenderer(canvas){
   return cache.get(im)
  }
  let xy=new Float32Array(6*100000)
- function project(o,matrix,material){
+ const tint=new T.Color()
+ function project(o,matrix,material,override){
   const geo=o.geometry,A=geo.attributes.position,U=geo.attributes.uv,idx=geo.index?.array
   if(!A||material.opacity<.5)return
   if(A.count*6>xy.length)xy=new Float32Array(A.count*6)
   const M=mvp.multiplyMatrices(proj,matrix).elements,t=U&&material.map?tex(material.map):null
-  const col=material.color?.getHex()||0x181836
+  const col=override??material.color?.getHex()??0x181836
   const rgb=0xff000000|(col&255)<<16|(col&65280)|col>>16
   for(let i=0;i<A.count;i++){
    if(o.isSkinnedMesh)o.getVertexPosition(i,pos);else pos.fromBufferAttribute(A,i)
@@ -76,7 +77,7 @@ export function softwareRenderer(canvas){
      o.getMatrixAt(j,imat);combined.multiplyMatrices(o.matrixWorld,imat);tmp.setFromMatrixPosition(combined)
      if(tmp.distanceToSquared(cam.position)>30000)continue
      bound.center.copy(tmp);bound.radius=.87*combined.getMaxScaleOnAxis()
-     if(frustum.intersectsSphere(bound))project(o,combined,o.material)
+     if(frustum.intersectsSphere(bound)){if(o.instanceColor)o.getColorAt(j,tint);project(o,combined,o.material,o.instanceColor?tint.getHex():undefined)}
     }
    }else if(o.isSkinnedMesh||frustum.intersectsObject(o)){if(o.isSkinnedMesh)o.skeleton.update();project(o,o.matrixWorld,o.material)}
   })

@@ -431,10 +431,10 @@ export function city(scene,route,low=false,images){
  // Batch static transforms by district. Repack only when the visible set changes.
  const cube=new T.BoxGeometry,cells=new Map(),batches=[],vp=new T.Matrix4(),frustum=new T.Frustum()
  function district(m){
-  const e=m.elements,key=Math.floor(e[12]/54)+':'+Math.floor(e[14]/54)
+  const e=m.elements,small=m.getMaxScaleOnAxis()<3.8,key=(small?'trim:':'main:')+Math.floor(e[12]/29)+':'+Math.floor(e[14]/29)
   let cell=cells.get(key)
   if(!cell){
-   cell={bounds:new T.Box3(),visible:false}
+   cell={small,bounds:new T.Box3(),visible:false}
    cells.set(key,cell)
   }
   const bounds=V(Math.abs(e[0])+Math.abs(e[4])+Math.abs(e[8]),Math.abs(e[1])+Math.abs(e[5])+Math.abs(e[9]),Math.abs(e[2])+Math.abs(e[6])+Math.abs(e[10])).multiplyScalar(.5)
@@ -443,22 +443,37 @@ export function city(scene,route,low=false,images){
   cell.bounds.expandByPoint(v.add(bounds))
   return cell
  }
+ // Opaque untextured boxes share one instance buffer. Textured and
+ // animated materials retain their programs and independent uniforms.
+ const tint=new Map(),solid=[]
+ for(const [color,list] of jobs)if(typeof color==='number'){
+  const value=new T.Color(color)
+  for(const m of list){solid.push(m);tint.set(m,value)}
+  jobs.delete(color)
+ }
+ const shared=flat(0xffffff)
+ if(solid.length)jobs.set(shared,solid)
  for(const [material,ms] of jobs){
-  const batch=new T.InstancedMesh(cube,typeof material==='number'?flat(material):material,ms.length)
+  const batch=new T.InstancedMesh(cube,material,ms.length)
   const partitions=new Map()
+  if(material===shared)batch.instanceColor=new T.InstancedBufferAttribute(new Float32Array(ms.length*3),3).setUsage(T.DynamicDrawUsage)
   for(const m of ms){
    const cell=district(m)
-   if(!partitions.has(cell))partitions.set(cell,[])
-   partitions.get(cell).push(...m.elements)
+   if(!partitions.has(cell))partitions.set(cell,{data:[],rgb:[]})
+   const part=partitions.get(cell)
+   part.data.push(...m.elements)
+   if(material===shared)tint.get(m).toArray(part.rgb,part.rgb.length)
   }
   batch.frustumCulled=false;batch.instanceMatrix.setUsage(T.DynamicDrawUsage)
-  batches.push({batch,groups:[...partitions].map(([cell,data])=>({cell,data:new Float32Array(data)}))})
+  batches.push({batch,groups:[...partitions].map(([cell,{data,rgb}])=>({cell,data:new Float32Array(data),rgb:new Float32Array(rgb)}))})
   world.add(batch)
  }
- function cull(cam){
+ jobs.clear();solid.length=0;tint.clear()
+ function cull(cam,quality){
+  const trimRange=({Low:95,Medium:155,High:230,Ultra:350})[quality]??(low?145:210)
   frustum.setFromProjectionMatrix(vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse))
   for(const cell of cells.values()){
-   const value=frustum.intersectsBox(cell.bounds)
+   const value=frustum.intersectsBox(cell.bounds)&&(!cell.small||cell.bounds.distanceToPoint(cam.position)<trimRange+(cell.visible?15:0))
    cell.changed=value!==cell.visible
    cell.visible=value
   }
@@ -468,11 +483,17 @@ export function city(scene,route,low=false,images){
    let offset=0
    for(const g of groups)if(g.cell.visible){
     batch.instanceMatrix.array.set(g.data,offset)
+    batch.instanceColor?.array.set(g.rgb,offset/16*3)
     offset+=g.data.length
    }
    batch.count=offset/16
    batch.visible=offset>0
    if(offset){
+    if(batch.instanceColor){
+     batch.instanceColor.clearUpdateRanges()
+     batch.instanceColor.addUpdateRange(0,offset/16*3)
+     batch.instanceColor.needsUpdate=true
+    }
     batch.instanceMatrix.clearUpdateRanges()
     batch.instanceMatrix.addUpdateRange(0,offset)
     batch.instanceMatrix.needsUpdate=true
@@ -481,8 +502,8 @@ export function city(scene,route,low=false,images){
  }
  districtLights(world,lights)
  const carPosition=V(),tx=transit26(world,route,low)
- const update=(t,cam,light=0,tint=0x99ddff,riders)=>{
-  quarter.update(cam);tx.update(t,cam)
+ const update=(t,cam,light=0,tint=0x99ddff,riders,quality)=>{
+  quarter.update(cam);tx.update(t,cam,quality)
   const positions=roadMat.userData.moto.value
   for(let i=0;i<2;i++){
    const car=riders?.[i?'a':'y']?.base
@@ -493,11 +514,11 @@ export function city(scene,route,low=false,images){
    if(i===0)roadMat.userData.axis.value.set(0,0,1).transformDirection(car.matrixWorld)
   }
   roadMat.userData.roadLight.value.set((tint>>16)/255,((tint>>8)&255)/255,(tint&255)/255).multiplyScalar(light)
-  cull(cam);sky.position.copy(cam.position);wheel.rotation.z=.11*t;signs[2].color.setScalar(.96+.16*Math.sin(t*3))
+  cull(cam,quality);sky.position.copy(cam.position);wheel.rotation.z=.11*t;signs[2].color.setScalar(.96+.16*Math.sin(t*3))
   basin.clock.value=t;drive(t);ads.update(t,light)
  }
 
- update.dispose=()=>tx.dispose()
+ update.dispose=()=>{tx.dispose();cube.dispose();shared.dispose();for(const {batch} of batches)batch.dispose()}
  update.stats=()=>({...tx.stats(),...quarter.state,cells:cells.size,visibleCells:[...cells.values()].filter(c=>c.visible).length,instances:batches.reduce((n,{batch})=>n+batch.count,0)})
  return update
 }

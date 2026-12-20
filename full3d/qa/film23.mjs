@@ -62,13 +62,14 @@ const bench=(name,x)=>{
  fs.writeFileSync(out+'/bench'+(mobile?'-mobile':'')+'.json',JSON.stringify({loadMs,renderer:gl.getParameter(gl.RENDERER),width:W,height:H,reports},null,2))
  console.table(reports)
 }else{
- function render(z,file){
+ async function render(z,file){
   s.render(1/12,z)
+  await s.flush()
   const img=c.capture()
   hud(img.getContext('2d'),images,{...z,paintHand:true})
   fs.writeFileSync(file+'.jpg',img.toBuffer('image/jpeg',94))
  }
- for(const angle of ['A','B'])render({...frames.stardust,fx:null,angle},out+'/stills/'+(mobile?'mobile-':'')+'camera-'+angle)
+ for(const angle of ['A','B'])await render({...frames.stardust,fx:null,angle},out+'/stills/'+(mobile?'mobile-':'')+'camera-'+angle)
  if(!mobile){
   for(const [k,z] of Object.entries(frames)){
    const n=Math.round(z.fx.duration*12)
@@ -78,7 +79,7 @@ const bench=(name,x)=>{
     const still=i===Math.floor(n*(k==='attack'?.45:.71))||k==='stardust'&&[9,16,22,30,41,54,61,74].includes(i)
     if(fast&&!still)continue
     const file='evidence/'+k+'/'+String(i).padStart(4,'0')
-    render(z,file)
+    await render(z,file)
     if(still)fs.copyFileSync(file+'.jpg',out+'/stills/'+k+'-'+i+'.jpg')
    }
    console.log('frames',k,n)

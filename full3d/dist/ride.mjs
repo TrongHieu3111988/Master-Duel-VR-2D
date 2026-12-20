@@ -41,7 +41,7 @@ let meter
 $('exportBench').onclick=()=>{
  if(!sample?.times.length)return
  const url=URL.createObjectURL(new Blob([JSON.stringify({...meter.report(),...sample,quality:settings.quality,optics:settings.optics,resolution:[$('world').width,$('world').height]},null,2)],{type:'application/json'}))
- const a=document.createElement('a');a.href=url;a.download='Meridian-26-benchmark.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000)
+ const a=document.createElement('a');a.href=url;a.download='Meridian-261-benchmark.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000)
 }
 $('bench').onclick=()=>{
  const show=$('meters').hidden

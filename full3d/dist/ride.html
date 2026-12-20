@@ -5,10 +5,10 @@
 <dialog id="leave"><h2>Leave this duel?</h2><p>The current match will end.</p><form method="dialog"><button autofocus>Continue duel</button> <button value="exit">Leave for lobby</button></form></dialog>
 <dialog id="options"><button class="close">Close</button><h2>Ride settings</h2><button id="audio">Sound on</button> <button id="bench">Benchmark</button>
 <details id="calibrate"><summary>Camera Studio</summary>
-<p>In Duel, compare the amber reference with the live cyan bounds. Magenta marks panel space. Adjustments last until reload.</p>
+<p>In Duel, compare the amber reference with the live cyan bounds. Magenta marks panel space. Axis shows the local tangent. Pink tracks the 32 m chord. Save both lenses locally or export them between actions.</p>
 <button id="lensA">Camera A</button> <button id="lensB">Camera B</button> <button id="resetLens">Reset</button>
 <label>Guides <input id="guides" type="checkbox"></label>
-<div id="lenses"></div><button id="exportLens">Export composition JSON</button>
+<div id="lenses"></div><button id="saveLens">Save A + B</button><label>Import JSON<input type="file" accept=".json" id="importLens"></label><output id="rigStatus"></output><button id="exportLens">Export composition JSON</button>
 </details>
 <label>Cinematic frequency<select id="frequency"><option value="Every">Every major summon</option><option value="Heroes">Heroes with artwork</option><option value="First">First appearance per monster</option><option value="Category">First per category</option><option value="Off">No major sequences</option></select></label>
 <label>Resolution<select id="quality"><option>Auto</option><option>Low</option><option>Medium</option><option>High</option><option>Ultra</option></select></label>
@@ -17,7 +17,7 @@
 <label>Road <input type="range" min="0" max="1" step=".01" value=".42" id="ambience"></label>
 <label>Effects <input type="range" min="0" max="1" step=".01" value=".42" id="sfx"></label><button id="exportBench" hidden>Save benchmark JSON</button></dialog>
 <output id="meters" hidden></output>
-<section id="entry"><small>NEO-TOKYO　 /　 MR5　 •　 V2.6</small><h1>Riding <em>Duel</em></h1>
+<section id="entry"><small>NEO-TOKYO　 /　 MR5　 •　 V2.6.1</small><h1>Riding <em>Duel</em></h1>
 <div class="row"><label>Mode<select id="mode"><option value="solo">Player vs AI</option><option value="training">Training · hints</option><option value="local">Local 2P</option></select></label>
 <label>AI level<select id="level"><option>Beginner</option><option selected>Normal</option><option>Hard</option><option>Expert</option></select></label></div>
 <label>Format<select id="format"><option value="community">Community restrictions</option><option value="open">Open · supported cards, three copies</option></select></label>

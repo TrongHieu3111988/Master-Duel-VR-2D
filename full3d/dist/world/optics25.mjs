@@ -81,7 +81,7 @@ export function optics(renderer,settings){
   }
   active=true
   renderer.getDrawingBufferSize(size)
-  const w=size.x,h=size.y,m=Math.ceil(w/4),n=Math.ceil(h/4)
+  const w=size.x,h=size.y,div=q==='Ultra'?4:5,m=Math.ceil(w/div),n=Math.ceil(h/div)
   world.setSize(w,h);half.setSize(m,n);spread.setSize(m,n)
   u.pixel.value.set(1/w,1/h);u.clip.value.set(cam.near,cam.far)
   const high=q!=='Medium',amount=high&&!settings.reduce&&fx?.major?Math.sin(Math.PI*fx.progress):0
@@ -95,8 +95,8 @@ export function optics(renderer,settings){
    renderer.setRenderTarget(world);renderer.render(root,cam)
    if(u.bloom.value){
     pass(highlights,half)
-    u.light.value=half.texture;u.axis.value.set(1/m,0);pass(blur,spread)
-    u.light.value=spread.texture;u.axis.value.set(0,1/n);pass(blur,half)
+    u.light.value=half.texture;u.axis.value.set(4/div/m,0);pass(blur,spread)
+    u.light.value=spread.texture;u.axis.value.set(0,4/div/n);pass(blur,half)
    }
    u.light.value=half.texture
    pass(finish,null)

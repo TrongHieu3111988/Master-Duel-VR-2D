@@ -1,4 +1,5 @@
-import {tracking,measure} from './framing26.mjs'
+import {presets,lens,roadGuide} from './lens261.mjs'
+import {measure} from './framing26.mjs'
 import {station26} from './station26.mjs'
 import {optics} from './optics25.mjs'
 import {requestArt} from './artwork.mjs'
@@ -33,15 +34,15 @@ export function scene(canvas,w,h,settings,loader=async file=>(await new GLTFLoad
   blend=T.MathUtils.lerp(blend,rev?1:0,settings.cut||settings.reduce?1:1-Math.exp(-dt*4))
   const b=blend,alt=lead==='a',near=riders[lead],far=riders[alt?'y':'a']
   near.livery(state.paint);far.livery();far.base.visible=!title
-  const track=mode==="duel"
-  near.base.position.set(title?0:race?lane:track?-.21+.38*b:lane*(1-2*b),0,0)
-  far.base.position.set(title?-1.65:race?1.32:track?.21-.38*b:.82*(1-2*b),0,title?-2.05:-gap)
+  const rig=settings.rig||presets,track=mode==="duel"
+  near.base.position.set(title?0:race?lane:track?T.MathUtils.lerp(rig.A.lane,rig.B.rival,b):lane*(1-2*b),0,0)
+  far.base.position.set(title?-1.65:race?1.32:track?T.MathUtils.lerp(rig.A.rival,rig.B.lane,b):.82*(1-2*b),0,title?-2.05:-gap)
   for(const [p,bike] of Object.entries(riders))bike.update(Tm,dt,v,k.bank*1.4+(p===lead?steer:0),...acting(p,fx,state,k.bank))
   let C=V(1.32,1.55,4.82),L=V(-.42,.82,.15)
   const blendC=V(1.78,1.53,-gap-4.66),blendL=V(.22,.84,-gap-.16)
   C.lerp(blendC,b);L.lerp(blendL,b)
   C.x-=Math.sin(b*Math.PI)*6;C.y+=Math.sin(b*Math.PI)*2
-  const vfov=track?tracking(C,L,b,gap,camera.aspect,settings.lens):0
+  const vfov=track?lens(C,L,b,gap,camera.aspect,rig):0
   if(title){C.set(2.38+.15*Math.sin(Tm*.42),1.24,3.21);L.set(-.52,.83,.57)}
   if(race){C.set(lane-.85,1.68,-4.25);L.set(lane*.83,1.01,1.7)}
   if(aerial){C.set(46,65,-106);L.set(8,32,80)}
@@ -69,10 +70,10 @@ export function scene(canvas,w,h,settings,loader=async file=>(await new GLTFLoad
    camera.fov+=5.6*Math.exp(-((t-.524)**2)/.011)-3.4*Math.exp(-((t-.68)**2)/.006)
   }
   camera.updateProjectionMatrix()
-  camera.position.copy(C.applyQuaternion(k.q).add(k.p));camera.up.copy(k.Y);camera.lookAt(L.applyQuaternion(k.q).add(k.p));camera.updateMatrixWorld()
+  camera.position.copy(C.applyQuaternion(k.q).add(k.p));camera.up.copy(k.Y);camera.lookAt(L.applyQuaternion(k.q).add(k.p));if(track)camera.rotateZ(T.MathUtils.lerp(rig.A.roll,rig.B.roll,b)*Math.PI/180);camera.updateMatrixWorld()
   updateFx(Tm,fx?.event.type==="attack-impact"&&state.before?state.before:view,fx,b,lead,camera,state.before,riders)
-  station?.update(Tm,camera)
-  tick(Tm,camera,intensity*(fx?.flash??.8)*(.42+.58*Math.exp(-((cut-.613)**2)/.013)),fxColor(fx?.event.kind,fx?.event.player),riders)
+  station?.update(Tm,camera,dist,settings.quality)
+  tick(Tm,camera,intensity*(fx?.flash??.8)*(.42+.58*Math.exp(-((cut-.613)**2)/.013)),fxColor(fx?.event.kind,fx?.event.player),riders,settings.quality)
   if(post)post.render(root,camera,fx,dpr)
   else renderer.render(root,camera)
   if(settings.quality&&settings.quality!=='Auto'&&!settings.cpu){
@@ -83,8 +84,8 @@ export function scene(canvas,w,h,settings,loader=async file=>(await new GLTFLoad
    if(ms>38&&dpr>.61||ms<19&&dpr<.98&&!settings.low){dpr=T.MathUtils.clamp(dpr+(ms>38?-.08:.055),.6,1);resize(width,height);ms=26}
   }
  }
- return {ready,render,resize,renderer,camera,root,stage,riders,road,registry,
-  composition:(lead,angle)=>measure(camera,riders,lead,angle,stage),stats:()=>({station:station?.stats(),district:tick.stats?.(),post:post?.stats(),dpr}),
+ return {ready,flush:()=>station?.flush(),render,resize,renderer,camera,root,stage,riders,road,registry,
+  composition:(lead,angle)=>({...measure(camera,riders,lead,angle,stage),road:roadGuide(road,dist,camera,angle)}),stats:()=>({station:station?.stats(),district:tick.stats?.(),post:post?.stats(),dpr}),
   dispose(){post?.dispose();updateFx.dispose();tick.dispose?.();station?.dispose();renderer.dispose?.()},
   bounds:()=>riderBounds(camera,riders)}
 }

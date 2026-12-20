@@ -61,12 +61,12 @@ for(const [w,h] of [[1280,720],[916,412],[1024,768]]){
  const c=canvas(w,h),s=scene(c,w,h,{capture:true,cut:true,low:w<960},model)
  await s.ready
  const tally={}
- for(const count of [0,1,3,7])for(const angle of ['A','B']){
+ for(const count of [0,1,3,5,7])for(const angle of ['A','B']){
   const state=count?samples.get(count):{speed:161,mode:'duel',distance:131}
   if(!state)continue
   if(count)await Promise.all(Object.values(state.view.players).flatMap(f=>f.field).filter(m=>m.face&&m.key).map(m=>requestArt(m.key,w<960)))
   const draw=()=>s.render(1/30,{...state,angle,previewTime:1.8,distance:131})
-  draw()
+  draw();await s.flush()
   for(const k in tally)delete tally[k]
   s.root.traverse(o=>{
    if(!o.geometry||o.userData.audit)return
@@ -85,8 +85,8 @@ for(const [w,h] of [[1280,720],[916,412],[1024,768]]){
     if(o.isMesh)a.tris+=(args[5]?.count??g.index?.count??g.attributes.position.count)*(o.isInstancedMesh?o.count:1)/3
    }
   })
-  draw()
-  const {boxes,vanish}=s.composition('y',angle)
+  draw();await s.flush()
+  const {boxes,vanish,road}=s.composition('y',angle)
   const units=Object.keys(boxes).filter(k=>k.startsWith('unit'))
   const bounds={...boxes,actions:[w<960?.753:.79,h<580?.21:.19,.99,.74],info:reference[angle].info,hand:[0,.77,1,1],top:[0,0,1,.12]}
   const hits={}
@@ -99,7 +99,7 @@ for(const [w,h] of [[1280,720],[916,412],[1024,768]]){
   }
   const f=Object.fromEntries(Object.entries(boxes).filter(([k])=>/face/i.test(k)))
   assert(Object.values(f).flat().every(Number.isFinite))
-  results.push({w,h,count,angle,boxes,vanish,hits,tally:structuredClone(tally),calls:s.renderer.info.render.calls,tris:s.renderer.info.render.triangles})
+  results.push({w,h,count,angle,boxes,vanish,road,hits,tally:structuredClone(tally),calls:s.renderer.info.render.calls,tris:s.renderer.info.render.triangles})
   console.log(w,count,angle,units.length,JSON.stringify(hits,(_,v)=>typeof v==='number'?+v.toFixed(1):v))
   if(count===7||!count)fs.writeFileSync(out+'/'+w+'-'+count+angle+'.jpg',c.capture().toBuffer('image/jpeg',94))
  }

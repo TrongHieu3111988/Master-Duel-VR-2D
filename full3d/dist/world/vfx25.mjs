@@ -225,10 +225,10 @@ function aperture(parent,animate){
     float beam=pow(max(0.,cos(angle*24.+5.*t)),10.)*.23+pow(max(0.,cos(angle*8.-3.*t)),28.)*.37;
     float slit=exp2(-58.*abs(d.x+.13*d.y))+.55*exp2(-60.*abs(d.y));
     float flare=1.-smoothstep(.005,.11,abs(t-.603));
-    vec3 c=vec3(.002,.007,.039)+vec3(.005,.046,.114)*(.52+r+beam);
-    c+=vec3(.11,.93,.62)*(engraved+rib*.44+beam*.29+slit*flare)*power;
-    c+=vec3(.49,.94,1.)*(.27+flare*1.14)*exp2(-3.*r)*power;
-    gl_FragColor=vec4(c,fade*.94*smoothstep(-.88,-.45,d.y));
+    vec3 c=vec3(.002,.006,.023)+vec3(.009,.037,.109)*(.22+r*r+beam);
+    c+=vec3(.11,.93,.62)*(engraved*.85+rib*.28+smoothstep(.34,.66,r)*(beam*.29+slit*flare))*power;
+    c+=vec3(.49,.94,1.)*(.09+flare*.83)*exp2(-13.*abs(r-.52))*power;
+    gl_FragColor=vec4(c,fade*.98*smoothstep(-.88,-.45,d.y));
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
   }`
