@@ -171,6 +171,7 @@ export function manager(stage,settings={}){
   const h=Math.tan(cam.fov*Math.PI/360),w=h*cam.aspect
   const locate=(x,y,z)=>V(x*w*z,y*h*z,-z).applyMatrix4(transform)
   const heroPos=locate(.197,.276,10.1)
+  const signature=major&&e.kind==='synchro'
   const fly=major?ramp(.12,.32,p)*(1-ramp(.835,.997,p)):0
   // Account for camera travel and pose drift between slot allocations.
   const blocked=[],labels=[]
@@ -234,7 +235,7 @@ export function manager(stage,settings={}){
     let size=Math.min(span,w*slot.depth*slot.w/m.width,h*slot.depth*slot.h/m.height)*rec.scale
     size*=hero?1+.007*Math.cos(phase)*motion:.94
     const pos=locate(slot.x+rec.offset[0],slot.y+bob+rec.offset[1],slot.depth+.121*Math.sin(phase*.87)*motion)
-    let open=active?(major?ramp(.505,.604,p):ramp(0,.45,p)):1
+    let open=active?(major?signature?ramp(.599,.648,p):ramp(.505,.604,p):ramp(0,.45,p)):1
     let roll=(c.position==='defense'?-.105:0),energy=pulse+hit
     if(material>=0){
      const u=ramp(.21,.485,p),n=materials.length
@@ -243,25 +244,25 @@ export function manager(stage,settings={}){
      if(e.kind==='synchro'){
       const [x,y]=materialSocket(material,n)
       pos.lerp(locate(x,y,10.1),ramp(.145,.225,p))
-      pos.lerp(locate(.197,.27,10.1),ramp(.29,.39,p))
+      pos.lerp(locate(.197,.27,10.1),ramp(.302,.405,p))
      }else if(e.kind==='ritual')pos.lerp(locate(.19+radius*Math.sin(angle),.02+u*.49,10),u)
      else if(e.kind==='link')pos.lerp(locate(.2+radius*Math.sign(Math.cos(angle)),.28+radius*Math.sign(Math.sin(angle)),10),u)
      else
      pos.lerp(locate(.197+radius*Math.cos(angle),.276+radius*Math.sin(angle)*.7,9.7),ramp(0,.52,u))
      size*=1+.25*Math.sin(u*Math.PI)-.62*u
-     open=1-(e.kind==='synchro'?ramp(.29,.39,p):ramp(.265,.49,p));energy=.48+u
+     open=1-(e.kind==='synchro'?ramp(.302,.405,p):ramp(.265,.49,p));energy=.48+u
     }else if(active&&major){
      const n=subjects.length,wide=rec.cut==='wide'||m.width/m.height>2.7
      // The projection travels out of the tunnel, holds, then docks in its own zone.
-     const drive=ramp(.51,.64,p),settle=ramp(.72,.84,p)
+     const drive=signature?ramp(.615,.694,p):ramp(.51,.64,p),settle=ramp(.733,.855,p)
      const fromDepth=14.8-7.45*drive+1.27*settle
-     const peak=Math.exp(-(((p-.646)/.04)**2))
-     const heroX=.224+(index-(n-1)/2)*1.07/n
-     const spot=locate(heroX+.061*(1-drive)-.041*settle,.284+.112*(1-drive)-.028*settle,fromDepth)
+     const peak=Math.exp(-(((p-(signature?.699:.646))/.029)**2))
+     const heroX=(signature?.197:.224)+(index-(n-1)/2)*1.07/n
+     const spot=locate(heroX+.061*(1-drive)-.041*settle,.277+.066*(1-drive)-.038*settle,fromDepth)
      pos.lerp(spot,fly)
-     const limit=m.loaded?(wide?1.205:rec.cut==='small'?.69:1.05):.54
-     const frame=Math.min(limit*w*fromDepth/(m.width*n),.935*h*fromDepth/m.height)
-     size=T.MathUtils.lerp(size,frame*(.56+.426*drive+.05*peak-.09*settle),fly)
+     const limit=m.loaded?(wide?(signature?1.31:1.205):rec.cut==='small'?.69:1.05):.54
+     const frame=Math.min(limit*w*fromDepth/(m.width*n),(signature?1.063:.935)*h*fromDepth/m.height)
+     size=T.MathUtils.lerp(size,frame*(.56+.426*drive+.058*peak-.048*settle),fly)
      roll*=1-fly;energy=.2*Math.sin(open*Math.PI)
     }else if(major)size*=1-.72*fly
     if(gone===c){open=1-ramp(.05,.98,p);roll+=e.reason==='banish'?p*.54:0;energy=p}
@@ -282,7 +283,7 @@ export function manager(stage,settings={}){
     obj.position.copy(pos);obj.quaternion.copy(q);obj.rotateZ(roll)
     obj.scale.setScalar(Math.max(.0001,size))
     obj.userData={slot:c.zone,owner:seat,card:c.face?c.key:null}
-    m.update(t,open,energy*(fx?.flash??.8),{silhouette:active&&major&&m.loaded?1-ramp(.574,.642,p):0,dissolve:gone===c||material>=0,far:!active&&slot.depth>11,compact:units.length>1&&!active&&material<0,reduce:settings.reduce,opacity:major&&!active?material<0?1-ramp(.01,.065,p)*(1-ramp(.87,1,p)):ramp(.172,.214,p):1})
+    m.update(t,open,energy*(fx?.flash??.8),{silhouette:active&&major&&m.loaded?1-(signature?ramp(.664,.697,p):ramp(.574,.642,p)):0,dissolve:gone===c||material>=0,far:!active&&slot.depth>11,compact:units.length>1&&!active&&material<0,reduce:settings.reduce,opacity:major&&!active?material<0?1-ramp(.01,.065,p)*(1-ramp(.87,1,p)):ramp(.225,.263,p):1})
     if(obj.visible){
      const rect=[2,2,-2,-2]
      for(const x of [-.5,.5])for(const y of [-.5,.5])extend(rect,project(m.plane.localToWorld(V(x,y,0)),cam))
@@ -297,12 +298,16 @@ export function manager(stage,settings={}){
   const rank=v=>4*+v.hero+2*+v.priority+ +v.art
   for(const item of labels.sort((a,b)=>rank(b)-rank(a))){
    const {obj,rect,art,hero,priority,m}=item
-   const intersects=r=>blocked.some((box,i)=>(!art||i%2===0)&&overlap(box,r)>0)||used.some(other=>overlap(other,r)>0)
+   const intersects=r=>blocked.some(box=>overlap(box,r)>0)||used.some(other=>overlap(other,r)>0)
    // Hero artwork has its own framed camera. Keep the player-visible
    // material transformation clear while the rest of the field fades.
    const cinematic=major&&p>.125&&p<.884
    let dest=rect
-   if(!(hero&&art&&cinematic)&&intersects(rect)){
+   const busy=intersects(rect)
+   // Hold clearances briefly when banks oscillate near the safe boundary.
+   if(busy)m.hold=t+.16
+   const release=m.alternate&&delta>0&&delta<.16&&!settings.cut&&!settings.reduce
+   if(!(hero&&art&&cinematic)&&(busy||release)){
     const ww=rect[2]-rect[0],hh=rect[3]-rect[1]
     const cx=(rect[2]+rect[0])/2,cy=(rect[3]+rect[1])/2
     let best=Infinity
@@ -313,7 +318,12 @@ export function manager(stage,settings={}){
      const r=[x-ww/2,y-hh/2,x+ww/2,y+hh/2]
      if(!intersects(r)){best=cost;dest=r}
     }
-    if(m.alternate)consider(...m.alternate,.014)
+    if(release&&!busy){
+     const f=t<m.hold?0:1-Math.exp(-delta*15)
+     const [x,y]=m.alternate
+     if(Math.hypot(cx-x,cy-y)>.003)consider(x+(cx-x)*f,y+(cy-y)*f,1)
+     if(!dest){m.alternate=null;used.push(rect);continue}
+    }else if(m.alternate)consider(...m.alternate,.014)
     for(const y of [.132+hh/2,.201,.234,.27,.31,.37,.45,.56,.65]){
      for(let j=0;j<=16;j++)consider(.20+ww/2+(.545-ww)*j/16,y,0)
     }
@@ -345,6 +355,8 @@ export function manager(stage,settings={}){
     fxRoot.visible=!!focus&&p<.85
    }else{
     const scale=major?Math.min(h*10.1/3.43,w*10.1/5.54):.49
+    fxRoot.userData.halfWidth=w*10.1/scale
+    fxRoot.userData.halfHeight=h*10.1/scale
     fxRoot.scale.setScalar(Math.max(.001,scale*ramp(0,.11,p)*(1-ramp(.82,.994,p))))
    }
    light.color.setHex(fxColor(e.kind,e.player));light.position.copy(fxRoot.position).add(V(0,.05,1.14).applyQuaternion(q))

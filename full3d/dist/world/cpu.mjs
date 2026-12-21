@@ -11,7 +11,8 @@ export function softwareRenderer(canvas){
   if(!im?.width)return
   if(!cache.has(im)){
    const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d')
-   g.drawImage(im,0,0);cache.set(im,{w:c.width,h:c.height,flip:map.flipY,data:new Uint32Array(g.getImageData(0,0,c.width,c.height).data.buffer)})
+   if(im instanceof ImageData)g.putImageData(im,0,0);else g.drawImage(im,0,0)
+   cache.set(im,{w:c.width,h:c.height,flip:map.flipY,data:new Uint32Array(g.getImageData(0,0,c.width,c.height).data.buffer)})
   }
   return cache.get(im)
  }
@@ -22,6 +23,7 @@ export function softwareRenderer(canvas){
   if(!A||material.opacity<.5)return
   if(A.count*6>xy.length)xy=new Float32Array(A.count*6)
   const M=mvp.multiplyMatrices(proj,matrix).elements,t=U&&material.map?tex(material.map):null
+  const attr=material.vertexColors&&geo.attributes.color
   const col=override??material.color?.getHex()??0x181836
   const rgb=0xff000000|(col&255)<<16|(col&65280)|col>>16
   for(let i=0;i<A.count;i++){
@@ -43,7 +45,12 @@ export function softwareRenderer(canvas){
    const u0=ey/det,v0=-dy/det
    triangles++
    const power=t||material.isMeshBasicMaterial?1:.69+.31*Math.abs(Math.cos(i*.94))
-   const shade=power===1?rgb:0xff000000|(((rgb>>16&255)*power)|0)<<16|(((rgb>>8&255)*power)|0)<<8|((rgb&255)*power)|0
+   let face=rgb
+   if(attr&&!t&&override===undefined){
+    const color=tint.fromBufferAttribute(attr,a/6).multiply(material.color).getHex()
+    face=0xff000000|(color&255)<<16|(color&65280)|color>>16
+   }
+   const shade=power===1?face:0xff000000|(((face>>16&255)*power)|0)<<16|(((face>>8&255)*power)|0)<<8|((face&255)*power)|0
    for(let Y=top;Y<=bot;Y++){
     let u=((left-x)*ey-(Y-y)*ex)/det,v=((Y-y)*dx-(left-x)*dy)/det,at=Y*W+left
     for(let X=left;X<=right;X++,u+=u0,v+=v0,at++){
@@ -55,9 +62,17 @@ export function softwareRenderer(canvas){
      if(t){
       const tx=(xy[a+3]*f+xy[b+3]*u+xy[c+3]*v)/iz,ty=(xy[a+4]*f+xy[b+4]*u+xy[c+4]*v)/iz
       value=t.data[Math.floor((ty-Math.floor(ty))*t.h)*t.w+Math.floor((tx-Math.floor(tx))*t.w)]
-      if((value>>>24)<86)continue
+      if((value>>>24)<(material.userData.cpuVfx?174:86))continue
       const mask=material.userData.prism
       if(mask&&1-ty>mask.reveal.value)continue
+      if(mask?.silhouette.value>.5){
+       // A two-texel outline separates the dark silhouette from the unlit fallback sky.
+       const u=Math.floor((tx-Math.floor(tx))*t.w),v=Math.floor((ty-Math.floor(ty))*t.h),at=v*t.w+u
+       const border=u<2||u>=t.w-2||v<2||v>=t.h-2||(t.data[at-2]>>>24)<86||(t.data[at+2]>>>24)<86||
+        (t.data[at-2*t.w]>>>24)<86||(t.data[at+2*t.w]>>>24)<86
+       value=border?0xffedffb5:0xff75331b
+      }
+      if(material.userData.cpuTint)value=material.userData.cpuTint
      }
      z[at]=iz;pix[at]=value
     }
@@ -71,7 +86,7 @@ export function softwareRenderer(canvas){
   proj.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)
   const frustum=new T.Frustum().setFromProjectionMatrix(proj),bound=new T.Sphere
   scene.traverseVisible(o=>{
-   if(!o.isMesh||o.material.isShaderMaterial||o.material.transparent&&!o.isSkinnedMesh&&!o.material.userData.prism)return
+   if(!o.isMesh||o.material.isShaderMaterial||o.material.transparent&&!o.isSkinnedMesh&&!o.material.userData.prism&&!o.material.userData.cpuVfx)return
    if(o.isInstancedMesh){
     for(let j=0;j<o.count;j++){
      o.getMatrixAt(j,imat);combined.multiplyMatrices(o.matrixWorld,imat);tmp.setFromMatrixPosition(combined)

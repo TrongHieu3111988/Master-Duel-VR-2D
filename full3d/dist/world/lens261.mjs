@@ -2,7 +2,7 @@ import {T,V} from './parts.mjs'
 import {project} from './framing26.mjs'
 export const presets={
  A:{range:1,fov:36,track:0,rise:0,yaw:18.25,pitch:5.23,roll:0,aim:0,lane:-.41,rival:.62},
- B:{range:1,fov:33,track:.24,rise:0,yaw:1.14,pitch:4.44,roll:0,aim:0,lane:-1.46,rival:.94}
+ B:{range:.926,fov:33,track:.331,rise:-.048,yaw:1.14,pitch:4.44,roll:0,aim:0,lane:-1.46,rival:.94}
 }
 export const fields=[
  ['range','Distance',.85,1.5,.01],['fov','FOV °',25,54,.1],['track','Track',-.8,.8,.01],['rise','Height',-.45,.75,.01],

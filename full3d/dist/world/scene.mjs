@@ -71,9 +71,17 @@ export function scene(canvas,w,h,settings,loader=async file=>(await new GLTFLoad
   }
   camera.updateProjectionMatrix()
   camera.position.copy(C.applyQuaternion(k.q).add(k.p));camera.up.copy(k.Y);camera.lookAt(L.applyQuaternion(k.q).add(k.p));if(track)camera.rotateZ(T.MathUtils.lerp(rig.A.roll,rig.B.roll,b)*Math.PI/180);camera.updateMatrixWorld()
+  // Presentation-only HUD anchor in viewport units. Core event data stays immutable.
+  if(fx?.event.type==='activate'){
+   const hand=riders[fx.event.player]?.body.getObjectByName('Character1_LeftHand')
+   if(hand){
+    const p=hand.getWorldPosition(V()).project(camera)
+    if(Math.abs(p.x)<1&&Math.abs(p.y)<1&&Math.abs(p.z)<1)fx.palm=[720*(1+p.x),405*(1-p.y)]
+   }
+  }
   updateFx(Tm,fx?.event.type==="attack-impact"&&state.before?state.before:view,fx,b,lead,camera,state.before,riders)
   station?.update(Tm,camera,dist,settings.quality)
-  tick(Tm,camera,intensity*(fx?.flash??.8)*(.42+.58*Math.exp(-((cut-.613)**2)/.013)),fxColor(fx?.event.kind,fx?.event.player),riders,settings.quality)
+  tick(Tm,camera,intensity*(fx?.flash??.8)*(.42+.58*Math.exp(-((cut-(fx?.event.kind==="synchro"?.69:.613))**2)/.013)),fxColor(fx?.event.kind,fx?.event.player),riders,settings.quality)
   if(post)post.render(root,camera,fx,dpr)
   else renderer.render(root,camera)
   if(settings.quality&&settings.quality!=='Auto'&&!settings.cpu){

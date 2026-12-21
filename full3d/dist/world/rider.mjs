@@ -1,7 +1,9 @@
+import {bindEyes} from './expression25.mjs'
 import {brakes,duct} from './cycle251.mjs'
 import {refineProfile} from './portrait251.mjs'
 import {facePose,keyPose,racingMaterial,sweptHair,roadFinish} from './acting.mjs'
 import {T,V,tau,group,mesh,flat,coat,ball,ring,rod,panel,glow,haloTex} from './parts.mjs'
+export const gripZ=.294
 const X=V(1,0,0),world=o=>o.getWorldPosition(V())
 function turn(b,q){
  let p=b.parent.getWorldQuaternion(new T.Quaternion)
@@ -18,6 +20,8 @@ function limb(a,b,c,t,pole){
  point(a,b,elbow);point(b,c,t)
 }
 import {bindDigits,articulate} from './glove25.mjs'
+// Seat datum shared by the production solver, contact guides and QA.
+export const saddle=id=>V(0,.88,id==='y'?-.274:-.289)
 export function rig(model,id,mount){
  const controls=()=>mount.userData.performance25||mount.parent?.userData.performance25||{}
  const original=controls().original
@@ -34,8 +38,9 @@ export function rig(model,id,mount){
   if(id==='a'&&!original&&o.name==='head_Def')refineProfile(o)
   if(o.isMesh){o.frustumCulled=false;o.material=racingMaterial(o)}
  })
+ const gaze=original?null:bindEyes(model,id)
  const hips=bone('Hips'),head=bone('Head'),spine=bone('Spine')
- model.position.add(V(0,.88,-.20).sub(world(hips)))
+ model.position.add(saddle(id).sub(world(hips)))
  if(id==='a'&&!original)sweptHair(head)
  mount.add(rider)
  const wristGrips=id==='a'?[-.03181,-.70639,.03181,.70639]:[-.3067,-.68294,.32117,.57998]
@@ -75,9 +80,7 @@ export function rig(model,id,mount){
    o.rotateX((i===0?.77:.068)*s.rush+(.024+.068*s.rush)*Math.cos(t*6-i*1.22)+.055+.05*s.stamp)
    o.rotateY((.045+.065*s.rush)*Math.sin(t*4-i*.7)-s.bank*.14-s.twist*.29*Math.sin(progress*5-i*.38))
   }
-  const fixate=T.MathUtils.smoothstep(progress,.015,.12)*(1-T.MathUtils.smoothstep(progress,.58,.85))
-  const gazeX=-s.look*.31+.008*Math.sin(t*3.6)+s.side*(.116*s.focus-.087*s.stamp)-.048*s.hit*fixate,gazeY=-.081*s.stamp-.027*s.down+.122*s.focus
-  for(const eye of [bone('LeftEye'),bone('RightEye')])if(eye){eye.rotateY(gazeX);eye.rotateX(gazeY)}
+  gaze?.(t,s,controls(),blend)
   // Bounded phase offsets are independent of refresh rate and remain seekable in Studio.
   for(const [i,b] of fringe.entries()){
    b.rotateX(.035*Math.sin(7*t+i*.9)+s.stamp*.05+s.twist*.15)
@@ -93,7 +96,7 @@ export function rig(model,id,mount){
    const free=sign===s.side?s.stretch:0
    const target=(sign===s.side?s.wrist:s.contact).clone();target.x*=sign
    const hand=B('Hand')
-   limb(B('Arm'),B('ForeArm'),hand,rider.localToWorld(target),V(sign*(id==='y'?1.64-.83*free:.72),id==='y'?-.36-.66*free:-1,-.56).applyQuaternion(baseQ))
+   limb(B('Arm'),B('ForeArm'),hand,rider.localToWorld(target),V(sign*((id==='y'?.61:.47)+.23*free),-.27-.72*free,-.67).applyQuaternion(baseQ))
    // Swing off the grip into the forearm line. Avoid a discontinuous half-turn
    // by interpolating in the vehicle frame rather than flipping between Euler poses.
    const pivot=new T.Quaternion().setFromEuler(new T.Euler(
@@ -126,7 +129,7 @@ export function rig(model,id,mount){
  }
 }
 // Shaft placement follows the boot sole, even when swapping bike liveries.
-export const footpeg=id=>id==='a'?[.2159,-.240]:[.2233,-.225]
+export const footpeg=id=>id==='a'?[.2154,-.230]:[.2227,-.250]
 export function bike(parent,id,alt=false){
  let base=group(parent),body=group(base),wheels=[]
  const white=(id==='y')!==alt, neon=white?0x00f8ff:0xd648ff,trim=white?0xd90e35:0x8031c9
@@ -250,7 +253,7 @@ export function bike(parent,id,alt=false){
 // Double-shell fairing. Each half is authored in X (out), Y (up), Z (forward).
 function coachwork(o,white,id,{armor,black,light,stripe,steel,glass,core,tail,tire,neon}){
  ball(o,black,0,.525,0,.214,.224,.395)
- ball(o,tire,0,id==='y'?.689:.6905,-.22,.164,.048,.29)
+ ball(o,tire,0,id==='y'?.689:.6905,-.264,.164,.048,.29)
  ball(o,armor,0,.805,.14,.20,.14,.26)
  for(let s of [-1,1]){
   const side=([x,y,z])=>[s*x,y,z],face=(m,...v)=>panel(o,m,...v.map(side))
@@ -326,16 +329,16 @@ function coachwork(o,white,id,{armor,black,light,stripe,steel,glass,core,tail,ti
   face(stripe,[.212,.773,-.388],[.216,.71,-.456],[.211,.627,-.319])
   edge(light,[.219,.676,-.411],[.227,.754,-.306])
   // Subframe, seat and upswept pillion cover
-  const N=[.207,.817,-.407],Q=[.157,.969,-.841],O=[0,.998,-.967],P=[.232,.908,-.711],I=[.165,.814,-.798]
-  face(armor,N,P,Q,[.137,.861,-.385])
+  const N=[.207,.817,-.465],Q=[.157,.969,-.841],O=[0,.998,-.967],P=[.232,.908,-.711],I=[.165,.814,-.798]
+  face(armor,N,P,Q,[.137,.861,-.444])
   face(armor,[.194,.725,-.239],[.225,.744,-.495],P,N)
   face(black,[.173,.626,-.3],[.161,.72,-.58],[.225,.744,-.495],[.194,.725,-.239])
   face(black,[.225,.744,-.495],I,P)
   face(stripe,[.229,.771,-.466],[.228,.871,-.623],[.213,.793,-.33])
   edge(light,[.228,.767,-.489],I)
-  face(armor,[.137,.861,-.385],Q,O,[0,.866,-.343])
+  face(armor,[.137,.861,-.444],Q,O,[0,.866,-.408])
   face(stripe,N,I,P);face(black,I,O,Q,P)
-  face(black,[0,.798,-.348],[0,.84,-.878],I,N)
+  face(black,[0,.798,-.413],[0,.84,-.878],I,N)
   face(stripe,[.03,.986,-.937],[.142,.965,-.829],[.079,.923,-.599])
   face(tail,[0,.924,-.974],Q,[.16,.918,-.895],[0,.86,-.946])
   face(black,[0,.862,-.947],[.16,.917,-.895],I,[0,.84,-.878])
@@ -355,15 +358,15 @@ function coachwork(o,white,id,{armor,black,light,stripe,steel,glass,core,tail,ti
    face(armor,P,Q,fin);face(stripe,I,P,fin);edge(light,P,fin,.008)
   }
   pipe(steel,[.182,.538,-.098],[.163,.792,-.6],.02)
-  pipe(black,[.16,1.019,.26],[.37,1.019,.26],id==='y'?.026:.018,id==='y'?.026:.018,24)
-  pipe(steel,[.16,1.015,.267],[.135,.91,.408],.025)
-  pipe(black,[.16,1.019,.26],[.194,1.019,.26],.04)
-  pipe(steel,[.194,1.019,.26],[.218,1.019,.26],.036)
-  pipe(steel,[.18,1.019,.263],[.287,1.017,.34],.009)
-  pipe(steel,[.287,1.017,.34],[.369,1.012,.336],.008)
+  pipe(black,[.16,1.019,gripZ],[.37,1.019,gripZ],id==='y'?.026:.018,id==='y'?.026:.018,24)
+  pipe(steel,[.16,1.015,gripZ+.007],[.135,.91,.408],.025)
+  pipe(black,[.16,1.019,gripZ],[.194,1.019,gripZ],.04)
+  pipe(steel,[.194,1.019,gripZ],[.218,1.019,gripZ],.036)
+  pipe(steel,[.18,1.019,gripZ+.003],[.287,1.017,gripZ+.08],.009)
+  pipe(steel,[.287,1.017,gripZ+.08],[.369,1.012,gripZ+.076],.008)
   // Recessed switch cap with an insulated bezel. Keep the gripping
   // surface cylindrical across the full span used by the IK checks.
-  const cap=(mat,x,X,r,R=r,n=20)=>pipe(mat,[x,1.019,.26],[X,1.019,.26],r*(id==="a"?.78:1),R*(id==="a"?.78:1),n)
+  const cap=(mat,x,X,r,R=r,n=20)=>pipe(mat,[x,1.019,gripZ],[X,1.019,gripZ],r*(id==="a"?.78:1),R*(id==="a"?.78:1),n)
   cap(steel,.37,.378,.029,.031)
   cap(light,.378,.381,.0305)
   cap(black,.381,.387,.0305,.026)

@@ -232,9 +232,9 @@ export function hud(g,images,state){
     label(d.name,39,680,31,accent,'left',445,true)
     g.restore()
    }
-   const shift=fx.major?(1-ramp(.565,.684,t))*93:0
+   const shift=fx.major?(1-ramp(.626,.716,t))*93:0
    g.save();g.translate(shift+240,0);g.scale(.8333,1)
-   g.globalAlpha*=fx.major?ramp(.55,.68,t):1
+   g.globalAlpha*=fx.major?ramp(.657,.718,t):1
    line([914,766,967,655,1420,655,1367,766],accent,2,gradient(935,0,1399,0,'#0d1a43ee','#03081bf5','#1c1740dd'))
    line([944,729,1386,729],accent+'96',1.6)
    line([1390,737,1416,681],accent,5)
@@ -265,8 +265,10 @@ export function hud(g,images,state){
     label(names[p].toUpperCase(),734,403,34,accent,'left',339)
     g.restore()
    }else if(event.type==='activate'&&event.key&&d){
-    const u=ramp(.01,.28,t),q=ramp(.8,1,t)
-    g.save();g.translate(720,376+(1-u)*340-q*131);g.rotate((1-u)*-.24)
+    const u=ramp(.19,.512,t),q=ramp(.8,1,t),[x,y]=fx.palm||[720,716]
+    g.save();g.globalAlpha*=ramp(.055,.17,t)
+    g.translate(x+(720-x)*u,y+(376-y)*u-84*Math.sin(u*Math.PI)-q*131)
+    g.rotate((1-u)*-.24);g.scale(.24+.76*u,.24+.76*u)
     panel(-116,-132,232,222,accent);art(g,images.atlas,event.key,-100,-117,200,162)
     label('CHAIN   '+event.chain,0,75,22,accent,'center',204,true)
     panel(-243,96,486,57,accent);label(d.name,0,134,30,white,'center',460)

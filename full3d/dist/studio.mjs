@@ -1,3 +1,4 @@
+import {sound} from './sound.mjs'
 import {inspection,expressions,vowels,joints} from './inspect25.mjs'
 import {entity,record,placement} from './world/artwork.mjs'
 import {softwareRenderer} from './world/cpu.mjs'
@@ -12,7 +13,7 @@ import {cards} from './core/presentation.mjs'
 import {names,queue} from './core/display.mjs'
 
 const riding={ride:'Riding idle',acceleration:'Acceleration',brake:'Braking',corner:'Cornering'}
-const actions={...riding,start:'Starting grid',select:'Select card',normal:'Normal summon',special:'Special summon',spell:'Spell',trap:'Trap',chain:'Chain response',turn:'Turn transition',draw:'Draw',activate:'Activation',synchro:'Synchro',fusion:'Fusion',xyz:'Xyz',ritual:'Ritual',pendulum:'Pendulum',link:'Link',attack:'Attack command',negate:'Negation',damage:'Impact',victory:'Victory',defeat:'Defeat'}
+const actions={...riding,start:'Starting grid',select:'Select card',normal:'Normal summon',special:'Special summon',spell:'Spell',trap:'Trap',handtrap:'Hand trap',chain:'Chain response',turn:'Turn transition',draw:'Draw',activate:'Activation',synchro:'Synchro',fusion:'Fusion',xyz:'Xyz',ritual:'Ritual',pendulum:'Pendulum',link:'Link',attack:'Attack command',negate:'Negation',damage:'Impact',victory:'Victory',defeat:'Defeat'}
 const duration=action=>action==='ride'?4:action in riding?3:action==='draw'?1.5:2.6
 const clamp=T.MathUtils.clamp
 const lightPlans={
@@ -127,7 +128,7 @@ export function createStudio(canvas,width,height,load=loadFile){
   tools.clear();lastError=null
   if(rider){
    const performance=unit.body.userData.performance25
-   Object.assign(performance,{expression:options.expression||'auto',viseme:options.viseme||'auto',strength:options.strength??1})
+   Object.assign(performance,{eyeTarget:options.eyeTarget||'auto',expression:options.expression||'auto',viseme:options.viseme||'auto',strength:options.strength??1})
    const speed=action==='acceleration'?4+55*p:action==='brake'?59*(1-p):36
    const bank=action==='corner'?Math.sin(p*2*Math.PI)*.37:0,pose=action in riding?0:s
    unit.update(t,0,speed,bank,pose,action,p)
@@ -143,7 +144,7 @@ export function createStudio(canvas,width,height,load=loadFile){
   const face=frame==='face'&&head&&model.visible!==false
   const target=face?head.getWorldPosition(V()):V(0,rider?(model.visible?.68:.49):1.2,0)
   if(face&&rider){target.y+=.095;target.z+=.04}
-  const detail=rider&&({grip:[.29,1.032,.259,.49],boot:[.254,.298,-.232,.61],fork:[.12,.39,.743,1.09]})[frame]
+  const detail=rider&&({grip:[.29,1.032,.293,.49],boot:[.254,.298,-.232,.61],fork:[.12,.39,.743,1.09]})[frame]
   if(detail)unit.body.localToWorld(target.set(...detail.slice(0,3)))
   const wide=clamp(1/camera.aspect,.6,3)
   const dist=zoom*(detail?detail[3]*Math.max(1,wide):face?(hero?4.3:1.04)*Math.max(1,wide):rider?Math.max(4.25,4.45*wide):Math.max(5.16,6.2*wide))
@@ -209,7 +210,7 @@ async function getArt(){
 }
 function start(){
  const canvas=$('studio'),viewport=$('viewport'),clip=$('animation'),range=$('scrub')
- for(const [id,names] of [['expression',expressions],['viseme',vowels],['bone',joints]]){
+ for(const [id,names] of [['expression',expressions],['viseme',vowels],['gaze',['auto','road','card','opponent','materials','hologram','attack','left','right','up','down']],['bone',joints]]){
   choices($(id),Object.fromEntries(names.map(k=>[k,k.charAt(0).toUpperCase()+k.slice(1)])))
  }
  $('bone').value='LeftHand'
@@ -222,9 +223,22 @@ function start(){
   studio.resize(width,height);world?.resize(width,height);dirty=true
  }
  new ResizeObserver(resize).observe(viewport);resize()
+ const review=sound({music:0,ambience:0,sfx:.55})
+ function syncScore(){
+  review.skip()
+  if(sample&&playing&&$('score').checked){
+   review.start()
+   review.play(sample.fx.event,sample.fx.duration/(+$('speed').value||1),elapsed/frames)
+  }
+ }
+ $('score').onchange=syncScore
+ $('speed').addEventListener('change',syncScore)
+ $('shot').onchange=()=>{play(false);elapsed=frames*+$('shot').value;dirty=true}
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&sample)play(false)})
  function play(value){
   playing=value
   if(playing&&elapsed>=frames)elapsed=0
+  syncScore()
   $('play').textContent=playing?'Pause':'Play'
  }
  function timeline(seconds){
@@ -275,7 +289,7 @@ function start(){
   for(const el of ['views','subject','caption','studio'])show(el,!preview)
   for(const el of ['simulation','preview'])show(el,preview)
   show('riders',rider);show('monsters',mode==='monster');show('levels',mode==='monster'&&!!record($('monster').value).full);$('plate').hidden=true
-  ready=false;sample=null;show('overlay',false)
+  review.skip();ready=false;sample=null;show('overlay',false)
   for(const el of [canvas,$('preview')])el.style.visibility='hidden'
   status(preview?'Simulating legal turns…':'Loading model…')
   try{
@@ -352,7 +366,7 @@ function start(){
  $('source').onchange=()=>select(true)
  for(const id of ['key','rim','lights'])$(id).oninput=()=>{studio.lighting($('lights').value,+$('key').value,+$('rim').value);dirty=true}
  $('pass').onchange=()=>{$('material').value='';refresh()}
- for(const id of ['bone','material','expression','viseme','strength','contact'])$(id).oninput=()=>{dirty=true}
+ for(const id of ['bone','material','expression','viseme','gaze','strength','contact'])$(id).oninput=()=>{dirty=true}
  clip.onchange=()=>{clips();play(true)}
  $('play').onclick=()=>play(!playing)
  $('loop').onclick=e=>e.currentTarget.setAttribute('aria-pressed',String(loop=!loop))
@@ -379,9 +393,9 @@ function start(){
   const actual=(now-lastTime)/1000,dt=Math.min(.133,actual);lastTime=now
   if(!ready||document.hidden||(!playing&&!dirty))return
   const delta=playing?dt*+$('speed').value:0
-  elapsed+=delta*30
+  elapsed=sample&&playing&&$('score').checked?review.progress((elapsed+delta*30)/frames)*frames:elapsed+delta*30
   if(elapsed>=frames&&playing){
-   if(loop)elapsed%=frames
+   if(loop){elapsed%=frames;syncScore()}
    else {elapsed=frames;play(false)}
   }
   range.value=Math.floor(elapsed)
@@ -397,7 +411,7 @@ function start(){
    }else{
     studio.draw(clip.value,p,{seat:$('side').value,pivot:[+$('px').value,+$('py').value],scale:+$('size').value,
       pass:$('pass').value,wire:$('wire').checked,focus:$('material').value,joint:$('bone').value,contacts:$('contact').checked,
-      expression:$('expression').value,viseme:$('viseme').value,strength:+$('strength').value})
+      eyeTarget:$('gaze').value,expression:$('expression').value,viseme:$('viseme').value,strength:+$('strength').value})
     const errors=studio.contacts()
     show('errors',!!errors)
     if(errors)$('errors').textContent='IK error (mm)   '+Object.entries(errors).map(([name,v])=>name+' '+v).join('   ·   ')

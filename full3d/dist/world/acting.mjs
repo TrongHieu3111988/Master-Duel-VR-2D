@@ -11,7 +11,8 @@ const paths={
  special:[[.17,.28,1.14,.25],[.41,.43,1.29,.11],[.58,.21,1.46,.15],[.76,.28,1.4,.24],[.89,.25,1.21,.27]],
  draw:[[.25,.16,1.05,.39],[.56,.31,1.24,.18],[.85,.42,1.16,.24]],
  activate:[[.15,.24,1.18,.26],[.26,.12,1.24,.29],[.40,.20,1.35,.22],[.54,.51,1.30,.27],[.66,.47,1.27,.30],[.83,.32,1.20,.24]],
- synchro:[[.08,.23,1.18,.24],[.16,.13,1.27,.20],[.24,.31,1.32,.11],[.31,.47,1.42,.15],[.425,.31,1.67,.18],[.50,.30,1.61,.19],[.61,.40,1.47,.29],[.75,.32,1.24,.26]],
+ handtrap:[[.12,.28,1.14,.18],[.24,.14,1.22,.21],[.36,.09,1.38,.12],[.48,.31,1.43,.19],[.54,.445,1.38,.24],[.72,.39,1.29,.20],[.88,.30,1.16,.25]],
+ synchro:[[.045,.275,1.135,.23],[.102,.166,1.20,.24],[.155,.097,1.30,.12],[.195,.21,1.37,.08],[.246,.485,1.52,.135],[.272,.462,1.552,.145],[.323,.426,1.505,.158],[.418,.327,1.616,.125],[.51,.324,1.574,.122],[.615,.395,1.409,.218],[.744,.31,1.219,.22]],
  fusion:[[.18,.45,1.12,.16],[.45,.32,1.44,.15],[.72,.03,1.27,.27],[.87,.19,1.18,.32]],
  xyz:[[.20,.24,1.27,.17],[.53,.48,1.40,.10],[.71,.33,1.16,.30]],
  ritual:[[.23,.13,1.19,.16],[.51,.22,1.52,.10],[.81,.42,1.22,.21]],
@@ -25,7 +26,7 @@ export function keyPose(action,p,pose,t,v,lean,id){
  const path=paths[action]||(['normal','special','flip'].includes(action)?paths.activate:null)
  const g=clamp(pose||0,0,1),rush=clamp(v/70,0,1)
  const side=action==='attack'||action==='draw'?-1:1
- const contact=id==='a'?V(.286,1.066,.196):V(.337,1.071,.165),wrist=contact.clone()
+ const contact=id==='a'?V(.286,1.066,.230):V(.337,1.071,.199),wrist=contact.clone()
  if(path){
   let prev=path[0],next=path.at(-1)
   for(let i=1;i<path.length;i++)if(p<path[i][0]){next=path[i];prev=path[i-1];break}
@@ -50,17 +51,18 @@ export function keyPose(action,p,pose,t,v,lean,id){
  const brake=action==='brake'?g||.5:0
  const inhale=.011*Math.sin(t*2.56)+.004*Math.sin(t*5.12+.55)+rush*.003*Math.sin(t*8.6)
  const impulse=hit*Math.sin(Math.PI*clamp(p*1.6,0,1))
- const tilt=.68+.14*rush+inhale+.11*throttle-.14*brake-.29*effort-.18*impulse+.12*down
- const lift=(id==='a'?-.06:0)-tilt-.08-.14*effort+.17*hit+.42*down+.02*Math.sin(t*3.6)
- const windup=action==='synchro'?smoothstep(p,.04,.18)*(1-smoothstep(p,.18,.34)):0
- const release=action==='synchro'?smoothstep(p,.25,.41)*(1-smoothstep(p,.52,.77)):0
- if(g>0){wrist.z+=g*(.064*windup-.09*release);wrist.x+=g*.046*release}
+ const tilt=(id==='a'?.49:.505)+.093*rush+inhale+.08*throttle-.088*brake+.066*effort-.11*impulse+.12*down
+ const lift=(id==='a'?-.06:0)-tilt-.08-.034*effort+.17*hit+.42*down+.02*Math.sin(t*3.6)
+ const windup=action==='synchro'?smoothstep(p,.018,.117)*(1-smoothstep(p,.154,.234)):0
+ const release=action==='synchro'?smoothstep(p,.16,.255)*(1-smoothstep(p,.49,.73)):0
+ if(g>0){wrist.z+=g*(.064*windup-.048*release);wrist.x+=g*.012*release}
  const stretch=path?smoothstep(g,.01,.84):0
  const sweep=(a,b,c,d)=>smoothstep(p,a,b)*(1-smoothstep(p,c,d))
- const spread=action==='activate'?sweep(.29,.495,.62,.84):action==='negate'?sweep(.13,.30,.45,.69):0
- const handOpen=action==='activate'?.32+.67*spread:action==='negate'?.39+.59*spread:action==='victory'?.07:action==='attack'?.5:action==='draw'?.42:action==='synchro'?1-windup*.9:.9
+ const digital=['activate','chain','handtrap','spell','trap'].includes(action)
+ const spread=digital?sweep(.29,.495,.62,.84):action==='negate'?sweep(.13,.30,.45,.69):0
+ const handOpen=digital?.32+.67*spread:action==='negate'?.39+.59*spread:action==='victory'?.07:action==='attack'?.5:action==='draw'?.42:action==='synchro'?1-windup*.9:.9
  const stamp=action==='synchro'?release:action==='attack'?sweep(.255,.42,.56,.79):spread
- const twist=-side*stretch*(action==='synchro'?.21-.19*windup+.11*release:action==='attack'?.29-.34*(1-stamp):action==='activate'?.10+.20*spread:action==='negate'?.24-.30*spread:.18)
+ const twist=-side*stretch*(action==='synchro'?.21-.19*windup+.065*release:action==='attack'?.29-.34*(1-stamp):digital?.10+.20*spread:action==='negate'?.24-.30*spread:.18)
  const chant=(path&&!['draw','victory','select'].includes(action))?g*(.52+.48*stamp):0
  // Acquire the card ahead of the sweep, then follow the projected energy.
  const focus=path?effort*sweep(.012,.10,.19,.35):0
@@ -69,7 +71,7 @@ export function keyPose(action,p,pose,t,v,lean,id){
  // Anticipate the wrist, then carry the chin through the hit and let it settle.
  const leadIn=effort*Math.exp(-(((p-.122)/.075)**2))
  const recover=effort*Math.sin((p-.29)*11)*smoothstep(p,.25,.4)*(1-smoothstep(p,.48,.81))
- return {rival:id==='a',action,progress:p,wrist,side,contact,tilt:tilt+.084*leadIn-.042*recover,lift:lift+gaze-.082*leadIn+.052*recover+.15*focus-.048*stamp*effort,hit,down,effort,rush,stretch,
+ return {rival:id==='a',action,progress:p,wrist,side,contact,tilt:tilt+.084*leadIn-.021*recover,lift:lift+gaze-.082*leadIn+.052*recover+.15*focus-.048*stamp*effort,hit,down,effort,rush,stretch,
   handOpen,stamp,chant,twist,bank,focus,ear:bank*.6+.05*Math.sin(.99*t)+effort*(.25-.42*p),
   look:scan+bank*.5+.045*Math.sin(.95*t)-side*effort*(.18-.20*stamp)+side*.29*focus,grin:action==='victory'||action==='draw'?g:0}
 }

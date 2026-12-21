@@ -79,7 +79,7 @@ export function summonStage(f,e,col,animate,low=false){
  const core=group(f),flare=glow(core,col,0,0,-.9,6,6,.46)
  const pulse=glow(core,white,0,0,-.12,4,4,.6)
  animate((p,t,brightness)=>{
-  pulse.material.opacity=brightness*.76*Math.exp(-((p-.605)**2)/.002)
+  pulse.material.opacity=brightness*.76*Math.exp(-((p-(k==="synchro"?.69:.605))**2)/.002)
   flare.material.opacity=(.08+.21*brightness)*Math.sin(p*Math.PI)
   core.visible=p>.07
  })

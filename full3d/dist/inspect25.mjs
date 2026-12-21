@@ -1,8 +1,9 @@
+import {saddle} from './world/rider.mjs'
 // Inspection is scoped to this stage. Runtime materials are restored even on shader errors.
 import {T,V} from './world/parts.mjs'
 import {keyPose} from './world/acting.mjs'
 export const expressions=['auto','neutral','focused','confident','determined','triumphant','surprised','concerned','angry','frustrated','shocked','defeated']
-export const vowels=['auto','rest','A','I','U','E','O']
+export const vowels=['auto','rest','A','I','U','E','O','MBP','FV','LTD']
 export const joints=['Hips','Spine','Head',...['Left','Right'].flatMap(s=>['Arm','ForeArm','Hand','UpLeg','Leg','Foot','HandIndex1','HandThumb1'].map(j=>s+j))]
 function weightMaterial(){
  const m=new T.MeshBasicMaterial({side:T.DoubleSide,color:0xffffff})
@@ -58,7 +59,7 @@ export function inspection(root){
  function contacts(current,action,p,t,pose,lean,speed,who){
   const k=keyPose(action,p,pose,t,speed,lean,who)
   const {mount,model}=current
-  const targets=[['Hips',V(0,.88,-.2)]]
+  const targets=[['Hips',saddle(who)]]
   for(const sign of [1,-1]){
    const name=sign===1?'Left':'Right'
    targets.push([name+'Foot',V(sign*.258,.345,-.31)])

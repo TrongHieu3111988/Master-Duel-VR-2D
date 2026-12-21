@@ -7,16 +7,16 @@ export function command(g,images,fx){
  if(!seq||!sheet?.width||t>.88||!major)return
  const c=y?'#60ecff':'#ef73ff',h=hues[e.kind]||c
  const reprise=t>.52&&e.kind==='synchro'&&fx.duration>3
- const intro=reprise?ramp(.586,.672,t):ramp(.046,.102,t)
- const strike=ramp(.125,.204,t),exit=reprise?ramp(.768,.868,t):ramp(.258,.36,t)
- const force=Math.exp(-((t-(reprise?.644:.20))**2)/.001)
+ const intro=reprise?ramp(.585,.619,t):ramp(.094,.132,t)
+ const strike=ramp(.142,.212,t),exit=reprise?ramp(.632,.686,t):ramp(.232,.306,t)
+ const force=Math.exp(-((t-(reprise?.628:.213))**2)/.001)
  if(!intro||exit===1)return
  g.save()
  g.globalAlpha*=intro*(1-exit)
  if(reprise){
   // The hand stops short of the hero's leftmost extent.
-  g.translate(-7-30*(1-intro),82-22*intro)
-  g.scale(.82,.82)
+  g.translate(-14-78*(1-intro),92-33*intro)
+  g.scale(.728,.728)
  }
  const fade=g.createLinearGradient(0,0,924,0);fade.addColorStop(0,'#020421f5');fade.addColorStop(.53,'#0c174da6');fade.addColorStop(1,'#06163900')
  g.beginPath();g.moveTo(0,140);g.lineTo(899,94);g.lineTo(740,493);g.lineTo(0,615);g.fillStyle=fade;g.fill()
@@ -29,8 +29,8 @@ export function command(g,images,fx){
  g.restore()
  g.save()
  g.shadowColor=c;g.shadowBlur=13
- if(t<.132){
-  const im=seq[t<.089?0:t<.115?1:2]
+ if(t<.147){
+  const im=seq[t<.107?0:t<.125?1:2]
   g.drawImage(im,-267+144*intro,99,492,492)
  }else{
   const w=737+70*force-68*exit,sy=y?0:627
@@ -39,7 +39,7 @@ export function command(g,images,fx){
   g.drawImage(sheet,0,sy,1254,y?617:627,0,0,w,w*(y?617:627)/1254)
   g.shadowBlur=0
   g.globalCompositeOperation='lighter';g.translate(w*.837,w*.288)
-  const energy=flash*Math.sin(Math.PI*ramp(.151,.39,t))
+  const energy=flash*Math.sin(Math.PI*(reprise?ramp(.591,.677,t):ramp(.151,.32,t)))
   g.globalAlpha*=energy
   const aura=g.createRadialGradient(0,0,0,0,0,130)
   aura.addColorStop(0,'white');aura.addColorStop(.13,c+'ce');aura.addColorStop(.44,h+'41');aura.addColorStop(1,c+'00')
@@ -59,15 +59,16 @@ export function command(g,images,fx){
 }
 export function impact(g,fx){
  const {event:e,progress:t,flash=.75}=fx
- const hit=Math.exp(-((t-.615)**2)/.00064),u=ramp(.53,.78,t)
+ const resolve=e.kind==='synchro'?.69:.615
+ const hit=Math.exp(-((t-resolve)**2)/.00042),u=ramp(resolve-.072,resolve+.119,t)
  if(u===0||u===1||!flash)return
  g.save();g.translate(862,291);g.globalCompositeOperation='lighter';g.globalAlpha*=flash
  const c=hues[e.kind]||'#c6f5ff',a=g.createRadialGradient(0,0,0,0,0,690)
  a.addColorStop(0,'#ffffffdc');a.addColorStop(.42,c+'90');a.addColorStop(1,c+'00')
- g.fillStyle=a;g.save();g.globalAlpha*=hit*.67;g.fillRect(-864,-190,1440,900);g.restore()
+ g.fillStyle=a;g.save();g.globalAlpha*=hit*.31;g.fillRect(-864,-190,1440,900);g.restore()
  g.globalAlpha*=Math.sin(Math.PI*u)
  for(let i=0;i<66;i++){
-  g.rotate(2.39996);const x=92+449*u+i%6*34
+  g.rotate(2.39996);const x=268+360*u+i%6*27
   g.fillStyle=i%3?c+'99':'white';g.beginPath();g.moveTo(x,0);g.lineTo(x+24+i%8*30,1+i%5);g.lineTo(x+37,2);g.fill()
  }
  g.restore()

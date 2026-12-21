@@ -37,7 +37,7 @@
     <label>Motorcycle<select id="motorcycle"><option value="y">White / crimson</option><option value="a">Black / violet</option></select></label>
     <label class="check"><input type="checkbox" id="bikeOnly">Isolate motorcycle</label>
     <div id="performance">
-     <div class="split"><label>Expression<select id="expression"></select></label><label>Viseme<select id="viseme"></select></label></div>
+     <label>Gaze<select id="gaze"></select></label><div class="split"><label>Expression<select id="expression"></select></label><label>Viseme<select id="viseme"></select></label></div>
      <label class="slider">Strength<input type="range" min="0" max="1" step=".01" value="1" id="strength"></label>
      <label class="check"><input type="checkbox" id="source">Source mesh comparison</label>
      <label class="check"><input type="checkbox" id="contact">Show contact targets</label>
@@ -69,6 +69,8 @@
    <p>Drag to orbit. Pinch or scroll to zoom. Use the arrow keys on the stage to rotate.</p>
   </section>
   <section id="simulation" hidden>
+   <label>Shot<select id="shot"><option value="0">Start</option><option value=".089">Anticipation</option><option value=".196">Gesture</option><option value=".283">Materials</option><option value=".535">Tunnel</option><option value=".656">Silhouette</option><option value=".728">Reveal</option><option value=".921">Formation</option></select></label>
+   <label class="check"><input type="checkbox" id="score">Cinematic audio</label>
    <label>Mode<select id="tempo"><option>Full</option><option>Fast</option><option>Competitive</option></select></label><button id="skip">Skip to field</button><label>Camera<select id="angle"><option>A</option><option>B</option></select></label><label>MR5 seed<input id="sampleSeed" type="number" value="5" min="1" max="999999"></label><label>Event<select id="procedure"><option value="stardust">Stardust Dragon</option><option value="speeder">Junk Speeder</option><option value="synchro">Synchro</option><option value="fusion">Fusion</option><option value="xyz">Xyz</option><option value="ritual">Ritual</option><option value="pendulum">Pendulum</option><option value="link">Link</option><option value="attack">Attack impact</option></select></label>
    <label class="check"><input type="checkbox" id="showHUD" checked>HUD and cut-in</label>
    <button id="newSample">Find another event</button>

@@ -6,7 +6,7 @@ import {rig} from '../dist/world/rider.mjs'
 import {GLTFLoader} from '../dist/vendor/addons/loaders/GLTFLoader.js'
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
-const out=process.env.OUT
+const v27=process.argv.includes('--v27'),out=process.env.OUT
 assert(out)
 fs.mkdirSync(out,{recursive:true})
 for(const [id,src,who] of [['y','Yukira_v8','Yukira'],['a','yuji-rider','Agoni']]){
@@ -67,6 +67,24 @@ for(const [id,src,who] of [['y','Yukira_v8','Yukira'],['a','yuji-rider','Agoni']
   const mesh=g.meshes.push({name:l.name,primitives:[{attributes,material}]})-1
   attach(l.parent.name,{name:l.name,mesh})
  }
+ if(v27&&id==='y'){
+  // Bind the two small iris meshes to their new individual pivots.
+  for(const [side,suffix] of [['Left','L'],['Right','R']]){
+   const joint=nodes.get('Character1_'+side+'Eye'),patch=nodes.get('eye_'+suffix+'_old')
+   assert(joint?.userData.iris27&&patch)
+   const node=g.nodes.find(n=>n.name===patch.name)
+   const pivot=g.nodes.find(n=>n.name===joint.name)
+   pivot.translation=joint.position.toArray()
+   const skin=structuredClone(g.skins[node.skin])
+   skin.inverseBindMatrices=append(patch.skeleton.boneInverses.flatMap(x=>x.toArray()),'MAT4',16)
+   skin.name='Iris • '+side
+   node.skin=g.skins.push(skin)-1
+   const {skinIndex,skinWeight}=patch.geometry.attributes
+   const a=g.meshes[node.mesh].primitives[0].attributes
+   a.JOINTS_0=append(new Uint16Array(skinIndex.array),'VEC4',4)
+   a.WEIGHTS_0=append(skinWeight.array,'VEC4',4)
+  }
+ }
  const tracks=[]
  g.nodes.forEach(({name},node)=>{
   const o=nodes.get(name)
@@ -84,13 +102,13 @@ for(const [id,src,who] of [['y','Yukira_v8','Yukira'],['a','yuji-rider','Agoni']
  g.animations=[]
  for(const action of ['ride','corner','acceleration','brake','draw','select','activate','spell','trap','normal','special','chain','synchro','fusion','ritual','link','xyz','pendulum','negate','attack','damage','victory','defeat']){
   const cycle=['ride','corner','acceleration','brake'].includes(action)
-  const seconds=action==='ride'?4:cycle?3:action==='draw'?1.5:2.6,n=Math.round(seconds*24)
+  const seconds=v27&&action==='synchro'?6.5:action==='ride'?4:cycle?3:action==='draw'?1.5:2.6,n=Math.round(seconds*24)
   const input=append(Array.from({length:n+1},(_,i)=>i*seconds/n),'SCALAR',1,true)
   const anim={name:action,channels:[],samplers:[]}
   for(const track of tracks)track.keys=[]
   for(let i=0;i<=n;i++){
    const p=i/n,t=p*seconds
-   move(t,cycle?0:Math.sin(p*Math.PI),action==='corner'?.37*Math.sin(p*2*Math.PI):0,action,p,action==='brake'?59*(1-p):action==='acceleration'?4+55*p:36,true)
+   move(t,cycle?0:v27&&action==='synchro'?T.MathUtils.smoothstep(p,0,.133)*(1-T.MathUtils.smoothstep(p,.38,.86)):Math.sin(p*Math.PI),action==='corner'?.37*Math.sin(p*2*Math.PI):0,action,p,action==='brake'?59*(1-p):action==='acceleration'?4+55*p:36,true)
    for(const {o,keys,path} of tracks){
     const q=path==='rotation'?o.quaternion.clone().normalize().toArray():[...o.morphTargetInfluences]
     if(path==='rotation'&&i&&q.reduce((a,v,k)=>a+v*keys[i-1][k],0)<0)for(let k=0;k<4;k++)q[k]*=-1
@@ -126,6 +144,13 @@ for(const [id,src,who] of [['y','Yukira_v8','Yukira'],['a','yuji-rider','Agoni']
   restored.scene.traverse(b=>assert(b.matrixWorld.elements.every(Number.isFinite)))
   mixer.stopAllAction()
  }
- fs.writeFileSync(out+'/'+who+'-25.glb',result)
+ if(v27){
+  for(const eye of id==='a'?['eyeBase_L','eyeBase_R']:['Character1_LeftEye','Character1_RightEye']){
+   const clip=restored.animations.find(a=>a.name==='synchro')
+   const track=clip.tracks.find(t=>t.name===eye+'.quaternion')
+   assert(track&&track.values.some((x,i)=>Math.abs(x-track.values[i%4])>.001),eye)
+  }
+ }
+ fs.writeFileSync(out+'/'+who+(v27?'-27.glb':'-25.glb'),result)
  console.log(who,result.length,g.skins.map(x=>x.joints.length),g.animations.map(a=>[a.name,a.channels.length]))
 }

@@ -1,3 +1,4 @@
+import {lattice} from './lattice27.mjs'
 // Shared framing coordinates in normalized device space, identical for the material and its wake.
 export function materialSocket(i,n){
  const row=n>4?Math.floor(i/Math.ceil(n/2)):0
@@ -21,7 +22,7 @@ const profiles={
 }
 export const vfxProfile=(e,low)=>{
  const v=profiles[e.kind]
- return v?{...v,owner:e.player,quality:low?'low':'full',particleLimit:v.sparks[low?0:1],sound:e.kind,impact:.605}:null
+ return v?{...v,owner:e.player,quality:low?'low':'full',particleLimit:v.sparks[low?0:1],sound:e.kind,impact:e.kind==='synchro'?.69:.605}:null
 }
 let fieldMap,ringMap
 // This layer attenuates competing city luminance behind the subject only.
@@ -39,7 +40,7 @@ export function chamber(parent,v,animate){
  animate((p,t,b)=>{
   const wake=smooth(.17,.43,p)*(1-smooth(.82,.97,p)),hit=beat(p,v.impact,.033)
   shade.visible=wake>0;shade.scale.set(17+hit*2,10+1.74*wake,1)
-  shade.material.opacity=wake*(.63+.24*beat(p,.49,.12))
+  shade.material.opacity=wake*(.62+.24*beat(p,.49,.12)+(v.sound==='synchro'?.23*beat(p,.667,.069):0))
   ray.visible=hit>.01&&b>0;ray.material.opacity=b*hit;ray.scale.set(2+13*smooth(.56,.66,p),.08+.6*hit,1)
  })
 }
@@ -88,9 +89,9 @@ function wakes(parent,tracks,steps,animate){
  layer.frustumCulled=false;layer.material.forceSinglePass=true;layer.renderOrder=1
  const v=V(),prev=V()
  animate((p,t,flash)=>{
-  layer.visible=p>.18&&p<.606
+  layer.visible=p>.29&&p<.623
   if(!layer.visible)return
-  layer.material.opacity=(.5+.5*flash)*(1-smooth(.54,.606,p))
+  layer.material.opacity=(.5+.5*flash)*(1-smooth(.57,.623,p))
   let cursor=0
   for(const path of tracks){
    for(let j=0;j<=steps;j++){
@@ -109,7 +110,8 @@ function wakes(parent,tracks,steps,animate){
 // The path starts at the accepted material's own projection. Each unit of
 // effective level gets a distinct trajectory, regardless of the material split.
 export function synchro(parent,e,animate,low,seal,ink){
- const tracks=[],parts=e.materials||[]
+ lattice(parent,animate,low)
+ const tracks=[],parts=e.materials||[],projection=parent.parent.userData
  let tuners=0,stars=0
  for(const [index,m] of parts.entries()){
   const level=m.level??cards[m.key]?.level
@@ -117,42 +119,44 @@ export function synchro(parent,e,animate,low,seal,ink){
   const tuner=m.tuner??cards[m.key]?.tuner
   const [x,y]=materialSocket(index,parts.length)
   for(let i=0;i<level;i++){
-   tracks.push({tuner,idx:tuner?tuners++:stars++,x:(x-.197)*6.1,y:(y-.276)*3.42,width:tuner?.028:.044,color:tuner?0x24ffaf:0xfff3cc})
+   tracks.push({tuner,idx:tuner?tuners++:stars++,x:x-.197,y:y-.276,width:tuner?.028:.044,color:tuner?0x24ffaf:0xfff3cc})
   }
  }
  for(const track of tracks){
   const {idx:i,x,y,tuner}=track,n=tuner?tuners:stars
-  const depth=(i+.5)/n,start=.19+.158*i/n,a=i*tau/n
+  const depth=(i+.5)/n,start=.294+.068*i/n,a=i*tau/n
   const mat=tuner?ink(i%2?0x35ffad:0x6effb4):null
   if(mat){mat.map=hoopMap();mat.forceSinglePass=true}
-  const head=tuner?mesh(parent,new T.PlaneGeometry(2,2),mat):seal(parent,'star',0xfffee7,.43)
+  const head=tuner?mesh(parent,new T.PlaneGeometry(2,2),mat):seal(parent,'star',0xfffee7,.54)
   head.renderOrder=tuner?2:4
+  head.material.userData.cpuVfx=true
+  head.material.userData.cpuTint=tuner?0xffaafa58:0xffbbf5ff
   const crown=glow(parent,tuner?0x36ffbb:0xffe99c,x,y,0,.72,.72)
   track.at=(v,p)=>{
-   const q=smooth(start,.41+.048*depth,p),ease=Math.sin(q*Math.PI)
-   const collapse=smooth(.465+.024*depth,.585,p)
+   const q=smooth(start,.43+.034*depth,p),ease=Math.sin(q*Math.PI)
+   const collapse=smooth(.492+.024*depth,.606,p)
    const theta=a+(tuner?1.52:-1.17)+q*(tuner?1.4:2.3)
    const radius=tuner?0:1.34+.25*Math.sin(a)
-   const horiz=blend(x,-.52+radius*Math.cos(theta),q)+Math.cos(theta)*ease*.82
-   const vert=blend(y,-.44+radius*Math.sin(theta),q)+Math.sin(theta)*ease*1.03
-   const z=tuner?blend(-8.8,1.13,depth):-.23+.62*Math.sin(a)
-   return v.set(horiz*(1-collapse),vert*(1-collapse),blend(.38,z,q)+ease*.65-(tuner?0:collapse*2.1))
+   const hx=x*(projection.halfWidth||6.1),hy=y*(projection.halfHeight||3.42)
+   const horiz=blend(hx,-.3+radius*Math.cos(theta),q)+Math.cos(theta)*ease*.68
+   const vert=blend(hy,-.28+radius*Math.sin(theta),q)+Math.sin(theta)*ease*.77
+   const z=tuner?blend(-10.8,1.7,depth)+smooth(.438,.608,p)*(10.3-3*depth):-.23+.62*Math.sin(a)
+   return v.set(horiz*(1-collapse),vert*(1-collapse),blend(.02,z,q)+ease*.65-(tuner?0:collapse*2.1))
   }
   animate((p,t,b)=>{
-   const active=smooth(start,start+.044,p)*(1-smooth(tuner?.472+.076*(1-depth):.539,.599,p))
+   const active=smooth(start,start+.029,p)*(1-smooth(tuner?.51+.049*(1-depth):.58,.619,p))
    head.visible=crown.visible=active>.001
    if(!head.visible)return
    track.at(head.position,p)
-   const open=smooth(start+.014,.399+.03*depth,p),v=beat(p,start+.043,.025)
+   const open=smooth(start+.013,.436+.025*depth,p),v=beat(p,start+.043,.025)
    crown.position.copy(head.position);crown.material.opacity=active*(tuner?v:.53)*(.48+b*.5)
    if(tuner){
     const sweep=smooth(.414+.051*(1-depth),.591,p)
-    head.position.z+=sweep*(15-depth*7.6)
     head.rotation.set((1-open)*.57+.055,(1-open)*.82+.16*(1-sweep),p*(i%2?-1:1)*3+i)
-    head.scale.setScalar(.11+.29*v+open*(2.49+.2*depth+.53*sweep))
+    head.scale.setScalar(.15+.31*v+open*(2.19+.3*depth+.44*sweep))
    }else{
     head.rotation.z=2.9*p+i*.46
-    head.scale.setScalar(.67+.72*v+.42*beat(p,.424,.06)+.13*Math.sin(p*24+a))
+    head.scale.setScalar(.71+.61*v+.43*beat(p,.457,.049)+.09*Math.sin(p*24+a))
    }
    head.material.opacity=active*(.62+.34*b)
   })
@@ -177,11 +181,11 @@ export function synchro(parent,e,animate,low,seal,ink){
  geo.setAttribute('position',new T.Float32BufferAttribute(xyz,3));geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));geo.setIndex(indices)
  const rail=mesh(parent,geo,ink(0xffffff));rail.material.vertexColors=true;rail.material.forceSinglePass=true
  animate((p,t,b)=>{
-  const u=smooth(.345,.619,p);rail.visible=u>0&&u<1
+  const u=smooth(.403,.635,p);rail.visible=u>0&&u<1
   if(!rail.visible)return
   rail.position.set(-.52*(1-u),-.44*(1-u),7.2*u)
   rail.scale.set(.39+u*1.09,.39+u*1.09,1)
-  rail.rotation.z=u*.61;rail.material.opacity=Math.sin(u*Math.PI)*(.21+.4*b)
+  rail.rotation.z=u*.61;rail.material.opacity=Math.sin(u*Math.PI)*(.17+.23*b)
  })
  // A shallow angled light curtain splits at the horizon, leaving the reveal clear.
  for(const side of [-1,1]){
@@ -189,7 +193,7 @@ export function synchro(parent,e,animate,low,seal,ink){
   const streak=glow(parent,0xeefff6,0,0,-.46,.1,3.9)
   const base=glow(parent,0x6be9ff,0,0,-.69,5,.6)
   animate((p,t,b)=>{
-   const u=smooth(.542,.707,p),strength=smooth(.515,.57,p)*(1-smooth(.598,.705,p))
+   const u=smooth(.657,.752,p),strength=smooth(.602,.646,p)*(1-smooth(.672,.738,p))
    wing.visible=streak.visible=strength>0
    const tilt=side*(.049+u*.84)
    for(const ray of [wing,streak]){
@@ -224,10 +228,10 @@ function aperture(parent,animate){
     float rib=exp2(-34.*abs(r-outer+.062));
     float beam=pow(max(0.,cos(angle*24.+5.*t)),10.)*.23+pow(max(0.,cos(angle*8.-3.*t)),28.)*.37;
     float slit=exp2(-58.*abs(d.x+.13*d.y))+.55*exp2(-60.*abs(d.y));
-    float flare=1.-smoothstep(.005,.11,abs(t-.603));
+    float flare=1.-smoothstep(.005,.11,abs(t-.69));
     vec3 c=vec3(.002,.006,.023)+vec3(.009,.037,.109)*(.22+r*r+beam);
     c+=vec3(.11,.93,.62)*(engraved*.85+rib*.28+smoothstep(.34,.66,r)*(beam*.29+slit*flare))*power;
-    c+=vec3(.49,.94,1.)*(.09+flare*.83)*exp2(-13.*abs(r-.52))*power;
+    c+=vec3(.49,.94,1.)*(.10+flare*.56)*exp2(-13.*abs(r-.52))*power;
     gl_FragColor=vec4(c,fade*.98*smoothstep(-.88,-.45,d.y));
     #include <tonemapping_fragment>
     #include <colorspace_fragment>

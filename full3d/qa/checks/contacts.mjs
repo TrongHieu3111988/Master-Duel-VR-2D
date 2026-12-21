@@ -1,6 +1,6 @@
 import {model} from '../../qa/head.mjs'
 import {V,group} from '../../dist/world/parts.mjs'
-import {rig} from '../../dist/world/rider.mjs'
+import {rig,saddle} from '../../dist/world/rider.mjs'
 import {keyPose} from '../../dist/world/acting.mjs'
 for(const id of ['y','a']){
  const m=await model('models/'+(id==='a'?'yuji-rider':'Yukira_v8')+'.glb'),mount=group(null),move=rig(m,id,mount)
@@ -16,7 +16,7 @@ for(const id of ['y','a']){
     if(!e.stretch||e.side!==sign)hand=Math.max(hand,get(side+'Hand').distanceTo(contact))
     foot=Math.max(foot,get(side+'Foot').distanceTo(V(sign*.258,.345,-.31)))
    }
-   hip=Math.max(hip,get('Hips').distanceTo(V(0,.88,-.20)))
+   hip=Math.max(hip,get('Hips').distanceTo(saddle(id)))
   }
   console.log(id,action,...[hand,foot,hip].map(x=>Math.round(x*1000)))
  }

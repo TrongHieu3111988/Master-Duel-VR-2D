@@ -267,7 +267,7 @@ function frame(now){
 
  if(hoverUntil&&now>hoverUntil){state.info=null;hoverUntil=0}
  const dt=Math.min(.5,(now-last)/1000);last=now
- if(state.fx&&(state.fx.progress+=dt/state.fx.duration)>=1)advance()
+ if(state.fx&&(state.fx.progress=audio.progress(state.fx.progress+dt/state.fx.duration))>=1)advance()
  audio.tick(state.speed,!!state.fx)
  const ev=state.fx?.event
  const display=ev?.frame?{...state,view:ev.frame,before:ev.before}:state

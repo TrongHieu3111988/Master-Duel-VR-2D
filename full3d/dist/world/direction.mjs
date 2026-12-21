@@ -1,12 +1,19 @@
+import {cards} from '../core/presentation.mjs'
+function activation(e,state){
+ const k=cards[e.key]?.type
+ if(k==='trap'||k==='spell')return e.chain>1?'chain':k
+ if(state.before?.player===e.player&&state.before.hand?.some(c=>c.key===e.key)&&e.chain>1)return 'handtrap'
+ return e.chain>1?'chain':'activate'
+}
 import {T,V} from './parts.mjs'
 const ramp=(x,a,b)=>T.MathUtils.smoothstep(x,a,b)
 export function acting(p,fx,state,bank){
  const e=fx?.event,progress=fx?.progress||0
  const action=state.view?.result?.winner?(state.view.result.winner===p?'victory':'defeat'):
-  e?.player===p?({summon:e.kind,activate:'activate',draw:'draw','attack-impact':'attack',damage:'damage','negate-summon':'negate',negate:'negate'}[e.type]||'ride'):
+  e?.player===p?({summon:e.kind,activate:e.type==='activate'?activation(e,state):'activate',draw:'draw','attack-impact':'attack',damage:'damage','negate-summon':'negate',negate:'negate'}[e.type]||'ride'):
   state.braking?'brake':state.accelerating?'acceleration':Math.abs(bank)>.065?'corner':'ride'
  const pose=action==='victory'||action==='defeat'?1:fx?.major&&e?.player===p?
-  ramp(progress,0,.2)*(1-ramp(progress,.38,.86)):['ride','brake','acceleration','corner'].includes(action)?0:Math.sin(Math.PI*progress)
+  ramp(progress,0,.133)*(1-ramp(progress,.38,.86)):['ride','brake','acceleration','corner'].includes(action)?0:Math.sin(Math.PI*progress)
  return [pose,action,progress]
 }
 export function stageSummon(C,L,fx,b,settings,riders){
@@ -22,8 +29,9 @@ export function stageSummon(C,L,fx,b,settings,riders){
  // Camera moves on the same side of the route as the selected composition.
  // In shared play the physical seat may be swapped, so resolve the subject
  // from the current bike, never from a fixed Player 1 / Player 2 assumption.
- const rider=riders?.[fx.event.player]?.base?.position
- const hold=ramp(t,0,.104)*(1-ramp(t,.154,.325))
+ const unit=riders?.[fx.event.player]
+ const rider=unit?.base?.position
+ const hold=ramp(t,0,.079)*(1-ramp(t,.185,.323))
  if(rider&&hold>0){
    const side=far?-1:1,reach=ramp(t,.03,.21)
    const offset=far?-1:1
@@ -31,12 +39,24 @@ export function stageSummon(C,L,fx,b,settings,riders){
    const dolly=V(rider.x+offset*(1.32-.48*reach),1.31+.16*reach,rider.z+side*(1.94-.37*reach))
    // The rider stays on the right of the action cel framing.
    focal.x-=.83*offset
+   if(k==='synchro'&&unit.body){
+    const head=unit.body.getObjectByName('Character1_Head'),hand=unit.body.getObjectByName('Character1_LeftHand')
+    if(head&&hand){
+     const local=o=>unit.base.parent.worldToLocal(o.getWorldPosition(V()))
+     const reach=ramp(t,.093,.237),face=local(head),palm=local(hand)
+     focal.copy(face).lerp(palm,.38*reach)
+     focal.x-=.288
+     focal.y-=.056
+     dolly.copy(face).add(V(.47+.60*reach,.24-.31*reach,1.15+.455*reach))
+     if(far)dolly.x+=1.62*Math.sin(Math.PI*hold)
+    }
+   }
    const visibility=ramp(Math.abs(b-.5),.32,.48)
    C.lerp(dolly,hold*visibility)
    L.lerp(focal,hold*visibility)
  }
  if(k==='synchro'){
-   const charge=ramp(t,.305,.525)*(1-ramp(t,.532,.676))
+   const charge=ramp(t,.342,.575)*(1-ramp(t,.582,.683))
    const settle=ramp(t,.50,.656)*(1-ramp(t,.78,.987))
    const sweep=(far?-1:1)
    C.x+=sweep*(-1.07*charge+1.08*settle)
@@ -44,7 +64,7 @@ export function stageSummon(C,L,fx,b,settings,riders){
    C.y+=.28*charge+.31*settle
    L.y-=.32*charge+.34*settle
    L.x+=.28*sweep*charge
-   const sweepOut=ramp(t,.51,.651)*(1-ramp(t,.777,.973))
+   const sweepOut=ramp(t,.578,.690)*(1-ramp(t,.798,.992))
    C.lerp(V(3.63,.79,far?-11.86:6.06),sweepOut)
    L.lerp(V(far?.39:-.78,1.93,-2.37),sweepOut)
  }
